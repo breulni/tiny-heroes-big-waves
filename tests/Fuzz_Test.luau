@@ -91,11 +91,11 @@ end
 
 return function(t)
 	t.test("random play never breaks the rules and every run ends", function()
-		for seed = 1, 12 do
+		for seed = 1, 21 do
 			local random = generator(seed)
 			local mode = if seed % 4 == 0 then "endless" else "story"
 			local sim = RunSim.new(
-				Maps.ORDER[seed % 3 + 1],
+				Maps.ORDER[seed % #Maps.ORDER + 1],
 				if mode == "endless" then "Normal" else Difficulties.ORDER[seed % #Difficulties.ORDER + 1],
 				mode
 			)
