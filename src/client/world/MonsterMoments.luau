@@ -2,17 +2,17 @@
 local Effects = require(script.Parent.Effects)
 local Bursts = require(script.Parent.Bursts)
 local Fx = require(script.Parent.Fx)
+local GroundRing = require(script.Parent.GroundRing)
 local ScreenFlash = require(script.Parent.ScreenFlash)
 local Shake = require(script.Parent.Shake)
 
 local MonsterMoments = {}
 
-local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
+local V3, CF = Vector3.new, CFrame.new
 local C = Color3.fromRGB
 local after = Effects.after
 local LIFT, GROUND = V3(0, 0.5, 0), V3(1, 0, 1)
-local FLAT = ANG(0, 0, math.pi / 2)
-local Neon, Slate = Enum.Material.Neon, Enum.Material.Slate
+local Slate = Enum.Material.Slate
 local BLOOD, FIRE, VIOLET, STORM = C(255, 40, 44), C(255, 120, 35), C(170, 90, 255), C(150, 205, 255)
 local DARK, STONE = C(20, 18, 24), C(66, 58, 60)
 
@@ -105,39 +105,34 @@ function MonsterMoments.footstep(position: Vector3, final: boolean)
 	Shake.add(if final then 0.24 else 0.12, 0.22)
 end
 
--- Red circle that fills up under a boss that is about to slam. getPosition returns nil when the boss is gone.
+-- Red circle that fills up under a boss that is about to slam: the edge is the line you run for, a second ring
+-- runs toward it and touches it when the blow lands. getPosition returns nil when the boss is gone.
 function MonsterMoments.windup(getPosition: () -> Vector3?, radius: number, seconds: number)
-	local function disc(height, alpha, share)
-		Effects.emit(0, seconds, "Cylinder", BLOOD, Neon, function(p, a)
-			local at = getPosition()
-			local d = radius * 2 * share(a)
-			p.Size = V3(0.06, d, d)
-			p.Transparency = if at then alpha else 1
-			if at then
-				p.CFrame = CF(at.X, height, at.Z) * FLAT
-			end
-		end)
-	end
-	disc(0.4, 0.78, function(a)
-		return math.min(a * 8, 1)
+	local edge = GroundRing.create("Danger", BLOOD, 2.6)
+	local fill = GroundRing.create("DangerFill", C(255, 120, 80), 2)
+	edge.Parent, fill.Parent = Effects.folder(), Effects.folder()
+	Effects.animate(seconds, function(a)
+		local at = getPosition()
+		if not at or a >= 1 then
+			edge:Destroy()
+			fill:Destroy()
+			return false
+		end
+		GroundRing.place(edge, V3(at.X, 0.5, at.Z), radius * math.min(a * 8, 1))
+		GroundRing.place(fill, V3(at.X, 0.55, at.Z), math.max(radius * a, 0.5))
+		return true
 	end)
-	disc(0.46, 0.55, function(a)
-		return a
+	-- the ground itself heats up
+	Effects.emit(0, seconds, "Plate", BLOOD, nil, function(p, a)
+		local at = getPosition()
+		p.Size = V3(radius * 2.6, 0.05, radius * 2.6)
+		p.Decal.Texture = "rbxasset://textures/particles/explosion01_implosion_main.dds"
+		p.Decal.Color3 = BLOOD
+		p.Decal.Transparency = if at then 0.75 - 0.5 * a else 1
+		if at then
+			p.CFrame = CF(at.X, 0.45, at.Z)
+		end
 	end)
-	-- the edge has to be sharp: that is the line you run for
-	local pieces = if Effects.isSlow() then 10 else 20
-	for i = 1, pieces do
-		local angle = i / pieces * math.pi * 2
-		Effects.emit(0, seconds, "Block", C(255, 90, 70), Neon, function(p, a)
-			local at = getPosition()
-			local reach = radius * math.min(a * 8, 1)
-			p.Size = V3(0.5, 0.14, reach * 3.6 / pieces)
-			p.Transparency = if at then 0 else 1
-			if at then
-				p.CFrame = CF(at.X, 0.5, at.Z) * ANG(0, angle + a * 0.8, 0) * CF(reach, 0, 0)
-			end
-		end)
-	end
 end
 
 function MonsterMoments.slam(position: Vector3, radius: number, color: Color3)

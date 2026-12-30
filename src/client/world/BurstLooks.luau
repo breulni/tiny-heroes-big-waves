@@ -20,6 +20,7 @@ local FLAT = Enum.ParticleOrientation.VelocityPerpendicular
 BurstLooks.once = {
 	-- a soft ball of light
 	glow = {
+		front = 0.35,
 		texture = GLOW,
 		count = 1,
 		pool = 14,
@@ -56,6 +57,7 @@ BurstLooks.once = {
 		spin = { 120, 160 },
 	},
 	fireball = {
+		front = 1.7,
 		texture = FIRE,
 		count = 5,
 		pool = 12,
@@ -71,6 +73,7 @@ BurstLooks.once = {
 	},
 	-- like fireball, but it takes any colour
 	blast = {
+		front = 1.4,
 		texture = PUFF,
 		count = 5,
 		pool = 12,
@@ -85,6 +88,7 @@ BurstLooks.once = {
 		spin = { -90, 90 },
 	},
 	smoke = {
+		front = 1.2,
 		texture = DARK,
 		count = 4,
 		pool = 12,
@@ -99,6 +103,7 @@ BurstLooks.once = {
 		spin = { -30, 30 },
 	},
 	dust = {
+		front = 0.9,
 		texture = SMOKE,
 		count = 7,
 		pool = 14,
@@ -158,6 +163,7 @@ BurstLooks.once = {
 		emission = 0.7,
 		brightness = 2,
 		turn = true,
+		stretch = 1.1,
 		spin = { -400, 400 },
 	},
 	splash = {
@@ -191,6 +197,7 @@ BurstLooks.once = {
 	},
 	-- the next ones are thrown at something with Bursts.throw
 	breath = {
+		front = 3,
 		texture = FIRE,
 		count = 9,
 		pool = 16,
@@ -231,6 +238,7 @@ BurstLooks.once = {
 		color = C(16, 13, 12),
 	},
 	muzzle = {
+		front = 1,
 		texture = FIRE,
 		count = 7,
 		pool = 8,

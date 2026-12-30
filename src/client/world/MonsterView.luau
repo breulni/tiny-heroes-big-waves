@@ -19,7 +19,7 @@ local LOST_AFTER = 1.5 -- seconds missing from the snapshots before a monster is
 local SNAP_FORWARD, SNAP_BACK = 10, 60 -- studs; being thrown back is shown as a flight
 local THROW_TIME = 0.55
 local SCALE = 1.3 -- normal monsters are drawn larger than built, so they read well on a phone
-local HIT_TIME = 0.2
+local HIT_TIME, HEAVY_TIME = 0.2, 0.5
 local HIT_PAUSE = 0.4 -- burning monsters lose health every snapshot, don't let them blink nonstop
 local SLOWED, HELD, SHIELDED, ENRAGED = 1, 2, 8, 16
 
@@ -184,13 +184,18 @@ function MonsterView.act(id: number, kind: string, seconds: number)
 end
 
 -- Shows a blow landing: the monster lights up and is knocked back from where it came.
+-- A power above 1 is a player's own blow: it lifts the monster off its feet.
 function MonsterView.hit(id: number, power: number, from: Vector3?)
 	local monster = monsters[id]
 	if not monster then
 		return
 	end
 	local now = Effects.clock()
-	if now - monster.hitAt < 0.08 then
+	local since = now - monster.hitAt
+	if
+		(since < 0.08 and power <= monster.hitPower)
+		or (monster.hitPower > 1 and since < HEAVY_TIME and power <= 1)
+	then
 		return
 	end
 	monster.hitAt = now
@@ -198,6 +203,17 @@ function MonsterView.hit(id: number, power: number, from: Vector3?)
 	monster.hitFrom = from
 	monster.flashed = true
 	flash(monster, true)
+end
+
+-- The ground shakes under everything around a heavy blow: monsters that were not hit stagger.
+function MonsterView.stagger(spot: Vector3, radius: number)
+	local now = Effects.clock()
+	for _, monster in monsters do
+		local away = monster.model:GetPivot().Position - spot
+		if away.Magnitude < radius and now - monster.hitAt > HIT_TIME and not monster.def.flying then
+			monster.hitAt, monster.hitPower, monster.hitFrom, monster.flashed = now, 0.5, spot, true
+		end
+	end
 end
 
 -- how: see MonsterDeaths.play; nil removes the monster without any show.
@@ -263,22 +279,31 @@ function MonsterView.applySnapshot(data: buffer, runId: number)
 end
 
 local function hitPose(monster, clock)
-	local t = (clock - monster.hitAt) / HIT_TIME
-	if t >= 0.35 then
+	local heavy = monster.hitPower > 1
+	local time = if heavy then HEAVY_TIME else HIT_TIME
+	local t = (clock - monster.hitAt) / time
+	if t * time >= 0.07 then
 		flash(monster, false)
 	end
 	if t >= 1 then
 		monster.flashed = false
 		return CFrame.identity, Vector3.zero
 	end
-	local kick = math.sin(math.min(t * 1.6, 1) * math.pi) * monster.hitPower
+	local kick = (
+		if heavy
+			then math.sin(math.sqrt(math.min(t, 1)) * math.pi)
+			else math.sin(math.min(t * 1.6, 1) * math.pi)
+	) * monster.hitPower
 	if monster.def.boss then
 		kick *= 0.3
 	end
 	local push = Vector3.zero
 	if monster.hitFrom then
 		local away = (monster.model:GetPivot().Position - monster.hitFrom) * Vector3.new(1, 0, 1)
-		push = if away.Magnitude > 0.1 then away.Unit * kick * 1.1 else push
+		push = if away.Magnitude > 0.1 then away.Unit * kick * (if heavy then 2 else 1.1) else push
+	end
+	if heavy then
+		push += Vector3.new(0, kick * 1.2, 0)
 	end
 	return CFrame.Angles(kick * 0.4, 0, 0), push
 end

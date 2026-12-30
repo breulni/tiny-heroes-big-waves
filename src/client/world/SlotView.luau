@@ -8,13 +8,14 @@ local Kit = require(script.Parent.Parent.ui.Kit)
 local Toast = require(script.Parent.Parent.ui.Toast)
 local Boards = require(script.Parent.Boards)
 local Effects = require(script.Parent.Effects)
+local GroundRing = require(script.Parent.GroundRing)
 local Sound = require(script.Parent.Sound)
 
 local SlotView = {}
 
 local origin = Vector3.zero
 local slots = {}
-local boards = {}
+local boards, lights = {}, {}
 local ring: Part? = nil
 
 function SlotView.position(index: number): Vector3
@@ -23,26 +24,14 @@ end
 
 function SlotView.ring(position: Vector3?, radius: number?)
 	if not ring then
-		ring = Kit.make("Part", {
-			Name = "RangeRing",
-			Shape = Enum.PartType.Cylinder,
-			Anchored = true,
-			CanCollide = false,
-			CanQuery = false,
-			CanTouch = false,
-			CastShadow = false,
-			Material = Enum.Material.Neon,
-			Color = Kit.colors.crystal,
-			Transparency = 0.82,
-		})
+		ring = GroundRing.create("RangeRing", Kit.colors.crystal, 1.6)
 	end
 	local disc = ring :: Part
 	if not position or not radius then
 		disc.Parent = nil
 		return
 	end
-	disc.Size = Vector3.new(0.15, radius * 2, radius * 2)
-	disc.CFrame = CFrame.new(position + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	GroundRing.place(disc, position + Vector3.new(0, 0.2, 0), radius)
 	disc.Parent = Effects.folder()
 end
 
@@ -109,13 +98,17 @@ local function addBoard(index)
 	end)
 	board.Enabled = false
 	boards[index] = board
+	local light = GroundRing.create("SlotLight", Kit.colors.gold, 1.5)
+	GroundRing.place(light, position + Vector3.new(0, 0.15, 0), 3.4)
+	lights[index] = light
 end
 
 function SlotView.reset(mapId: string?, arenaOrigin: Vector3?)
-	for _, board in boards do
+	for index, board in boards do
 		board:Destroy()
+		lights[index]:Destroy()
 	end
-	boards = {}
+	boards, lights = {}, {}
 	SlotView.ring(nil)
 	if not mapId then
 		return
@@ -129,7 +122,9 @@ end
 -- placing = the player holds a hero; taken = set of slot indices that are in use.
 function SlotView.show(placing: boolean, taken: { [number]: boolean })
 	for index, board in boards do
-		board.Enabled = placing and not taken[index]
+		local free = placing and not taken[index]
+		board.Enabled = free
+		lights[index].Parent = if free then Effects.folder() else nil
 	end
 end
 

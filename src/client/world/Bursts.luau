@@ -99,6 +99,8 @@ local function take(name, color, scale)
 	if item.scale ~= scale then
 		item.scale = scale
 		item.emitter.Size = sized(look, scale)
+		-- drawn a little toward the camera, or the ground cuts fire and smoke off in a straight line
+		item.emitter.ZOffset = (look.front or 0) * scale
 		if look.speed then
 			local fast = math.sqrt(scale)
 			item.emitter.Speed = NumberRange.new(look.speed[1] * fast, look.speed[2] * fast)

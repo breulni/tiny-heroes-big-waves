@@ -25,7 +25,7 @@ local live = 0
 local liveByShape = {}
 local items = {}
 local running = false
-local visual, lastTick, slowUntil = 0, os.clock(), 0
+local visual, lastTick, slowUntil, slowRate = 0, os.clock(), 0, SLOW_MOTION
 
 ---------------------------------------------------------------------------
 -- quality and time
@@ -65,19 +65,19 @@ function Effects.clock(): number
 	local now = os.clock()
 	local passed = now - lastTick
 	lastTick = now
-	visual += passed * (if now < slowUntil then SLOW_MOTION else 1)
+	visual += passed * (if now < slowUntil then slowRate else 1)
 	return visual
 end
 
 function Effects.timeScale(): number
-	return if os.clock() < slowUntil then SLOW_MOTION else 1
+	return if os.clock() < slowUntil then slowRate else 1
 end
 
 -- Only what you see slows down; the server never waits.
-function Effects.slowMotion(seconds: number)
+function Effects.slowMotion(seconds: number, rate: number?)
 	if not Effects.reducedMotion() then
 		Effects.clock()
-		slowUntil = os.clock() + seconds
+		slowUntil, slowRate = os.clock() + seconds, rate or SLOW_MOTION
 	end
 end
 

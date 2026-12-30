@@ -83,9 +83,29 @@ function HeroStrikes.play(
 	mine: boolean?,
 	hits: number
 )
-	Shake.add(if mine then 0.75 else 0.25, 0.35)
+	Shake.add(if mine then (if hits > 0 then 1.1 else 0.6) else 0.25, 0.42)
 	if mine and hits > 0 then
 		ScreenFlash.show(color, 0.35, 0.16)
+		-- the blow bites: everything you see stands still for a few frames, right after it lit up
+		Effects.after(0.03, function()
+			Effects.slowMotion(math.min(0.07 + hits * 0.012, 0.13), 0.04)
+		end)
+	end
+	-- slabs of the road are thrown up around the blow
+	local slabs = Effects.count(7)
+	for i = 1, slabs do
+		local out = Fx.flat((i + Fx.rand(-0.25, 0.25)) / slabs * math.pi * 2)
+		local size = Fx.rand(0.8, 1.25)
+		Fx.spike(
+			spot + out * radius * 0.62,
+			3.6 * size,
+			1.4 * size,
+			C(66, 60, 64),
+			Mat.Slate,
+			0.55,
+			0.015 * (i % 3),
+			out
+		)
 	end
 	Bursts.at("ring", spot + LIFT, color, radius * 1.15)
 	Bursts.at("glow", spot + V3(0, 2, 0), color, radius * 1.5)
