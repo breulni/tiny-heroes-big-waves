@@ -131,6 +131,17 @@ local function walls(parent)
 	end
 end
 
+-- The mesh is painted as orange sandstone; a cold tint makes it belong to this castle.
+local function fallenKing(parent)
+	local head = Props.mesh(parent, "KingStatue", Props.at(-70, 18, 212), 2)
+	local skin = head and head:FindFirstChild("Skin", true)
+	local surface = skin and skin:FindFirstChildOfClass("SurfaceAppearance")
+	if surface then
+		surface.Color = rgb(150, 180, 255)
+		surface.Parent = skin.Parent
+	end
+end
+
 function Theme.decorate(ctx)
 	local parent = ctx.parent
 	maelstrom(parent)
@@ -147,7 +158,6 @@ function Theme.decorate(ctx)
 	Props.glow(soul, SOUL, 40, 2)
 
 	Props.meshes(parent, {
-		{ "KingStatue", -70, 18, 212, 2 },
 		{ "RuinArch", -52, 38, 160, 1.6 },
 		{ "RuinArch", 30, 40, 200, 1.5 },
 		{ "SoulTree", -84, -40, 0, 1.6 },
@@ -173,6 +183,7 @@ function Theme.decorate(ctx)
 	})
 
 	walls(parent)
+	fallenKing(parent)
 
 	Props.weather(parent, 1, Enum.NormalId.Top, {
 		Texture = "rbxasset://textures/particles/sparkles_main.dds",
