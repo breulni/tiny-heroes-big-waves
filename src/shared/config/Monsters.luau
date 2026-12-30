@@ -28,7 +28,7 @@ return {
 	Grumblestump = {
 		name = "Grovebreaker",
 		hint = "Stuns heroes",
-		hp = 6.5,
+		hp = 5,
 		speed = 7,
 		armor = 0,
 		leak = 5,
@@ -40,7 +40,7 @@ return {
 	KingMossback = {
 		name = "Mossback the Devourer",
 		hint = "Calls Rotlings, stuns heroes",
-		hp = 11,
+		hp = 5,
 		speed = 5.2,
 		armor = 0,
 		leak = 999,
@@ -77,7 +77,7 @@ return {
 	WalrusWarden = {
 		name = "Tusk Warden",
 		hint = "Armored, stuns heroes",
-		hp = 6,
+		hp = 4.5,
 		speed = 7.4,
 		armor = 0.25,
 		leak = 5,
@@ -89,7 +89,7 @@ return {
 	FrozenAdmiral = {
 		name = "The Drowned Admiral",
 		hint = "Ice shield, calls crabs",
-		hp = 9,
+		hp = 6,
 		speed = 5.4,
 		armor = 0.15,
 		leak = 999,
@@ -128,7 +128,7 @@ return {
 	LavaGolem = {
 		name = "Magma Colossus",
 		hint = "Armored, breaks into Shells",
-		hp = 5,
+		hp = 4.5,
 		speed = 6.6,
 		armor = 0.3,
 		leak = 5,
@@ -141,7 +141,7 @@ return {
 	QueenIgnara = {
 		name = "Ignara, Queen of Ash",
 		hint = "Rages when wounded",
-		hp = 9,
+		hp = 6,
 		speed = 5,
 		armor = 0.2,
 		leak = 999,
@@ -189,7 +189,7 @@ return {
 	Siegebreaker = {
 		name = "Siegebreaker",
 		hint = "Stuns heroes, rages",
-		hp = 6,
+		hp = 5,
 		speed = 6.8,
 		armor = 0.2,
 		leak = 5,
@@ -202,7 +202,7 @@ return {
 	CrownlessTyrant = {
 		name = "The Crownless Tyrant",
 		hint = "Rises again. Calls his hounds",
-		hp = 8,
+		hp = 5.5,
 		speed = 5,
 		armor = 0.2,
 		leak = 999,

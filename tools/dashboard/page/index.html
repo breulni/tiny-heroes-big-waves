@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Agents aan het werk</title>
-<meta name="claude:search" content="Live status board for a game studio's coding agents. It shows which sessions are working or waiting for an answer, what each helper agent is doing, a timeline of the day, the reports of finished work, and progress per game and phase. Sky blue header with white panels, made for a phone, in Dutch. A gallery shows the latest test screenshots. Also known as an agent monitor, mission control or build dashboard.">
+<meta name="claude:search" content="Live status board for a game studio's coding agents. It shows which sessions are working or waiting for an answer, what each helper agent is doing, a timeline of the day, the reports of finished work, and progress per game and phase. Sky blue header with white panels, made for a phone, in Dutch. A gallery shows the latest test screenshots in one row per game. Also known as an agent monitor, mission control or build dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
 <style>
@@ -57,10 +57,10 @@ summary span{display:block}summary small{display:block;font-weight:400;font-size
 .phases i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}
 .phases i::before{content:"";display:block;height:100%;width:var(--w);background:var(--sky)}
 .empty{color:var(--soft)}
-.head{display:flex;gap:8px;align-items:center;margin-bottom:18px}.head h2{margin:0 auto 0 0}
+.head{display:flex;gap:8px;align-items:center;margin-bottom:12px}.head h3{margin-right:auto}.game{margin-bottom:28px}
 button{font:inherit;font-weight:600;color:var(--ink);background:var(--pane);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer}
-button:focus-visible,#shots:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-#shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+button:focus-visible,.row:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 figure{margin:0;flex:0 0 min(84%,440px);scroll-snap-align:start}
 figure button{display:block;width:100%;padding:0;overflow:hidden;aspect-ratio:16/10;background:#10223a}
 figure img{display:block;width:100%;height:100%;object-fit:contain}
@@ -81,7 +81,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
   <div id="time"></div>
 </header>
 <main>
-  <section class="band" id="gallery" hidden style="padding-bottom:0"><div class="head"><h2>Beelden uit de tests</h2><button id="prev" aria-label="Vorige beelden">&larr;</button><button id="next" aria-label="Volgende beelden">&rarr;</button></div><div id="shots" tabindex="0" role="group" aria-label="Beelden uit de tests"></div></section>
+  <section class="band" id="gallery" hidden style="padding-bottom:0"><h2>Beelden uit de tests</h2><div id="shots"></div></section>
   <section class="band"><h2>Sessies</h2><div class="grid" id="sessions"><p class="empty">Nog geen gegevens.</p></div></section>
   <section class="band" style="padding-top:0"><h2>Voortgang per game</h2><div class="grid" id="games"><p class="empty">Nog geen gegevens.</p></div></section>
 </main>
@@ -153,29 +153,43 @@ function draw() {
   $('title').textContent = stale ? 'Geen verse gegevens' : busy ? `${busy} ${busy === 1 ? 'sessie' : 'sessies'} en ${subs} ${subs === 1 ? 'subagent' : 'subagents'} bezig` : ss.length ? 'Alles ligt stil' : 'Geen sessies open';
   $('fresh').textContent = `Stand van ${clock(data.at)}, ${span(age)} geleden.` + (wait && !stale ? ` ${wait} ${wait === 1 ? 'sessie wacht' : 'sessies wachten'} op jou.` : '');
   $('stale').textContent = stale ? 'De volger op je pc stuurt niets meer. Hieronder staat de laatst bekende stand. Typ /dashboard in Claude Code om hem opnieuw te starten.' : '';
+  gallery();
   $('time').innerHTML = timeline(ss, ms(data.at));
   $('sessions').innerHTML = ss.map(s => session(s, stale)).join('') || '<p class="empty">Er staat geen Claude Code-sessie open.</p>';
   $('games').innerHTML = [...list(data.games)].sort((a, b) => ms(b.commitAt) - ms(a.commitAt)).map(project).join('') || '<p class="empty">Geen TASKS.md gevonden.</p>';
 }
 
-let shown = '';
-function gallery(docs) {
-  const all = docs.map(d => ({id: d.id, ...d.data()})).filter(d => /^[A-Za-z0-9+/=]+$/.test(d.jpg || ''));
+let shown = '', shots = [];
+const slide = (row, n) => row.scrollBy({left: n * ((row.firstElementChild?.offsetWidth || 0) + 12), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+const make = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
+function figure(d) {
+  const fig = make('figure'), b = make('button'), img = new Image(), cap = make('figcaption'), label = String(d.title || 'Beeld');
+  img.src = 'data:image/jpeg;base64,' + d.jpg; img.alt = ''; b.setAttribute('aria-label', 'Vergroot: ' + label);
+  cap.append(make('b', label), clock(d.at)); b.append(img); fig.append(b, cap);
+  b.onclick = () => { $('fullimg').src = img.src; $('fullimg').alt = label; $('fulltext').textContent = d.where + ': ' + label + ', ' + clock(d.at); $('full').showModal(); };
+  return fig;
+}
+// One row per game, the game with the newest picture first.
+function gallery() {
+  const of = new Map(list(data?.sessions).map(s => [s.name, s.game]));
+  const all = shots.map(d => ({...d, where: game(d.game || of.get(d.session)) || 'Overige'}));
   $('gallery').hidden = !all.length;
-  const key = all.map(d => d.id).join();
+  const key = all.map(d => d.id + d.where).join();
   if (key === shown) return;
   shown = key;
-  $('shots').replaceChildren(...all.map(d => {
-    const fig = document.createElement('figure'), b = document.createElement('button'), img = new Image(), cap = document.createElement('figcaption'), t = document.createElement('b');
-    const label = String(d.title || 'Beeld');
-    img.src = 'data:image/jpeg;base64,' + d.jpg; img.alt = ''; b.setAttribute('aria-label', 'Vergroot: ' + label);
-    t.textContent = d.session; cap.append(t, label + ', ' + clock(d.at)); b.append(img); fig.append(b, cap);
-    b.onclick = () => { $('fullimg').src = img.src; $('fullimg').alt = label; $('fulltext').textContent = d.session + ': ' + label + ', ' + clock(d.at); $('full').showModal(); };
-    return fig;
+  $('shots').replaceChildren(...[...new Set(all.map(d => d.where))].map(name => {
+    const box = make('div'), head = make('div'), prev = make('button', '\u2190'), next = make('button', '\u2192'), row = make('div');
+    box.className = 'game'; head.className = 'head'; row.className = 'row'; row.tabIndex = 0;
+    row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Beelden van ' + name);
+    prev.setAttribute('aria-label', 'Vorige beelden van ' + name); next.setAttribute('aria-label', 'Volgende beelden van ' + name);
+    prev.onclick = () => slide(row, -1); next.onclick = () => slide(row, 1);
+    row.append(...all.filter(d => d.where === name).map(figure));
+    head.append(make('h3', name)); if (row.children.length > 1) head.append(prev, next);
+    box.append(head, row);
+    return box;
   }));
 }
-const slide = n => $('shots').scrollBy({left: n * ($('shots').firstElementChild?.offsetWidth + 12 || 0), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
-$('prev').onclick = () => slide(-1); $('next').onclick = () => slide(1); $('close').onclick = () => $('full').close();
+$('close').onclick = () => $('full').close();
 $('fullimg').onclick = () => $('full').close();
 
 document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) e.target.open ? open.add(id) : open.delete(id); }, true);
@@ -194,7 +208,7 @@ document.addEventListener('visibilitychange', () => document.hidden || draw());
     if (!s.exists) return fail('De volger op je pc heeft nog niets gestuurd.');
     data = s.data(); draw();
   }, () => { clearTimeout(slow); fail('De gegevens konden niet gelezen worden.'); });
-  db.collection('shots').orderBy('at', 'desc').limit(24).onSnapshot(q => { if (q.docs.length || !q.metadata?.fromCache) gallery(q.docs); }, () => {});
+  db.collection('shots').orderBy('at', 'desc').limit(24).onSnapshot(q => { if (q.docs.length || !q.metadata?.fromCache) { shots = q.docs.map(d => ({id: d.id, ...d.data()})).filter(d => /^[A-Za-z0-9+/=]+$/.test(d.jpg || '')); gallery(); } }, () => {});
 })();
 }
 </script>

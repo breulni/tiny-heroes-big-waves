@@ -69,6 +69,34 @@ function Read-Transcript([string]$path) {
     $r
 }
 
+# A session copied to the shared Roblox folder exists twice; the newest file is the one in use.
+function Get-Log([string]$id) {
+    Get-ChildItem (Join-Path $claude "projects\*\$id.jsonl") -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+}
+
+# For a session whose last steps name no game: the repo it stands in, then its title, then the repo
+# it mentioned most. Sessions started in the shared folder do not have a repo as their start folder.
+function Find-Game([string]$path, [string]$title) {
+    $lines = Get-Tail $path 4000000
+    for ($n = $lines.Count - 1; $n -ge 0; $n--) {
+        $m = [regex]::Match($lines[$n], '"cwd":"([^"]*)"')
+        if (-not $m.Success) { continue }
+        $cwd = ($m.Groups[1].Value -replace '[\\/]+', '/') + '/'
+        foreach ($g in $games) { if ($cwd.Contains("/$($g.Name)/")) { return $g.Name } }
+        break
+    }
+    $slug = $title.ToLowerInvariant() -replace '[^a-z0-9]+', '-'
+    foreach ($g in $games) { if ($slug.Contains($g.Name)) { return $g.Name } }
+    $text = $lines -join "`n"
+    $best = ''; $most = 0
+    foreach ($g in $games) {
+        $count = [regex]::Matches($text, 'Roblox[\\/]+' + [regex]::Escape($g.Name)).Count
+        if ($count -gt $most) { $most = $count; $best = $g.Name }
+    }
+    $best
+}
+
 function Get-Stamp([datetime]$d) { $d.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
 function Get-Iso([long]$ms) { Get-Stamp ([DateTimeOffset]::FromUnixTimeMilliseconds($ms).UtcDateTime) }
 
@@ -106,7 +134,7 @@ function Get-Snapshot {
         try { $s = [IO.File]::ReadAllText($f.FullName, $utf8) | ConvertFrom-Json } catch { continue }
         if ($s.sessionId -eq $Skip -or -not (Get-Process -Id $s.pid -ErrorAction SilentlyContinue)) { continue }
         if (-not ([string]$s.cwd).StartsWith($studio, 'OrdinalIgnoreCase')) { continue }
-        $log = Get-ChildItem (Join-Path $claude "projects\*\$($s.sessionId).jsonl") -ErrorAction SilentlyContinue | Select-Object -First 1
+        $log = Get-Log $s.sessionId
         if (-not $log) { continue }
         $t = Read-Transcript $log.FullName
         $agents = @(Get-Agents ($log.FullName -replace '\.jsonl$', '') $true | Sort-Object { $_.start } -Descending | Select-Object -First 40)
@@ -114,7 +142,7 @@ function Get-Snapshot {
         [ordered]@{
             id = $s.sessionId
             name = [string]$s.name
-            game = $t.game
+            game = if ($t.game) { $t.game } else { Find-Game $log.FullName $s.name }
             status = [string]$s.status
             since = Get-Iso $since
             started = Get-Iso $s.startedAt
@@ -169,7 +197,7 @@ function Get-Shots($snap) {
     $known = @(if (Test-Path $listFile) { [IO.File]::ReadAllLines($listFile, $utf8) | Where-Object { $_ } })
     $fresh = @()
     foreach ($s in $snap.sessions) {
-        $main = Get-Item (Join-Path $claude "projects\*\$($s.id).jsonl") | Select-Object -First 1
+        $main = Get-Log $s.id
         $logs = @($main) + @(Get-ChildItem ($main.FullName -replace '\.jsonl$', '\subagents\*.jsonl') -ErrorAction SilentlyContinue)
         $found = @()
         foreach ($log in $logs | Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-3) }) {
@@ -179,7 +207,7 @@ function Get-Shots($snap) {
                 if ($line.StartsWith('{"type":"api-')) { continue }
                 if ($line.Contains('"role":"assistant"')) {
                     foreach ($m in [regex]::Matches($line, '"id":"(toolu_\w+)","name":"Read","input":\{"file_path":"([^"]+)\.(?:png|jpe?g)"')) {
-                        $names[$m.Groups[1].Value] = ($m.Groups[2].Value -split '[\\/]+')[-1]
+                        $names[$m.Groups[1].Value] = '?' + ($m.Groups[2].Value -split '[\\/]+')[-1]
                     }
                     foreach ($m in [regex]::Matches($line, '"id":"(toolu_\w+)","name":"mcp__Roblox_Studio__screen_capture","input":\{([^}]*)\}')) {
                         $names[$m.Groups[1].Value] = if ($m.Groups[2].Value -match '"capture_id":"([^"]+)"') { $Matches[1] } else { 'Studio' }
@@ -197,9 +225,20 @@ function Get-Shots($snap) {
                 $found += @{ id = $id; at = $time.Groups[1].Value; title = ($names[$id] -replace '[_-]+', ' '); data = $line.Substring($at + 8, $end - $at - 8) }
             }
         }
-        foreach ($f in $found | Sort-Object { $_.at } -Descending | Select-Object -First 3) {
+        $picked = 0
+        foreach ($f in $found | Sort-Object { $_.at } -Descending) {
+            if ($picked -ge 3) { break }
+            # An image that was opened from disk can also be a texture or a model: keep only game screen shapes.
+            if ($f.title.StartsWith('?')) {
+                $f.title = $f.title.Substring(1)
+                try { $probe = [Drawing.Image]::FromStream((New-Object IO.MemoryStream(, [Convert]::FromBase64String($f.data))), $false, $false) } catch { continue }
+                $shape = $probe.Width / $probe.Height; $wide = $probe.Width
+                $probe.Dispose()
+                if ($wide -lt 800 -or $shape -lt 1.5 -or $shape -gt 2.2) { continue }
+            }
+            $picked++
             if ($known -like "$($f.id) *") { continue }
-            $f.session = $s.name; $f.sid = $s.id
+            $f.session = $s.name; $f.game = $s.game; $f.sid = $s.id
             $fresh += $f
         }
     }
@@ -221,7 +260,7 @@ function Get-Shots($snap) {
             $bmp.Save($jpg, $codec, $opt)
             $g.Dispose(); $bmp.Dispose(); $src.Dispose()
         } catch { continue }
-        $doc = [ordered]@{ at = $f.at; title = $f.title; session = $f.session; w = $w; h = $h; jpg = [Convert]::ToBase64String($jpg.ToArray()) }
+        $doc = [ordered]@{ at = $f.at; title = $f.title; session = $f.session; game = $f.game; w = $w; h = $h; jpg = [Convert]::ToBase64String($jpg.ToArray()) }
         [IO.File]::WriteAllText((Join-Path $dir "$($f.id).json"), ($doc | ConvertTo-Json -Compress), $utf8)
         $sent += "$($f.id) $($f.sid)"
     }
