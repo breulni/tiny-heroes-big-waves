@@ -1,67 +1,77 @@
 -- Lighting per map and for the lobby. The keys are Roblox property names, so the client can copy them over:
--- Lighting -> Lighting, Atmosphere -> Atmosphere, ColorCorrection -> ColorCorrectionEffect.
+-- Lighting -> Lighting, Atmosphere -> Atmosphere, ColorCorrection -> ColorCorrectionEffect, Bloom -> BloomEffect.
 local c = Color3.fromRGB
 
-local function preset(lighting, atmosphere, tint, saturation)
+local function preset(lighting, atmosphere, colour, bloom)
 	lighting.GeographicLatitude = 25
 	return {
 		Lighting = lighting,
 		Atmosphere = atmosphere,
-		ColorCorrection = { TintColor = tint, Saturation = saturation, Contrast = 0.04, Brightness = 0 },
+		ColorCorrection = colour,
+		Bloom = bloom,
 	}
+end
+
+local function grade(tint, saturation, contrast, brightness)
+	return { TintColor = tint, Saturation = saturation, Contrast = contrast, Brightness = brightness }
+end
+
+-- A high threshold keeps the glow to neon, so monsters and pads stay crisp.
+local function bloom(intensity, threshold)
+	return { Intensity = intensity, Size = 18, Threshold = threshold }
 end
 
 return {
 	Lobby = preset(
-		{ ClockTime = 14.2, Brightness = 2.2, Ambient = c(130, 126, 150), OutdoorAmbient = c(150, 148, 165) },
+		{ ClockTime = 14.8, Brightness = 2.3, Ambient = c(122, 118, 148), OutdoorAmbient = c(140, 138, 164) },
 		{
 			Density = 0.24,
 			Offset = 0.25,
-			Color = c(196, 220, 255),
-			Decay = c(120, 150, 210),
-			Glare = 0,
+			Color = c(188, 218, 255),
+			Decay = c(110, 140, 215),
+			Glare = 0.2,
 			Haze = 1,
 		},
-		c(255, 250, 242),
-		0.12
+		grade(c(255, 248, 238), 0.2, 0.08, 0),
+		bloom(0.6, 1.7)
 	),
 	SunnyVillage = preset(
-		{ ClockTime = 13.4, Brightness = 2.3, Ambient = c(128, 124, 130), OutdoorAmbient = c(146, 146, 150) },
+		{ ClockTime = 14.3, Brightness = 2.4, Ambient = c(112, 112, 128), OutdoorAmbient = c(132, 136, 150) },
 		{
-			Density = 0.2,
+			Density = 0.18,
 			Offset = 0.25,
 			Color = c(206, 228, 255),
 			Decay = c(150, 180, 220),
 			Glare = 0,
-			Haze = 0.6,
+			Haze = 0.5,
 		},
-		c(255, 248, 236),
-		0.12
+		grade(c(255, 246, 230), 0.18, 0.08, 0),
+		bloom(0.45, 1.8)
 	),
 	FrozenHarbor = preset(
-		{ ClockTime = 10.2, Brightness = 1.7, Ambient = c(112, 128, 160), OutdoorAmbient = c(122, 140, 172) },
+		{ ClockTime = 9.4, Brightness = 1.5, Ambient = c(92, 112, 156), OutdoorAmbient = c(104, 126, 170) },
 		{
-			Density = 0.22,
+			Density = 0.2,
 			Offset = 0.2,
-			Color = c(198, 220, 248),
-			Decay = c(130, 165, 215),
+			Color = c(186, 212, 250),
+			Decay = c(120, 150, 220),
 			Glare = 0,
-			Haze = 0.8,
+			Haze = 0.6,
 		},
-		c(236, 246, 255),
-		0.08
+		grade(c(238, 246, 255), 0.22, 0.14, -0.03),
+		bloom(0.35, 2)
 	),
 	VolcanoPath = preset(
-		{ ClockTime = 14.6, Brightness = 2.6, Ambient = c(190, 150, 140), OutdoorAmbient = c(196, 162, 152) },
+		{ ClockTime = 15.2, Brightness = 2.4, Ambient = c(158, 116, 100), OutdoorAmbient = c(172, 130, 112) },
 		{
-			Density = 0.24,
+			Density = 0.22,
 			Offset = 0.1,
-			Color = c(226, 160, 128),
-			Decay = c(150, 74, 60),
+			Color = c(214, 138, 110),
+			Decay = c(130, 56, 56),
 			Glare = 0,
-			Haze = 1.2,
+			Haze = 1,
 		},
-		c(255, 238, 226),
-		0.14
+		grade(c(255, 238, 226), 0.18, 0.12, 0),
+		bloom(0.55, 1.6)
 	),
 }

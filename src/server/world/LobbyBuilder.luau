@@ -133,8 +133,31 @@ local function portal(model)
 	surface.Transparency = 0.4
 	surface.CastShadow = false
 	surface.CanQuery = true
-	for i, spot in { { -3, 6, 2.2 }, { 3, 10, 1.6 }, { -1, 13, 1.2 }, { 4, 4, 1 } } do
-		star(model, cf * CFrame.new(spot[1], spot[2], 0.3 + i * 0.02), spot[3], rgb(230, 240, 255))
+	local swirl = Props.motion(model, "spin", 0.8, 0, Vector3.zAxis)
+	local centre = cf * CFrame.new(0, 9, 0.3)
+	swirl.PrimaryPart = ball(swirl, centre, 0, 0, 0, 1.8, rgb(255, 255, 255), NEON)
+	for i = 0, 5 do
+		local arm = centre * CFrame.Angles(0, 0, rad(60 * i))
+		for j = 1, 3 do
+			local piece = arm * CFrame.Angles(0, 0, rad(j * 24)) * CFrame.new(0, j * 1.7, i * 0.01)
+			block(swirl, piece, 0, 0, 0, 0.7, 1.7, 0.2, rgb(210, 220, 255), NEON).Transparency = j * 0.18
+		end
+	end
+	Props.glow(surface, rgb(150, 140, 255), 24, 1.5)
+	for i = 1, 3 do
+		block(
+			model,
+			cf,
+			0,
+			0.6 - i * 0.18,
+			1.5 + i * 1.3,
+			14 + i * 2,
+			0.35,
+			1.3,
+			if i % 2 == 0 then TRIM else STONE,
+			Enum.Material.Slate
+		).CastShadow =
+			false
 	end
 	local title = block(model, cf, 0, 23.6, 0, 13, 4.4, 1, TRIM)
 	title.CFrame = cf * CFrame.new(0, 23.6, 0) * CFrame.Angles(0, rad(180), 0)
@@ -158,14 +181,26 @@ local function fountain(model)
 	light.Range = 22
 	light.Brightness = 1.2
 	light.Parent = shrine
+	local orbit = Props.motion(model, "spin", 0.5, 0.3)
+	local hub = block(orbit, cf, 0, 8.6, 0, 0.2, 0.2, 0.2, GOLD)
+	hub.Transparency = 1
+	orbit.PrimaryPart = hub
 	for i = 0, 5 do
 		local angle = rad(i * 60 + 30)
 		star(
-			model,
+			orbit,
 			cf * CFrame.new(math.cos(angle) * 6.4, 7.6 + (i % 2) * 2.2, math.sin(angle) * 6.4),
 			1.2,
 			if i % 2 == 0 then rgb(255, 240, 150) else rgb(170, 220, 255)
 		)
+	end
+	-- jets arcing from the upper bowl into the pool
+	for i = 0, 5 do
+		local turn = cf * CFrame.Angles(0, rad(i * 60), 0)
+		for j, drop in { { 5, 5.5, 0.7 }, { 6, 5, 0.65 }, { 6.8, 3.8, 0.55 }, { 7.2, 2.4, 0.5 } } do
+			local bead = ball(model, turn, 0, drop[2], drop[1], drop[3], rgb(150, 224, 255), NEON)
+			bead.Transparency = 0.15 + j * 0.08
+		end
 	end
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
@@ -249,6 +284,230 @@ local function pedestals(model)
 		)
 		stand.Name = heroId
 		drum(model, flat, x, 0.75, z, 5.6, 0.3, GOLD, Enum.Material.Metal)
+	end
+end
+
+-- tiles, flower beds, hedges and bunting that turn the flat lawn into a festival square
+local function plaza(model)
+	local centre = Vector3.new(0, 0, -4)
+	local function radial(angle, radius)
+		local spot = centre + Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius)
+		return CFrame.lookAt(spot, centre)
+	end
+	for i = 1, 32 do
+		local angle = i / 32 * math.pi * 2
+		block(
+			model,
+			radial(angle, 26.6),
+			0,
+			0.04,
+			0,
+			4.6,
+			0.1,
+			3.6,
+			if i % 2 == 0 then rgb(255, 188, 92) else rgb(122, 196, 236),
+			Enum.Material.Slate
+		).CastShadow =
+			false
+	end
+	for i = 1, 8 do
+		local angle = i / 8 * math.pi * 2
+		local cf = radial(angle, 14.5)
+		block(model, cf, 0, 0.05, 0, 2.4, 0.1, 6, TRIM).CastShadow = false
+		block(model, cf * CFrame.new(0, 0, -5), 0, 0.055, 0, 2.6, 0.1, 2.6, GOLD).CastShadow = false
+		drum(model, radial(angle + rad(22.5), 20), 0, 0.05, 0, 3, 0.1, rgb(255, 150, 170)).CastShadow = false
+	end
+	-- low stones and hedges along the rim of the island
+	for i = 1, 40 do
+		local angle = i / 40 * math.pi * 2
+		local cf = radial(angle, 1)
+		local spot = Vector3.new(math.sin(angle) * 60, 0, math.cos(angle) * 60)
+		cf = CFrame.lookAt(spot, Vector3.zero)
+		block(
+			model,
+			cf,
+			0,
+			0.6,
+			0,
+			5.4,
+			1.2 + (i % 2) * 0.5,
+			2,
+			if i % 2 == 0 then STONE else TRIM,
+			Enum.Material.Cobblestone
+		).CastShadow =
+			false
+	end
+	-- round flower beds where the lawn is widest
+	for i, spot in { { -22, 26 }, { 22, 26 }, { -44, 18 }, { 44, 22 }, { -30, -40 }, { 30, -40 } } do
+		local cf = CFrame.new(spot[1], 0, spot[2])
+		drum(model, cf, 0, 0.3, 0, 8.4, 0.6, STONE, Enum.Material.Cobblestone).CastShadow = false
+		drum(model, cf, 0, 0.62, 0, 7, 0.2, rgb(128, 86, 58), Enum.Material.Ground).CastShadow = false
+		for j = 0, 5 do
+			local a = rad(j * 60 + i * 20)
+			ball(model, cf, math.cos(a) * 2.4, 1.1, math.sin(a) * 2.4, 1.5, PETALS[(i + j % 2) % 4 + 1])
+		end
+		ball(model, cf, 0, 1.5, 0, 3, LEAVES[i % 2 + 1])
+	end
+	for _, patch in
+		{
+			{ -30, 28, 20 },
+			{ 30, 30, 22 },
+			{ -48, -24, 16 },
+			{ 46, -26, 18 },
+			{ 26, -46, 14 },
+			{ -22, 46, 13 },
+		}
+	do
+		local y = -0.038 + patch[3] * 0.0004
+		drum(model, flat, patch[1], y, patch[2], patch[3], 0.1, rgb(138, 206, 84), Enum.Material.Grass).CastShadow =
+			false
+	end
+	for i = 1, 40 do
+		local angle = i * 2.4
+		local radius = 33 + (i * 7) % 24
+		local x, z = math.sin(angle) * radius, math.cos(angle) * radius
+		if math.abs(x) > 9 then
+			Props.tuft(model, x, z, i * 37, 1 + i % 3 * 0.2, rgb(78, 156, 56))
+		end
+	end
+end
+
+-- little triangle flags on a sagging line between two points
+local function bunting(model, from, to)
+	local colors = { rgb(232, 72, 86), rgb(255, 206, 74), rgb(90, 180, 255), rgb(150, 220, 110) }
+	local previous = from
+	for i = 1, 8 do
+		local t = i / 8
+		local point = from:Lerp(to, t) - Vector3.new(0, math.sin(t * math.pi) * 2.2, 0)
+		local cf = CFrame.lookAt((previous + point) / 2, point)
+		block(model, cf, 0, 0, 0, 0.15, 0.15, (point - previous).Magnitude, rgb(90, 70, 60)).CastShadow =
+			false
+		if i < 8 then
+			for _, side in { -1, 1 } do
+				local flag = Props.wedge(
+					model,
+					Vector3.new(0.15, 1.5, 0.7),
+					CFrame.lookAt(point, point + (to - from).Unit)
+						* CFrame.new(0, -0.8, side * 0.35)
+						* CFrame.Angles(0, if side > 0 then 0 else math.pi, math.pi),
+					colors[i % 4 + 1],
+					Enum.Material.Fabric
+				)
+				flag.CastShadow = false
+			end
+		end
+		previous = point
+	end
+end
+
+local function banners(model)
+	local posts = {}
+	for i, spot in { { -20, 24 }, { 20, 24 }, { -27, -30 }, { 27, -30 } } do
+		local x, z = spot[1], spot[2]
+		drum(model, flat, x, 6, z, 0.7, 12, WOOD, Enum.Material.Wood)
+		ball(model, flat, x, 12.4, z, 1.3, GOLD, NEON)
+		block(
+			model,
+			flat,
+			x,
+			9,
+			z + 0.5,
+			3,
+			4.6,
+			0.2,
+			if i % 2 == 0 then rgb(232, 72, 86) else TRIM,
+			Enum.Material.Fabric
+		)
+		star(model, CFrame.new(x, 9.3, z + 0.7), 1.1, rgb(255, 230, 130))
+		posts[i] = Vector3.new(x, 11.8, z)
+	end
+	bunting(model, posts[1], posts[3])
+	bunting(model, posts[2], posts[4])
+end
+
+local function balloon(model, x, y, z, main, stripe, speed)
+	local float = Props.motion(model, "bob", speed, 2)
+	local cf = CFrame.new(x, y, z)
+	float.PrimaryPart = ball(float, cf, 0, 0, 0, 18, main)
+	-- slim upright bands poke out of the envelope as stripes
+	for i = 0, 3 do
+		drum(
+			float,
+			cf * CFrame.Angles(0, rad(i * 45), 0) * CFrame.Angles(0, 0, rad(90)),
+			0,
+			0,
+			0,
+			18.2,
+			1.6,
+			stripe
+		)
+	end
+	drum(float, cf, 0, -9, 0, 7, 2.4, stripe)
+	for _, dx in { -1.8, 1.8 } do
+		for _, dz in { -1.8, 1.8 } do
+			block(float, cf, dx, -12.5, dz, 0.2, 5.4, 0.2, rgb(90, 70, 60))
+		end
+	end
+	block(float, cf, 0, -16, 0, 4.8, 3, 4.8, WOOD, Enum.Material.WoodPlanks)
+	block(float, cf, 0, -14.4, 0, 5.3, 0.5, 5.3, GOLD)
+end
+
+local function waterfall(model, angle)
+	local spot = Vector3.new(math.sin(angle) * 62, 0, math.cos(angle) * 62)
+	local cf = CFrame.lookAt(spot, spot * 2)
+	local water = rgb(110, 206, 255)
+	drum(model, cf, 0, 0.15, 5, 11, 0.2, water, Enum.Material.Glass).CastShadow = false
+	for i, strip in { { -3, 30 }, { 0, 36 }, { 3, 27 } } do
+		local sheet =
+			block(model, cf, strip[1], -strip[2] / 2, -0.6 - i * 0.1, 3.1, strip[2], 0.4, water, NEON)
+		sheet.Transparency = 0.35
+		sheet.CastShadow = false
+	end
+	local mist = block(model, cf, 0, -34, -2, 8, 1, 2, water)
+	mist.Transparency = 1
+	Props.emitter(mist, {
+		Texture = "rbxasset://textures/particles/smoke_main.dds",
+		Color = ColorSequence.new(rgb(220, 244, 255)),
+		Size = NumberSequence.new(4, 8),
+		Transparency = NumberSequence.new(0.5, 1),
+		Lifetime = NumberRange.new(2, 3),
+		Rate = 4,
+		Speed = NumberRange.new(1, 3),
+		SpreadAngle = Vector2.new(60, 60),
+	})
+end
+
+local function skyline(model)
+	balloon(model, -74, 30, -96, rgb(232, 72, 86), rgb(255, 224, 120), 0.6)
+	balloon(model, 82, 44, -110, rgb(70, 150, 240), rgb(255, 255, 255), 0.45)
+	balloon(model, 108, 22, 20, rgb(255, 170, 50), rgb(150, 92, 196), 0.5)
+	waterfall(model, rad(125))
+	waterfall(model, rad(-118))
+	-- a windmill and two cottages on their own rocks, far behind the portal
+	for _, islet in
+		{ { -34, -6, -118, 28, "mill" }, { 46, 2, -106, 24, "house" }, { -112, 6, -20, 24, "house" } }
+	do
+		local cf = CFrame.new(islet[1], islet[2], islet[3])
+		local size = islet[4]
+		drum(model, cf, 0, -1.5, 0, size, 3, rgb(116, 190, 82), Enum.Material.Grass)
+		drum(model, cf, 0, -5, 0, size * 0.72, 4, rgb(128, 108, 118), Enum.Material.Slate)
+		drum(model, cf, 0, -10, 0, size * 0.4, 6, rgb(112, 94, 112), Enum.Material.Slate)
+		ball(model, cf, 0, -13, 0, size * 0.2, rgb(98, 82, 104), Enum.Material.Slate)
+		Props.tree(model, cf * CFrame.new(size * 0.3, 0, size * 0.15), LEAVES[3], 1.2)
+		if islet[5] == "house" then
+			Props.cottage(model, cf * CFrame.new(-2, 0, -2), rgb(250, 232, 200), rgb(224, 74, 66), true)
+		else
+			drum(model, cf, -2, 6, -2, 7, 12, rgb(248, 236, 208), Enum.Material.Brick)
+			ball(model, cf, -2, 12.4, -2, 7.6, rgb(198, 70, 60))
+			local hub = cf * CFrame.new(-2, 10.5, 2.2)
+			local sails = Props.motion(model, "spin", 0.5, 0, Vector3.zAxis)
+			sails.PrimaryPart = ball(sails, hub, 0, 0, 0, 1.6, WOOD)
+			for i = 0, 3 do
+				local arm = hub * CFrame.Angles(0, 0, rad(90 * i + 20))
+				block(sails, arm, 0, 4.4, 0.3, 0.5, 8.8, 0.4, WOOD, Enum.Material.Wood)
+				block(sails, arm, 1.2, 5.2, 0.2, 2, 6.4, 0.15, rgb(255, 250, 235), Enum.Material.Fabric)
+			end
+		end
 	end
 end
 
@@ -347,6 +606,9 @@ function LobbyBuilder.build()
 	stall(model)
 	board(model)
 	pedestals(model)
+	plaza(model)
+	banners(model)
+	skyline(model)
 	scenery(model)
 
 	local spawn = Instance.new("SpawnLocation")
