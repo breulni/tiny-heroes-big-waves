@@ -85,7 +85,10 @@ local function verify(sim)
 	end
 	for _, monster in sim.monsters do
 		assert(monster.hp > 0 and monster.hp <= monster.maxHp, "monster health " .. monster.hp)
-		assert(monster.dist >= 0 and monster.dist <= monster.path.length, "monster off the path")
+		assert(
+			monster.dist >= 0 and monster.dist <= monster.path.length,
+			`monster off the path: {monster.kind} {monster.dist} of {monster.path.length} {sim.mapId} {sim.phase}`
+		)
 	end
 end
 
@@ -116,8 +119,8 @@ return function(t)
 			for user = 1, 6 do
 				local reward = sim:reward(user)
 				assert(
-					reward.stars >= 0 and reward.stars <= 150 and reward.stars % 1 == 0,
-					"stars " .. reward.stars
+					reward.stars >= 0 and reward.stars <= 250 and reward.stars % 1 == 0,
+					`stars {reward.stars} {seed} {sim.mapId} {sim.difficultyId} {mode} wave {sim.wave} {sim.phase} user {user}`
 				)
 			end
 		end

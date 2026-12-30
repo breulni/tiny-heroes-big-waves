@@ -217,13 +217,13 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 **Balans** (testspeler die zelf geen held wordt; 1,00 = net genoeg)
 | Map | Normal | Hard | Nightmare |
 |---|---|---|---|
-| Duskfall Village | 1,27 (starters) | 1,21 | 1,27 |
-| Frostbreak Harbor | 1,18 (starters) | 1,18 | 0,98 |
-| Dragonfire Pass | 1,08 (starters) | 1,18 | 1,05 |
-| The Shattered Crown | 1,08 (vol team) | 1,13 | 0,98 |
-| Blackwater Mire | ongeveer 1,05 (vol team) | ongeveer 1,0 | ongeveer 1,1 |
-| Tombs of the Sun Kings | ongeveer 1,15 (vol team) | ongeveer 1,05 | ongeveer 1,0 |
-| The Abyss Gate | ongeveer 1,2 (vol team) | ongeveer 1,1 | ongeveer 1,0 |
+| Duskfall Village | 1,33 (starters) | 1,18 | 1,16 |
+| Frostbreak Harbor | 1,18 (starters) | 1,16 | 0,98 |
+| Dragonfire Pass | 1,03 (starters) | 1,10 | 1,08 |
+| The Shattered Crown | 1,16 (vol team) | 1,10 | 1,10 |
+| Blackwater Mire | 1,16 (vol team) | 1,18 | 1,08 |
+| Tombs of the Sun Kings | 1,16 (vol team) | 1,13 | 1,03 |
+| The Abyss Gate | 1,21 (vol team) | 1,10 | 1,10 |
 
 **Account geweigerd (30 december, rond 23:45)**
 - Tijdens het maken van de modellen weigerde Roblox plots elke aanvraag van het account met "User is moderated". Vlak daarvoor was één beschrijving, een knielend demonenbeeld, afgekeurd. Of dat de oorzaak is, is niet zeker: ook andere projecten gebruiken dit account.
@@ -239,3 +239,16 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 **Moeras bijgewerkt (hoofdsessie)**
 - De eerste versie was op het telefoonscherm één groene vlek met een oever van halve cirkels. Nu: donkerblauw water, warme modder, lichte wegen, lantaarnlicht langs de weg en een grillige oever. Groen blijft alleen over bij de poorten en de heks.
 - Geleerd: beoordeel een arena op het beeld van de telefoon tijdens een golf, niet van dichtbij in de editor.
+
+**Heldenanimaties (subagent, samengevoegd)**
+- Elke held vecht in reeksen van slagen met een zwaardere afsluiter, met lichtbogen, uithalen en natrillen. Plaatsen is een inslag, evolueren het grootste moment. De spelregels en het moment van de schade zijn gelijk gebleven.
+- Sneller dan voorheen: 0,47 ms per beeld met 32 helden (was 1,26 ms), gemeten op deze pc.
+- Alleen Bram (alle vormen) en Bea (vorm 1) hebben losse armen en benen; de andere helden bewegen als één geheel tot het account weer werkt.
+- Op de grote maps worden helden groter getekend (`figures`), behalve de held waarmee je zelf loopt: die vulde anders het scherm.
+
+**Testspeler verbeterd, balans opnieuw**
+- De test met willekeurig spel dekte maar drie maps. Op alle zeven vond hij twee dingen: een gesplitst monster kon net voorbij het einde van zijn weg verschijnen (opgelost), en willekeurig klikken won Tombs of the Sun Kings 21 van de 36 keer op Normal.
+- Oorzaak: de testspeler zette zijn helden bij één weg en liet de tweede onbewaakt. Daardoor leek de map moeilijk en stonden de monsters veel te zwak. Hij probeert nu vier manieren om wegen te bewaken en telt de beste.
+- Daarna bijgesteld: Tombs (`hpScale` 0,21 naar 0,36), The Shattered Crown (0,52 naar 0,68) en Blackwater Mire (0,54 naar 0,57). De tabel hierboven is de nieuwe stand.
+- Controle: ruim 1000 willekeurige potjes met komende en gaande spelers zonder fout tegen de regels. Willekeurig klikken wint op de drie nieuwe maps nu 3 van de 324 keer.
+- Geleerd: meet balans nooit met één speelstijl.

@@ -23,7 +23,7 @@ local function children(sim, monster, spec)
 		sim:_spawn({
 			monster = spec.monster,
 			path = monster.pathIndex,
-			dist = math.max(0, monster.dist - (i - (spec.count + 1) / 2) * SPREAD),
+			dist = math.clamp(monster.dist - (i - (spec.count + 1) / 2) * SPREAD, 0, monster.path.length),
 			parent = monster.id,
 			-- Children pay little, so keeping a summoner alive is never a coin farm.
 			worth = 0.25,

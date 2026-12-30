@@ -1,6 +1,6 @@
 -- Balance bot: plays full runs with a sensible (not perfect) strategy.
 -- lune run tools/balance matrix [shard/shards]                       table of power per map, difficulty and team
--- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode> <hp factor> <focus 0|1>
+-- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode> <hp factor> <focus 0|1> <style 1-4>
 -- "Power" is the highest monster health factor the bot still survives: 1 = just enough, 1.3 = 30% spare.
 local process = require("@lune/process")
 local env = require("./loader").new(".")
@@ -8,6 +8,7 @@ local RunSim = env.require(env.Server.run.RunSim)
 local Heroes = env.require(env.Shared.config.Heroes)
 local HeroStats = env.require(env.Shared.HeroStats)
 local PathMath = env.require(env.Shared.PathMath)
+local Maps = env.require(env.Shared.config.Maps)
 local Difficulties = env.require(env.Shared.config.Difficulties)
 
 local BASE = {}
@@ -15,18 +16,47 @@ for id, d in Difficulties.defs do
 	BASE[id] = d.hp
 end
 
--- Path length covered inside a circle, the bot's measure for a good spot.
+-- Length of every road covered inside a circle.
 local function coverage(sim, slot, range)
-	local covered = 0
-	for _, path in sim.paths do
+	local covered = {}
+	for i, path in sim.paths do
+		covered[i] = 0
 		for d = 0, path.length, 2 do
 			local x, z = PathMath.at(path, d)
 			if (x - slot[1]) ^ 2 + (z - slot[2]) ^ 2 <= range * range then
-				covered += 2
+				covered[i] += 2
 			end
 		end
 	end
-	return covered / #sim.paths
+	return covered
+end
+
+-- Ways to spread the heroes; a player finds out which one suits a map. even: low = guard every road equally.
+local STYLES = {
+	{ even = 20, ahead = 2 },
+	{ even = 150, ahead = 1 },
+	{ even = 1e6, ahead = 99 },
+	{ even = 1e6, ahead = 99, last = true },
+}
+
+-- The free slot that adds the most, where a road that is still badly guarded counts for more. Roads whose gate
+-- opens within `ahead` waves count too.
+local function bestSlot(sim, scores, guarded, style)
+	local open = Maps.openPaths(sim.mapId, sim.wave + style.ahead)
+	local best, bestScore
+	for i, covered in scores do
+		if sim.slots[i] then
+			continue
+		end
+		local score = 0
+		for _, path in open do
+			score += covered[path] / (style.even + guarded[path])
+		end
+		if not best or score > bestScore or (style.last and score == bestScore) then
+			best, bestScore = i, score
+		end
+	end
+	return best
 end
 
 local function run(o)
@@ -50,13 +80,11 @@ local function run(o)
 	for _, id in team do
 		local scores = {}
 		for i, slot in sim.map.slots do
-			table.insert(scores, { i, coverage(sim, slot, Heroes.defs[id].forms[1].range) })
+			scores[i] = coverage(sim, slot, Heroes.defs[id].forms[1].range)
 		end
-		table.sort(scores, function(x, y)
-			return x[2] > y[2]
-		end)
 		best[id] = scores
 	end
+	local guarded = table.create(#sim.paths, 0)
 	local real, turn, nextThink, log = 0, 1, 0, {}
 	local count = 0
 	local waveStart = 0
@@ -84,15 +112,14 @@ local function run(o)
 			if count < wantTowers then
 				local id = team[(count % #team) + 1]
 				if sim.coins >= HeroStats.placeCost(id) then
-					for _, s in best[id] do
-						if not sim.slots[s[1]] then
-							acted = sim:place(user, id, s[1])
-							if acted then
-								count += 1
-								turn += 1
-							end
-							break
+					local slot = bestSlot(sim, best[id], guarded, STYLES[o.style or 1])
+					acted = slot ~= nil and sim:place(user, id, slot)
+					if acted then
+						for i, covered in best[id][slot] do
+							guarded[i] += covered
 						end
+						count += 1
+						turn += 1
 					end
 				end
 			end
@@ -170,17 +197,24 @@ local GOLD = { "FisherFinn", "BlacksmithBerta", "PiratePip", "WizardWisp", "Drag
 local MID = { "BakerBram", "FisherFinn", "BeeKeeperBea", "PiratePip", "GardenerGwen" }
 
 local function power(o)
-	local low, high = 0.2, 4
-	for _ = 1, 7 do
-		local mid = math.sqrt(low * high)
-		o.hp = mid
-		if run(o).phase == "won" then
-			low = mid
-		else
-			high = mid
+	local most, style = 0, 1
+	for index in STYLES do
+		o.style = index
+		local low, high = 0.2, 4
+		for _ = 1, 7 do
+			o.hp = math.sqrt(low * high)
+			if run(o).phase == "won" then
+				low = o.hp
+			else
+				high = o.hp
+			end
+		end
+		if low > most then
+			most, style = low, index
 		end
 	end
-	return low
+	o.style = style
+	return most
 end
 
 local function describe(o)
@@ -202,6 +236,7 @@ if a[1] == "run" then
 		mode = a[9],
 		hp = tonumber(a[10] or "1"),
 		focus = a[11] == "1",
+		style = tonumber(a[12] or "1"),
 	}
 	local sim, real, log = run(o)
 	print(table.concat(log, "\n"))

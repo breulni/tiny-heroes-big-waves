@@ -63,6 +63,6 @@ Aanleiding: de eigenaar speelde alle maps op de gsm ("het is leuk", "draaide hee
 - [x] [model: opus, effort: medium] [parallel] Arena's Blackwater Mire en Tombs of the Sun Kings.
 - [x] [model: opus, effort: medium] [parallel] Arena The Abyss Gate.
 - [x] [model: opus, effort: medium] [parallel] Wereldkaart met zeven plekken.
-- [ ] [model: opus, effort: medium] [parallel] Heldenanimaties: uithalen, sprongen, draaislagen, landing.
+- [x] [model: opus, effort: medium] [parallel] Heldenanimaties: uithalen, sprongen, draaislagen, landing.
 - [ ] [model: opus, effort: medium] Camera voor grote maps, muziek, grondkleur in de testplace.
 - [ ] [model: opus, effort: high] Samenvoegen, playtest op pc en telefoon, co-op- en stresstest.
