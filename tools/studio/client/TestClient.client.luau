@@ -7,7 +7,8 @@ if not channel then
 	return
 end
 
-local seen = { runs = 0, spawns = 0, snapshots = 0, results = 0, run = nil, result = nil, errors = {} }
+local seen =
+	{ runs = 0, spawns = 0, snapshots = 0, results = 0, driven = 0, run = nil, result = nil, errors = {} }
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 remotes.Push.OnClientEvent:Connect(function(name, data)
 	if name == "run" then
@@ -26,8 +27,9 @@ remotes.Push.OnClientEvent:Connect(function(name, data)
 		end
 	end
 end)
-remotes.Snapshot.OnClientEvent:Connect(function()
+remotes.Snapshot.OnClientEvent:Connect(function(data)
 	seen.snapshots += 1
+	seen.driven = math.max(seen.driven, buffer.readu8(data, 3 + buffer.readu8(data, 2) * 6))
 end)
 game:GetService("LogService").MessageOut:Connect(function(message, kind)
 	-- Studio's own CoreGui logs errors for the fake test accounts.
@@ -46,6 +48,7 @@ channel.OnClientInvoke = function(command, a, b)
 			spawns = seen.spawns,
 			snapshots = seen.snapshots,
 			results = seen.results,
+			drivenSeen = seen.driven,
 			errors = seen.errors,
 			inRun = seen.run ~= nil,
 			phase = seen.run and seen.run.phase,
@@ -55,6 +58,9 @@ channel.OnClientInvoke = function(command, a, b)
 			drawnMonsters = monsters and #monsters:GetChildren() or 0,
 			drawnHeroes = heroes and #heroes:GetChildren() or 0,
 		}
+	elseif command == "steer" then
+		remotes.Steer:FireServer(a, b)
+		return true
 	elseif command == "leaveTest" then
 		task.delay(0.1, function()
 			StudioTestService:LeaveTest()

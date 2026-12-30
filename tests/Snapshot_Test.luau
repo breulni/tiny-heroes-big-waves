@@ -16,7 +16,8 @@ local function decode(data)
 	return buffer.readu16(data, 0), list
 end
 local function monster(id, extra)
-	local m = { id = id, dist = 0, hp = 100, maxHp = 100, slowUntil = 0, heldUntil = 0, burnUntil = 0 }
+	local m =
+		{ id = id, dist = 0, hp = 100, maxHp = 100, slowUntil = 0, heldUntil = 0, burnUntil = 0, shield = 0 }
 	for key, value in extra or {} do
 		m[key] = value
 	end
@@ -26,9 +27,9 @@ end
 return function(t)
 	local expect = t.expect
 
-	t.test("an empty field is a 3 byte header", function()
+	t.test("an empty field is only a header and an empty hero list", function()
 		local data = Snapshot.encode(7, {}, 10)
-		expect.equal(buffer.len(data), 3)
+		expect.equal(buffer.len(data), 4)
 		local runId, list = decode(data)
 		expect.equal(runId, 7)
 		expect.equal(#list, 0)
@@ -39,7 +40,7 @@ return function(t)
 			{ monster(1, { dist = 12.34, hp = 50 }), monster(65535, { dist = 400.005 }) },
 			0
 		)
-		expect.equal(buffer.len(data), 15)
+		expect.equal(buffer.len(data), 16)
 		local _, list = decode(data)
 		expect.equal(list[1].id, 1)
 		expect.near(list[1].dist, 12.34, 0.005)
@@ -88,8 +89,17 @@ return function(t)
 		local data = Snapshot.encode(1, monsters, 0)
 		expect.truthy(buffer.len(data) <= 900)
 		local _, list = decode(data)
-		expect.equal(buffer.len(data), 3 + #list * 6)
-		expect.equal(#list, 145)
-		expect.equal(list[145].id, 145)
+		expect.equal(buffer.len(data), 4 + #list * 6)
+		expect.equal(#list, 140)
+		expect.equal(list[140].id, 140)
+	end)
+	t.test("heroes that players walk around with come after the monsters", function()
+		local tower = { id = 300, x = -61.25, z = 40.5, steerX = 0, steerZ = -1 }
+		local data = Snapshot.encode(1, { monster(1) }, 0, { tower })
+		expect.equal(buffer.readu8(data, 9), 1)
+		expect.equal(buffer.readu16(data, 10), 300)
+		expect.near(buffer.readi16(data, 12) / 100, -61.25, 0.011)
+		expect.near(buffer.readi16(data, 14) / 100, 40.5, 0.011)
+		expect.equal(buffer.readu8(data, 16), 1)
 	end)
 end

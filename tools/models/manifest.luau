@@ -23,13 +23,13 @@ end
 hero("BakerBram", "right arm with weapon", {
 	"Burly bearded fire baker warrior, rolled sleeves, scorched leather apron, orange scarf, right hand holding a long iron oven peel like a polearm",
 	"Burly bearded fire baker warrior, black iron chest plate over a scorched apron, glowing coals in a belt furnace, right hand holding a heavy iron oven peel polearm with glowing hot blade",
-	"Huge bearded fire baker warlord, black iron plate armor with glowing orange oven grate in the chest, smoking chimneys on the shoulders, right hand holding a flaming iron war peel",
-	"Colossal furnace titan man, body armor shaped like a burning iron oven with fire inside the chest, molten cracks, chimney horns, flaming beard, right hand holding a massive molten iron war peel",
+	"Huge bearded fire warlord, heavy black iron plate armor with a glowing orange furnace grate in the chest, burning coals on the shoulder plates, horned iron helmet, right hand holding a long flaming iron war spade",
+	"Colossal furnace golem titan, entire body is a black iron furnace with a big glowing fire grate in the chest, molten orange cracks in arms and legs, flames burning on the shoulders and head, right hand holding a massive molten war hammer",
 })
 hero("FisherFinn", "right arm with harpoon", {
 	"Rugged deep sea harpooner, teal hooded oilskin coat, rope around the shoulder, stubble beard, right hand holding a long barbed harpoon",
 	"Rugged deep sea hunter, teal hooded coat with bronze shoulder armor, fish bone trophies, right hand holding a big barbed bronze harpoon with a chain",
-	"Leviathan hunter in dark teal scale armor, helmet made from a sea monster jaw, heavy chains, right hand holding a giant glowing cyan harpoon",
+	"Bearded leviathan hunter, human warrior in heavy dark teal scale armor, big bronze diving shoulder plates, fur collar, chains across the chest, right hand holding a giant glowing cyan harpoon",
 	"Lord of the abyss, towering warrior in black and teal coral armor, crown of deep sea spines, tentacle cape, glowing cyan eyes, right hand holding a gigantic trident harpoon",
 })
 hero("BeeKeeperBea", "right arm with staff", {
@@ -106,7 +106,7 @@ monster(
 	{ 3, 3, 5.5 },
 	2500,
 	nil,
-	"Black shadow wolf beast running on four legs, glowing red eyes, spiky fur, bared teeth"
+	"Dark grey night wolf running on four legs, glowing amber eyes, thick shaggy mane, bushy tail"
 )
 monster(
 	"Stumpling",
@@ -120,7 +120,7 @@ monster(
 	{ 6, 6, 5 },
 	6000,
 	{ "body", "right arm with club", "left leg", "right leg" },
-	"Giant forest troll warlord covered in bark and moss, tusks, skull trophies, right hand holding a huge tree trunk club, legs apart"
+	"Hulking ancient tree troll, body of dark twisted trunk and roots, thick bark arms, moss on the shoulders, glowing green eyes and mouth, right hand holding a huge uprooted log, legs apart"
 )
 monster(
 	"KingMossback",
@@ -156,7 +156,7 @@ monster(
 	{ 6.5, 6, 5 },
 	6000,
 	{ "body", "right arm with anchor", "left leg", "right leg" },
-	"Giant armored walrus beast warrior with huge tusks, iron armor, chains, right hand holding a ship anchor as weapon, legs apart"
+	"Big stout walrus captain with long tusks, thick blue coat, round iron shoulder plates, right hand holding a ship anchor, legs apart"
 )
 monster(
 	"FrozenAdmiral",
@@ -178,7 +178,7 @@ monster(
 	{ 5, 4, 5 },
 	3000,
 	nil,
-	"Armored magma tortoise beast with volcanic rock shell full of glowing lava cracks, spikes, angry horned head"
+	"Large tortoise with a volcanic rock shell, glowing orange lava lines between the rock plates, sturdy legs"
 )
 monster(
 	"AshBat",
@@ -295,9 +295,19 @@ prop(
 	"Medieval village stone watchtower with wooden top platform and torch, crooked"
 )
 prop("Windmill", { 16, 24, 14 }, 4500, "Old broken gothic windmill with torn sails, dark wood and stone")
-prop("DeadTree", { 10, 14, 10 }, 2000, "Large twisted dead tree with bare claw like branches, dark bark")
+prop(
+	"DeadTree",
+	{ 10, 14, 10 },
+	4000,
+	"Leafless old tree, thick crooked trunk splitting into many bare thin branches, dark brown bark"
+)
 prop("DarkPine", { 7, 15, 7 }, 1500, "Tall dark green pine tree, moody, dense")
-prop("DarkOak", { 11, 13, 11 }, 2000, "Gnarled old oak tree with dark autumn red orange leaves")
+prop(
+	"DarkOak",
+	{ 11, 13, 11 },
+	4000,
+	"Old oak tree with a thick trunk and a full round crown of dark rust red autumn leaves"
+)
 prop("Graves", { 8, 4, 5 }, 1500, "Group of three crooked gothic gravestones with moss and candles")
 prop("Cart", { 8, 5, 6 }, 1800, "Broken wooden medieval cart with barrels and a snapped wheel")
 prop("Rocks", { 8, 5, 7 }, 900, "Cluster of dark mossy boulders")
@@ -333,7 +343,12 @@ prop(
 	4500,
 	"Gigantic horned dragon skull lying on the ground, old bone, scorched"
 )
-prop("DragonRibs", { 20, 13, 11 }, 3000, "Gigantic dragon rib cage and spine half buried in black rock")
+prop(
+	"DragonRibs",
+	{ 20, 13, 11 },
+	3000,
+	"Row of giant curved bleached rib bones rising from black volcanic ground, with a spine between them"
+)
 prop(
 	"ObsidianSpire",
 	{ 9, 16, 9 },
@@ -352,14 +367,14 @@ prop(
 	"Volcano",
 	{ 90, 50, 90 },
 	4000,
-	"Volcano mountain with steep black rock slopes, glowing lava streams running down and a glowing crater"
+	"Natural jagged black mountain with a wide sloping base and a cracked open peak, bright orange lava rivers flowing down on all sides"
 )
 -- The Shattered Crown
 prop(
 	"CastleRuin",
 	{ 34, 28, 16 },
 	6000,
-	"Ruined gothic castle wall with two broken towers and a shattered rose window, violet light"
+	"Ruined gothic cathedral wall of dark grey weathered stone, two collapsed towers, empty pointed arch windows, rubble at the base"
 )
 prop(
 	"BrokenTower",
@@ -388,7 +403,7 @@ prop(
 	"Citadel",
 	{ 90, 60, 30 },
 	8000,
-	"Huge heroic dark fantasy castle citadel front with tall towers, big gate, golden lights and blue banners"
+	"Grim gothic fortress of black stone, sharp narrow spires, iron spikes, heavy portcullis gate, small glowing amber windows, weathered and battle scarred"
 )
 prop(
 	"WarTable",

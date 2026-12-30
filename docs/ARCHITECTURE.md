@@ -4,9 +4,10 @@ Everything that matters is decided on the server. The client sends intentions an
 
 ```
 src/shared/config   numbers: heroes, monsters, maps, odds, balance
-src/shared/models   HeroModels, MonsterModels: build low poly models from parts (client only draws them)
+src/shared/models   HeroModels, MonsterModels: assemble the meshes from ReplicatedStorage.Models (client only draws them)
 src/shared          pure helpers used on both sides (PathMath, Progress, ...)
 src/server/run      RunSim (pure simulation, no Roblox instances) and RunService (hosts runs, replicates)
+                    Combat, Waves, Abilities (monsters), Relics, Possession (BECOME): the parts RunSim is made of
 src/server/world    ArenaBuilder, LobbyBuilder: the 3D world, built from code
 src/server          one file per system: PlayerData, Summon, Parties, Shop, Daily, BattlePass, Router
 src/client          Store, Api, Main.client
@@ -14,6 +15,7 @@ src/client/world    RunView (monsters and heroes in 3D), Effects, Sound, Camera
 src/client/ui       Kit (look and building blocks) and one file per screen
 tests               specs, run with `lune run tools/test` and also inside Studio
 tools               loader, test runner, balance bot
+tools/models        prompts, mesh ids and the build of assets/Models.rbxm
 ```
 
 Pure modules never touch Roblox services, so the same specs run in Lune and in Studio.
@@ -50,6 +52,7 @@ Pure modules never touch Roblox services, so the same specs run in Lune and in S
   towers = { [towerId] = { id, heroId, slot, owner = userId, ownerName, level = 1..4, spent, trait, skin,
                            readyAt = client os.clock() when the special is ready } } }
 ```
+Energy, relics, targeting, stuns, the wave preview and all events are listed in `STYLE.md`.
 The table is replaced on every change, so always read the newest value. `selection` in the Store holds
 `{ kind = "place", heroId }`, `{ kind = "tower", towerId }` or nil; RunView shows slots and range rings from it.
 
@@ -69,6 +72,10 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | upgrade | towerId | (level 3 to 4 is the evolution) |
 | sell | towerId | |
 | special | towerId | |
+| target | towerId, mode = "first", "strong", "fast" or "near" | |
+| overdrive | | WAR CRY, needs full energy |
+| relic | index 1..3 | a vote; the most votes win |
+| possess / release / strike | towerId / / | become a hero, let go, big blow |
 | startWave | | (leader only) |
 | setSpeed | speed | (leader only) |
 | leaveRun | | |
@@ -76,7 +83,7 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | createParty | mapId, difficultyId, mode, privacy, solo = bool (solo starts at once) | |
 | joinParty | partyId | |
 | leaveParty / startParty | | |
-| summon | lucky = bool | { heroId, rarity, isNew, refund, pity = bool } |
+| summon | lucky = bool or free = bool | { heroId, rarity, isNew, refund, pity = bool } |
 | setTeam | team = { heroId } | |
 | unlockChampion | heroId | |
 | rerollTrait | heroId | { trait } |
@@ -88,7 +95,10 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | buyWithStars | itemKey | |
 | endlessBoard | | { week, entries = { { rank, name, score } }, mine } |
 
+`Api.steer(x, z)` is an unreliable remote with only a direction. The server moves the hero, keeps it inside the arena and decides
+every hit; `client/world/Possess` predicts the own hero and corrects itself with the tail of the snapshot.
+
 ## 3D conventions
 - Maps are plain numbers in `config/Maps`: x, z in studs around the arena centre, ground surface at y = 0.
-- Models are built facing -Z with their PrimaryPart `Root` (invisible, 1x1x1) at foot level, all parts anchored,
-  `CanCollide`, `CanQuery` and `CanTouch` off, so moving a model is one `PivotTo`.
+- Models face -Z and stand on y = 0. All parts are anchored with `CanCollide`, `CanQuery` and `CanTouch` off, so moving a
+  model is one `PivotTo`. New meshes: add a prompt to `tools/models/manifest.luau`, run generate, then build.

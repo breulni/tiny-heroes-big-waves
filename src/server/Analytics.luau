@@ -4,8 +4,17 @@ local AnalyticsService = game:GetService("AnalyticsService")
 
 local Analytics = {}
 
-local ONBOARDING =
-	{ "Joined", "StartedRun", "PlacedHero", "ClearedWave1", "UpgradedHero", "FinishedRun", "Summoned" }
+local ONBOARDING = {
+	"Joined",
+	"StartedRun",
+	"PlacedHero",
+	"ClearedWave1",
+	"UpgradedHero",
+	"BecameHero",
+	"EvolvedHero",
+	"FinishedRun",
+	"Summoned",
+}
 
 local function safely(fn)
 	local ok, err = pcall(fn)

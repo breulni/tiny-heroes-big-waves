@@ -1,211 +1,578 @@
--- Victory or defeat: rewards, stats and the choice between another run and the lobby.
+-- The end of a run, told like the end of a film: the verdict, the deeds, the reward and what comes next.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Difficulties = require(Shared.config.Difficulties)
 local Maps = require(Shared.config.Maps)
-local Api = require(script.Parent.Parent.Api)
+local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
-local Kit = require(script.Parent.Kit)
-local Toast = require(script.Parent.Toast)
 local Icons = require(script.Parent.Icons)
+local Kit = require(script.Parent.Kit)
+local MapArt = require(script.Parent.MapArt)
+local Scene = require(script.Parent.Scene)
+local ScreenUtil = require(script.Parent.ScreenUtil)
 
 local ResultScreen = {}
 
-local COUNT_TIME = 1.1
-local COUNT_DELAY = 0.35
+local COLUMN = 510
+local COUNT_FROM, COUNT_TIME = 0.7, 1.1
+local REVEAL_AT = 2 -- the moment the fog lifts from a new map
+local BUTTONS_AT = 1.7
+local CURTAIN_TIME = 8 -- never leave a player behind a curtain when a start fails silently
 
 local localId
-local root, gui
-local shown
+local root, gui, curtain
+local shown -- the result on screen
+local freeTaken = false
 local leader, leaderName
-local again, waiting
+local playerCount = 1
+local buttons
 
-local function request(action)
-	local ok, message = Api.request(action)
-	if not ok then
-		Toast.show(tostring(message), Kit.colors.red)
+local function commas(value: number): string
+	local text = tostring(math.floor(value + 0.5))
+	local count
+	repeat
+		text, count = string.gsub(text, "^(-?%d+)(%d%d%d)", "%1,%2")
+	until count == 0
+	return text
+end
+
+local function setCurtain(text: string?)
+	Kit.clear(curtain.root)
+	curtain.gui.Enabled = text ~= nil
+	curtain.serial += 1
+	if not text then
+		return
+	end
+	local serial = curtain.serial
+	Scene.bleed(curtain.root)
+	Scene.embers(curtain.root, 10)
+	Kit.title({
+		Text = text,
+		FontFace = Kit.fontTitle,
+		TextSize = 72,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 2,
+		Parent = curtain.root,
+	})
+	task.delay(CURTAIN_TIME, function()
+		if serial == curtain.serial then
+			setCurtain(nil)
+		end
+	end)
+end
+
+local function toLobby(): boolean
+	local ok = ScreenUtil.request("leaveRun")
+	if ok then
+		Store.set("result", nil)
 	end
 	return ok
 end
 
-local function refreshLeader()
-	if not again or not again.Parent then
-		return
+local function nextMap(mapId: string)
+	setCurtain(`To {Maps.defs[mapId].name}`)
+	-- With company the new map starts as an open party in the lobby, so the others can come along.
+	local together = playerCount > 1
+	local ok = toLobby()
+		and ScreenUtil.request("createParty", {
+			mapId = mapId,
+			difficultyId = Difficulties.ORDER[1],
+			mode = "story",
+			privacy = "open",
+			solo = not together,
+		})
+	if not ok or together then
+		setCurtain(nil)
 	end
-	local isLeader = leader == localId
-	again.Visible = isLeader
-	waiting.Visible = not isLeader
-	waiting.Text = `Waiting for {leaderName or "the leader"} to play again`
 end
 
--- Pops the pieces in one after another while the stars count up. Setting `skip` shows everything at once.
-local function playMoment(result, label, amount, pieces, sequence)
-	local function show(value)
-		label.Text = `+{value}`
+local renderButtons
+
+local function freeHero()
+	-- Loaded late: the summon screen is a lobby screen and may start after this one.
+	local function taken()
+		freeTaken = true
+		renderButtons()
 	end
-	if GuiService.ReducedMotionEnabled then
-		show(amount)
+	local ok = require(script.Parent.SummonScreen).summon("free", taken)
+	local profile = Store.get("profile")
+	if not ok and profile and (profile.freeSummons or 0) == 0 then
+		taken()
+	end
+end
+
+function renderButtons()
+	local result = shown
+	if not result or not buttons or not buttons.Parent then
 		return
 	end
-	show(0)
-	for _, piece in pieces do
-		piece.gui.Visible = false
+	Kit.clear(buttons)
+	local isLeader = leader == localId
+	local together = playerCount > 1
+	local options = {}
+	local function add(text: string, color: Color3?, act)
+		table.insert(options, { text = text, color = color, act = act })
 	end
-	task.spawn(function()
-		local started = os.clock()
-		local last = pieces[#pieces]
-		local finish = math.max(COUNT_DELAY + COUNT_TIME, if last then last.at else 0)
-		local elapsed = 0
-		while elapsed < finish and not sequence.skip and shown == result and label.Parent do
-			elapsed = os.clock() - started
-			show(math.floor(amount * math.clamp((elapsed - COUNT_DELAY) / COUNT_TIME, 0, 1) + 0.5))
-			for _, piece in pieces do
-				if not piece.gui.Visible and elapsed >= piece.at then
-					piece.gui.Visible = true
-					Kit.bump(piece.gui)
-				end
-			end
-			task.wait()
+	local again = function()
+		ScreenUtil.request("again")
+	end
+	local free = result.freeSummon and not freeTaken
+	local mapId = result.nextMap
+	if free then
+		add("FREE HERO", Kit.colors.orange, freeHero)
+	end
+	if mapId and Maps.get(mapId) and (isLeader or not together) then
+		add("NEXT MAP", if free then nil else Kit.colors.orange, function()
+			nextMap(mapId)
+		end)
+		if not free then
+			add("PLAY AGAIN", nil, again)
 		end
-		if shown ~= result or not label.Parent then
+	elseif isLeader then
+		add("PLAY AGAIN", if free then nil else Kit.colors.orange, again)
+	end
+	add("LOBBY", nil, toLobby)
+
+	local total = -16
+	for _, option in options do
+		total += (if option.color then 400 else 210) + 16
+	end
+	local x = -total / 2
+	for _, option in options do
+		local main = option.color ~= nil
+		local width = if main then 400 else 210
+		local button = Kit.button({
+			Name = option.text,
+			Text = option.text,
+			Color = option.color or Kit.colors.paperDark,
+			TextSize = if main then 46 else 27,
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0.5, x, 0.5, 0),
+			Size = UDim2.fromOffset(width, if main then 100 else 88),
+			Parent = buttons,
+		}, option.act)
+		Kit.popIn(button)
+		x += width + 16
+	end
+	if together and not isLeader then
+		Kit.label({
+			Text = `Waiting for {leaderName or "the leader"} to play again`,
+			TextSize = 22,
+			TextColor3 = Kit.colors.muted,
+			Position = UDim2.fromOffset(0, -22),
+			Size = UDim2.new(1, 0, 0, 26),
+			Parent = buttons,
+		})
+	end
+end
+
+local function label(parent: Instance, y: number, height: number, props: Kit.Props): TextLabel
+	props.Position = props.Position or UDim2.fromOffset(0, y)
+	props.Size = props.Size or UDim2.new(1, 0, 0, height)
+	props.Parent = parent
+	return Kit.label(props)
+end
+
+-- Three bare numbers with a caption. Returns the labels that count up.
+local function deeds(parent: Frame, result, counters)
+	local stats = result.stats or {}
+	for i, entry in
+		{
+			{ "Monsters slain", stats.kills },
+			{ "Damage dealt", stats.damage },
+			{ "Heroes placed", stats.placed },
+		}
+	do
+		local cell = ScreenUtil.box({
+			Position = UDim2.fromScale((i - 1) / 3, 0),
+			Size = UDim2.new(1 / 3, 0, 0, 82),
+			Parent = parent,
+		})
+		local number = label(cell, 0, 50, { Text = "0", FontFace = Kit.fontBold, TextSize = 44 })
+		label(cell, 50, 28, { Text = entry[1], TextSize = 21, TextColor3 = Kit.colors.muted })
+		table.insert(counters, { label = number, value = entry[2] or 0, format = commas })
+	end
+end
+
+local function teamList(parent: Frame, result)
+	local team = result.team
+	if type(team) ~= "table" or #team == 0 then
+		local stats = result.stats or {}
+		team = {
+			{
+				name = Players.LocalPlayer.DisplayName,
+				userId = localId,
+				damage = stats.damage or 0,
+				kills = stats.kills or 0,
+			},
+		}
+	end
+	team = table.clone(team)
+	table.sort(team, function(a, b)
+		return (a.damage or 0) > (b.damage or 0)
+	end)
+	local best = math.max(team[1].damage or 0, 1)
+	for i, member in team do
+		if i > 4 then
+			break
+		end
+		local mine = member.userId == localId
+		local row = ScreenUtil.box({
+			Name = "Member" .. i,
+			Position = UDim2.fromOffset(0, 98 + (i - 1) * 58),
+			Size = UDim2.new(1, 0, 0, 52),
+			Parent = parent,
+		})
+		Kit.make("ImageLabel", {
+			BackgroundColor3 = Kit.colors.paperDark,
+			Image = `rbxthumb://type=AvatarHeadShot&id={math.max(member.userId or 1, 1)}&w=150&h=150`,
+			Size = UDim2.fromOffset(50, 50),
+			Parent = row,
+		}, { Kit.corner(4), Kit.stroke(if i == 1 then Kit.colors.gold else Kit.colors.gray, 2) })
+		label(row, 0, 28, {
+			Text = member.name or "?",
+			FontFace = Kit.fontBold,
+			TextSize = 23,
+			TextColor3 = if mine then Kit.colors.crystal else Kit.colors.text,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Position = UDim2.fromOffset(62, 0),
+			Size = UDim2.new(1, -270, 0, 28),
+		})
+		label(row, 0, 28, {
+			Text = `{commas(member.damage or 0)} dmg, {commas(member.kills or 0)} kills`,
+			TextSize = 21,
+			TextColor3 = Kit.colors.muted,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextWrapped = false,
+			Position = UDim2.fromOffset(62, 0),
+			Size = UDim2.new(1, -62, 0, 28),
+		})
+		local track = Kit.make("Frame", {
+			Position = UDim2.fromOffset(62, 34),
+			Size = UDim2.new(1, -62, 0, 10),
+			BackgroundColor3 = Kit.colors.paperDark,
+			Parent = row,
+		}, { Kit.corner(3) })
+		local fill = Scene.gradient(
+			{ Size = UDim2.fromScale(0, 1), Parent = track },
+			if i == 1 then { Kit.colors.gold, Kit.colors.orange } else { Kit.colors.crystal, Kit.colors.blue }
+		)
+		Kit.corner(3).Parent = fill
+		task.delay(if GuiService.ReducedMotionEnabled then 0 else COUNT_FROM, function()
+			Scene.tween(fill, COUNT_TIME, { Size = UDim2.fromScale((member.damage or 0) / best, 1) })
+		end)
+	end
+end
+
+-- How far the next summon is. Reads the profile, which already holds the stars of this run.
+local function starGoal(parent: Frame, y: number)
+	local holder = ScreenUtil.box({
+		Position = UDim2.fromOffset(0, y),
+		Size = UDim2.new(1, 0, 0, 80),
+		Parent = parent,
+	})
+	local text = label(holder, 0, 32, { Text = "", FontFace = Kit.fontBold, TextSize = 26 })
+	local _, set = Kit.bar(
+		{ Position = UDim2.fromOffset(40, 40), Size = UDim2.new(1, -80, 0, 30), Parent = holder },
+		Kit.colors.purple
+	)
+	local disconnect
+	disconnect = Store.observe("profile", function(profile)
+		if not holder:IsDescendantOf(game) then
+			if disconnect then
+				disconnect()
+			end
 			return
 		end
-		show(amount)
-		for _, piece in pieces do
-			piece.gui.Visible = true
-		end
-		Kit.bump(label.Parent, 1.25)
+		local stars = profile and profile.stars or 0
+		local short = Rarities.SUMMON_COST - stars
+		text.Text = if short > 0
+			then `{short} star{if short == 1 then "" else "s"} to your next summon`
+			else "A summon is waiting for you"
+		set(stars / Rarities.SUMMON_COST, `{stars} / {Rarities.SUMMON_COST}`)
 	end)
 end
 
-local function text(parent, y, height, size, value, color)
-	return Kit.label({
-		Text = value,
-		TextSize = size,
-		TextColor3 = color,
-		Position = UDim2.fromOffset(0, y),
-		Size = UDim2.new(1, 0, 0, height),
-		Parent = parent,
-	})
+-- The headline under the reward: how close it was, or which challenge is open now.
+local function goalText(result): string
+	if result.mode == "endless" then
+		return if result.newBest then "Your best ever. The board will remember." else "How far can you go?"
+	end
+	if not result.won then
+		local short = result.wavesShort or (result.totalWaves and result.totalWaves - result.wave)
+		if short and short <= 6 then
+			return if short <= 1 then "One wave short!" else `Only {short} waves short`
+		end
+		return "Upgrade early. The road remembers you."
+	end
+	local index = table.find(Difficulties.ORDER, result.difficultyId)
+	local harder = index and Difficulties.defs[Difficulties.ORDER[index + 1]]
+	if harder then
+		return `Next: {harder.name}, for {harder.stars} stars`
+	end
+	return "Nothing left standing."
 end
 
-local function statBox(parent, index, name, value)
-	local box = Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paperDark,
-		Position = UDim2.fromOffset((index - 1) * 204, 264),
-		Size = UDim2.fromOffset(192, 90),
+local function newMap(parent: Frame, mapId: string)
+	local color = MapArt.COLORS[mapId]
+	local glow = Scene.image("glow", {
+		Position = UDim2.fromOffset(COLUMN / 2, 130),
+		Size = UDim2.fromOffset(760, 420),
+		ImageColor3 = color,
+		ImageTransparency = 0.85,
 		Parent = parent,
-	}, { Kit.corner(14), Kit.stroke(nil, 3) })
-	text(box, 8, 44, 32, tostring(math.floor(value or 0))).FontFace = Kit.fontBold
-	text(box, 54, 26, 17, name)
-	return box
+	})
+	MapArt.create({ Position = UDim2.new(0.5, 0, 0, 216), Parent = parent }, mapId, 196)
+	local fog, lift = MapArt.fog({
+		Position = UDim2.fromOffset(60, -10),
+		Size = UDim2.new(1, -120, 0, 236),
+		Parent = parent,
+	}, 3)
+	local dark = Scene.image("glow", {
+		Position = UDim2.fromOffset(COLUMN / 2, 110),
+		Size = UDim2.fromOffset(640, 420),
+		ImageColor3 = Kit.colors.ink,
+		ZIndex = 2,
+		Parent = parent,
+	})
+	local tag = label(parent, 208, 30, {
+		Text = "THE ROAD IS OPEN",
+		FontFace = Kit.fontBold,
+		TextSize = 23,
+		TextColor3 = Kit.colors.gold,
+		TextTransparency = 1,
+		ZIndex = 4,
+	})
+	local name = label(parent, 234, 66, {
+		Text = Maps.defs[mapId].name,
+		FontFace = Kit.fontTitle,
+		TextSize = 60,
+		TextWrapped = false,
+		ZIndex = 4,
+	})
+	-- A burning edge that runs from left to right and leaves the letters behind.
+	local burn = Kit.make("UIGradient", {
+		Offset = Vector2.new(-1.1, 0),
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Kit.colors.text),
+			ColorSequenceKeypoint.new(0.4, Kit.colors.text),
+			ColorSequenceKeypoint.new(0.5, Kit.colors.gold),
+			ColorSequenceKeypoint.new(0.58, Kit.colors.orange),
+			ColorSequenceKeypoint.new(1, Kit.colors.orange),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.54, 0),
+			NumberSequenceKeypoint.new(0.6, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Parent = name,
+	})
+	return function()
+		lift()
+		Scene.tween(dark, 1.1, { ImageTransparency = 1 })
+		Scene.tween(glow, 1.4, { ImageTransparency = 0.3 })
+		Scene.tween(tag, 0.6, { TextTransparency = 0 })
+		Scene.tween(burn, 1.3, { Offset = Vector2.new(1.1, 0) }, Enum.EasingStyle.Sine)
+		task.delay(1.6, fog.Destroy, fog)
+	end
+end
+
+local function rewardRow(parent: Frame, result, counters, pieces)
+	local _, stars = Icons.row(
+		{ Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 78), Parent = parent },
+		"star",
+		66,
+		{ Text = "+0", FontFace = Kit.fontBold, TextSize = 66, TextColor3 = Kit.colors.gold }
+	)
+	table.insert(counters, {
+		label = stars,
+		value = result.stars or 0,
+		format = function(value)
+			return "+" .. commas(value)
+		end,
+	})
+	local tickets = result.luckyTickets or 0
+	if tickets > 0 then
+		local row = Icons.row({
+			LayoutOrder = 3,
+			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromScale(0, 1),
+			Parent = stars.Parent,
+		}, "ticket", 48, { Text = `+{tickets}`, FontFace = Kit.fontBold, TextSize = 44 })
+		table.insert(pieces, { at = 1.5, gui = row })
+	end
+end
+
+-- Runs the whole scene from one loop. A tap jumps to the end.
+local function direct(result, counters, pieces, sequence)
+	local function settle(progress: number)
+		for _, counter in counters do
+			counter.label.Text = counter.format(counter.value * progress)
+		end
+	end
+	if GuiService.ReducedMotionEnabled then
+		settle(1)
+		renderButtons()
+		return
+	end
+	for _, piece in pieces do
+		piece.gui.Visible = false
+	end
+	settle(0)
+	local started = os.clock()
+	local buttonsShown = false
+	while shown == result do
+		local elapsed = if sequence.skip then math.huge else os.clock() - started
+		local progress = math.clamp((elapsed - COUNT_FROM) / COUNT_TIME, 0, 1)
+		settle(1 - (1 - progress) ^ 2)
+		for _, piece in pieces do
+			if not piece.gui.Visible and elapsed >= piece.at then
+				piece.gui.Visible = true
+				Kit.bump(piece.gui, piece.bump)
+			end
+		end
+		if not buttonsShown and elapsed >= BUTTONS_AT then
+			buttonsShown = true
+			renderButtons()
+		end
+		if sequence.reveal and elapsed >= REVEAL_AT then
+			sequence.reveal()
+			sequence.reveal = nil
+		end
+		if elapsed > REVEAL_AT + 0.5 then
+			break
+		end
+		task.wait()
+	end
 end
 
 local function build(result)
 	Kit.clear(root)
 	local won = result.won
-	local backdrop = Kit.backdrop({ BackgroundTransparency = 0.35, ZIndex = 0, Parent = root })
-	if won then
-		Kit.rays(root, Kit.colors.gold, 1200).ZIndex = 1
-	end
-	local content, panel =
-		Kit.panel(root, "", Vector2.new(640, 560), nil, if won then Kit.colors.green else Kit.colors.red)
-	panel.ZIndex = 2
-	local sequence = { skip = false }
-	backdrop.Activated:Connect(function()
+	local tone = if won then Kit.colors.gold else Kit.colors.red
+	local bleed = Scene.bleed(root)
+	bleed.BackgroundTransparency = 0.22
+	local sequence = { skip = false, reveal = nil }
+	bleed.Activated:Connect(function()
 		sequence.skip = true
 	end)
-	panel.InputBegan:Connect(function(input)
-		if
-			input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch
-		then
-			sequence.skip = true
-		end
-	end)
-	local title = panel:FindFirstChild("Title")
-	title.Text = if won then "Victory!" else "Defeat"
-	title.Size = UDim2.new(1, 0, 0, 64)
-	title.Position = UDim2.fromOffset(0, 4)
-	title.TextSize = 46
-	title.TextXAlignment = Enum.TextXAlignment.Center
+	Scene.gradient({ Size = UDim2.fromScale(1, 0.6), Parent = bleed }, { tone }, { 0.72, 1 })
+	Scene.vignette(bleed, 0.85)
+	Scene.embers(bleed, 14, if won then Kit.colors.gold else Kit.colors.orange)
 
+	local stage = ScreenUtil.box({ Name = "Stage", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = root })
+	if won then
+		local rays = Kit.rays(stage, Kit.colors.gold, 1300)
+		rays.Position = UDim2.new(0.5, 0, 0, 66)
+	end
+	Scene.image("glow", {
+		Position = UDim2.new(0.5, 0, 0, 66),
+		Size = UDim2.fromOffset(1200, 380),
+		ImageColor3 = if won then Kit.colors.orange else Kit.colors.red,
+		ImageTransparency = 0.35,
+		Parent = stage,
+	})
+	local title = Kit.title({
+		Name = "Title",
+		Text = if won then "Victory" else "Defeat",
+		FontFace = Kit.fontTitle,
+		TextSize = 136,
+		TextWrapped = false,
+		Position = UDim2.fromOffset(0, -14),
+		Size = UDim2.new(1, 0, 0, 130),
+		Parent = stage,
+	})
+	Kit.make("UIGradient", {
+		Rotation = 90,
+		Color = if won
+			then ColorSequence.new(Color3.fromRGB(255, 244, 206), Kit.colors.gold)
+			else ColorSequence.new(Color3.fromRGB(255, 196, 180), Kit.colors.red),
+		Parent = title,
+	})
 	local map = Maps.get(result.mapId)
 	local difficulty = Difficulties.defs[result.difficultyId]
 	local mode = if result.mode == "endless" then "Endless" else difficulty and difficulty.name or ""
-	text(content, 0, 30, 24, `{map and map.name or ""}  •  {mode}`)
-	local waves = if result.totalWaves
-		then `Waves reached: {result.wave}/{result.totalWaves}`
-		else `Waves reached: {result.wave}`
-	text(content, 32, 28, 21, waves)
+	local wave = `wave {result.wave}` .. (if result.totalWaves then ` of {result.totalWaves}` else "")
+	local place = label(stage, 116, 32, {
+		Text = `{map and map.name or ""}, {mode}, {wave}`,
+		TextSize = 24,
+		TextColor3 = Kit.colors.text,
+	})
+	Scene.rule({
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 154),
+		Size = UDim2.fromOffset(900, 2),
+		Parent = stage,
+	}, tone)
 
-	local _, stars = Icons.row(
-		{ Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 70), Parent = content },
-		"star",
-		66,
-		{ Text = "", FontFace = Kit.fontBold, TextSize = 56, TextColor3 = Kit.colors.orange }
-	)
-
-	local extras = {}
-	if (result.luckyTickets or 0) > 0 then
-		table.insert(
-			extras,
-			`+{result.luckyTickets} Lucky Ticket{if result.luckyTickets > 1 then "s" else ""}`
-		)
+	local counters = {}
+	local pieces = { { at = 0.4, gui = place, bump = 1.05 } }
+	local function column(side: number, name: string): Frame
+		return ScreenUtil.box({
+			Name = name,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, side * (COLUMN / 2 + 20), 0, 172),
+			Size = UDim2.fromOffset(COLUMN, 330),
+			Parent = stage,
+		})
 	end
-	if result.newBest then
-		table.insert(extras, "New best!")
-	end
-	local extra = text(content, 138, 30, 23, table.concat(extras, "    "), Kit.colors.purple)
-	local unlocked = text(
-		content,
-		172,
-		80,
-		22,
-		if result.unlocked then `Unlocked: {result.unlocked}` else "",
-		Kit.colors.blue
-	)
+	local left, right = column(-1, "Deeds"), column(1, "Reward")
+	deeds(left, result, counters)
+	teamList(left, result)
 
-	local stats = result.stats or {}
-	local pieces = {
-		{ at = 0.6, gui = statBox(content, 1, "Monsters beaten", stats.kills) },
-		{ at = 0.8, gui = statBox(content, 2, "Damage dealt", stats.damage) },
-		{ at = 1, gui = statBox(content, 3, "Heroes placed", stats.placed) },
-		{ at = 1.4, gui = extra },
-		{ at = 1.6, gui = unlocked },
-	}
-	playMoment(result, stars, result.stars or 0, pieces, sequence)
-
-	again = Kit.button({
-		Name = "Again",
-		Text = "Play again",
-		Color = Kit.colors.green,
-		TextSize = 30,
-		Position = UDim2.fromOffset(0, 388),
-		Size = UDim2.fromOffset(290, 86),
-		Parent = content,
-	}, function()
-		request("again")
-	end)
-	Icons.onButton(again, "play", 36)
-	waiting = text(content, 388, 86, 20, "")
-	waiting.Size = UDim2.fromOffset(290, 86)
-	Kit.button({
-		Name = "Lobby",
-		Text = "Lobby",
-		TextSize = 30,
-		Position = UDim2.fromOffset(310, 388),
-		Size = UDim2.fromOffset(290, 86),
-		Parent = content,
-	}, function()
-		if request("leaveRun") then
-			Store.set("result", nil)
+	if result.nextMap and Maps.get(result.nextMap) then
+		-- The stars move under the deeds, the new land takes the whole right side.
+		local reward = ScreenUtil.box({
+			Position = UDim2.fromOffset(0, 98 + math.max(1, #(result.team or {})) * 58),
+			Size = UDim2.new(1, 0, 0, 78),
+			Parent = left,
+		})
+		rewardRow(reward, result, counters, pieces)
+		sequence.reveal = newMap(right, result.nextMap)
+	else
+		rewardRow(right, result, counters, pieces)
+		local headline = label(right, 92, 84, {
+			Text = goalText(result),
+			FontFace = Kit.fontBold,
+			TextSize = 36,
+			TextColor3 = if won then Kit.colors.text else Kit.colors.gold,
+		})
+		table.insert(pieces, { at = 1.3, gui = headline })
+		starGoal(right, 196)
+		local extra = {}
+		if result.newBest then
+			table.insert(extra, "New best!")
 		end
-	end)
-	refreshLeader()
-	Kit.popIn(panel)
+		if result.unlocked then
+			table.insert(extra, `Unlocked: {result.unlocked}`)
+		end
+		if #extra > 0 then
+			local unlocked = label(right, 288, 40, {
+				Text = table.concat(extra, "  "),
+				FontFace = Kit.fontBold,
+				TextSize = 23,
+				TextColor3 = Kit.colors.crystal,
+			})
+			table.insert(pieces, { at = 1.6, gui = unlocked })
+		end
+	end
+
+	buttons = ScreenUtil.box({
+		Name = "Buttons",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, -8),
+		Size = UDim2.new(1, 0, 0, 104),
+		Parent = stage,
+	})
+	if not GuiService.ReducedMotionEnabled then
+		local scale = Kit.make("UIScale", { Scale = 1.9, Parent = title })
+		Scene.tween(scale, 0.45, { Scale = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+	end
+	task.spawn(direct, result, counters, pieces, sequence)
 end
 
 local function onResult(result)
@@ -213,11 +580,13 @@ local function onResult(result)
 		return
 	end
 	shown = result
+	freeTaken = false
 	gui.Enabled = result ~= nil
 	if result then
 		Store.set("selection", nil)
 		build(result)
 	else
+		buttons = nil
 		Kit.clear(root)
 	end
 end
@@ -226,18 +595,27 @@ function ResultScreen.start()
 	localId = Players.LocalPlayer.UserId
 	root, gui = Kit.screen("ResultScreen", 10)
 	gui.Enabled = false
+	local curtainRoot, curtainGui = Kit.screen("Curtain", 30)
+	curtainGui.Enabled = false
+	curtain = { root = curtainRoot, gui = curtainGui, serial = 0 }
 	Store.observe("run", function(run)
 		-- Keep the last leader: the result can outlive the run table.
 		if not run then
 			return
 		end
-		leader = run.leader
+		if curtainGui.Enabled and not Store.get("result") then
+			setCurtain(nil)
+		end
+		local changed = leader ~= run.leader or playerCount ~= #run.players
+		leader, playerCount = run.leader, #run.players
 		for _, player in run.players do
 			if player.userId == leader then
 				leaderName = player.name
 			end
 		end
-		refreshLeader()
+		if changed then
+			renderButtons()
+		end
 	end)
 	Store.observe("result", onResult)
 end

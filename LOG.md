@@ -123,3 +123,15 @@ Een seizoensheld met een eigen taak die nu ontbreekt, bijvoorbeeld een held die 
 
 **Alleen de eigenaar kan dit**
 Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's doorgeven, icoon en thumbnails maken met de prompts, vragenlijst invullen en publiceren. Stappen staan in `docs/PUBLISH.md`, de testlijst in `docs/TESTLIJST.md`.
+
+## 30 december 2026, dashboard voor de gsm (Claude Code, Opus 5.6)
+- Artifact "Agents aan het werk" gemaakt: toont welke sessies bezig zijn of wachten, wat elke subagent doet, eindrapporten, een tijdlijn en de voortgang per game.
+- `tools/dashboard/collect.ps1` leest alleen mee met de lokale sessiebestanden, TASKS.md en git van de games. Een Haiku-subagent zet de stand in het artifact. Herstarten kan met `/dashboard`.
+- Keuze: geen hooks in de algemene instellingen, want die zouden in alle lopende sessies ingrijpen en het is niet gedocumenteerd of ze bij de artifact-server kunnen.
+- Beperking: het dashboard volgt alleen zolang de pc aan staat en de sessie met de volger open is. Na 12 minuten zonder nieuws zegt de pagina dat zelf.
+- De bestanden zelf zitten in commit d51ea12, omdat een andere sessie op dezelfde branch ze meenam.
+- Subagents: een voor onderzoek naar hooks, een als volger.
+- Uitbreiding: de laatste testbeelden staan nu ook op het dashboard. `collect.ps1` haalt Studio-opnames en ingelezen gameschermen uit de sessiebestanden, verkleint ze en bewaart er zes per sessie. Werkbeelden zoals texturen vallen weg op hun vorm; dat is een vuistregel, geen zekerheid.
+- De sessie "Meerdere repos in VS Code" voegde toe dat sessies uit de gedeelde map `Documents\Roblox` meetellen en altijd een game krijgen.
+- De testbeelden staan per game in een eigen rij, de game met het nieuwste beeld bovenaan.
+- Nieuw ontwerp voor het dashboard: robotjes voor de agents die nu werken, en per game een poster in eigen kleur met het drukste recente testbeeld. Sessies staan nu bij hun game.

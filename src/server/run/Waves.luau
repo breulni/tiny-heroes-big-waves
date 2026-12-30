@@ -3,11 +3,16 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Balance = require(Shared.config.Balance)
 local Maps = require(Shared.config.Maps)
 local Difficulties = require(Shared.config.Difficulties)
+local Monsters = require(Shared.config.Monsters)
 
 local Waves = {}
 
-function Waves.kind(wave)
-	if wave % Balance.WAVES == 0 then
+function Waves.total(mapId)
+	return Maps.defs[mapId].waves or Balance.WAVES
+end
+
+function Waves.kind(mapId, wave)
+	if wave % Waves.total(mapId) == 0 then
 		return "final"
 	end
 	if wave % Balance.MINI_BOSS_EVERY == 0 then
@@ -17,8 +22,8 @@ function Waves.kind(wave)
 end
 
 -- 1 in the first waves and for the final boss, growing to Balance.PRESSURE in between.
-local function pressure(wave)
-	if Waves.kind(wave) == "final" then
+local function pressure(mapId, wave)
+	if Waves.kind(mapId, wave) == "final" then
 		return 1
 	end
 	local span = Balance.PRESSURE_FULL_WAVE - Balance.PRESSURE_FROM_WAVE
@@ -29,7 +34,7 @@ end
 function Waves.baseHp(mapId, difficultyId, wave, playerCount)
 	return Balance.BASE_HP
 		* Balance.HP_GROWTH ^ (wave - 1)
-		* pressure(wave)
+		* pressure(mapId, wave)
 		* Difficulties.defs[difficultyId].hp
 		* Maps.defs[mapId].hpScale
 		* (1 + Balance.COOP_HP_PER_PLAYER * (math.max(playerCount, 1) - 1))
@@ -39,7 +44,7 @@ end
 function Waves.build(mapId, wave)
 	local map = Maps.defs[mapId]
 	local names = map.monsters
-	local kind = Waves.kind(wave)
+	local kind = Waves.kind(mapId, wave)
 	local count = math.min(8 + math.floor(wave * 0.8), 28)
 	if kind == "mini" then
 		count = math.floor(count * 0.6)
@@ -75,12 +80,28 @@ function Waves.build(mapId, wave)
 			at = if kind == "final" then 4 else 8,
 		})
 		-- Late endless waves bring more than one mini boss.
-		if kind == "mini" and wave > Balance.WAVES then
+		if kind == "mini" and wave > Waves.total(mapId) then
 			table.insert(list, { monster = names.mini, path = 1, at = 14 })
 		end
 	end
 	table.sort(list, function(a, b)
 		return a.at < b.at
+	end)
+	return list
+end
+
+-- What the wave is made of, strongest first, for the preview in the interface.
+function Waves.preview(mapId, wave)
+	local counts, list = {}, {}
+	for _, entry in Waves.build(mapId, wave) do
+		counts[entry.monster] = (counts[entry.monster] or 0) + 1
+	end
+	for monster, count in counts do
+		table.insert(list, { monster = monster, count = count })
+	end
+	table.sort(list, function(a, b)
+		local ha, hb = Monsters[a.monster].hp, Monsters[b.monster].hp
+		return if ha ~= hb then ha > hb else a.monster < b.monster
 	end)
 	return list
 end
