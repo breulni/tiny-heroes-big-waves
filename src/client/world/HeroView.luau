@@ -15,8 +15,10 @@ local Sound = require(script.Parent.Sound)
 local HeroView = {}
 
 local SWING_TIME = 0.32
+-- Models are drawn larger than built, so they read well on a phone.
+local SCALE = { 1.6, 1.5, 1.4, 1.2 }
 local folder: Folder
-local gui: ScreenGui
+local gui: Instance -- billboards only render when they sit directly in PlayerGui
 local origin = Vector3.zero
 local slots = {}
 local towers = {} -- [towerId] = view
@@ -78,7 +80,7 @@ function HeroView.start()
 	folder = Instance.new("Folder")
 	folder.Name = "Heroes"
 	folder.Parent = workspace
-	gui = Kit.make("ScreenGui", { Name = "WorldButtons", ResetOnSpawn = false, DisplayOrder = -5, Parent = Players.LocalPlayer:WaitForChild("PlayerGui") })
+	gui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	ring = Kit.make("Part", {
 		Name = "RangeRing", Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false,
 		CastShadow = false, Material = Enum.Material.Neon, Color = Color3.fromRGB(120, 200, 255), Transparency = 0.8,
@@ -141,10 +143,11 @@ local function buildModel(view, tower)
 	local cframe = if view.model then view.cframe else facing(tower.slot)
 	if view.model then view.model:Destroy() end
 	local model = HeroModels.build(tower.heroId, tower.level, tower.skin)
+	model:ScaleTo(SCALE[tower.level])
 	model:PivotTo(cframe)
 	model.Parent = folder
 	view.model, view.cframe, view.level, view.skin = model, cframe, tower.level, tower.skin
-	view.height = model:GetAttribute("Height") or 5
+	view.height = (model:GetAttribute("Height") or 5) * SCALE[tower.level]
 	view.swing = model:FindFirstChild("Swing")
 	view.swingRest = view.swing and cframe:ToObjectSpace(view.swing:GetPivot())
 	view.board.Size = UDim2.fromScale(7.5, view.height + 1.5)

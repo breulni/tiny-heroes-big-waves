@@ -10,6 +10,7 @@ local MonsterView = {}
 
 local LOST_AFTER = 1.5 -- seconds without a snapshot before a monster is removed
 local SNAP_DISTANCE = 10
+local SCALE = 1.3 -- normal monsters are drawn larger than built, so they read well on a phone
 
 local folder: Folder
 local origin = Vector3.zero
@@ -21,13 +22,15 @@ local templates = {}
 local function newModel(kind)
 	if not templates[kind] then
 		local model = MonsterModels.build(kind)
+		local scale = if Monsters[kind].boss then 1 else SCALE
+		model:ScaleTo(scale)
 		local biggest, color = 0, Color3.new(1, 1, 1)
 		for _, part in model:GetDescendants() do
 			if part:IsA("BasePart") and part.Transparency < 1 and part.Size.Magnitude > biggest then
 				biggest, color = part.Size.Magnitude, part.Color
 			end
 		end
-		templates[kind] = { model = model, color = color, height = model:GetAttribute("Height") or 4 }
+		templates[kind] = { model = model, color = color, height = (model:GetAttribute("Height") or 4) * scale }
 	end
 	local template = templates[kind]
 	return template.model:Clone(), template.color, template.height

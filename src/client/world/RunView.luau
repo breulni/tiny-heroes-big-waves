@@ -113,7 +113,7 @@ local function onRun(run)
 		currentRun = run.runId
 		HeroView.reset(run.mapId, run.origin)
 		MonsterView.reset(run.mapId, run.origin)
-		CameraRig.enter(run.origin)
+		CameraRig.enter(run.origin, run.mapId)
 		Ambience.apply(run.mapId)
 	end
 	HeroView.sync(run)

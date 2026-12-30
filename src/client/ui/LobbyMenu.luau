@@ -135,7 +135,7 @@ function LobbyMenu.start()
 	for i, entry in BUTTONS do
 		local button = Kit.button({
 			Name = entry.screen, Text = entry.screen, Color = entry.color, TextSize = 23,
-			Size = UDim2.fromOffset(128, 62), Position = UDim2.fromOffset(12, 76 + (i - 1) * 70), Parent = root,
+			Size = UDim2.fromOffset(128, 62), Position = UDim2.fromOffset(12 + ((i - 1) % 2) * 138, 76 + math.floor((i - 1) / 2) * 72), Parent = root,
 		}, function()
 			Store.set("screen", entry.screen)
 		end)

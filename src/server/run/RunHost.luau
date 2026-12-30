@@ -269,6 +269,8 @@ local function handleEvents(run, events)
 end
 
 function RunHost.step(dt: number)
+	-- Studio only: playtests set this attribute on the server to get through a full run quickly.
+	if RunService:IsStudio() then dt *= workspace:GetAttribute("TestSpeed") or 1 end
 	for _, run in table.clone(runs) do
 		if #present(run) == 0 then
 			destroy(run)

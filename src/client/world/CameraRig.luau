@@ -7,7 +7,7 @@ local Maps = require(game:GetService("ReplicatedStorage").Shared.config.Maps)
 local CameraRig = {}
 
 local FOV = 45
-local PITCH = math.rad(56)
+local PITCH = math.rad(54)
 local MAX_ZOOM = 3
 local active, overview = false, true
 local origin = Vector3.zero
@@ -15,11 +15,54 @@ local zoom, pan = 1, Vector2.zero
 local dragging: InputObject? = nil
 local pinchStart = 1
 
--- Distance at which the arena fits, whatever the shape of the screen. The bottom hero bar needs some extra room.
-local function fitDistance(viewport: Vector2)
+-- Free space the HUD needs, as share of the screen: sides, top bar, hero bar.
+local SIDE, TOP, BOTTOM = 0.03, 0.13, 0.2
+local bounds = { left = -70, right = 70, far = -40, near = 40 }
+local fitted = { viewport = Vector2.zero, distance = 150, centerX = 0, centerZ = 0 }
+
+local function measure(map)
+	bounds = { left = math.huge, right = -math.huge, far = math.huge, near = -math.huge }
+	local function add(point, margin)
+		bounds.left = math.min(bounds.left, point[1] - margin)
+		bounds.right = math.max(bounds.right, point[1] + margin)
+		bounds.far = math.min(bounds.far, point[2] - margin)
+		bounds.near = math.max(bounds.near, point[2] + margin)
+	end
+	for _, slot in map.slots do add(slot, 4) end
+	for _, path in map.paths do
+		for _, point in path do add(point, 4) end
+	end
+	fitted.viewport = Vector2.zero
+end
+
+-- Finds the closest camera position that shows the whole playfield between the HUD bars.
+local function fit(viewport: Vector2)
+	if fitted.viewport == viewport then return end
+	fitted.viewport = viewport
+	fitted.centerX = (bounds.left + bounds.right) / 2
 	local vertical = math.tan(math.rad(FOV / 2))
 	local horizontal = vertical * viewport.X / math.max(viewport.Y, 1)
-	return math.max((Maps.HALF_X + 2) / horizontal, (Maps.HALF_Z * math.sin(PITCH) + 14) / vertical) + 12
+	local sin, cos = math.sin(PITCH), math.cos(PITCH)
+	local halfWidth = (bounds.right - bounds.left) / 2
+	-- Screen position (-1 bottom .. 1 top) and depth of a ground point z studs in front of the camera target.
+	local function project(z, distance)
+		local depth = distance - z * cos
+		return -z * sin / depth / vertical, depth
+	end
+	for distance = 60, 400, 2 do
+		-- Slide the target until the near edge touches the hero bar, then check the other edges.
+		local low, high = bounds.near - 200, bounds.near + 200
+		for _ = 1, 20 do
+			local middle = (low + high) / 2
+			if project(bounds.near - middle, distance) < -1 + 2 * BOTTOM then low = middle else high = middle end
+		end
+		local top = project(bounds.far - high, distance)
+		local _, nearDepth = project(bounds.near - high, distance)
+		if top <= 1 - 2 * TOP and halfWidth / nearDepth / horizontal <= 1 - 2 * SIDE then
+			fitted.distance, fitted.centerZ = distance, high
+			return
+		end
+	end
 end
 
 local function clampPan()
@@ -35,9 +78,9 @@ local function update()
 	if not active or not overview or not camera then return end
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = FOV
-	local distance = fitDistance(camera.ViewportSize) / zoom
-	-- Looking a little below the centre lifts the map above the hero bar.
-	local target = origin + Vector3.new(pan.X, 0, pan.Y + 7 / zoom)
+	fit(camera.ViewportSize)
+	local distance = fitted.distance / zoom
+	local target = origin + Vector3.new(fitted.centerX + pan.X, 0, fitted.centerZ + pan.Y)
 	camera.CFrame = CFrame.lookAt(target + Vector3.new(0, math.sin(PITCH), math.cos(PITCH)) * distance, target)
 end
 
@@ -46,7 +89,8 @@ local function setZoom(value)
 	clampPan()
 end
 
-function CameraRig.enter(arenaOrigin: Vector3)
+function CameraRig.enter(arenaOrigin: Vector3, mapId: string)
+	measure(Maps.defs[mapId])
 	origin, active, overview = arenaOrigin, true, true
 	zoom, pan = 1, Vector2.zero
 	update()
@@ -88,7 +132,7 @@ function CameraRig.start()
 			setZoom(zoom * (1 + input.Position.Z * 0.15))
 		elseif dragging and zoom > 1 and (input == dragging or input.UserInputType == Enum.UserInputType.MouseMovement) then
 			local camera = workspace.CurrentCamera
-			local studsPerPixel = 2 * math.tan(math.rad(FOV / 2)) * fitDistance(camera.ViewportSize) / zoom / camera.ViewportSize.Y
+			local studsPerPixel = 2 * math.tan(math.rad(FOV / 2)) * fitted.distance / zoom / camera.ViewportSize.Y
 			pan -= Vector2.new(input.Delta.X, input.Delta.Y / math.sin(PITCH)) * studsPerPixel
 			clampPan()
 		end
