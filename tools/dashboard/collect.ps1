@@ -234,11 +234,11 @@ function Get-Shots($snap) {
                 try { $probe = [Drawing.Image]::FromStream((New-Object IO.MemoryStream(, [Convert]::FromBase64String($f.data))), $false, $false) } catch { continue }
                 $shape = $probe.Width / $probe.Height; $wide = $probe.Width
                 $probe.Dispose()
-                if ($wide -lt 800 -or $shape -lt 1.3 -or $shape -gt 2.2) { continue }
+                if ($wide -lt 800 -or $shape -lt 1.5 -or $shape -gt 2.2) { continue }
             }
             $picked++
             if ($known -like "$($f.id) *") { continue }
-            $f.session = $s.name; $f.sid = $s.id
+            $f.session = $s.name; $f.game = $s.game; $f.sid = $s.id
             $fresh += $f
         }
     }
@@ -260,7 +260,7 @@ function Get-Shots($snap) {
             $bmp.Save($jpg, $codec, $opt)
             $g.Dispose(); $bmp.Dispose(); $src.Dispose()
         } catch { continue }
-        $doc = [ordered]@{ at = $f.at; title = $f.title; session = $f.session; w = $w; h = $h; jpg = [Convert]::ToBase64String($jpg.ToArray()) }
+        $doc = [ordered]@{ at = $f.at; title = $f.title; session = $f.session; game = $f.game; w = $w; h = $h; jpg = [Convert]::ToBase64String($jpg.ToArray()) }
         [IO.File]::WriteAllText((Join-Path $dir "$($f.id).json"), ($doc | ConvertTo-Json -Compress), $utf8)
         $sent += "$($f.id) $($f.sid)"
     }
