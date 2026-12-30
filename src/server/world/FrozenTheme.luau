@@ -1,444 +1,260 @@
+-- Frostbreak Harbor: polar night. A wreck lies in the ice between the two gates, the lighthouse stands over the
+-- crystal, norse houses line the shore under the northern lights.
+local Dressing = require(script.Parent.Dressing)
 local Props = require(script.Parent.Props)
 local Scatter = require(script.Parent.Scatter)
 
 local rgb = Color3.fromRGB
-local block, drum, ball = Props.block, Props.drum, Props.ball
-local ICE = Enum.Material.Ice
+local SNOW = Enum.Material.Snow
 
 local Theme = {}
 
 Theme.playerSpawn = { 71, 24 }
 Theme.style = {
-	ground = rgb(184, 208, 238),
-	groundMaterial = Enum.Material.Snow,
-	path = rgb(98, 170, 228),
-	worn = rgb(132, 196, 240),
-	print = rgb(74, 136, 200),
-	shoulder = rgb(156, 184, 226),
-	shoulderMaterial = Enum.Material.Snow,
-	kerb = rgb(250, 252, 255),
-	kerbAlt = rgb(150, 178, 220),
-	kerbMaterial = Enum.Material.Snow,
-	slotApron = rgb(112, 146, 196),
-	pathMaterial = Enum.Material.SmoothPlastic,
-	pathEdge = rgb(62, 104, 164),
-	pathEdgeMaterial = Enum.Material.SmoothPlastic,
-	padRim = rgb(122, 80, 56),
-	padRimMaterial = Enum.Material.Wood,
-	padTop = rgb(232, 170, 98),
-	padTopMaterial = Enum.Material.WoodPlanks,
-	stone = rgb(120, 140, 176),
-	gateStone = rgb(150, 204, 240),
-	gateMaterial = Enum.Material.Ice,
-	gateTrim = rgb(44, 70, 128),
-	gateGlow = rgb(80, 240, 220),
+	ground = rgb(104, 122, 156),
+	groundMaterial = SNOW,
+	path = rgb(170, 176, 190),
+	pathMaterial = Enum.Material.Cobblestone,
+	pathEdge = rgb(58, 66, 88),
+	pathEdgeMaterial = Enum.Material.Slate,
+	padRim = rgb(54, 60, 80),
+	padRimMaterial = Enum.Material.Slate,
+	padTop = rgb(206, 220, 240),
+	slotApron = rgb(48, 58, 84),
+	shoulder = rgb(74, 88, 118),
+	shoulderMaterial = Enum.Material.Ground,
+	worn = rgb(192, 198, 210),
+	print = rgb(120, 130, 154),
+	kerb = rgb(92, 104, 132),
+	kerbAlt = rgb(72, 82, 108),
+	kerbMaterial = Enum.Material.Slate,
+	stone = rgb(96, 108, 134),
+	gateStone = rgb(62, 72, 96),
+	gateMaterial = Enum.Material.Cobblestone,
+	gateTrim = rgb(34, 42, 62),
+	gateGlow = rgb(70, 210, 255),
 }
 
-local SEA = rgb(92, 170, 222)
-local SNOW = rgb(250, 252, 255)
-local PINE = rgb(42, 112, 104)
-local WOOD = rgb(150, 100, 66)
+-- { key, x, z, yaw (0 faces the camera), scale }
+Theme.props = {
+	{ "Shipwreck", -87, 1, 14, 1.15 },
+	{ "Lighthouse", 84, -22, 0, 1 },
 
--- a harbor house with a snowy roof
-local function house(parent, cf, wall, trim)
-	block(parent, cf, 0, 3, 0, 8, 6, 6.4, wall, Enum.Material.WoodPlanks)
-	Props.roof(parent, cf, 6, 9.4, 3.4, 8.2, trim)
-	Props.roof(parent, cf, 6.7, 9.6, 3.2, 7.2, SNOW, Enum.Material.Snow)
-	block(parent, cf, 0, 1.6, 3.25, 1.9, 3.2, 0.3, trim)
-	for _, x in { -2.7, 2.7 } do
-		block(parent, cf, x, 3.2, 3.25, 1.7, 1.8, 0.3, rgb(255, 214, 120), Enum.Material.Neon).CastShadow =
-			false
-		block(parent, cf, x, 4.3, 3.35, 2.1, 0.35, 0.5, SNOW).CastShadow = false
+	-- ice pressed up around the hull
+	{ "IceSpikes", -66, -7, 20, 0.75 },
+	{ "IceSpikes", -67, 9, 140, 0.6 },
+	{ "SnowRocks", -58, 2, 60, 0.6 },
+	{ "Barrels", -56, -7, 30, 0.8 },
+	{ "IceSpikes", -106, -14, 80, 1.2 },
+	{ "IceSpikes", -108, 14, 200, 1.1 },
+
+	-- the shore street
+	{ "HarborHouse", -64, -55, 16, 1 },
+	{ "HarborHouse", -39, -58, -14, 1.05 },
+	{ "HarborHouse", 22, -55, 10, 1.05 },
+	{ "HarborHouse", 48, -57, -22, 1 },
+	{ "WhaleBones", -7, -53, 12, 1.1 },
+	{ "Barrels", 9, -45, 40, 1 },
+	{ "Barrels", -52, -50, -20, 0.8 },
+	{ "SnowRocks", 62, -46, 30, 1 },
+	{ "SnowPine", 70, -48, 0, 1.1 },
+	{ "SnowPine", 78, -44, 90, 0.9 },
+	{ "SnowPine", -82, -50, 40, 1.1 },
+	{ "SnowPine", -90, -44, 10, 0.95 },
+
+	-- around the lighthouse and the crystal
+	{ "SnowRocks", 74, -14, 100, 0.8 },
+	{ "SnowRocks", 92, -12, 10, 1.1 },
+	{ "Barrels", 72, -30, 0, 1 },
+	{ "Banner", 79, 3, 20, 1 },
+	{ "Banner", 79, 17, -10, 1 },
+
+	-- the front: bones on the right, camp on the left
+	{ "WhaleBones", 28, 36, -12, 1 },
+	{ "IceSpikes", 8, 34, 60, 0.7 },
+	{ "SnowRocks", 44, 34, 200, 0.7 },
+	{ "HarborHouse", 80, 42, -36, 1 },
+	{ "Barrels", 66, 37, 70, 1 },
+	{ "SnowPine", -84, 46, 70, 1.1 },
+	{ "SnowPine", -76, 52, 200, 1.2 },
+	{ "SnowRocks", -62, 50, 20, 0.9 },
+	{ "SnowPine", -20, 47, 20, 0.95 },
+	{ "SnowPine", -13, 51, 120, 1.15 },
+	{ "SnowRocks", -4, 46, 310, 0.8 },
+	{ "SnowPine", 96, 30, 0, 1.1 },
+}
+
+Theme.backdrop = {
+	{ "SnowRocks", -160, -120, 20, 10, -4 },
+	{ "SnowRocks", -80, -170, 200, 13, -5 },
+	{ "SnowRocks", 50, -175, 70, 14, -6 },
+	{ "SnowRocks", 150, -120, 140, 10, -4 },
+	{ "SnowRocks", -195, 0, 90, 9, -4 },
+	{ "SnowRocks", 190, 0, 270, 9, -4 },
+	{ "IceSpikes", -26, -84, 30, 1.8, -1 },
+	{ "IceSpikes", 6, -92, 100, 2.4, -1 },
+	{ "IceSpikes", 84, -80, 200, 1.7, -1 },
+	{ "IceSpikes", -112, -70, 260, 2, -1 },
+}
+
+local LAMP = rgb(255, 206, 128)
+local WINDOW = rgb(255, 160, 72)
+local ICE = rgb(52, 96, 132)
+
+-- Overlapping turned slabs give the ice a broken shoreline instead of a straight one.
+local function seaIce(ctx)
+	local function slab(x, z, width, depth, yaw, y, color)
+		local size = Vector3.new(width, 0.1, depth)
+		local part = Props.part(ctx.ground, size, Props.at(x, z, yaw, y - 0.05), color, Enum.Material.Glacier)
+		part.CastShadow = false
 	end
-	local chimney = block(parent, cf, 2.4, 8.6, -1.2, 1.2, 2.8, 1.2, rgb(120, 96, 110), Enum.Material.Brick)
-	Props.smoke(chimney, rgb(236, 240, 250), 1.1, 0.8)
-end
-
-local function penguin(parent, cf, scarf)
-	local dark = rgb(38, 46, 78)
-	ball(parent, cf, 0, 1.1, 0, 2, dark)
-	ball(parent, cf, 0, 1, 0.45, 1.5, SNOW)
-	ball(parent, cf, 0, 2.5, 0, 1.4, dark)
-	block(parent, cf, 0, 2.4, 0.8, 0.45, 0.3, 0.6, rgb(255, 160, 40))
-	drum(parent, cf, 0, 1.95, 0, 1.6, 0.35, scarf)
-end
-
--- uneven snow ledge that hides the straight edge of a quay
-local function drift(parent, x, z, width, height)
-	local flat = CFrame.identity
-	local base = drum(parent, flat, x, height / 2, z, width, height, SNOW, Enum.Material.Snow)
-	base.CastShadow = false
-	local top = drum(parent, flat, x - width * 0.12, height + 0.2, z, width * 0.62, 0.5, rgb(232, 242, 255))
-	top.CastShadow = false
-end
-
-local function crystals(parent, cf, size)
-	for i, shard in { { 0, 5, 0 }, { 1.4, 3.2, -22 }, { -1.3, 2.8, 26 } } do
-		local height = shard[2] * size
-		local piece = Props.part(
-			parent,
-			Vector3.new(1.2 * size, height, 1.2 * size),
-			cf
-				* CFrame.new(shard[1] * size, height * 0.42, 0)
-				* CFrame.Angles(0, math.rad(45 * i), math.rad(shard[3])),
-			if i == 2 then rgb(196, 236, 255) else rgb(120, 204, 250),
-			ICE
-		)
-		piece.Transparency = 0.15
-		piece.CastShadow = false
+	for i, s in
+		{
+			{ -92, 0, 56, 26, 8 },
+			{ -88, 2, 48, 32, -14 },
+			{ -104, -2, 50, 40, 30 },
+			{ -150, 0, 100, 60, 4 },
+			{ 0, -112, 340, 80, 0 },
+			{ -80, -78, 90, 26, 7 },
+			{ 0, -76, 70, 26, -5 },
+			{ 80, -78, 90, 30, -8 },
+		}
+	do
+		slab(s[1], s[2], s[3], s[4], s[5], 0.012 + i * 0.002, ICE)
 	end
-end
-
-local function sled(parent, cf)
-	for _, x in { -1.1, 1.1 } do
-		block(parent, cf, x, 0.25, 0, 0.3, 0.3, 5, rgb(90, 60, 46), Enum.Material.Wood)
-	end
-	block(parent, cf, 0, 0.75, -0.3, 2.8, 0.35, 3.8, rgb(232, 72, 86), Enum.Material.WoodPlanks)
-	block(parent, cf, 0, 1.5, -0.6, 1.8, 1.2, 1.8, rgb(236, 190, 90), Enum.Material.Fabric)
-end
-
-local function ship(parent, cf, hull, sail)
-	block(parent, cf, 0, 1.8, 0, 14, 3.4, 6, hull, Enum.Material.WoodPlanks)
-	block(parent, cf, 0, 3.7, 0, 14.4, 0.5, 6.4, rgb(232, 196, 130), Enum.Material.Wood)
-	for _, side in { -1, 1 } do
-		local wedge = Instance.new("WedgePart")
-		wedge.Size = Vector3.new(6, 3.4, 4)
-		wedge.CFrame = cf
-			* CFrame.new(side * 9, 1.8, 0)
-			* CFrame.Angles(0, math.rad(-90 * side), 0)
-			* CFrame.Angles(0, 0, math.rad(180))
-		wedge.Color = hull
-		wedge.Material = Enum.Material.WoodPlanks
-		wedge.Anchored = true
-		wedge.CanCollide = false
-		wedge.CanTouch = false
-		wedge.CanQuery = false
-		wedge.Parent = parent
-	end
-	block(parent, cf, -5, 5.2, 0, 4, 2.6, 4.6, hull:Lerp(rgb(255, 255, 255), 0.25))
-	block(parent, cf, -5, 6.7, 0, 4.6, 0.5, 5.2, SNOW)
-	drum(parent, cf, 1.5, 10, 0, 0.6, 13, WOOD, Enum.Material.Wood)
-	block(parent, cf, 1.5, 11, 0.45, 7.5, 7, 0.25, sail, Enum.Material.Fabric)
-	block(parent, cf, 1.5, 11, 0.6, 7.5, 1.6, 0.1, hull:Lerp(rgb(255, 80, 80), 0.5))
-	block(parent, cf, 2.9, 16, 0, 2.4, 1.3, 0.15, rgb(230, 70, 80), Enum.Material.Fabric)
-end
-
-local function lighthouse(parent, cf)
-	drum(parent, cf, 0, 1.2, 0, 13, 2.4, rgb(130, 138, 160), Enum.Material.Slate)
-	local red, white = rgb(224, 66, 70), rgb(250, 248, 244)
-	for i = 0, 4 do
-		drum(parent, cf, 0, 4.4 + i * 4, 0, 8.4 - i * 0.8, 4, if i % 2 == 0 then red else white)
-	end
-	drum(parent, cf, 0, 22.8, 0, 7, 0.8, rgb(60, 66, 90))
-	drum(parent, cf, 0, 24.6, 0, 3.6, 2.8, rgb(255, 232, 130), Enum.Material.Neon)
-	drum(parent, cf, 0, 26.4, 0, 5, 0.9, red)
-	ball(parent, cf, 0, 27.4, 0, 2.6, red)
-end
-
-local function dock(parent, cf, length)
-	block(parent, cf, 0, 0.6, 0, 8, 0.5, length, rgb(168, 116, 76), Enum.Material.WoodPlanks)
-	for i = 0, 3 do
-		local z = -length / 2 + 1 + i * (length - 2) / 3
-		for _, x in { -4.2, 4.2 } do
-			drum(parent, cf, x, 1, z, 1.1, 2.6, rgb(110, 74, 52), Enum.Material.Wood)
-			drum(parent, cf, x, 2.4, z, 1.3, 0.3, SNOW)
-		end
-	end
-end
-
-local function snowman(parent, cf)
-	ball(parent, cf, 0, 1.5, 0, 3.4, SNOW)
-	ball(parent, cf, 0, 3.8, 0, 2.5, SNOW)
-	ball(parent, cf, 0, 5.6, 0, 1.8, SNOW)
-	block(parent, cf, 0, 5.6, 1.2, 0.3, 0.3, 1.1, rgb(255, 140, 40))
-	drum(parent, cf, 0, 4.85, 0, 2.2, 0.4, rgb(220, 60, 70), Enum.Material.Fabric)
-	drum(parent, cf, 0, 6.9, 0, 1.3, 1.1, rgb(44, 48, 70))
-	for _, x in { -0.4, 0.4 } do
-		ball(parent, cf, x, 5.95, 0.75, 0.3, rgb(30, 30, 40))
-	end
-end
-
-local function igloo(parent, cf)
-	ball(parent, cf, 0, 0, 0, 12, rgb(224, 238, 252), ICE)
-	ball(parent, cf, 0, 5.6, 0, 3, SNOW)
-	Props.part(
-		parent,
-		Vector3.new(4, 5.4, 5.4),
-		cf * CFrame.new(0, 0, 6) * CFrame.Angles(0, math.rad(90), 0),
-		rgb(206, 226, 248),
-		ICE,
-		Enum.PartType.Cylinder
-	)
-	drum(
-		parent,
-		cf * CFrame.new(0, 1, 8.1) * CFrame.Angles(math.rad(90), 0, 0),
-		0,
-		0,
-		0,
-		3.4,
-		0.2,
-		rgb(40, 56, 96)
-	)
-end
-
-local function iceberg(parent, cf, size)
-	for i, piece in { { 0, 0, 1 }, { 0.55, 40, 0.65 }, { -0.5, 110, 0.5 } } do
-		local s = size * piece[3]
+	-- floes tilted up where the hull broke through
+	for i, f in { { -72, 13, 9 }, { -80, 17, 7 }, { -98, 16, 11 }, { -70, 1, 6 }, { -100, -14, 10 } } do
+		local lean = CFrame.Angles(math.rad(10 + i * 3), i * 1.3, math.rad(i * 5 - 12))
+		local size = Vector3.new(f[3], 1, f[3] * 0.7)
 		Props.part(
-			parent,
-			Vector3.new(s, s * 1.3, s),
-			cf
-				* CFrame.new(piece[1] * size, s * 0.2, i)
-				* CFrame.Angles(math.rad(12 * i), math.rad(piece[2]), math.rad(24)),
-			if i == 2 then SNOW else rgb(176, 220, 248),
-			ICE
+			ctx.parent,
+			size,
+			Props.at(f[1], f[2], 0, 0.1) * lean,
+			rgb(150, 196, 220),
+			Enum.Material.Glacier
 		)
 	end
+end
+
+local function lamp(ctx, x, z, height)
+	local parent = ctx.parent
+	local at = Props.at(x, z, 0, height)
+	Dressing.light(parent, at, LAMP, 60, 3)
+	Dressing.stain(ctx, x - 6, z + 8, 46, 40, LAMP, 0.62)
+	-- the beam that sweeps over the harbor; the client turns it
+	local head = Props.motion(parent, "spin", 0.35, 0)
+	local hub = Dressing.hub(head, at)
+	head.PrimaryPart = hub
+	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
+	to.Position = Vector3.new(0, -4, 90)
+	from.Parent, to.Parent = hub, hub
+	local beam = Instance.new("Beam")
+	beam.Attachment0, beam.Attachment1 = from, to
+	beam.Width0, beam.Width1 = 2, 22
+	beam.FaceCamera = true
+	beam.Segments = 1
+	beam.CurveSize0, beam.CurveSize1 = 0, 0
+	beam.Color = ColorSequence.new(LAMP)
+	beam.LightEmission = 1
+	beam.LightInfluence = 0
+	beam.Transparency = NumberSequence.new(0.72, 1)
+	beam.Parent = hub
 end
 
 function Theme.decorate(ctx)
 	local parent = ctx.parent
-	local flat = CFrame.identity
-	-- frozen sea behind and to the right of the harbor, with a quay edge
-	block(parent, flat, 0, -0.04, -176, 598, 0.18, 228, SEA, ICE).CastShadow = false
-	block(parent, flat, 196, -0.04, 54, 206, 0.18, 232, SEA, ICE).CastShadow = false
-	block(parent, flat, -6, 0.2, -61, 198, 0.9, 2.4, rgb(130, 138, 160), Enum.Material.Cobblestone)
-	block(parent, flat, 93, 0.2, 14, 2.4, 0.9, 150, rgb(130, 138, 160), Enum.Material.Cobblestone)
+	seaIce(ctx)
+	Dressing.props(ctx, Theme.props)
+	Dressing.backdrop(ctx, Theme.backdrop)
+	lamp(ctx, 84, -22, 26)
 
-	dock(parent, Props.at(-32, -73), 24)
-	dock(parent, Props.at(20, -73), 24)
-	dock(parent, Props.at(105, 20, 90), 22)
-	local function moored(cf, hull, sail, speed)
-		local boat = Props.motion(parent, "bob", speed, 0.25)
-		ship(boat, cf, hull, sail)
-		local keel = block(boat, cf, 0, 0.3, 0, 1, 0.4, 1, hull)
-		keel.Transparency = 1
-		boat.PrimaryPart = keel
+	for _, w in { { -61, -45 }, { -40, -47 }, { 22, -44 }, { 76, 50 } } do
+		Dressing.stain(ctx, w[1], w[2], 24, 14, WINDOW, 0.45)
 	end
-	moored(Props.at(-52, -80, 6), rgb(176, 84, 58), rgb(255, 214, 90), 1.1)
-	moored(Props.at(2, -83, -8), rgb(56, 92, 168), rgb(255, 250, 240), 0.9)
-	moored(Props.at(108, -8, 82), rgb(60, 132, 112), rgb(255, 150, 140), 1)
-
-	-- the straight quay disappears under snow ledges and rocks
-	local rng = Random.new(5)
-	for x = -96, 84, 22 do
-		if math.abs(x + 32) > 8 and math.abs(x - 20) > 8 then
-			drift(
-				parent,
-				x + rng:NextNumber(-3, 3),
-				-61 + rng:NextNumber(-1, 1.5),
-				rng:NextNumber(7, 11),
-				1.1
-			)
+	for _, w in { { -50, -46 }, { 34, -45 } } do
+		Dressing.light(parent, Props.at(w[1], w[2], 0, 6), WINDOW, 34, 1.8)
+	end
+	for _, s in { { -36, -60 }, { 25, -57 } } do
+		Dressing.smoke(parent, Props.at(s[1], s[2], 0, 14), 2.4, rgb(120, 130, 160), 1.2)
+	end
+	Dressing.light(parent, Props.at(-74, 0, 0, 7), rgb(70, 220, 255), 40, 2)
+	for _, b in { { 77, -3, 1 }, { 63, 29, 1 } } do
+		local bowl = Dressing.brazier(ctx, b[1], b[2], b[3])
+		if bowl then
+			Dressing.fire(parent, bowl, 2.4, 9)
+			Dressing.light(parent, bowl + Vector3.new(0, 2, 0), rgb(255, 150, 60), 24, 1.8)
 		end
 	end
-	for _, z in { -44, -16, 50 } do
-		drift(parent, 93 + rng:NextNumber(-1, 1), z + rng:NextNumber(-3, 3), rng:NextNumber(7, 10), 1.1)
+
+	local green, teal, violet = rgb(60, 255, 150), rgb(50, 200, 255), rgb(140, 80, 255)
+	Dressing.aurora(parent, -2, {
+		{ -90, -96, 90, 70, 12, green, teal },
+		{ -30, -104, 100, 84, -8, teal, violet },
+		{ 30, -98, 90, 74, 10, green, violet },
+		{ 90, -106, 100, 80, -14, teal, green },
+	})
+	for _, g in { { -20, -78, 120, 44 }, { 60, -84, 110, 40 }, { -92, 2, 60, 44 } } do
+		Dressing.stain(ctx, g[1], g[2], g[3], g[4], rgb(60, 230, 190), 0.6)
 	end
-	for _, r in { { -76, -64 }, { 44, -63 }, { 96, -40 } } do
-		Props.rock(parent, Props.at(r[1], r[2], r[1] * 3), rgb(112, 130, 164), 2)
-	end
-	-- floes drift on the water, some with a penguin on board
-	local scarves = { rgb(232, 72, 86), rgb(255, 190, 50), rgb(110, 200, 90) }
-	for i, f in
+
+	-- wind packed snow and bare frozen earth
+	local pale, deep = rgb(150, 170, 204), rgb(58, 72, 104)
+	for i, s in
 		{
-			{ -88, -76, 9 },
-			{ -14, -78, 7 },
-			{ 44, -76, 10 },
-			{ 108, -46, 9 },
-			{ 112, 46, 8 },
+			{ -44, 0, 30, 36, pale },
+			{ -10, -14, 24, 40, deep },
+			{ -6, 22, 44, 26, pale },
+			{ 34, 8, 26, 34, deep },
+			{ 0, -50, 70, 20, pale },
+			{ 34, 36, 70, 30, pale },
+			{ 72, -30, 40, 40, deep },
+			{ -50, 50, 90, 26, deep },
+			{ 80, 34, 50, 50, deep },
+			{ -40, -50, 60, 18, deep },
+			{ 0, 74, 200, 40, deep },
 		}
 	do
-		local floe = Props.motion(parent, "bob", 0.8 + i % 3 * 0.25, 0.18)
-		floe.PrimaryPart =
-			drum(floe, flat, f[1], 0.35, f[2], f[3], 0.7, rgb(240, 248, 255), Enum.Material.Snow)
-		drum(
-			floe,
-			flat,
-			f[1] + f[3] * 0.3,
-			0.3,
-			f[2] + f[3] * 0.25,
-			f[3] * 0.55,
-			0.6,
-			rgb(196, 228, 252),
-			ICE
-		)
-		if i % 2 == 1 then
-			penguin(floe, Props.at(f[1] - 1, f[2], i * 25 - 60, 0.7), scarves[i % 3 + 1])
-		end
+		Dressing.stain(ctx, s[1], s[2], s[3], s[4], s[5], 0.2, i * 47 % 30 - 15)
 	end
-	-- foam and light streaks break up the flat water
-	for _, s in { { -70, -90, 16 }, { 36, -88, 14 }, { 84, -76, 18 } } do
-		block(parent, flat, s[1], 0.07, s[2], s[3], 0.06, 0.8, rgb(206, 236, 255)).CastShadow = false
-		block(parent, flat, s[1] + 5, 0.07, s[2] + 3, s[3] * 0.5, 0.06, 0.6, rgb(206, 236, 255)).CastShadow =
-			false
-	end
-	Scatter.landmark(ctx, 78, -52, 7, 27, function(x, z)
-		lighthouse(parent, Props.at(x, z))
-	end)
 
-	local function pines(area, count)
+	local function wood(area, count)
 		Scatter.run(ctx, area, {
 			count = count,
-			radius = 2.5,
-			height = 8,
+			radius = 3,
+			height = 14,
 			gap = 0.5,
 			make = function(x, z, rng)
-				Props.pine(parent, Props.at(x, z), PINE, SNOW, rng:NextNumber(0.85, 1.2))
+				local at = { "SnowPine", x, z, rng:NextInteger(0, 359), rng:NextNumber(0.9, 1.4) }
+				Dressing.backdrop(ctx, { at })
 			end,
 		})
 	end
-	pines({ -112, -82, -44, 56 }, 9)
-	pines({ -72, 76, -46, 46 }, 6)
-	pines({ 80, 90, -40, 50 }, 3)
+	wood({ 100, 135, -60, 60 }, 14)
+	wood({ -135, -96, 30, 64 }, 8)
+	wood({ -135, -96, -64, -28 }, 7)
 
-	-- colourful houses behind and beside the playfield
-	local red, yellow, teal = rgb(214, 76, 72), rgb(248, 184, 60), rgb(56, 158, 156)
-	for _, h in
-		{
-			{ -91, -44, 62, red, rgb(96, 50, 70) },
-			{ -92, 8, 85, teal, rgb(40, 74, 108) },
-			{ -90, 36, 112, yellow, rgb(150, 76, 60) },
-			{ -68, -50, 20, yellow, rgb(150, 76, 60) },
-			{ 8, -51, -4, red, rgb(96, 50, 70) },
-		}
-	do
-		Scatter.landmark(ctx, h[1], h[2], 6, 10, function(x, z)
-			house(parent, Props.at(x, z, h[3]), h[4], h[5])
-		end)
-	end
-
-	Scatter.landmark(ctx, -63, 4, 8, 7, function(x, z)
-		igloo(parent, Props.at(x, z, 55))
-	end)
-	Scatter.landmark(ctx, -93, -20, 8, 7, function(x, z)
-		igloo(parent, Props.at(x, z, 80))
-	end)
-	for _, spot in { { 66, -36, -30 } } do
-		Scatter.landmark(ctx, spot[1], spot[2], 2, 7.5, function(x, z)
-			snowman(parent, Props.at(x, z, spot[3]))
-		end)
-	end
-	-- cargo waiting on the quay and in the open corners
-	for _, c in
-		{
-			{ -18, -55, 3 },
-			{ -14.5, -56, 2.4 },
-			{ 72, 36, 3 },
-			{ 6, 35, 3 },
-		}
-	do
-		Scatter.landmark(ctx, c[1], c[2], c[3] * 0.6, c[3], function(x, z)
-			Props.crate(parent, Props.at(x, z, c[1] * 7), c[3])
-		end)
-	end
-	for _, b in
-		{
-			{ -10, -55 },
-			{ 76, 40 },
-			{ -44, 12 },
-		}
-	do
-		Scatter.landmark(ctx, b[1], b[2], 1.2, 2.6, function(x, z)
-			Props.barrel(parent, Props.at(x, z))
-		end)
-	end
-	for _, lamp in { { -38, 9 }, { 66, -10 }, { 30, 34 }, { -24, -54 } } do
-		Scatter.landmark(ctx, lamp[1], lamp[2], 1.2, 6, function(x, z)
-			Props.lamp(parent, Props.at(x, z), rgb(255, 214, 130))
-		end)
-	end
-	local function scene(x, z, radius, height, make, yaw)
-		Scatter.landmark(ctx, x, z, radius, height, function(px, pz)
-			make(Props.at(px, pz, yaw or 0))
-		end)
-	end
-	for _, p in { { -46, -52, 30 }, { 71, -6, -70 }, { -38, 39, 60 } } do
-		scene(p[1], p[2], 1.4, 3.2, function(cf)
-			penguin(parent, cf, scarves[p[1] % 3 + 1])
-		end, p[3])
-	end
-	for i, c in { { -68, 18 }, { -4, -43 }, { 62, -15 }, { -14, 40 }, { -69, -20 } } do
-		scene(c[1], c[2], 2.4, 5, function(cf)
-			crystals(parent, cf, 0.8 + i % 3 * 0.15)
-		end, i * 50)
-	end
-	for _, s in { { 57, -42, -20 }, { -34, 40, -75 } } do
-		scene(s[1], s[2], 3, 2.2, function(cf)
-			sled(parent, cf)
-		end, s[3])
-	end
-	Scatter.patches(ctx, rgb(176, 202, 236), Enum.Material.Snow, {
-		{ -66, -6, 16 },
-		{ -40, -46, 18 },
-		{ 36, 40, 17 },
-		{ 66, -20, 18 },
-		{ 2, -34, 12 },
-		{ -10, 40, 14 },
-		{ 72, 12, 12 },
-		{ -92, 20, 24 },
-		{ -8, -14, 8 },
-	})
-	Scatter.patches(ctx, rgb(192, 214, 242), Enum.Material.Snow, {
-		{ -64, 12, 30 },
-		{ -30, 46, 22 },
-		{ 14, 36, 28 },
-		{ 70, -34, 26 },
-		{ -12, -44, 24 },
-		{ 74, 40, 20 },
-		{ -68, -46, 18 },
-		{ -96, 30, 30 },
-		{ -110, -40, 26 },
-		{ 40, 66, 34 },
-		{ -48, 68, 24 },
+	Scatter.run(ctx, { -76, 76, -44, 46 }, {
+		count = 14,
+		radius = 1.5,
+		height = 1.5,
+		gap = 5,
+		make = function(x, z, rng)
+			local key = if rng:NextNumber() < 0.35 then "IceSpikes" else "SnowRocks"
+			Dressing.backdrop(ctx, { { key, x, z, rng:NextInteger(0, 359), rng:NextNumber(0.2, 0.34) } })
+		end,
 	})
 
-	for _, berg in
-		{
-			{ -105, -105, 13 },
-			{ -20, -122, 17 },
-			{ 55, -102, 11 },
-			{ 140, 45, 12 },
-		}
-	do
-		iceberg(parent, Props.at(berg[1], berg[2], berg[1]), berg[3])
-	end
-	for _, h in { { -170, -90, 90 }, { -195, 10, 80 } } do
-		ball(parent, flat, h[1], -h[3] * 0.2, h[2], h[3], SNOW, Enum.Material.Snow).CastShadow = false
-	end
-	for i, t in { { -118, -42, 32, 4 }, { -124, 2, 30, 2.6 }, { -116, 48, 34, 3 } } do
-		Scatter.terrace(ctx, t[1], t[2], t[3], t[4], SNOW, rgb(112, 134, 176), Enum.Material.Snow, function(y)
-			for j = -1, 1 do
-				local cf = Props.at(t[1] + j * 8, t[2] + j * j * 5 - 4 + i, 0, y)
-				Props.pine(parent, cf, PINE, SNOW, 1.2 + j * j * 0.3)
-			end
-		end)
-	end
-
-	Scatter.tufts(ctx, { -76, 76, -47, 47 }, 12, rgb(246, 251, 255))
-	Scatter.tufts(ctx, { -96, 90, -52, 66 }, 8, rgb(120, 166, 180))
 	Props.weather(parent, 42, Enum.NormalId.Bottom, {
 		Texture = "rbxasset://textures/particles/sparkles_main.dds",
-		Color = ColorSequence.new(rgb(255, 255, 255)),
-		Size = NumberSequence.new(0.7),
+		Color = ColorSequence.new(rgb(226, 238, 255)),
+		Size = NumberSequence.new(0.6),
 		Transparency = NumberSequence.new(0.15),
 		Lifetime = NumberRange.new(7, 8),
-		Rate = 14,
+		Rate = 22,
 		Speed = NumberRange.new(5, 7),
 		SpreadAngle = Vector2.new(14, 14),
-		LightInfluence = 0.3,
-	})
-
-	pines({ -96, 90, 50, 68 }, 4)
-
-	Scatter.run(ctx, { -76, 88, -55, 70 }, {
-		count = 10,
-		radius = 1.4,
-		gap = 2,
-		make = function(x, z, rng)
-			local s = rng:NextNumber(1.6, 3.2)
-			ball(parent, flat, x, -s * 0.22, z, s, SNOW, Enum.Material.Snow)
-		end,
+		Acceleration = Vector3.new(0.6, 0, 0.2),
+		LightInfluence = 0.2,
 	})
 end
 

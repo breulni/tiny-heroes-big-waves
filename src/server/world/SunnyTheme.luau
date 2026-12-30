@@ -1,413 +1,210 @@
+-- Duskfall Village: a burned village at sunset. The road is the brightest ground; the houses, the watchtower and the
+-- windmill stand behind it, the graveyard on the left.
+local Dressing = require(script.Parent.Dressing)
 local Props = require(script.Parent.Props)
 local Scatter = require(script.Parent.Scatter)
 
 local rgb = Color3.fromRGB
-local block, drum, ball = Props.block, Props.drum, Props.ball
 
 local Theme = {}
 
 Theme.playerSpawn = { 72, 24 }
 Theme.style = {
-	ground = rgb(106, 182, 70),
-	groundMaterial = Enum.Material.Grass,
-	path = rgb(238, 200, 132),
-	pathMaterial = Enum.Material.Sand,
-	pathEdge = rgb(176, 124, 76),
+	ground = rgb(66, 62, 46),
+	groundMaterial = Enum.Material.LeafyGrass,
+	path = rgb(176, 150, 122),
+	pathMaterial = Enum.Material.Cobblestone,
+	pathEdge = rgb(84, 66, 50),
 	pathEdgeMaterial = Enum.Material.Ground,
-	padRim = rgb(120, 126, 140),
+	padRim = rgb(74, 74, 84),
 	padRimMaterial = Enum.Material.Slate,
-	padTop = rgb(255, 248, 226),
-	slotApron = rgb(76, 136, 60),
-	shoulder = rgb(94, 156, 64),
-	shoulderMaterial = Enum.Material.Grass,
-	worn = rgb(226, 182, 114),
-	print = rgb(188, 140, 86),
-	kerb = rgb(218, 212, 200),
-	kerbAlt = rgb(182, 174, 168),
+	padTop = rgb(208, 190, 160),
+	slotApron = rgb(38, 36, 30),
+	shoulder = rgb(56, 48, 38),
+	shoulderMaterial = Enum.Material.Mud,
+	worn = rgb(196, 168, 136),
+	print = rgb(128, 102, 78),
+	kerb = rgb(120, 112, 104),
+	kerbAlt = rgb(94, 88, 84),
 	kerbMaterial = Enum.Material.Slate,
-	stone = rgb(150, 150, 165),
-	gateStone = rgb(108, 96, 120),
+	stone = rgb(92, 92, 104),
+	gateStone = rgb(66, 60, 66),
 	gateMaterial = Enum.Material.Cobblestone,
-	gateTrim = rgb(88, 58, 112),
-	gateGlow = rgb(190, 90, 255),
+	gateTrim = rgb(46, 32, 34),
+	gateGlow = rgb(255, 98, 40),
 }
 
-local WALL = rgb(250, 232, 200)
-local ROOFS = { rgb(224, 74, 66), rgb(66, 128, 220), rgb(244, 156, 50), rgb(150, 92, 196) }
-local LEAVES = { rgb(64, 158, 66), rgb(92, 176, 58), rgb(46, 136, 84), rgb(242, 140, 170) }
-local PETALS =
-	{ rgb(255, 92, 110), rgb(255, 204, 50), rgb(176, 120, 255), rgb(255, 255, 255), rgb(255, 140, 200) }
+-- { key, x, z, yaw (0 faces the camera), scale }
+Theme.props = {
+	-- the street: every house shows another side
+	{ "House1", -67, -53, 18, 1 },
+	{ "House2", -40, -54, -10, 1.1 },
+	{ "House1", -12, -57, -35, 1.05 },
+	{ "House1", 24, -53, 12, 1.1 },
+	{ "House2", 50, -54, 35, 1 },
+	{ "Windmill", 82, -38, -24, 1.1 },
+	{ "Tower", 81, -5, -20, 1 },
 
-local function windmill(parent, cf)
-	drum(parent, cf, 0, 3, 0, 9, 6, rgb(240, 226, 196), Enum.Material.Brick)
-	drum(parent, cf, 0, 9, 0, 7.4, 6, rgb(248, 236, 208), Enum.Material.Brick)
-	drum(parent, cf, 0, 12.8, 0, 8.4, 1.6, rgb(198, 70, 60))
-	ball(parent, cf, 0, 13.6, 0, 6, rgb(198, 70, 60))
-	block(parent, cf, 0, 1.8, 4.45, 2.4, 3.6, 0.4, rgb(120, 76, 48), Enum.Material.WoodPlanks)
-	local hub = cf * CFrame.new(0, 11, 4.6) * CFrame.Angles(0, 0, math.rad(20))
-	local sails = Props.motion(parent, "spin", 0.55, 0, Vector3.zAxis)
-	sails.PrimaryPart = ball(sails, hub, 0, 0, 0.4, 1.6, rgb(90, 62, 44))
-	for i = 0, 3 do
-		local arm = hub * CFrame.Angles(0, 0, math.rad(90 * i))
-		block(sails, arm, 0, 4.6, 0.3, 0.5, 9.2, 0.4, rgb(120, 82, 52), Enum.Material.Wood)
-		block(sails, arm, 1.3, 5.6, 0.2, 2.2, 6.6, 0.15, rgb(255, 250, 235), Enum.Material.Fabric)
-	end
-end
+	-- between the street and the road
+	{ "Cart", -12, -41, 24, 1 },
+	{ "DeadTree", 4, -45, 60, 0.95 },
+	{ "Fence", -24, -46, 4, 1 },
+	{ "Fence", 38, -43, -6, 1 },
+	{ "Rocks", 62, -40, 30, 0.8 },
+	{ "Fence", 66, -31, 60, 1 },
+	{ "DarkOak", 64, -21, 130, 0.9 },
+	{ "Banner", 76, 8, 20, 1 },
+	{ "Banner", 77, 32, -20, 1 },
 
-local function pond(parent, cf)
-	drum(parent, cf, 0, 0.04, 0, 19, 0.1, rgb(214, 190, 140), Enum.Material.Sand)
-	drum(parent, cf, 0, 0.09, 0, 16.5, 0.1, rgb(70, 178, 232), Enum.Material.Glass)
-	for _, pad in { { -3, 2, 2.6 }, { 4, -1, 2 }, { 1, 4.5, 1.6 } } do
-		drum(parent, cf, pad[1], 0.19, pad[2], pad[3], 0.1, rgb(60, 150, 70))
-	end
-	ball(parent, cf, -3, 0.6, 2, 0.9, rgb(255, 150, 190))
-	-- a duck
-	local duck = Props.motion(parent, "bob", 1.8, 0.15)
-	duck.PrimaryPart = ball(duck, cf, 2.5, 0.7, -3.5, 1.8, rgb(255, 214, 60))
-	ball(duck, cf, 3.2, 1.6, -3.5, 1.1, rgb(255, 214, 60))
-	block(duck, cf, 3.9, 1.5, -3.5, 0.6, 0.25, 0.5, rgb(255, 140, 40))
-	for i = 0, 6 do
-		local a = math.rad(i * 51 + 8)
-		Props.rock(
-			parent,
-			cf * CFrame.new(math.cos(a) * 9, -0.2, math.sin(a) * 9) * CFrame.Angles(0, a * 3, 0),
-			rgb(150, 152, 160),
-			0.7
-		)
-	end
-end
+	-- the woods the monsters come from
+	{ "DeadTree", -84, -42, 0, 1.2 },
+	{ "Rocks", -88, -31, 80, 1.3 },
+	{ "DarkPine", -96, -38, 0, 1.2 },
+	{ "DarkPine", -92, -18, 50, 1.1 },
+	{ "Rocks", -84, -11, 200, 1 },
+	{ "DarkPine", -101, -26, 110, 1.35 },
+	{ "DarkPine", -99, -8, 20, 1 },
 
-local function well(parent, cf)
-	drum(parent, cf, 0, 1.1, 0, 4.4, 2.2, rgb(146, 140, 150), Enum.Material.Cobblestone)
-	drum(parent, cf, 0, 2.25, 0, 3.2, 0.15, rgb(60, 150, 210), Enum.Material.Glass)
-	for _, x in { -1.8, 1.8 } do
-		block(parent, cf, x, 3, 0, 0.4, 3.6, 0.4, rgb(120, 82, 52), Enum.Material.Wood)
-	end
-	Props.roof(parent, cf, 4.6, 5, 1.6, 4, rgb(224, 74, 66))
-end
+	-- graveyard around the stone knight
+	{ "Statue", -69, 15, 25, 1.05 },
+	{ "Graves", -58, 9, -10, 1 },
+	{ "Graves", -57, 21, 15, 1.05 },
+	{ "Graves", -68, 29, -20, 0.95 },
+	{ "Graves", -82, 24, 30, 1 },
+	{ "Graves", -80, 8, 10, 0.9 },
+	{ "DeadTree", -60, -3, 40, 0.95 },
+	{ "DeadTree", -88, 14, 170, 1.15 },
+	{ "DeadTree", -54, 37, 250, 1 },
+	{ "Fence", -45, 32, 72, 0.95 },
+	{ "Fence", -66, 41, 5, 1 },
+	{ "Fence", -76, 40, -8, 1 },
 
--- soil with raised rows of round crops
-local function field(parent, cf, width, depth, crop, size)
-	block(parent, cf, 0, 0.1, 0, width, 0.2, depth, rgb(146, 98, 62), Enum.Material.Ground).CastShadow = false
-	local rows = math.floor(depth / 3)
-	for row = 1, rows do
-		local z = -depth / 2 + (row - 0.5) * depth / rows
-		local ridge =
-			block(parent, cf, 0, 0.3, z, width - 1.2, 0.3, 1.3, rgb(118, 78, 50), Enum.Material.Ground)
-		ridge.CastShadow = false
-		for x = -width / 2 + 1.8, width / 2 - 1.5, 2.6 do
-			ball(parent, cf, x, 0.65 + size * 0.3, z, size * 1.3, crop).CastShadow = false
-		end
-	end
-end
+	-- low things in front, taller ones only in the corners
+	{ "Cart", -28, 43, 200, 1 },
+	{ "Rocks", -16, 45, 20, 0.7 },
+	{ "Fence", 0, 43, -5, 1 },
+	{ "Fence", 10, 44, 8, 1 },
+	{ "DarkOak", 24, 44, 10, 0.9 },
+	{ "Rocks", 34, 40, 140, 0.8 },
+	{ "Cart", 70, 42, -40, 1 },
+	{ "DarkOak", -84, 48, 80, 1.2 },
+	{ "DarkPine", -74, 55, 0, 1 },
+	{ "DarkOak", 86, 46, 200, 1.2 },
+	{ "Rocks", 90, 26, 60, 1.1 },
+	{ "DarkPine", 95, 14, 60, 1 },
+}
 
-local function sunflower(parent, cf)
-	drum(parent, cf, 0, 1.4, 0, 0.3, 2.8, rgb(62, 130, 50))
-	ball(parent, cf, 0.5, 1.2, 0, 0.9, rgb(78, 156, 58))
-	local head = cf * CFrame.new(0, 3, 0.1) * CFrame.Angles(math.rad(-40), 0, 0)
-	Props.part(
-		parent,
-		Vector3.new(0.35, 2.2, 2.2),
-		head * CFrame.Angles(0, math.rad(90), 0),
-		rgb(255, 208, 40),
-		nil,
-		Enum.PartType.Cylinder
-	)
-	ball(parent, head, 0, 0, 0.15, 0.95, rgb(120, 76, 40))
-end
+Theme.backdrop = {
+	{ "Rocks", -150, -120, 20, 9, -4 },
+	{ "Rocks", -70, -165, 200, 12, -5 },
+	{ "Rocks", 40, -170, 70, 13, -6 },
+	{ "Rocks", 145, -125, 140, 10, -4 },
+	{ "Rocks", -190, 0, 90, 9, -4 },
+	{ "Rocks", 190, -10, 270, 9, -4 },
+	{ "House2", 4, -80, 150, 1.2 },
+	{ "House1", 74, -82, 200, 1.2 },
+	{ "House1", -98, -78, 100, 1.1 },
+}
 
-local function mushrooms(parent, cf, cap)
-	for _, m in { { 0, 0, 1 }, { 1.3, 0.6, 0.65 }, { -0.9, 0.9, 0.5 } } do
-		local s = m[3]
-		drum(parent, cf, m[1], 0.7 * s, m[2], 0.7 * s, 1.4 * s, rgb(248, 240, 220))
-		ball(parent, cf, m[1], 1.5 * s, m[2], 1.8 * s, cap)
-	end
-end
+local FIRELIGHT = rgb(255, 138, 52)
 
-local function marketCart(parent, cf)
-	block(parent, cf, 0, 1.4, 0, 5, 1, 3, rgb(160, 104, 62), Enum.Material.WoodPlanks)
-	for _, x in { -2.2, 2.2 } do
-		Props.part(
-			parent,
-			Vector3.new(0.5, 2, 2),
-			cf * CFrame.new(x, 1, 1.6) * CFrame.Angles(0, math.rad(90), 0),
-			rgb(92, 62, 44),
-			Enum.Material.Wood,
-			Enum.PartType.Cylinder
-		)
-		block(parent, cf, x, 3, -1.2, 0.3, 2.4, 0.3, rgb(120, 82, 52))
-	end
-	Props.roof(parent, cf * CFrame.new(0, 0, -0.6), 4.2, 5.6, 1.2, 3.2, rgb(232, 72, 86))
-	for i, x in { -1.6, -0.4, 0.8, 1.8 } do
-		ball(parent, cf, x, 2.3, 0.2, 1.1, PETALS[i])
-	end
-end
-
-local function hay(parent, cf)
-	Props.part(
-		parent,
-		Vector3.new(3, 2.6, 2.6),
-		cf * CFrame.new(0, 1.3, 0),
-		rgb(236, 200, 84),
-		Enum.Material.Fabric,
-		Enum.PartType.Cylinder
-	)
+local function burningHouse(ctx, x, z)
+	local parent = ctx.parent
+	Dressing.stain(ctx, x, z + 4, 40, 30, rgb(14, 11, 10), 0.1)
+	Dressing.stain(ctx, x + 2, z + 11, 32, 20, rgb(255, 110, 36), 0.35)
+	Dressing.fire(parent, Props.at(x - 2, z + 1, 0, 6), 6, 12)
+	Dressing.smoke(parent, Props.at(x, z - 2, 0, 11), 6, rgb(44, 36, 38), 2.2)
+	Dressing.light(parent, Props.at(x, z + 7, 0, 8), rgb(255, 104, 34), 46, 3.2)
 end
 
 function Theme.decorate(ctx)
-	local parent, layout = ctx.parent, ctx.layout
-	local function cottage(x, z, yaw, roofIndex, smoking)
-		Scatter.landmark(ctx, x, z, 6.5, 10, function(atX, atZ)
-			Props.cottage(parent, Props.at(atX, atZ, yaw), WALL, ROOFS[roofIndex], smoking)
-		end)
+	local parent = ctx.parent
+	Dressing.props(ctx, Theme.props)
+	Dressing.backdrop(ctx, Theme.backdrop)
+	burningHouse(ctx, -40, -54)
+
+	-- windows that still burn, and the watch on the tower
+	for _, w in { { -65, -43 }, { 25, -42 } } do
+		Dressing.light(parent, Props.at(w[1], w[2], 0, 5), FIRELIGHT, 26, 1.9)
+		Dressing.stain(ctx, w[1], w[2], 26, 16, FIRELIGHT, 0.5)
+	end
+	Dressing.light(parent, Props.at(76, -22, 0, 12), FIRELIGHT, 34, 1.6)
+
+	for _, b in { { 77, 17, 1 }, { 61, 33, 1 }, { -49, -46, 0.9 }, { -72, 4, 0.8 } } do
+		local bowl = Dressing.brazier(ctx, b[1], b[2], b[3])
+		if bowl and b[3] == 1 then
+			Dressing.fire(parent, bowl, 2.4, 9)
+			Dressing.light(parent, bowl + Vector3.new(0, 2, 0), FIRELIGHT, 24, 1.8)
+		end
 	end
 
-	-- village row behind the arena
-	cottage(-62, -60, 8, 1)
-	cottage(-34, -59, -6, 2, true)
-	cottage(-6, -62, 4, 3)
-	cottage(22, -59, -8, 4, true)
-	cottage(50, -61, 6, 1)
-	cottage(88, -28, -70, 3)
-	cottage(-91, 6, 72, 2)
-	-- in the open corners of the arena
-	cottage(68, -36, -30, 2, true)
-	cottage(68, 40, -150, 4)
+	Dressing.crows(parent, Props.at(80, -40, 0, 33), 13, 5, 0.32)
+	Dressing.crows(parent, Props.at(-68, 10, 0, 22), 10, 4, -0.26)
 
-	Scatter.landmark(ctx, 84, -54, 8, 22, function(x, z)
-		windmill(parent, Props.at(x, z, -25))
-	end)
-	Scatter.landmark(ctx, -56, 24, 11, 2, function(x, z)
-		pond(parent, Props.at(x, z))
-	end)
-	Scatter.landmark(ctx, -67, 6, 3.5, 6, function(x, z)
-		well(parent, Props.at(x, z, 20))
-	end)
-	for _, spot in { { -38, 38, 20 }, { -33, 42, -40 }, { 70, -12, 70 } } do
-		Scatter.landmark(ctx, spot[1], spot[2], 2, 2.6, function(x, z)
-			hay(parent, Props.at(x, z, spot[3]))
-		end)
-	end
-
-	local fence = rgb(250, 244, 230)
-	for _, f in
+	-- mud, moss and old blood break up the ground
+	local mud, moss, ash = rgb(38, 29, 22), rgb(54, 66, 36), rgb(24, 22, 24)
+	for i, s in
 		{
-			{ -48, -52, 0, 14 },
-			{ 8, -52, 0, 14 },
-			{ -62, 50, 0, 14 },
-			{ -81, 30, 90, 14 },
-			{ 10, 51, 0, 21 },
+			{ -68, 18, 58, 44, ash },
+			{ -14, -42, 50, 20, mud },
+			{ 40, -46, 64, 22, mud },
+			{ 74, -18, 40, 60, mud },
+			{ -14, 0, 26, 60, moss },
+			{ 22, 0, 24, 52, moss },
+			{ 60, -34, 40, 34, moss },
+			{ 10, 40, 80, 26, mud },
+			{ -52, 0, 32, 44, moss },
+			{ 78, 40, 50, 40, ash },
+			{ -94, -26, 50, 60, ash },
+			{ -50, 52, 70, 30, moss },
+			{ 0, -84, 190, 50, ash },
+			{ 0, 74, 200, 40, ash },
 		}
 	do
-		Props.fence(parent, Props.at(f[1], f[2], f[3]), f[4], fence)
-		layout:reserve(f[1], f[2], 2)
-	end
-	for _, lamp in { { -46, 8 }, { 62, -20 }, { 40, 40 } } do
-		Scatter.landmark(ctx, lamp[1], lamp[2], 1.2, 6, function(x, z)
-			Props.lamp(parent, Props.at(x, z), rgb(255, 226, 140))
-		end)
+		Dressing.stain(ctx, s[1], s[2], s[3], s[4], s[5], 0.15, i * 47 % 30 - 15)
 	end
 
-	-- farm plots and little scenes fill the open ground
-	local function scene(x, z, radius, height, make, yaw)
-		Scatter.landmark(ctx, x, z, radius, height, function(px, pz)
-			make(Props.at(px, pz, yaw or 0))
-		end)
-	end
-	local cabbage, carrot, berry = rgb(140, 214, 90), rgb(255, 146, 48), rgb(232, 70, 96)
-	for _, f in
-		{
-			{ -61, -43, 9, 15, 9, cabbage, 1.3, 4 },
-			{ 57, -42, 7, 11, 9, carrot, 0.9, -6 },
-			{ -12, -43, 7.5, 13, 8, berry, 1, 0 },
-			{ -48, 37, 6.5, 10, 8, carrot, 0.9, 8 },
-		}
-	do
-		scene(f[1], f[2], f[3], 1.6, function(cf)
-			field(parent, cf, f[4], f[5], f[6], f[7])
-		end, f[8])
-	end
-	scene(20, -43, 4, 5, function(cf)
-		marketCart(parent, cf)
-	end, 12)
-	for _, s in { { -45, -42 }, { -42, -45 }, { -38.5, -42.5 }, { 70, 26 }, { 73, 23 }, { -70, -40 } } do
-		scene(s[1], s[2], 1.4, 3.4, function(cf)
-			sunflower(parent, cf)
-		end)
-	end
-	for _, m in { { -68, -10 }, { 72, -20 }, { -22, -42 }, { 62, 46 }, { -72, 38 } } do
-		scene(m[1], m[2], 2, 2.6, function(cf)
-			mushrooms(parent, cf, if m[1] % 4 == 0 then rgb(232, 70, 80) else rgb(255, 156, 60))
-		end, m[1] * 3)
-	end
-	-- little groves: a tree with a bush and a rock at its foot
-	for i, g in { { -75, -10 }, { -68, -52 }, { 74, -2 }, { 72, 6 }, { 34, -43 }, { -46, -4 }, { -72, 22 } } do
-		scene(g[1], g[2], 3.6, 8, function(cf)
-			Props.tree(parent, cf, LEAVES[i % 3 + 1], 1.15)
-			Props.bush(parent, cf * CFrame.new(1.8, 0, 1.4), LEAVES[(i + 1) % 3 + 1], 0.8)
-			Props.rock(parent, cf * CFrame.new(-2, 0, 1.2), rgb(166, 168, 178), 0.8)
-		end, i * 67)
-	end
-
-	-- raised meadows at the back corners and sides
-	for i, t in
-		{
-			{ -114, -62, 34, 4 },
-			{ -122, -28, 28, 2.4 },
-			{ 114, -58, 32, 4.5 },
-			{ 124, -20, 28, 2.4 },
-			{ -122, 36, 30, 2 },
-			{ 122, 34, 32, 2.2 },
-			{ -56, -94, 36, 5 },
-			{ 40, -94, 36, 4 },
-		}
-	do
-		Scatter.terrace(
-			ctx,
-			t[1],
-			t[2],
-			t[3],
-			t[4],
-			rgb(128, 198, 80),
-			rgb(150, 112, 80),
-			Enum.Material.Grass,
-			function(y)
-				for j = 0, 2 do
-					local a = math.rad(i * 50 + j * 125)
-					local x, z = t[1] + math.cos(a) * t[3] * 0.26, t[2] + math.sin(a) * t[3] * 0.26
-					local spot = Props.at(x, z, j * 90, y)
-					if j == 2 then
-						Props.bush(parent, spot, LEAVES[i % 3 + 1], 1.4)
-					else
-						Props.tree(parent, spot, LEAVES[(i + j) % 3 + 1], 1.3 + j * 0.3)
-					end
-				end
-			end
-		)
-	end
-
-	-- soft hills close the horizon
-	for _, h in
-		{
-			{ -150, -150, 90 },
-			{ -60, -190, 120 },
-			{ 50, -175, 100 },
-			{ 140, -140, 95 },
-			{ -190, -40, 80 },
-			{ 190, -30, 80 },
-		}
-	do
-		ball(parent, CFrame.identity, h[1], -h[3] * 0.22, h[2], h[3], rgb(128, 196, 92), Enum.Material.Grass).CastShadow =
-			false
-	end
-
-	Scatter.patches(ctx, rgb(118, 192, 74), Enum.Material.Grass, {
-		{ -62, 26, 34 },
-		{ -30, 40, 20 },
-		{ 14, 38, 26 },
-		{ 66, 34, 24 },
-		{ 70, -38, 26 },
-		{ -10, -40, 22 },
-		{ -70, -44, 18 },
-		{ 40, -40, 16 },
-		{ -96, -20, 28 },
-		{ 100, 24, 32 },
-		{ -40, -70, 30 },
-		{ 44, 66, 30 },
-		{ -52, 66, 24 },
-	})
-
-	Scatter.patches(ctx, rgb(99, 174, 69), Enum.Material.Grass, {
-		{ -68, 14, 16 },
-		{ -44, -38, 18 },
-		{ 24, 38, 15 },
-		{ 70, -8, 18 },
-		{ -24, -44, 14 },
-		{ 54, 42, 20 },
-		{ -90, 44, 24 },
-		{ 92, -44, 26 },
-		{ -13, 30, 9 },
-	})
-	Scatter.patches(ctx, rgb(134, 186, 76), Enum.Material.Grass, {
-		{ -52, 20, 11 },
-		{ 66, -28, 13 },
-		{ 2, -38, 10 },
-		{ 30, 44, 12 },
-	})
-
-	-- flower beds in the front of the arena, where anything taller would block the view
-	for _, bed in { { -20, 41 }, { 4, 39 }, { 24, 41 }, { -67, 42 } } do
-		Scatter.landmark(ctx, bed[1], bed[2], 4.5, 0.8, function(x, z)
-			drum(parent, CFrame.identity, x, 0.08, z, 8, 0.2, rgb(150, 104, 68), Enum.Material.Ground)
-			for i = 0, 3 do
-				local angle = math.rad(i * 90 + 20)
-				ball(
-					parent,
-					CFrame.identity,
-					x + math.cos(angle) * 2.6,
-					0.5,
-					z + math.sin(angle) * 2.6,
-					1.3,
-					PETALS[i % 5 + 1]
-				)
-			end
-			ball(parent, CFrame.identity, x, 0.7, z, 1.9, PETALS[2])
-		end)
-	end
-
-	local function trees(area, count)
+	-- a dark forest closes the back and the sides
+	local function wood(area, count, keys, low, high)
 		Scatter.run(ctx, area, {
 			count = count,
 			radius = 3,
-			height = 9,
-			gap = 0.6,
+			height = 15,
+			gap = 0.5,
 			make = function(x, z, rng)
-				local leaf = LEAVES[if rng:NextNumber() < 0.15 then 4 else rng:NextInteger(1, 3)]
-				Props.tree(parent, Props.at(x, z, rng:NextInteger(0, 359)), leaf, rng:NextNumber(1.1, 1.5))
+				local key = keys[rng:NextInteger(1, #keys)]
+				local at = { key, x, z, rng:NextInteger(0, 359), rng:NextNumber(low, high) }
+				Dressing.backdrop(ctx, { at })
 			end,
 		})
 	end
-	trees({ -76, 76, -48, 48 }, 8)
-	trees({ -112, -82, -60, 56 }, 11)
-	trees({ 82, 112, -60, 56 }, 11)
-	trees({ -96, 96, -76, -66 }, 8)
+	wood({ -125, 125, -84, -68 }, 20, { "DarkPine", "DarkPine", "DeadTree" }, 1, 1.5)
+	wood({ -135, -100, -64, 60 }, 10, { "DarkPine", "DarkOak" }, 1, 1.4)
+	wood({ 100, 135, -64, 60 }, 10, { "DarkPine", "DarkOak" }, 1, 1.4)
 
-	-- boulders frame the front corners
-	for _, area in { { -96, -62, 46, 62 }, { 62, 96, 46, 62 } } do
-		Scatter.run(ctx, area, {
-			count = 4,
-			radius = 2.4,
-			gap = 1,
-			make = function(x, z, rng)
-				local size = rng:NextNumber(1.4, 2.2)
-				Props.rock(parent, Props.at(x, z, rng:NextInteger(0, 359)), rgb(164, 168, 180), size)
-				Props.bush(parent, Props.at(x + 2.4, z + 1), LEAVES[rng:NextInteger(1, 3)], 1.2)
-			end,
-		})
-	end
-	Scatter.tufts(ctx, { -76, 76, -47, 47 }, 24, rgb(66, 140, 48))
-	Scatter.tufts(ctx, { -96, 96, -66, 62 }, 10, rgb(172, 226, 90))
-
-	Scatter.run(ctx, { -90, 90, 49, 70 }, {
-		count = 8,
-		radius = 2,
-		gap = 3,
+	-- rubble along the road
+	Scatter.run(ctx, { -76, 76, -44, 46 }, {
+		count = 16,
+		radius = 1.5,
+		height = 1.5,
+		gap = 5,
 		make = function(x, z, rng)
-			Props.bush(
-				parent,
-				Props.at(x, z, rng:NextInteger(0, 359)),
-				LEAVES[rng:NextInteger(1, 3)],
-				rng:NextNumber(0.8, 1.3)
-			)
+			local at = { "Rocks", x, z, rng:NextInteger(0, 359), rng:NextNumber(0.22, 0.36) }
+			Dressing.backdrop(ctx, { at })
 		end,
 	})
-	Scatter.run(ctx, { -92, 92, -52, 56 }, {
-		count = 26,
-		radius = 0.9,
-		gap = 3,
-		make = function(x, z, rng)
-			Props.flower(parent, Props.at(x, z, rng:NextInteger(0, 359)), PETALS[rng:NextInteger(1, #PETALS)])
-		end,
+
+	Props.weather(parent, 3, Enum.NormalId.Top, {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		Color = ColorSequence.new(rgb(255, 176, 70), rgb(255, 70, 24)),
+		Size = NumberSequence.new(0.55, 0),
+		LightEmission = 1,
+		LightInfluence = 0,
+		Lifetime = NumberRange.new(4, 7),
+		Rate = 9,
+		Speed = NumberRange.new(2, 5),
+		SpreadAngle = Vector2.new(30, 30),
+		Acceleration = Vector3.new(1, 0.4, 0),
 	})
 end
 
