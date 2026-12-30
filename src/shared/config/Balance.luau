@@ -15,6 +15,10 @@ return {
 	PRESSURE_FROM_WAVE = 2,
 	PRESSURE_FULL_WAVE = 6,
 
+	-- Someone who never won gets weaker monsters on the first map after each defeat, so nobody gets stuck there.
+	MERCY_PER_LOSS = 0.12,
+	MERCY_MAX_LOSSES = 3,
+
 	-- Share of a solo run's value that every extra player adds.
 	COOP_HP_PER_PLAYER = 0.75,
 	COOP_COIN_PER_PLAYER = 0.65,

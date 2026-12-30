@@ -208,7 +208,13 @@ local function enter(run, player: Player)
 end
 
 local function newSim(party)
-	return RunSim.new(party.mapId, party.difficultyId, party.mode)
+	local sim = RunSim.new(party.mapId, party.difficultyId, party.mode)
+	local leader = Players:GetPlayerByUserId(party.leader)
+	local data = leader and Profiles.get(leader)
+	if data then
+		sim.mercy = Progress.mercy(data.stats, party.mapId, party.difficultyId, party.mode)
+	end
+	return sim
 end
 
 function RunHost.of(userId: number)

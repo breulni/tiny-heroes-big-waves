@@ -1,5 +1,6 @@
 -- What a player's wins have opened. Pure, so the server gate and the lobby screens cannot disagree.
 -- wins = { [mapId] = { [difficultyId] = true } }
+local Balance = require(script.Parent.config.Balance)
 local Maps = require(script.Parent.config.Maps)
 local Difficulties = require(script.Parent.config.Difficulties)
 
@@ -102,6 +103,15 @@ function Progress.newlyUnlocked(winsBefore, winsAfter): { string }
 		table.insert(names, "Endless")
 	end
 	return names
+end
+
+-- Monster health factor for the leader of a new run: lower after defeats, until the very first win.
+function Progress.mercy(stats, mapId, difficultyId, mode): number
+	local isFirstMap = mapId == Maps.ORDER[1] and difficultyId == Difficulties.ORDER[1] and mode == "story"
+	if not isFirstMap or stats.wins > 0 then
+		return 1
+	end
+	return 1 - Balance.MERCY_PER_LOSS * math.min(stats.runs, Balance.MERCY_MAX_LOSSES)
 end
 
 return Progress

@@ -24,6 +24,21 @@ return function(t)
 		expect.falsy(Progress.isEndlessUnlocked({}))
 	end)
 
+	t.test("mercy grows with defeats and ends at the first win", function()
+		local function mercy(runs, wins, mapId, difficultyId, mode)
+			local stats = { runs = runs, wins = wins }
+			return Progress.mercy(stats, mapId or "SunnyVillage", difficultyId or "Normal", mode or "story")
+		end
+		expect.equal(mercy(0, 0), 1)
+		expect.truthy(mercy(2, 0) < mercy(1, 0) and mercy(1, 0) < 1)
+		expect.equal(mercy(50, 0), mercy(3, 0))
+		expect.truthy(mercy(50, 0) > 0.5)
+		expect.equal(mercy(5, 1), 1)
+		expect.equal(mercy(5, 0, "FrozenHarbor"), 1)
+		expect.equal(mercy(5, 0, nil, "Hard"), 1)
+		expect.equal(mercy(5, 0, nil, nil, "endless"), 1)
+	end)
+
 	t.test("maps open one by one on Normal", function()
 		local wins = { SunnyVillage = { Normal = true } }
 		expect.truthy(Progress.isUnlocked(wins, "FrozenHarbor", "Normal"))

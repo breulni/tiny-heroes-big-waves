@@ -68,6 +68,7 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string, rng: (() 
 		zapIn = 0,
 		wrathAt = 0,
 		lastStandUsed = false,
+		mercy = 1, -- monster health factor for a player who never won yet
 		rng = rng or math.random,
 		-- dirty: structure changed, send everything. light: only coins or lives changed.
 		events = {},
@@ -520,6 +521,7 @@ end
 function RunSim:_spawn(entry)
 	local def = Monsters[entry.monster]
 	local hp = Waves.baseHp(self.mapId, self.difficultyId, self.wave, self:playerCount())
+		* self.mercy
 		* def.hp
 		* Relics.hpFactor(self)
 	local monster = {
