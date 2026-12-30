@@ -1,29 +1,33 @@
--- The hero collection, the team and everything you can do with one hero.
+-- The hero hall: the chosen hero large on the left with its next step, the whole collection on the right.
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Balance = require(Shared.config.Balance)
 local Heroes = require(Shared.config.Heroes)
 local Rarities = require(Shared.config.Rarities)
-local Skins = require(Shared.config.Skins)
-local Traits = require(Shared.config.Traits)
 local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
-local Kit = require(script.Parent.Kit)
-local ScreenUtil = require(script.Parent.ScreenUtil)
+local HeroDetails = require(script.Parent.HeroDetails)
 local Icons = require(script.Parent.Icons)
+local Kit = require(script.Parent.Kit)
+local ModelView = require(script.Parent.ModelView)
+local Scene = require(script.Parent.Scene)
+local ScreenUtil = require(script.Parent.ScreenUtil)
+local Toast = require(script.Parent.Toast)
 
 local TeamScreen = {}
 
-local view, body
-local detail: string? = nil
+local LEFT = 400
+local SHADOW = Color3.fromRGB(16, 16, 26)
 
-local function teamOf(profile): { string }
-	return table.clone(profile.team or {})
-end
+local view, hall, side, body, teamLabel
+local pool = ModelView.pool()
+local focus = Heroes.ORDER[1]
+local detail = false
+local form: number? = nil -- form shown on the left, nil = the one the player has
+local hallShows
 
 local function toggleTeam(profile, heroId: string)
-	local team = teamOf(profile)
+	local team = table.clone(profile.team or {})
 	local index = table.find(team, heroId)
-	local Toast = require(script.Parent.Toast)
 	if index then
 		if #team <= 1 then
 			Toast.show("Your team needs at least one hero.", Kit.colors.red)
@@ -40,334 +44,327 @@ local function toggleTeam(profile, heroId: string)
 	ScreenUtil.request("setTeam", { team = team })
 end
 
-local function show(heroId: string?)
-	detail = heroId
-	view.render()
-end
-
-local function skinOf(profile, heroId: string): string?
+-- What brings this hero further: progress 0..1, a sentence, a short version, and whether it can happen now.
+local function nextStep(profile, heroId: string): (number, string, string, boolean)
+	local rarity = Rarities.defs[Heroes.defs[heroId].rarity]
 	local owned = profile.heroes and profile.heroes[heroId]
-	return owned and owned.skin
+	if not owned then
+		return 0, "Waits for you at the altar", "Not found yet", false
+	elseif owned.champion then
+		return 1, "Champion form unlocked", "Champion", false
+	end
+	local copies = owned.copies or 0
+	local left = rarity.copies - copies
+	if left > 0 then
+		local word = if left == 1 then "copy" else "copies"
+		return copies / rarity.copies,
+			`{left} more {word} to unlock the Champion form`,
+			`{left} more {word}`,
+			false
+	end
+	local stars = profile.stars or 0
+	if stars < rarity.stars then
+		return stars / rarity.stars,
+			`{rarity.stars - stars} more stars for the Champion form`,
+			"Almost there",
+			false
+	end
+	return 1, "The Champion form is ready", "Ready!", true
 end
 
-local function heroButton(props: Kit.Props, heroId: string, color: Color3): TextButton
-	props.Text = ""
-	props.Color = color
-	return Kit.button(props, function()
-		show(heroId)
+local function heroOf(profile, heroId: string)
+	local def = Heroes.defs[heroId]
+	local owned = profile.heroes and profile.heroes[heroId]
+	return {
+		id = heroId,
+		def = def,
+		color = Rarities.defs[def.rarity].color,
+		owned = owned,
+		skin = owned and owned.skin,
+		trait = owned and owned.trait,
+		form = form or (if owned and owned.champion then Heroes.CHAMPION else 1),
+		shadow = SHADOW,
+	}
+end
+
+-- The large hero. Kept while nothing about it changed, because it turns.
+local function renderHall(hero)
+	local key = `{hero.id}/{hero.form}/{hero.skin or ""}/{hero.owned ~= nil}`
+	if key == hallShows then
+		return
+	end
+	hallShows = key
+	Kit.clear(hall)
+	Scene.image("glow", {
+		Position = UDim2.fromScale(0.5, 0.52),
+		Size = UDim2.fromScale(1.9, 2),
+		ImageColor3 = hero.color,
+		ImageTransparency = if hero.owned then 0.25 else 0.55,
+		Parent = hall,
+	})
+	Scene.image("glow", {
+		Position = UDim2.fromScale(0.5, 0.95),
+		Size = UDim2.fromScale(1.3, 0.35),
+		ImageColor3 = hero.color:Lerp(Kit.colors.white, 0.3),
+		ImageTransparency = 0.5,
+		Parent = hall,
+	})
+	local model, turn = ModelView.hero({
+		ImageColor3 = if hero.owned then Kit.colors.white else SHADOW,
+		ZIndex = 2,
+		Parent = hall,
+	}, hero.id, hero.form, hero.skin, { aspect = LEFT / 300, pitch = 6 })
+	if model and turn then
+		ModelView.sway(model, turn, 22, 24)
+	end
+end
+
+local function renderSide(profile, hero)
+	Kit.clear(side)
+	local rarity = Rarities.defs[hero.def.rarity]
+	ScreenUtil.line({
+		Text = hero.def.name,
+		FontFace = Kit.fontTitle,
+		TextSize = 50,
+		TextWrapped = false,
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.new(1, 0, 0, 52),
+		Parent = side,
+	})
+	ScreenUtil.line({
+		Text = `{rarity.name}, {HeroStats.placeCost(hero.id, hero.trait)} coins to place`,
+		TextSize = 23,
+		TextColor3 = hero.color:Lerp(Kit.colors.white, 0.25),
+		Position = UDim2.fromOffset(0, 50),
+		Size = UDim2.new(1, 0, 0, 28),
+		Parent = side,
+	})
+	local progress, text, _, ready = nextStep(profile, hero.id)
+	if ready then
+		local unlock = Kit.button({
+			Name = "Unlock",
+			Text = `UNLOCK CHAMPION, {rarity.stars}`,
+			Color = Kit.colors.orange,
+			TextSize = 28,
+			Position = UDim2.fromOffset(0, 84),
+			Size = UDim2.new(1, 0, 0, 72),
+			Parent = side,
+		}, function()
+			ScreenUtil.request(
+				"unlockChampion",
+				{ heroId = hero.id },
+				`{hero.def.formNames[Heroes.CHAMPION]} unlocked!`
+			)
+		end)
+		Icons.onButton(unlock, "star", 36)
+	else
+		local _, set = Kit.bar(
+			{ Position = UDim2.fromOffset(0, 90), Size = UDim2.new(1, 0, 0, 22), Parent = side },
+			if hero.owned and hero.owned.champion then Kit.colors.gold else hero.color
+		)
+		set(progress)
+		ScreenUtil.line({
+			Text = text,
+			FontFace = Kit.font,
+			TextSize = 22,
+			Position = UDim2.fromOffset(0, 118),
+			Size = UDim2.new(1, 0, 0, 30),
+			Parent = side,
+		})
+	end
+	local inTeam = table.find(profile.team or {}, hero.id) ~= nil
+	local function button(index: number, name: string, color: Color3, onClick)
+		Kit.button({
+			Name = name,
+			Text = name,
+			Color = color,
+			TextSize = 26,
+			Position = UDim2.new((index - 1) * 0.5, (index - 1) * 5, 0, 164),
+			Size = UDim2.new(0.5, -5, 0, 86),
+			Parent = side,
+		}, onClick)
+	end
+	if not hero.owned then
+		button(1, "TO THE ALTAR", Kit.colors.purple, function()
+			ScreenUtil.go("Summon")
+		end)
+	elseif inTeam then
+		button(1, "REMOVE", Kit.colors.paperDark, function()
+			toggleTeam(profile, hero.id)
+		end)
+	else
+		button(1, "ADD TO TEAM", Kit.colors.green, function()
+			toggleTeam(profile, hero.id)
+		end)
+	end
+	button(2, if detail then "ALL HEROES" else "DETAILS", Kit.colors.blue, function()
+		detail = not detail
+		form = nil
+		view.render()
 	end)
 end
 
-local function renderGrid(profile)
-	local team = teamOf(profile)
-	local slots = profile.teamSlots or Balance.TEAM_SIZE
-	Kit.label({
-		Text = `Team {#team}/{slots}`,
-		FontFace = Kit.fontBold,
-		TextSize = 26,
-		Size = UDim2.fromOffset(220, 100),
-		Parent = body,
-	})
-	for i = 1, slots do
-		local heroId = team[i]
-		local position = UDim2.fromOffset(232 + (i - 1) * 112, 0)
-		local def = heroId and Heroes.get(heroId)
-		if def then
-			local tile = heroButton(
-				{ Size = UDim2.fromOffset(100, 100), Position = position, Parent = body },
-				heroId,
-				Rarities.defs[def.rarity].color
-			)
-			ScreenUtil.heroIcon(
-				{ Size = UDim2.fromOffset(88, 88), Position = UDim2.fromOffset(6, 6), Parent = tile },
-				heroId,
-				1,
-				skinOf(profile, heroId)
-			)
-		else
-			local empty =
-				ScreenUtil.card({ Size = UDim2.fromOffset(100, 100), Position = position, Parent = body })
-			Kit.label({ Text = "Empty", TextTransparency = 0.4, Size = UDim2.fromScale(1, 1), Parent = empty })
-		end
-	end
-
+local function renderCollection(profile)
+	local team = profile.team or {}
 	for i, heroId in Heroes.ORDER do
 		local def = Heroes.defs[heroId]
 		local rarity = Rarities.defs[def.rarity]
 		local owned = profile.heroes and profile.heroes[heroId]
-		local card = heroButton({
+		local column, row = (i - 1) % 4, (i - 1) // 4
+		local card = ScreenUtil.card({
 			Name = heroId,
-			Size = UDim2.fromOffset(246, 192),
-			Position = UDim2.fromOffset(((i - 1) % 4) * 258, 112 + math.floor((i - 1) / 4) * 202),
+			Position = UDim2.new(column * 0.25, column * 3, row * 0.5, row * 5),
+			Size = UDim2.new(0.25, -9, 0.5, -5),
+			ClipsDescendants = true,
 			Parent = body,
-		}, heroId, if owned then rarity.color else Kit.colors.gray)
-		ScreenUtil.heroIcon(
-			{ Size = UDim2.fromOffset(112, 112), Position = UDim2.fromOffset(67, 8), Parent = card },
+		}, if owned then rarity.color else nil, heroId == focus)
+		if owned then
+			Scene.image("glow", {
+				Position = UDim2.new(0.5, 0, 0, 96),
+				Size = UDim2.new(1.7, 0, 0, 290),
+				ImageColor3 = rarity.color,
+				ImageTransparency = 0.45,
+				Parent = card,
+			})
+		end
+		pool.hero(
+			{
+				Name = "Card",
+				Position = UDim2.fromOffset(2, 6),
+				Size = UDim2.new(1, -4, 0, 166),
+				ImageColor3 = if owned then Kit.colors.white else SHADOW,
+				ZIndex = 2,
+				Parent = card,
+			},
 			heroId,
 			if owned and owned.champion then Heroes.CHAMPION else 1,
 			owned and owned.skin,
-			not owned
+			{
+				aspect = 0.95,
+				pitch = 7,
+			}
 		)
-		Kit.title({
+		Scene.gradient({
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.fromScale(0, 1),
+			Size = UDim2.new(1, 0, 0, 110),
+			ZIndex = 3,
+			Parent = card,
+		}, { Kit.colors.ink }, { 1, 0.1, 0 })
+		ScreenUtil.line({
 			Text = def.name,
-			TextSize = 22,
-			Position = UDim2.fromOffset(4, 122),
-			Size = UDim2.new(1, -8, 0, 36),
+			TextSize = 24,
+			TextWrapped = false,
+			Position = UDim2.new(0, 6, 1, -68),
+			Size = UDim2.new(1, -12, 0, 32),
+			ZIndex = 4,
 			Parent = card,
 		})
-		if not owned then
-			Icons.create("lock", 40, { Position = UDim2.new(1, -48, 0, 8), ZIndex = 3, Parent = card })
-		end
-		local status = if not owned
-			then "Summon to unlock"
-			elseif table.find(team, heroId) then `{rarity.name} - In team`
-			else rarity.name
-		Kit.title({
-			Text = status,
-			TextSize = 18,
-			Position = UDim2.fromOffset(4, 158),
-			Size = UDim2.new(1, -8, 0, 28),
+		local _, _, short, ready = nextStep(profile, heroId)
+		ScreenUtil.line({
+			Text = short,
+			FontFace = Kit.font,
+			TextSize = 20,
+			TextColor3 = if ready or (owned and owned.champion) then Kit.colors.gold else Kit.colors.muted,
+			Position = UDim2.new(0, 6, 1, -37),
+			Size = UDim2.new(1, -12, 0, 28),
+			ZIndex = 4,
 			Parent = card,
 		})
-	end
-end
-
-local function statText(form): string
-	local lines = {
-		`{math.floor(form.damage + 0.5)} damage every {string.format("%.2g", form.interval)}s`,
-		`Range {math.floor(form.range + 0.5)}`,
-	}
-	local extra = {}
-	if form.targets and form.targets > 1 then
-		table.insert(extra, `{form.targets} targets`)
-	end
-	if form.splash then
-		table.insert(extra, `splash {form.splash}`)
-	end
-	if form.cone then
-		table.insert(extra, "cone")
-	end
-	if form.slow then
-		table.insert(extra, `slow {math.floor(form.slow * 100 + 0.5)}%`)
-	end
-	if form.pull then
-		table.insert(extra, `pull {form.pull}`)
-	end
-	if form.root then
-		table.insert(extra, `root {form.root}s`)
-	end
-	if form.stun then
-		table.insert(extra, `stun {form.stun}s`)
-	end
-	if form.burn then
-		table.insert(extra, `burn {form.burn}/s`)
-	end
-	if form.armorBonus then
-		table.insert(extra, `x{form.armorBonus} vs armor`)
-	end
-	if #extra > 0 then
-		table.insert(lines, table.concat(extra, ", "))
-	end
-	return table.concat(lines, "\n")
-end
-
-local function box(x: number): Frame
-	return ScreenUtil.card({
-		Size = UDim2.fromOffset(332, 206),
-		Position = UDim2.fromOffset(x, 308),
-		Parent = body,
-	})
-end
-
-local function text(
-	parent: Instance,
-	content: string,
-	y: number,
-	height: number,
-	size: number?,
-	bold: boolean?
-)
-	Kit.label({
-		Text = content,
-		TextSize = size or 18,
-		FontFace = if bold then Kit.fontBold else Kit.font,
-		Position = UDim2.fromOffset(8, y),
-		Size = UDim2.new(1, -16, 0, height),
-		Parent = parent,
-	})
-end
-
-local function action(parent: Instance, label: string, color: Color3, y: number, onClick): TextButton
-	return Kit.button({
-		Text = label,
-		Color = color,
-		TextSize = 22,
-		Size = UDim2.new(1, -20, 0, 70),
-		Position = UDim2.fromOffset(10, y),
-		Parent = parent,
-	}, onClick)
-end
-
-local function renderChampion(profile, heroId: string, owned)
-	local parent = box(0)
-	local rarity = Rarities.defs[Heroes.defs[heroId].rarity]
-	text(parent, "Champion form", 6, 30, 22, true)
-	if owned.champion then
-		text(parent, "Unlocked! Evolve this hero at level 3 during a run.", 44, 90, 20)
-		return
-	end
-	local copies = owned.copies or 0
-	text(parent, `Copies {copies}/{rarity.copies}\nCost {rarity.stars} stars`, 42, 56, 20)
-	text(parent, "Extra copies come from summons.", 100, 26)
-	local ready = copies >= rarity.copies and (profile.stars or 0) >= rarity.stars
-	local button = action(parent, "Unlock Champion", Kit.colors.gold, 130, function()
-		ScreenUtil.request("unlockChampion", { heroId = heroId })
-	end)
-	Kit.setButton(button, nil, nil, ready)
-end
-
-local function renderTrait(profile, heroId: string, owned)
-	local parent = box(344)
-	local trait = owned.trait and Traits.defs[owned.trait]
-	text(parent, if trait then `Trait: {trait.name}` else "Trait: none yet", 4, 28, 22, true)
-	text(parent, if trait then trait.text else "Reroll to get a small bonus.", 34, 26)
-	text(
-		parent,
-		`{table.concat(Traits.ORDER, ", ")}: equal chance, {ScreenUtil.percent(100 / #Traits.ORDER)} each.`,
-		62,
-		66
-	)
-	local tokens = profile.rerollTokens or 0
-	local label = if tokens > 0
-		then `Reroll: 1 token ({tokens} left)`
-		else `Reroll: {Traits.REROLL_STARS} stars`
-	local button = action(parent, label, Kit.colors.purple, 130, function()
-		ScreenUtil.request("rerollTrait", { heroId = heroId })
-	end)
-	Kit.setButton(button, nil, nil, tokens > 0 or (profile.stars or 0) >= Traits.REROLL_STARS)
-end
-
-local function renderTeamAndSkin(profile, heroId: string, owned)
-	local parent = box(688)
-	local inTeam = table.find(profile.team or {}, heroId) ~= nil
-	action(
-		parent,
-		if inTeam then "Remove from team" else "Add to team",
-		if inTeam then Kit.colors.red else Kit.colors.green,
-		8,
-		function()
-			toggleTeam(profile, heroId)
+		if table.find(team, heroId) then
+			local badge = Kit.make("Frame", {
+				Name = "InTeam",
+				Position = UDim2.fromOffset(8, 8),
+				Size = UDim2.fromOffset(34, 34),
+				BackgroundColor3 = Kit.colors.ink,
+				ZIndex = 5,
+				Parent = card,
+			}, { Kit.corner(4), Kit.stroke(Kit.colors.crystal, 2) })
+			Icons.create("check", 24, {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Parent = badge,
+			}, Kit.colors.crystal)
+		elseif not owned then
+			Icons.create(
+				"lock",
+				34,
+				{ Position = UDim2.fromOffset(8, 8), ZIndex = 5, Parent = card },
+				Kit.colors.gray
+			)
 		end
-	)
-	text(parent, "Skin", 76, 28, 20, true)
-	local options = { false }
-	for _, skinId in Skins.ORDER do
-		local skin = Skins.defs[skinId]
-		if skin.kind == "hero" and skin.heroId == heroId and profile.skins and profile.skins[skinId] then
-			table.insert(options, skinId)
+		if ready then
+			local dot = ScreenUtil.dot(card)
+			dot.Position = UDim2.new(1, -22, 0, 22)
+			dot.ZIndex = 5
+			dot.Visible = true
 		end
-	end
-	if #options == 1 then
-		text(parent, "No skins yet. Find them in the Shop and the Pass.", 110, 70)
-		return
-	end
-	local width = (312 - (#options - 1) * 6) / #options
-	for i, option in options do
-		local skinId = option or nil
-		local isSelected = owned.skin == skinId
-		Kit.button({
-			Text = if skinId then Skins.defs[skinId].name else "Default",
-			Color = if isSelected then Kit.colors.green else Kit.colors.blue,
-			TextSize = 18,
-			Size = UDim2.fromOffset(width, 76),
-			Position = UDim2.fromOffset(10 + (i - 1) * (width + 6), 110),
-			Parent = parent,
-		}, function()
-			if not isSelected then
-				ScreenUtil.request("equipSkin", { heroId = heroId, skinId = skinId })
-			end
-		end)
-	end
-end
-
-local function renderDetail(profile, heroId: string)
-	local def = Heroes.defs[heroId]
-	local rarity = Rarities.defs[def.rarity]
-	local owned = profile.heroes and profile.heroes[heroId]
-
-	Kit.button({ Text = "Back", Size = UDim2.fromOffset(110, 60), Parent = body }, function()
-		show(nil)
-	end)
-	Kit.title({
-		Text = `{def.name} - {rarity.name}`,
-		TextColor3 = rarity.color,
-		TextSize = 28,
-		Position = UDim2.fromOffset(122, 0),
-		Size = UDim2.fromOffset(350, 56),
-		Parent = body,
-	})
-	Kit.label({
-		Text = `{def.blurb} Costs {HeroStats.placeCost(heroId, owned and owned.trait)} coins to place.`,
-		TextSize = 19,
-		Position = UDim2.fromOffset(484, 0),
-		Size = UDim2.fromOffset(536, 56),
-		Parent = body,
-	})
-
-	for i, form in def.forms do
-		local column = ScreenUtil.card({
-			Size = UDim2.fromOffset(246, 196),
-			Position = UDim2.fromOffset((i - 1) * 258, 62),
-			Parent = body,
-		})
-		ScreenUtil.heroIcon(
-			{ Size = UDim2.fromOffset(78, 78), Position = UDim2.fromOffset(84, 4), Parent = column },
-			heroId,
-			i,
-			owned and owned.skin,
-			not owned
-		)
-		text(column, def.formNames[i], 82, 26, 20, true)
-		text(column, if i == Heroes.CHAMPION then "Champion" else `Level {i}`, 106, 20)
-		text(column, statText(HeroStats.form(heroId, i, owned and owned.trait)), 126, 68, 17)
-	end
-	text(
-		body,
-		`Special: {def.special.name} ({def.special.cooldown}s) - {def.special.text}`,
-		260,
-		46,
-		19,
-		true
-	)
-
-	if owned then
-		renderChampion(profile, heroId, owned)
-		renderTrait(profile, heroId, owned)
-		renderTeamAndSkin(profile, heroId, owned)
-	else
-		local parent = box(344)
-		text(parent, "Summon to unlock this hero.", 24, 80, 22, true)
-		action(parent, "Go to Summon", Kit.colors.purple, 120, function()
-			Store.set("screen", "Summon")
+		ScreenUtil.tap(card, function()
+			focus, form = heroId, nil
+			view.render()
 		end)
 	end
 end
 
 function TeamScreen.start()
-	view = ScreenUtil.modal("Team", "Your heroes", Kit.colors.blue)
-	body = ScreenUtil.box({ Size = UDim2.fromScale(1, 1), Parent = view.content })
+	view = ScreenUtil.stage("Team", "Hall of Heroes", Kit.colors.blue)
+	teamLabel = ScreenUtil.line({
+		Name = "TeamCount",
+		TextSize = 30,
+		TextColor3 = Kit.colors.crystal,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -310, 0, 20),
+		Size = UDim2.fromOffset(200, 44),
+		Parent = view.root,
+	})
+	hall = ScreenUtil.box({ Name = "Hall", Size = UDim2.fromOffset(LEFT, 264), Parent = view.content })
+	side = ScreenUtil.box({
+		Name = "Side",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.fromOffset(LEFT, 250),
+		ZIndex = 2,
+		Parent = view.content,
+	})
+	body = ScreenUtil.box({
+		Name = "Body",
+		Position = UDim2.fromOffset(LEFT + 24, 0),
+		Size = UDim2.new(1, -LEFT - 24, 1, 0),
+		ZIndex = 2,
+		Parent = view.content,
+	})
 	view.start(function()
 		local profile = Store.get("profile")
+		pool.park()
 		Kit.clear(body)
 		if not profile then
 			Kit.label({ Text = "Loading your heroes...", Size = UDim2.fromScale(1, 1), Parent = body })
-		elseif detail then
-			renderDetail(profile, detail)
+			return
+		end
+		local hero = heroOf(profile, focus)
+		teamLabel.Text = `Team {#(profile.team or {})} / {profile.teamSlots or Balance.TEAM_SIZE}`
+		renderHall(hero)
+		renderSide(profile, hero)
+		if detail then
+			HeroDetails.render(body, pool, profile, hero, function(index)
+				form = index
+				view.render()
+			end)
 		else
-			renderGrid(profile)
+			renderCollection(profile)
 		end
 	end, function()
-		detail = nil
+		detail, form = false, nil
+		local profile = Store.get("profile")
+		focus = profile and profile.team and profile.team[1] or Heroes.ORDER[1]
+		-- A hero that can grow right now goes first.
+		for _, heroId in Heroes.ORDER do
+			local _, _, _, ready = nextStep(profile or {}, heroId)
+			if ready then
+				focus = heroId
+			end
+		end
 	end)
 end
 
