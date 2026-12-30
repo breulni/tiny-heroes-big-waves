@@ -191,3 +191,9 @@ Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's do
 - Sommige modellen zijn matig van dichtbij: lavarotsen, grafstenen, banieren, walvisbotten.
 - Frostbreak Harbor heeft op Nightmare weinig marge (1,05) en The Shattered Crown wordt daar door de testspeler verloren. De testspeler wordt zelf geen held; een mens heeft dus meer kans.
 - De naam "Tiny Heroes, Big Waves" past niet meer bij de stijl. Voorstellen staan in `docs/PUBLISH.md`; de eigenaar kiest.
+
+**Testplace bijgewerkt (30 december 2026, op vraag van de eigenaar, om op de gsm te testen)**
+- De privé-place Tiny-Heroes-Test bevat nu de nieuwe code en alle 99 modellen, opgeslagen als versie 4. De oude testhulp is eruit. Versie 3 is de vorige stand.
+- Opslaan is nog niet publiceren. Pas na File > Publish in Studio speelt de gsm deze versie.
+- Schaduwen staan nu expliciet uit in het project; in een place uit het Studio-sjabloon stonden ze aan.
+- In zo'n place is de grond lichter dan in ons testbestand, vermoedelijk door de nieuwere standaardtexturen van Roblox. Nog bij te stellen.
