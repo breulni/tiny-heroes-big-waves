@@ -1,207 +1,51 @@
--- Draws placed heroes, their attack swing, the glowing spots while placing, and the range ring.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Players = game:GetService("Players")
-local Shared = ReplicatedStorage.Shared
-local Maps = require(Shared.config.Maps)
+-- Draws the heroes of a run: building, pops, attack moves, and the ones that players walk around as.
+local Shared = game:GetService("ReplicatedStorage").Shared
 local HeroStats = require(Shared.HeroStats)
 local HeroModels = require(Shared.models.HeroModels)
 local Store = require(script.Parent.Parent.Store)
-local Api = require(script.Parent.Parent.Api)
-local Kit = require(script.Parent.Parent.ui.Kit)
-local Toast = require(script.Parent.Parent.ui.Toast)
+local Boards = require(script.Parent.Boards)
+local Bursts = require(script.Parent.Bursts)
 local Effects = require(script.Parent.Effects)
+local HeroMoments = require(script.Parent.HeroMoments)
 local HeroMotion = require(script.Parent.HeroMotion)
-local Squash = require(script.Parent.Squash)
+local Possess = require(script.Parent.Possess)
+local SlotView = require(script.Parent.SlotView)
 local Sound = require(script.Parent.Sound)
+local Squash = require(script.Parent.Squash)
 
 local HeroView = {}
 
-local REST_AFTER = 5 -- seconds without attacking before a hero turns back to the camera
-local POPS = { place = 0.55, upgrade = 0.55, evolve = 1.5 }
+local REST_AFTER = 4 -- seconds without attacking before a hero turns back to the camera
+local POPS = { place = 0.55, upgrade = 0.55, evolve = 1.5, possess = 0.45 }
+local LANDS = { place = 0.165, evolve = 1.02 } -- seconds into the pop at which it touches the ground
 -- Models are drawn larger than built, so they read well on a phone.
 local SCALE = { 1.6, 1.5, 1.4, 1.2 }
+local DRIVEN_SCALE = 1.14
+local SHORTEST_MOVE = 0.16
+local STRIDE = 0.42 -- radians of run cycle per stud
+local CRYSTAL = Color3.fromRGB(80, 200, 255)
+local LAYING = CFrame.Angles(0, 0, math.pi / 2)
+
 local folder: Folder
-local gui: Instance -- billboards only render when they sit directly in PlayerGui
-local origin = Vector3.zero
-local slots = {}
 local towers = {} -- [towerId] = view
-local slotButtons = {}
-local ring: Part
 local placing = false
 local synced = false -- heroes that already stand when you join a run don't pop
+local burningUntil = 0 -- overdrive, on os.clock
+local lastTowers = nil -- a full state brings a new list; the small updates in between repeat the old one
 local lastStep = 0
 local frame = 0
-
-local function slotPosition(index)
-	return origin + Vector3.new(slots[index][1], 0.3, slots[index][2])
-end
-
-local function showRing(position: Vector3?, radius: number?)
-	if not position or not radius then
-		ring.Parent = nil
-		return
-	end
-	ring.Size = Vector3.new(0.15, radius * 2, radius * 2)
-	ring.CFrame = CFrame.new(position + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	ring.Parent = folder
-end
-
-local function billboard(
-	name: string,
-	position: Vector3,
-	size: UDim2,
-	onClick: () -> ()
-): (BillboardGui, TextButton)
-	local anchor = Instance.new("Attachment")
-	anchor.Name = name
-	anchor.WorldPosition = position
-	anchor.Parent = workspace.Terrain
-	local board = Kit.make("BillboardGui", {
-		Name = name,
-		Adornee = anchor,
-		Size = size,
-		AlwaysOnTop = true,
-		Active = true,
-		ResetOnSpawn = false,
-		Parent = gui,
-	})
-	board.Destroying:Connect(function()
-		anchor:Destroy()
-	end)
-	local button = Kit.make("TextButton", {
-		Name = "Button",
-		Text = "",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		AutoButtonColor = false,
-		Parent = board,
-	})
-	button.Activated:Connect(onClick)
-	return board, button
-end
-
-local sending = false
-local function place(index)
-	local selection = Store.get("selection")
-	if sending or not selection or selection.kind ~= "place" then
-		return
-	end
-	sending = true
-	local ok, result = Api.request("place", { heroId = selection.heroId, slot = index })
-	sending = false
-	if ok then
-		if Store.get("selection") == selection then
-			Store.set("selection", nil)
-		end
-	else
-		Toast.show(tostring(result), Kit.colors.red)
-		Sound.play("error")
-	end
-end
-
-local function placingRange()
-	local selection = Store.get("selection")
-	if not selection or selection.kind ~= "place" then
-		return nil
-	end
-	local profile = Store.get("profile")
-	local owned = profile and profile.heroes[selection.heroId]
-	return HeroStats.form(selection.heroId, 1, owned and owned.trait).range
-end
 
 function HeroView.start()
 	folder = Instance.new("Folder")
 	folder.Name = "Heroes"
 	folder.Parent = workspace
-	gui = Players.LocalPlayer:WaitForChild("PlayerGui")
-	ring = Kit.make("Part", {
-		Name = "RangeRing",
-		Shape = Enum.PartType.Cylinder,
-		Anchored = true,
-		CanCollide = false,
-		CanQuery = false,
-		CanTouch = false,
-		CastShadow = false,
-		Material = Enum.Material.Neon,
-		Color = Color3.fromRGB(120, 200, 255),
-		Transparency = 0.8,
-	})
 	Store.observe("selection", function()
-		showRing(nil)
+		SlotView.ring(nil)
 		HeroView.refreshSelection()
 	end)
-end
-
-function HeroView.reset(mapId: string?, arenaOrigin: Vector3?)
-	for id in towers do
-		HeroView._remove(id)
-	end
-	for _, board in slotButtons do
-		board:Destroy()
-	end
-	slotButtons = {}
-	showRing(nil)
-	synced = false
-	if not mapId then
-		return
-	end
-	origin, slots = arenaOrigin :: Vector3, Maps.defs[mapId].slots
-	for index in slots do
-		local position = slotPosition(index)
-		local board, button = billboard(
-			"Slot" .. index,
-			position + Vector3.new(0, 1, 0),
-			UDim2.fromScale(8, 8),
-			function()
-				place(index)
-			end
-		)
-		local dot = Kit.make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.72, 0.72),
-			BackgroundColor3 = Kit.colors.gold,
-			BackgroundTransparency = 0.15,
-			Parent = button,
-		}, { Kit.corner(100), Kit.stroke(Kit.colors.white, 2) })
-		Kit.label({
-			Text = "+",
-			TextScaled = true,
-			FontFace = Kit.fontBold,
-			TextColor3 = Kit.colors.white,
-			Size = UDim2.fromScale(1, 1),
-			Parent = dot,
-		})
-		button.MouseEnter:Connect(function()
-			local range = placingRange()
-			if range then
-				showRing(position, range)
-			end
-		end)
-		board.Enabled = false
-		slotButtons[index] = board
-	end
-end
-
-function HeroView.refreshSelection()
-	local run, selection = Store.get("run"), Store.get("selection")
-	placing = run ~= nil and selection ~= nil and selection.kind == "place"
-	local taken = {}
-	for _, tower in run and run.towers or {} do
-		taken[tower.slot] = true
-	end
-	for index, board in slotButtons do
-		board.Enabled = placing and not taken[index]
-	end
-	for _, view in towers do
-		view.board.Enabled = not placing
-	end
-	local tower = run and selection and selection.kind == "tower" and run.towers[selection.towerId]
-	if tower then
-		showRing(slotPosition(tower.slot), HeroStats.form(tower.heroId, tower.level, tower.trait).range)
-	elseif not placing then
-		showRing(nil)
-	end
+	Store.observe("possess", function()
+		HeroView.refreshSelection()
+	end)
 end
 
 function HeroView._remove(id)
@@ -209,12 +53,47 @@ function HeroView._remove(id)
 	towers[id] = nil
 	view.model:Destroy()
 	view.board:Destroy()
+	if view.halo then
+		view.halo:Destroy()
+	end
+end
+
+function HeroView.reset(mapId: string?, arenaOrigin: Vector3?)
+	for id in towers do
+		HeroView._remove(id)
+	end
+	synced, burningUntil, lastTowers = false, 0, nil
+	SlotView.reset(mapId, arenaOrigin)
+end
+
+function HeroView.refreshSelection()
+	local run, selection = Store.get("run"), Store.get("selection")
+	-- While you are a hero, a tap means STRIKE and must not land on somebody's board.
+	local driving = Store.get("possess") ~= nil
+	placing = run ~= nil and selection ~= nil and selection.kind == "place" and not driving
+	local taken = {}
+	for _, tower in run and run.towers or {} do
+		taken[tower.slot] = true
+	end
+	SlotView.show(placing, taken)
+	for _, view in towers do
+		view.board.Enabled = not placing and not driving
+	end
+	local tower = run and selection and selection.kind == "tower" and run.towers[selection.towerId]
+	if tower and not driving then
+		local range = HeroStats.form(tower.heroId, tower.level, tower.trait).range
+		SlotView.ring(SlotView.position(tower.slot), range)
+	elseif not placing then
+		SlotView.ring(nil)
+	end
 end
 
 local function facing(slot)
-	-- Face the camera at rest, so the charming side is visible.
-	return CFrame.new(slotPosition(slot)) * CFrame.Angles(0, math.pi, 0)
+	-- Face the camera at rest, so the front is visible.
+	return CFrame.new(SlotView.position(slot)) * CFrame.Angles(0, math.pi, 0)
 end
+
+local JOINTS = { "ArmR", "WingL", "WingR", "Orbit" }
 
 local function buildModel(view, tower, pop: string?)
 	local cframe = if view.model then view.cframe else facing(tower.slot)
@@ -222,25 +101,72 @@ local function buildModel(view, tower, pop: string?)
 		view.model:Destroy()
 	end
 	local model = HeroModels.build(tower.heroId, tower.level, tower.skin)
-	model:ScaleTo(SCALE[tower.level])
+	local scale = SCALE[tower.level] * (if tower.driver then DRIVEN_SCALE else 1)
+	model:ScaleTo(model:GetScale() * scale)
 	model:PivotTo(cframe)
 	model.Parent = folder
-	view.model, view.cframe, view.level, view.skin = model, cframe, tower.level, tower.skin
-	view.shown = cframe
-	view.height = (model:GetAttribute("Height") or 5) * SCALE[tower.level]
-	view.swing = model:FindFirstChild("Swing")
-	view.swingRest = view.swing and cframe:ToObjectSpace(view.swing:GetPivot())
-	view.orbit = model:FindFirstChild("Orbit")
-	view.orbitRest = view.orbit and cframe:ToObjectSpace(view.orbit:GetPivot())
-	view.pop = pop
-	view.popAt = os.clock()
+	view.model, view.cframe, view.shown = model, cframe, cframe
+	view.level, view.skin, view.driver = tower.level, tower.skin, tower.driver
+	view.height = (model:GetAttribute("Height") or 5) * scale
+	view.joints = {}
+	for _, name in JOINTS do
+		local joint = model:FindFirstChild(name)
+		if joint then
+			view.joints[name] = { model = joint, rest = cframe:ToObjectSpace(joint:GetPivot()) }
+		end
+	end
+	local muzzle = model.PrimaryPart and model.PrimaryPart:FindFirstChild("Muzzle")
+	view.muzzle = if muzzle then CFrame.new(muzzle.Position) else CFrame.new(0, view.height * 0.6, -2)
+	view.flames, view.burning = nil, nil
+	view.pop, view.popAt = pop, os.clock()
 	view.squash = if pop then Squash.capture(model) else nil
 	view.board.Size = UDim2.fromScale(7.5, view.height + 1.5)
 	view.board.StudsOffsetWorldSpace = Vector3.new(0, view.height / 2, 0)
 end
 
+-- Crystal light under the feet, so the whole team sees which hero is alive.
+local function setHalo(view, on: boolean)
+	if on and not view.halo then
+		local halo = Instance.new("Part")
+		halo.Name = "Halo"
+		halo.Shape = Enum.PartType.Cylinder
+		halo.Material = Enum.Material.Neon
+		halo.Color = CRYSTAL
+		halo.Transparency = 0.45
+		halo.Anchored = true
+		halo.CanCollide, halo.CanQuery, halo.CanTouch, halo.CastShadow = false, false, false, false
+		halo.Parent = folder
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness, light.Shadows = CRYSTAL, 16, 2.5, false
+		light.Parent = halo
+		Bursts.loop("glow", halo, CRYSTAL, 2.2, 1.6)
+		view.halo = halo
+	elseif not on and view.halo then
+		view.halo:Destroy()
+		view.halo = nil
+	end
+end
+
+local function toggleSelection(id)
+	local selection = Store.get("selection")
+	local same = selection and selection.kind == "tower" and selection.towerId == id
+	Store.set("selection", if same then nil else { kind = "tower", towerId = id })
+	Sound.play("click")
+end
+
+local function popFor(view, tower)
+	if view.driver ~= tower.driver then
+		return "possess"
+	elseif view.level == tower.level then
+		return nil
+	end
+	return if tower.level == 4 then "evolve" else "upgrade"
+end
+
 -- Makes the scene match the server's list of towers.
 function HeroView.sync(run)
+	local full = run.towers ~= lastTowers
+	lastTowers = run.towers
 	for id in towers do
 		if not run.towers[id] then
 			HeroView._remove(id)
@@ -249,45 +175,90 @@ function HeroView.sync(run)
 	for id, tower in run.towers do
 		local view = towers[id]
 		if not view then
-			view = { heroId = tower.heroId, slot = tower.slot, swingAt = -100, phase = tower.slot * 1.7 }
-			view.board = billboard("Tower" .. id, slotPosition(tower.slot), UDim2.fromScale(7, 6), function()
-				local selection = Store.get("selection")
-				local same = selection and selection.kind == "tower" and selection.towerId == id
-				Store.set("selection", if same then nil else { kind = "tower", towerId = id })
-				Sound.play("click")
+			view = {
+				heroId = tower.heroId,
+				slot = tower.slot,
+				swingAt = -100,
+				moveTime = 1,
+				stunUntil = 0,
+				phase = tower.slot * 1.7,
+				stride = 0,
+				running = 0,
+			}
+			local at = SlotView.position(tower.slot)
+			local board, _, anchor = Boards.create("Tower" .. id, at, UDim2.fromScale(7, 6), function()
+				toggleSelection(id)
 			end)
+			view.board, view.anchor = board, anchor
 			towers[id] = view
 			buildModel(view, tower, if synced then "place" else nil)
-		elseif view.level ~= tower.level or view.skin ~= tower.skin then
-			local pop = if view.level == tower.level
-				then nil
-				elseif tower.level == 4 then "evolve"
-				else "upgrade"
-			buildModel(view, tower, pop)
+		elseif view.level ~= tower.level or view.skin ~= tower.skin or view.driver ~= tower.driver then
+			buildModel(view, tower, popFor(view, tower))
 		end
+		setHalo(view, tower.driver ~= nil)
+		if full and (tower.stunnedLeft or 0) > 0.2 then
+			HeroView.stun(id, tower.stunnedLeft)
+		end
+	end
+	if full and (run.overdriveLeft or 0) > 0 then
+		burningUntil = math.max(burningUntil, os.clock() + run.overdriveLeft)
 	end
 	synced = true
 	HeroView.refreshSelection()
 end
 
-function HeroView.position(id)
+-- Where the hero is now: on its slot, or wherever a player walks it.
+function HeroView.position(id): (Vector3?, any)
 	local view = towers[id]
 	return view and view.cframe.Position, view
 end
 
--- Turns the hero to its target and starts the attack move.
-function HeroView.attack(id, target: Vector3?)
+function HeroView.each(action: (any, number) -> ())
+	for id, view in towers do
+		action(view, id)
+	end
+end
+
+-- Turns the hero to its target and starts the attack move, faster when attacks follow each other quickly.
+-- Returns the weapon tip, the seconds until the release and the pace (1 = unhurried).
+function HeroView.attack(id, target: Vector3?): (Vector3?, number, number)
 	local view = towers[id]
 	if not view then
-		return
+		return nil, 0, 1
 	end
-	view.swingAt = os.clock()
-	if target then
+	local now = os.clock()
+	local move = HeroMotion.get(view.heroId)
+	local gap = now - view.swingAt
+	view.moveTime = math.clamp(gap * 0.95, SHORTEST_MOVE, move.time)
+	view.swingAt = now
+	if target and not Possess.frame(id) then
 		local from = view.cframe.Position
 		local flat = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
 		if flat.Magnitude > 0.5 then
 			view.cframe = CFrame.lookAlong(from, flat)
 		end
+	end
+	local tip = (view.cframe * view.muzzle).Position
+	return tip, view.moveTime * move.release, view.moveTime / move.time
+end
+
+-- The boss slammed the ground: chains, and no moving until they break.
+function HeroView.stun(id, seconds: number)
+	local view = towers[id]
+	local now = os.clock()
+	if not view or view.stunUntil > now then
+		return
+	end
+	view.stunUntil = now + seconds
+	HeroMoments.chains(function()
+		return if towers[id] == view then view.shown else nil
+	end, view.height, seconds)
+end
+
+function HeroView.overdrive(seconds: number)
+	burningUntil = os.clock() + seconds
+	for _, view in towers do
+		HeroMoments.overdrive(view.cframe.Position, view.height)
 	end
 end
 
@@ -302,47 +273,103 @@ local function popShape(kind, a)
 		if a < 0.55 then
 			local rise = a / 0.55
 			local size = 0.55 + 0.7 * backOut(rise)
-			return size * 0.92, size * 1.1, math.sin(rise * math.pi / 2) * 6, rise * rise * math.pi * 4
+			return size * 0.96, size * 1.06, math.sin(rise * math.pi / 2) * 6, rise * rise * math.pi * 2
 		elseif a < 0.68 then
 			local fall = (a - 0.55) / 0.13
-			return 1.05, 1.35, 6 * (1 - fall * fall), 0
+			return 1.06, 1.2, 6 * (1 - fall * fall), 0
 		end
 		local land = (a - 0.68) / 0.32
 		local wobble = math.cos(land * math.pi * 3) * (1 - land) ^ 2
-		return 1 + 0.4 * wobble, 1 - 0.35 * wobble, 0, 0
+		return 1 + 0.14 * wobble, 1 - 0.14 * wobble, 0, 0
+	elseif kind == "possess" then
+		local size = 0.86 + 0.14 * backOut(a)
+		return size, size, 0, 0
 	end
 	if a < 0.3 then
 		local fall = a / 0.3
-		local height = if kind == "place" then 7 * (1 - fall * fall) else 2.5 * math.sin(fall * math.pi)
-		return 0.8, 1.3, height, 0
+		local height = if kind == "place" then 12 * (1 - fall * fall) else 1.8 * math.sin(fall * math.pi)
+		return 0.97, 1.05, height, 0
 	end
 	local land = (a - 0.3) / 0.7
 	local wobble = math.cos(land * math.pi * 3) * (1 - land) ^ 2
-	return 1 + 0.35 * wobble, 1 - 0.35 * wobble, 0, 0
+	return 1 + 0.13 * wobble, 1 - 0.13 * wobble, 0, 0
 end
 
-local function pose(view, now, dt)
-	view.shown = view.shown:Lerp(view.cframe, math.min(1, dt * 16))
-	local idle = now * 2.4 + view.phase
+local function moveJoints(view, root, arm, wings, clock)
+	for name, joint in view.joints do
+		local turn
+		if name == "ArmR" then
+			turn = arm
+		elseif name == "Orbit" then
+			turn = CFrame.Angles(0, clock * 1.8, 0)
+		else
+			turn = CFrame.Angles(0, 0, (if name == "WingL" then -1 else 1) * wings)
+		end
+		joint.model:PivotTo(root * joint.rest * turn)
+	end
+end
+
+-- A hero that a player walks around as: follow the live position and run.
+local function follow(view, live: CFrame, moving: boolean, dt)
+	local before = view.cframe.Position
+	view.cframe = live
+	view.shown = live
+	view.away = true
+	view.anchor.WorldPosition = live.Position
+	view.running += ((if moving then 1 else 0) - view.running) * math.min(1, dt * 10)
+	local stride = view.stride + (live.Position - before).Magnitude * STRIDE
+	-- one step is pi radians
+	if moving and math.floor(stride / math.pi) ~= math.floor(view.stride / math.pi) then
+		HeroMoments.step(live.Position)
+		Sound.play("step")
+	end
+	view.stride = stride
+	if view.halo then
+		local size = view.height * 0.95
+		view.halo.Size = Vector3.new(0.1, size, size)
+		view.halo.CFrame = CFrame.new(live.Position + Vector3.new(0, 0.12, 0)) * LAYING
+	end
+end
+
+local function pose(view, now, clock, dt)
+	view.shown = view.shown:Lerp(view.cframe, math.min(1, dt * 18))
+	local idle = clock * 1.7 + view.phase
 	local breathe = math.sin(idle)
-	local move = HeroMotion.get(view.heroId)
-	local t = (now - view.swingAt) / move.time
-	local body, arm = CFrame.identity, CFrame.identity
-	if t <= 1 then
-		body, arm = move.pose(t)
-	elseif now - view.swingAt > REST_AFTER then
+	local body = CFrame.new(0, 0.05 + 0.05 * breathe, 0) * CFrame.Angles(0.012 * breathe, 0, 0)
+	local arm = CFrame.Angles(math.sin(idle - 0.8) * 0.045, 0, 0)
+	local wings = math.sin(clock * 3 + view.phase) * 0.16
+	local t = (now - view.swingAt) / view.moveTime
+	if view.stunUntil > now then
+		body, arm, wings = HeroMotion.stunned(clock)
+	elseif t <= 1 then
+		local moveBody, moveArm, moveWings = HeroMotion.get(view.heroId).pose(t)
+		body *= moveBody
+		arm = moveArm
+		wings = moveWings or wings
+	elseif now - view.swingAt > REST_AFTER and not view.driver then
 		view.cframe = facing(view.slot)
 	end
-	local root = view.shown
-		* CFrame.new(0, 0.15 + 0.15 * breathe, 0)
-		* CFrame.Angles(0, 0, math.sin(idle * 0.5) * 0.05)
-		* body
-	view.model:PivotTo(root)
-	if view.swing then
-		view.swing:PivotTo(root * view.swingRest * CFrame.Angles(math.sin(idle - 1) * 0.07, 0, 0) * arm)
+	if view.running > 0.02 then
+		local runBody, runArm, runWings = HeroMotion.run(view.stride, view.running)
+		body = runBody * body
+		if t > 1 then
+			arm, wings = runArm, runWings
+		end
 	end
-	if view.orbit then
-		view.orbit:PivotTo(root * view.orbitRest * CFrame.Angles(0, now * 1.8, 0))
+	local root = view.shown * body
+	view.model:PivotTo(root)
+	moveJoints(view, root, arm, wings, clock)
+end
+
+local function burn(view, on)
+	if on and not view.flames and view.model.PrimaryPart then
+		local at = Instance.new("Attachment")
+		at.Position = Vector3.new(0, view.height * 0.25, 0)
+		at.Parent = view.model.PrimaryPart
+		view.flames = Bursts.loop("fire", at, nil, view.height * 0.36, if Effects.isSlow() then 0.4 else 1)
+	end
+	if view.flames then
+		view.flames.Enabled = on
 	end
 end
 
@@ -351,22 +378,33 @@ local function settle(view)
 	Squash.restore(view.squash, view.cframe)
 	view.squash, view.shown = nil, view.cframe
 	view.model.WorldPivot = view.cframe
-	if view.swing then
-		view.swing.WorldPivot = view.cframe * view.swingRest
-	end
-	if view.orbit then
-		view.orbit.WorldPivot = view.cframe * view.orbitRest
+	for _, joint in view.joints do
+		joint.model.WorldPivot = view.cframe * joint.rest
 	end
 end
 
 function HeroView.step()
-	local now = os.clock()
+	local now, clock = os.clock(), Effects.clock()
 	local dt = math.min(now - lastStep, 0.1)
 	lastStep = now
 	frame += 1
 	Effects.frame(dt)
 	local slow = Effects.isSlow()
+	local burning = now < burningUntil
 	for id, view in towers do
+		local live, moving = Possess.frame(id)
+		if live then
+			follow(view, live, moving == true, dt)
+		elseif view.away then
+			-- let go: back to its slot
+			view.running, view.away = 0, false
+			view.cframe = facing(view.slot)
+			view.anchor.WorldPosition = view.cframe.Position
+		end
+		if view.burning ~= burning then
+			view.burning = burning
+			burn(view, burning)
+		end
 		if view.squash then
 			local a = (now - view.popAt) / POPS[view.pop]
 			if a < 1 then
@@ -378,21 +416,25 @@ function HeroView.step()
 			settle(view)
 		end
 		-- on a slow phone, resting heroes are animated every other frame
-		if not slow or now - view.swingAt < 1 or (frame + id) % 2 == 0 then
-			pose(view, now, if slow then dt * 2 else dt)
+		if not slow or live or now - view.swingAt < 1 or (frame + id) % 2 == 0 then
+			pose(view, now, clock, if slow and not live then dt * 2 else dt)
 		end
 	end
 end
 
-function HeroView.celebrate(id, level)
+-- The show that belongs to placing, an upgrade or the evolution.
+function HeroView.celebrate(id, level: number)
 	local position, view = HeroView.position(id)
 	if not position then
 		return
 	end
+	local color = HeroModels.COLORS[view.heroId]
 	if level == 4 then
-		Effects.evolve(position, view.height)
+		HeroMoments.evolve(position, color, view.height, LANDS.evolve)
+	elseif level == 1 then
+		HeroMoments.place(position, color, LANDS.place)
 	else
-		Effects.levelUp(position)
+		HeroMoments.levelUp(position, color, view.height)
 	end
 end
 
