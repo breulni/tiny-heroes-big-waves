@@ -25,8 +25,9 @@ Dit bestand is de afspraak tussen iedereen die aan de herstijling werkt. Teksten
 | Schaduwpaars (Shattered Crown) | 150, 90, 255 |
 | Tekst | 240, 236, 226; gedempt 168, 166, 176 |
 
-- Letters: titels `Enum.Font.Fondamento` is te sierlijk op telefoon, dus titels in **Grenze Gotisch** (groot, kort) en alle andere
-  tekst in **Merriweather Sans/ Source Sans Bold-achtig leesbaar**; de keuze staat centraal in `Kit.fontBold` (titel) en `Kit.font`.
+- Letters: `Kit.fontTitle` (Grenze Gotisch) alleen voor korte, grote titels en banners; `Kit.fontBold` (Oswald) voor knoppen en
+  cijfers; `Kit.font` (Titillium) voor de rest. `paper` en `paperDark` in `Kit.colors` zijn nu donkere panelen; tekst is `text` of
+  `muted`, randen `edge`, `crystal` voor de speler. `ink` is voor randen en achtergronden, nooit voor tekst.
 - Knoppen: donker metaal met gouden rand, actieknop vuur- of goudverloop. Hoeken strak (4 tot 8), geen bolle pillen.
 - Knoppen tijdens het spelen blijven minstens 44 echte pixels op een telefoon.
 

@@ -9,20 +9,25 @@ local UserInputService = game:GetService("UserInputService")
 local Kit = {}
 
 Kit.colors = {
-	ink = Color3.fromRGB(38, 40, 66), -- text on light, outlines
-	paper = Color3.fromRGB(255, 250, 238), -- panel background
-	paperDark = Color3.fromRGB(240, 228, 205), -- cards on a panel
+	ink = Color3.fromRGB(14, 15, 22), -- outlines and backdrops
+	paper = Color3.fromRGB(24, 26, 36), -- panel background
+	paperDark = Color3.fromRGB(38, 41, 56), -- cards on a panel
+	text = Color3.fromRGB(240, 236, 226),
+	muted = Color3.fromRGB(168, 166, 176),
+	edge = Color3.fromRGB(176, 138, 74), -- old gold frames
 	white = Color3.fromRGB(255, 255, 255),
-	blue = Color3.fromRGB(64, 156, 255),
-	green = Color3.fromRGB(88, 200, 92),
-	red = Color3.fromRGB(240, 84, 84),
-	orange = Color3.fromRGB(255, 152, 56),
-	purple = Color3.fromRGB(160, 100, 245),
-	gold = Color3.fromRGB(255, 200, 60),
-	gray = Color3.fromRGB(150, 150, 165),
+	blue = Color3.fromRGB(38, 116, 178),
+	crystal = Color3.fromRGB(80, 200, 255),
+	green = Color3.fromRGB(66, 142, 62),
+	red = Color3.fromRGB(176, 38, 42),
+	orange = Color3.fromRGB(232, 88, 32),
+	purple = Color3.fromRGB(112, 62, 196),
+	gold = Color3.fromRGB(255, 190, 70),
+	gray = Color3.fromRGB(92, 94, 110),
 }
-Kit.fontBold = Font.fromEnum(Enum.Font.FredokaOne)
-Kit.font = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+Kit.fontTitle = Font.new("rbxasset://fonts/families/GrenzeGotisch.json", Enum.FontWeight.Bold) -- short, large titles
+Kit.fontBold = Font.new("rbxasset://fonts/families/Oswald.json", Enum.FontWeight.Bold) -- buttons and numbers
+Kit.font = Font.new("rbxasset://fonts/families/TitilliumWeb.json", Enum.FontWeight.SemiBold)
 
 export type Props = { [string]: any }
 
@@ -50,7 +55,7 @@ function Kit.make(class: string, props: Props?, children: { Instance }?): any
 end
 
 function Kit.corner(radius: number?): UICorner
-	return Kit.make("UICorner", { CornerRadius = UDim.new(0, radius or 14) })
+	return Kit.make("UICorner", { CornerRadius = UDim.new(0, math.min(radius or 6, 10)) })
 end
 
 function Kit.stroke(color: Color3?, thickness: number?): UIStroke
@@ -98,7 +103,7 @@ function Kit.label(props: Props): TextLabel
 	local p: Props = {
 		BackgroundTransparency = 1,
 		FontFace = Kit.font,
-		TextColor3 = Kit.colors.ink,
+		TextColor3 = Kit.colors.text,
 		TextSize = 20,
 		TextWrapped = true,
 		Size = UDim2.new(1, 0, 0, 28),
@@ -109,7 +114,7 @@ function Kit.label(props: Props): TextLabel
 	return Kit.make("TextLabel", p)
 end
 
--- Big friendly title with outline, for text on top of the 3D world.
+-- Title with outline, for text on top of the 3D world.
 function Kit.title(props: Props): TextLabel
 	local p: Props = { FontFace = Kit.fontBold, TextSize = 34, TextColor3 = Kit.colors.white }
 	for k, v in props do
@@ -120,7 +125,7 @@ function Kit.title(props: Props): TextLabel
 	return label
 end
 
-local LIP = 7 -- design pixels of darker bottom edge
+local LIP = 4 -- design pixels of darker bottom edge
 
 local function shade(value: number): Color3
 	return Color3.new(value, value, value)
@@ -130,10 +135,10 @@ end
 local function raised(lip: number): ColorSequence
 	return ColorSequence.new({
 		ColorSequenceKeypoint.new(0, shade(1)),
-		ColorSequenceKeypoint.new(0.45, shade(0.97)),
-		ColorSequenceKeypoint.new(1 - lip - 0.002, shade(0.88)),
-		ColorSequenceKeypoint.new(1 - lip, shade(0.66)),
-		ColorSequenceKeypoint.new(1, shade(0.66)),
+		ColorSequenceKeypoint.new(0.5, shade(0.78)),
+		ColorSequenceKeypoint.new(1 - lip - 0.002, shade(0.6)),
+		ColorSequenceKeypoint.new(1 - lip, shade(0.38)),
+		ColorSequenceKeypoint.new(1, shade(0.38)),
 	})
 end
 
@@ -147,9 +152,9 @@ local function juice(button: TextButton)
 	local gloss = Kit.make("Frame", {
 		Name = "Gloss",
 		BackgroundColor3 = Kit.colors.white,
-		BackgroundTransparency = 0.78,
-		Position = UDim2.fromOffset(9, 4),
-		Size = UDim2.new(1, -18, 0, math.clamp(height * 0.14, 6, 14)),
+		BackgroundTransparency = 0.72,
+		Position = UDim2.fromOffset(4, 3),
+		Size = UDim2.new(1, -8, 0, 2),
 		ZIndex = 0,
 		Parent = button,
 	}, { Kit.corner(7) })
@@ -225,7 +230,7 @@ function Kit.button(props: Props, onClick: (() -> ())?): TextButton
 			p[k] = v
 		end
 	end
-	local button = Kit.make("TextButton", p, { Kit.corner(16), Kit.stroke() })
+	local button = Kit.make("TextButton", p, { Kit.corner(6), Kit.stroke(Kit.colors.edge, 2) })
 	local pop = juice(button)
 	local busy = false
 	button.Activated:Connect(function()
@@ -296,7 +301,11 @@ function Kit.panel(
 		BackgroundColor3 = Kit.colors.paper,
 		Active = true,
 		Parent = root,
-	}, { Kit.corner(24), Kit.stroke(nil, 5) })
+	}, {
+		Kit.corner(8),
+		Kit.stroke(Kit.colors.edge, 3),
+		Kit.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(shade(1), shade(0.72)) }),
+	})
 	Kit.make("Frame", {
 		Name = "Header",
 		BackgroundColor3 = accent or Kit.colors.blue,
@@ -305,13 +314,17 @@ function Kit.panel(
 		ZIndex = 0,
 		Parent = panel,
 	}, {
-		Kit.corner(18),
-		Kit.make("UIGradient", { Rotation = 90, Color = raised(0.1) }),
+		Kit.corner(5),
+		Kit.make("UIGradient", {
+			Color = ColorSequence.new(shade(0.85), shade(0.25)),
+			Transparency = NumberSequence.new(0.1, 0.55),
+		}),
 	})
 	Kit.title({
 		Name = "Title",
 		Text = title,
-		TextSize = 34,
+		TextSize = 44,
+		FontFace = Kit.fontTitle,
 		Size = UDim2.new(1, -160, 0, 60),
 		Position = UDim2.fromOffset(28, 4),
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -348,7 +361,7 @@ function Kit.scroll(props: Props): ScrollingFrame
 		CanvasSize = UDim2.new(),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 10,
-		ScrollBarImageColor3 = Kit.colors.ink,
+		ScrollBarImageColor3 = Kit.colors.edge,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 	}
 	for k, v in props do
@@ -362,7 +375,7 @@ function Kit.bar(props: Props, color: Color3): (Frame, (number, string?) -> ())
 	local frame = Kit.make(
 		"Frame",
 		{ BackgroundColor3 = Kit.colors.ink, ClipsDescendants = true },
-		{ Kit.corner(12), Kit.stroke() }
+		{ Kit.corner(4), Kit.stroke(Kit.colors.edge, 2) }
 	)
 	for k, v in props do
 		(frame :: any)[k] = v
@@ -370,7 +383,7 @@ function Kit.bar(props: Props, color: Color3): (Frame, (number, string?) -> ())
 	local fill = Kit.make(
 		"Frame",
 		{ BackgroundColor3 = color, Size = UDim2.fromScale(0, 1), Parent = frame },
-		{ Kit.corner(12), Kit.make("UIGradient", { Rotation = 90, Color = raised(0.18) }) }
+		{ Kit.corner(4), Kit.make("UIGradient", { Rotation = 90, Color = raised(0.18) }) }
 	)
 	local label = Kit.title({
 		Text = "",

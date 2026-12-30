@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Agents aan het werk</title>
+<meta name="claude:search" content="Live status board for a game studio's coding agents. It shows which sessions are working or waiting for an answer, what each helper agent is doing, a timeline of the day, the reports of finished work, and progress per game and phase. Sky blue header with white panels, made for a phone, in Dutch. Also known as an agent monitor, mission control or build dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#4fb3e8,#12507a);--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f2fa);--on:light-dark(#10223a,#f2f8fd);--soft:light-dark(#4b5c72,#a5b8cb);--line:light-dark(#d3dee8,#24384e);--pane:light-dark(#fff,#13243a);--hot:#ff7a1a;--hottext:light-dark(#a84300,#ffa566);--done:light-dark(#10223a,#8fc9ec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(16px,5vw)}
+.band>*{max-width:1160px;margin-inline:auto}
+header{background:var(--sky);color:var(--on)}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,8vw,52px)}h2{font-size:28px;margin-bottom:18px}h3{font-size:21px}
+p{margin:0}
+#fresh{margin-top:8px;font-weight:500}
+#stale{margin-top:16px;background:var(--pane);color:var(--ink);border-radius:10px;padding:12px 14px}
+#stale:empty,#time:empty{display:none}
+#time{margin-top:24px;background:var(--pane);color:var(--ink);border-radius:14px;padding:16px}
+.lane{padding-block:8px}.lane b{font-size:14px;font-weight:600;display:block;margin-bottom:5px}
+.track{position:relative;border-radius:4px;background:linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat}
+.track i{position:absolute;height:7px;border-radius:4px;background:var(--done);min-width:4px}
+.track i.busy{background:var(--hot)}.track i.quiet,.track i.stopped{background:var(--soft)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);padding-top:6px;font-variant-numeric:tabular-nums}
+.key{font-size:13px;color:var(--soft);margin-top:6px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+article{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--pane)}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.tag{flex:none;font-size:14px;font-weight:600;border-radius:99px;padding:3px 11px;border:1px solid var(--line)}
+.tag.busy{background:var(--hot);border-color:var(--hot);color:#10223a}
+.meta{font-size:14px;color:var(--soft);margin-top:3px}
+.now{margin-top:12px;font-weight:500}
+.said{margin-top:8px;color:var(--soft);font-size:15px}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li{border-top:1px solid var(--line);padding:11px 0}
+li:last-child{padding-bottom:0}
+li b{font-weight:600}
+.live b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hot);margin-right:8px}
+.live.quiet b::before,.live.stopped b::before{background:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.live.busy b::before{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.3}}}
+details{border-top:1px solid var(--line);margin-top:14px}
+li details{border:0;margin:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:20px;font-weight:500;color:var(--soft)}
+details[open]>summary::after{content:"\2212"}
+summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
+details details{padding:0}details li{padding:2px 0}
+details ul{margin-top:0}
+summary span{display:block}summary small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.big{font:600 34px/1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.phases{display:flex;gap:4px;margin:12px 0 10px}
+.phases i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}
+.phases i::before{content:"";display:block;height:100%;width:var(--w);background:var(--sky)}
+.empty{color:var(--soft)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1 id="title">Verbinden met je pc</h1>
+  <p id="fresh">De laatste stand wordt opgehaald.</p>
+  <p id="stale" role="status"></p>
+  <div id="time"></div>
+</header>
+<main>
+  <section class="band"><h2>Sessies</h2><div class="grid" id="sessions"><p class="empty">Nog geen gegevens.</p></div></section>
+  <section class="band" style="padding-top:0"><h2>Voortgang per game</h2><div class="grid" id="games"><p class="empty">Nog geen gegevens.</p></div></section>
+</main>
+<footer class="band"><p>Fases en taken komen uit TASKS.md van elke game, zoals het nu op je pc staat. Een subagent heet "stil" als er meer dan 10 minuten niets van te zien was.</p></footer>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ms = v => Date.parse(v) || 0;
+const clock = v => new Date(v).toLocaleTimeString('nl-BE', {hour:'2-digit', minute:'2-digit'});
+const span = d => { const m = Math.max(0, Math.round(d / 60000)); return m < 1 ? 'minder dan 1 min' : m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' u ' + String(m % 60).padStart(2, '0') : Math.floor(m / 1440) + ' d'; };
+const ago = v => span(Date.now() - ms(v)) + ' geleden';
+const model = m => { const p = String(m || '').replace('claude-', '').split('-'); return p[0] ? p[0][0].toUpperCase() + p[0].slice(1) + (p[1] ? ' ' + p.slice(1).join('.') : '') : ''; };
+const game = g => { const t = String(g || '').replace(/-/g, ' '); return t && t[0].toUpperCase() + t.slice(1); };
+const list = v => Array.isArray(v) ? v : [];
+const open = new Set();
+const STALE = 12 * 60000;
+let data = null;
+
+const word = {busy:'bezig', quiet:'stil', stopped:'gestopt', done:'klaar'};
+const css = s => word[s] ? s : 'quiet';
+
+function timeline(sessions, end) {
+  const from = Math.max(end - 12 * 3600000, Math.min(...sessions.flatMap(s => list(s.agents).map(a => ms(a.start)))));
+  if (!isFinite(from)) return '';
+  const total = Math.max(end - from, 600000), x = t => Math.max(0, Math.min(100, (t - from) / total * 100));
+  const rows = sessions.filter(s => list(s.agents).length).map(s => {
+    const lanes = [];
+    const bars = [...s.agents].filter(a => ms(a.last) >= from).sort((a, b) => ms(a.start) - ms(b.start)).map(a => {
+      const b = ms(a.start), e = a.status === 'busy' ? end : ms(a.last);
+      let n = lanes.findIndex(t => t <= b); if (n < 0) n = lanes.length;
+      lanes[n] = e;
+      return `<i class="${css(a.status)}" style="left:${x(b)}%;width:${x(e) - x(b)}%;top:${n * 10}px"></i>`;
+    });
+    return `<div class="lane"><b>${esc(s.name)}</b><div class="track" style="height:${lanes.length * 10 + 3}px">${bars.join('')}</div></div>`;
+  }).join('');
+  return rows + `<div class="axis"><span>${clock(from)}</span><span>${clock(from + total / 2)}</span><span>${clock(end)}</span></div><p class="key">Elke streep is een subagent. Oranje is nu bezig.</p>`;
+}
+
+function session(s, stale) {
+  const busy = s.status === 'busy', agents = list(s.agents);
+  const live = agents.filter(a => a.status !== 'done'), done = agents.filter(a => a.status === 'done');
+  const text = s.text ? `<p class="said">${esc(s.text)}</p>` : '';
+  return `<article><div class="top"><h3>${esc(s.name)}</h3><span class="tag ${busy && !stale ? 'busy' : ''}">${busy ? (stale ? 'was bezig' : 'bezig') : 'wacht op jou'}</span></div>
+  <p class="meta">${s.game ? esc(game(s.game)) + ', ' : ''}${busy ? 'bezig sinds ' + clock(s.since) : 'klaar sinds ' + clock(s.since) + ', ' + ago(s.since)}</p>
+  ${busy && s.step ? `<p class="now">${esc(s.step)}</p>` : ''}${text}
+  ${live.length ? `<ul>${live.map(a => `<li class="live ${css(a.status)}"><b>${esc(a.title)}</b><p class="meta">${esc(model(a.model))}, ${word[a.status] || esc(a.status)}${a.status === 'busy' ? ' sinds ' + span(Date.now() - ms(a.start)) : ', laatst gezien ' + clock(a.last)}</p>${a.step ? `<p class="said">${esc(a.step)}</p>` : ''}</li>`).join('')}</ul>` : ''}
+  ${done.length ? fold(s.id, `<span>${done.length} ${done.length === 1 ? 'subagent' : 'subagents'} klaar</span>`, `<ul>${done.map(a => `<li>${fold(a.id, `<span>${esc(a.title)}<small>${esc(model(a.model))}, ${clock(a.start)} tot ${clock(a.last)} (${span(ms(a.last) - ms(a.start))})</small></span>`, `<p class="said" style="margin:0 0 12px">${esc(a.report) || 'Geen eindrapport gevonden.'}</p>`)}</li>`).join('')}</ul>`) : ''}</article>`;
+}
+const fold = (id, head, body) => `<details data-id="${esc(id)}" ${open.has(id) ? 'open' : ''}><summary>${head}</summary>${body}</details>`;
+
+function project(g) {
+  const ph = list(g.phases), done = ph.reduce((n, p) => n + (+p.done || 0), 0), all = done + ph.reduce((n, p) => n + (+p.open || 0), 0);
+  const cur = ph.find(p => p.open > 0);
+  return `<article><div class="top"><h3>${esc(game(g.id))}</h3><span class="big">${done}/${all}</span></div>
+  <div class="phases" role="img" aria-label="${done} van ${all} taken af">${ph.map(p => { const n = (+p.done || 0) + (+p.open || 0); return `<i style="flex:${n};--w:${(+p.done || 0) / n * 100}%"></i>`; }).join('')}</div>
+  <p class="now">${cur ? esc(cur.name) : 'Alle taken af'}</p>${g.next ? `<p class="said">Volgende: ${esc(g.next)}</p>` : ''}
+  ${g.commit ? `<p class="meta" style="margin-top:12px">Laatste commit ${ago(g.commitAt)}, ${+g.commitsToday || 0} vandaag: ${esc(g.commit)}</p>` : ''}</article>`;
+}
+
+function draw() {
+  if (!data) return;
+  const age = Date.now() - ms(data.at), stale = age > STALE;
+  const ss = [...list(data.sessions)].sort((a, b) => (b.status === 'busy') - (a.status === 'busy') || ms(b.last) - ms(a.last));
+  const busy = ss.filter(s => s.status === 'busy').length;
+  const subs = ss.reduce((n, s) => n + list(s.agents).filter(a => a.status === 'busy').length, 0);
+  const wait = ss.length - busy;
+  $('title').textContent = stale ? 'Geen verse gegevens' : busy ? `${busy} ${busy === 1 ? 'sessie' : 'sessies'} en ${subs} ${subs === 1 ? 'subagent' : 'subagents'} bezig` : ss.length ? 'Alles ligt stil' : 'Geen sessies open';
+  $('fresh').textContent = `Stand van ${clock(data.at)}, ${span(age)} geleden.` + (wait && !stale ? ` ${wait} ${wait === 1 ? 'sessie wacht' : 'sessies wachten'} op jou.` : '');
+  $('stale').textContent = stale ? 'De volger op je pc stuurt niets meer. Hieronder staat de laatst bekende stand. Typ /dashboard in Claude Code om hem opnieuw te starten.' : '';
+  $('time').innerHTML = timeline(ss, ms(data.at));
+  $('sessions').innerHTML = ss.map(s => session(s, stale)).join('') || '<p class="empty">Er staat geen Claude Code-sessie open.</p>';
+  $('games').innerHTML = [...list(data.games)].sort((a, b) => ms(b.commitAt) - ms(a.commitAt)).map(project).join('') || '<p class="empty">Geen TASKS.md gevonden.</p>';
+}
+
+document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) e.target.open ? open.add(id) : open.delete(id); }, true);
+const fail = t => { if (!data) { $('title').textContent = 'Geen gegevens'; $('fresh').textContent = t; } };
+// Redraw for the clocks, but not while something inside the lists has focus.
+setInterval(() => { if (!document.activeElement?.closest?.('summary')) draw(); }, 30000);
+document.addEventListener('visibilitychange', () => document.hidden || draw());
+
+(async () => {
+  const slow = setTimeout(() => fail('Ophalen duurt langer dan normaal. Open de pagina opnieuw als dit blijft staan.'), 10000);
+  const db = await window.claude?.use?.('db');
+  if (!db) { clearTimeout(slow); return fail('Open deze pagina in de Claude-app of op claude.ai terwijl je ingelogd bent.'); }
+  db.doc('state/now').onSnapshot(s => {
+    if (!s.exists && s.metadata?.fromCache) return;
+    clearTimeout(slow);
+    if (!s.exists) return fail('De volger op je pc heeft nog niets gestuurd.');
+    data = s.data(); draw();
+  }, () => { clearTimeout(slow); fail('De gegevens konden niet gelezen worden.'); });
+})();
+}
+</script>
+</body>
+</html>

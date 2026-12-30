@@ -107,7 +107,7 @@ local function darken(instance: Instance)
 	elseif instance:IsA("Frame") then
 		instance.BackgroundColor3 = Kit.colors.ink
 	elseif instance:IsA("TextLabel") then
-		instance.TextColor3 = Kit.colors.ink
+		instance.TextColor3 = Kit.colors.text
 	end
 end
 
