@@ -17,6 +17,7 @@ local Tutorial = {}
 local LATER_RUNS = 3 -- War Cry and becoming a hero are explained in one of the first runs
 local ONCE_TIME = 7 -- seconds a hint about something optional stays
 local WIDTH, HEIGHT = 360, 56
+local BESIDE = 220 -- narrower next to the hero panel, the special buttons are close
 
 local localId
 local root, gui, holder, label, arrow
@@ -114,17 +115,20 @@ local function point(target)
 	end
 	arrow.Visible = x ~= nil
 	if not x then
+		holder.Size = UDim2.fromOffset(WIDTH, HEIGHT)
 		holder.Position = UDim2.new(0.5, 0, 1, -200)
 		return
 	end
 	if typeof(target) == "Instance" and target:IsDescendantOf(HudKit.anchors.panel) then
 		-- Next to the hero panel, so it does not cover the other buttons in there.
 		local right = (target.AbsolutePosition.X + target.AbsoluteSize.X - corner.X) / scale
-		holder.Position = UDim2.fromOffset(right + 50 + WIDTH / 2, (top + bottom - HEIGHT) / 2)
+		holder.Position = UDim2.fromOffset(right + 50 + BESIDE / 2, top)
+		holder.Size = UDim2.fromOffset(BESIDE, HEIGHT)
 		arrow.Position = UDim2.new(0, -14, 0.5, 0)
 		arrow.Rotation = -90
 		return
 	end
+	holder.Size = UDim2.fromOffset(WIDTH, HEIGHT)
 	local above = top > HEIGHT + 110
 	local left = math.clamp(x, WIDTH / 2 + 10, size.X - WIDTH / 2 - 10)
 	holder.Position = UDim2.fromOffset(left, if above then top - HEIGHT - 44 else bottom + 44)
