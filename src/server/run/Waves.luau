@@ -32,11 +32,13 @@ local function pressure(mapId, wave)
 end
 
 function Waves.baseHp(mapId, difficultyId, wave, playerCount)
+	local map = Maps.defs[mapId]
 	return Balance.BASE_HP
 		* Balance.HP_GROWTH ^ (wave - 1)
 		* pressure(mapId, wave)
 		* Difficulties.defs[difficultyId].hp
-		* Maps.defs[mapId].hpScale
+		* map.hpScale
+		* (if difficultyId == "Nightmare" then map.nightmareScale or 1 else 1)
 		* (1 + Balance.COOP_HP_PER_PLAYER * (math.max(playerCount, 1) - 1))
 end
 

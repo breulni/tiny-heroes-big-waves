@@ -16,6 +16,7 @@ Maps.defs = {
 		waves = 10, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
 		hpScale = 1.2,
+		nightmareScale = 0.85, -- short map: no time to grow, so Nightmare needs a softer edge here
 		paths = {
 			{
 				{ -70, -25 },
