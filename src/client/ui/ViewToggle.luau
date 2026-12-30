@@ -6,7 +6,7 @@ local Kit = require(script.Parent.Kit)
 local ViewToggle = {}
 
 function ViewToggle.start()
-	local root, gui = Kit.screen("ViewToggle", 1)
+	local root, gui = Kit.screen("ViewToggle", 0)
 	local button
 	button = Kit.button({
 		Name = "View",

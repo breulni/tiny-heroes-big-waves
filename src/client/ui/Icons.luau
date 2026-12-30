@@ -156,6 +156,24 @@ function draw.lock(box, size, color)
 	part(body, 0.5, 0.5, 0.2, 0.38, ink, 0.5)
 end
 
+-- A speaker with sound waves; muted shows a red bar through it.
+local function speaker(box, color)
+	part(box, 0.2, 0.5, 0.26, 0.34, color)
+	part(box, 0.38, 0.5, 0.4, 0.4, color, nil, 45)
+end
+
+function draw.sound(box, _, color)
+	color = color or white
+	speaker(box, color)
+	part(box, 0.74, 0.5, 0.09, 0.3, color, 0.5)
+	part(box, 0.92, 0.5, 0.09, 0.56, color, 0.5)
+end
+
+function draw.muted(box, _, color)
+	speaker(box, color or white)
+	part(box, 0.5, 0.5, 1.05, 0.14, Kit.colors.red, 0.5, 45)
+end
+
 function draw.check(box, _, color)
 	color = color or Kit.colors.green
 	part(box, 0.28, 0.6, 0.4, 0.2, color, 0.4, 45)
