@@ -113,7 +113,7 @@ local function render()
 	end
 	line(210, 30, "This week", 23, Kit.colors.gold)
 	line(236, 58, if mapId then Maps.defs[mapId].name else "Loading...", 52, Kit.colors.text, Kit.fontTitle)
-	line(294, 30, "One map, no last wave. Your highest counts.", 22, Kit.colors.muted, Kit.font)
+	line(296, 30, "One map, no last wave. Your highest counts.", 22, Kit.colors.muted, Kit.font)
 
 	local mine = board and board.mine
 	local score = if type(mine) == "table" then mine.score else mine
@@ -166,12 +166,27 @@ end
 function EndlessScreen.start()
 	view = ScreenUtil.stage("Endless", "Endless", Kit.colors.red)
 	left = ScreenUtil.box({ Name = "Week", Size = UDim2.new(0, LEFT, 1, 0), Parent = view.content })
-	list = Kit.scroll({
+	local frame = ScreenUtil.card({
 		Name = "Board",
 		Position = UDim2.fromOffset(LEFT + 30, 4),
-		Size = UDim2.new(1, -LEFT - 30, 1, -8),
+		Size = UDim2.new(1, -LEFT - 30, 1, -12),
 		Parent = view.content,
+	}, Kit.colors.edge)
+	Kit.title({
+		Text = "Longest stands of the week",
+		TextSize = 30,
+		Position = UDim2.fromOffset(0, 8),
+		Size = UDim2.new(1, 0, 0, 44),
+		Parent = frame,
 	})
+	Scene.rule({ Position = UDim2.fromOffset(20, 56), Size = UDim2.new(1, -40, 0, 2), Parent = frame })
+	list = Kit.scroll({
+		Name = "List",
+		Position = UDim2.fromOffset(12, 66),
+		Size = UDim2.new(1, -20, 1, -76),
+		Parent = frame,
+	})
+
 	Kit.make(
 		"UIListLayout",
 		{ Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list }

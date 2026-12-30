@@ -49,7 +49,7 @@ local function robuxButton(parent, key, def, props)
 	props.Parent = parent
 	props.Color = Kit.colors.green
 	props.Text = if forSale then `{def.robux} Robux` else "Coming soon"
-	props.TextSize = 25
+	props.TextSize = 29
 	local button = Kit.button(props, function()
 		ScreenUtil.request("buy", { productKey = key })
 	end)
@@ -65,7 +65,7 @@ local function starButton(parent, key, def, props)
 	props.Parent = parent
 	props.Color = Kit.colors.orange
 	props.Text = text
-	props.TextSize = 25
+	props.TextSize = 29
 	local function disarm()
 		armed = false
 		button.Text = text
@@ -190,7 +190,7 @@ local function renderStars(profile)
 	oddsStrip(320, "With a Lucky Ticket", Rarities.current(Rarities.LUCKY_ODDS, profile.pity))
 	Kit.label({
 		Text = `After {Rarities.PITY} summons without Epic or better, the next one is guaranteed Epic or better. Everything here can also be earned by playing.`,
-		TextSize = 20,
+		TextSize = 22,
 		TextColor3 = Kit.colors.muted,
 		Position = UDim2.fromOffset(0, 356),
 		Size = UDim2.new(1, 0, 0, 52),
@@ -217,21 +217,21 @@ local function renderUpgrades(profile)
 			Parent = body,
 		}, Kit.colors.edge)
 		Scene.image("glow", {
-			Position = UDim2.new(0.5, 0, 0, 68),
+			Position = UDim2.new(0.5, 0, 0, 46),
 			Size = UDim2.fromOffset(330, 230),
 			ImageColor3 = Kit.colors.gold,
 			ImageTransparency = 0.6,
 			Parent = card,
 		})
-		Icons.create(UPGRADE_ICONS[key], 76, {
+		Icons.create(UPGRADE_ICONS[key], 62, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0, 62),
+			Position = UDim2.new(0.5, 0, 0, 44),
 			Parent = card,
 		}, Kit.colors.gold)
 		ScreenUtil.line({
 			Text = def.name,
 			TextSize = 28,
-			Position = UDim2.fromOffset(8, 116),
+			Position = UDim2.fromOffset(8, 80),
 			Size = UDim2.new(1, -16, 0, 36),
 			Parent = card,
 		})
@@ -241,11 +241,11 @@ local function renderUpgrades(profile)
 		end
 		Kit.label({
 			Text = text,
-			TextSize = 21,
+			TextSize = 23,
 			TextColor3 = Kit.colors.muted,
 			TextYAlignment = Enum.TextYAlignment.Top,
-			Position = UDim2.fromOffset(12, 154),
-			Size = UDim2.new(1, -24, 0, 60),
+			Position = UDim2.fromOffset(12, 117),
+			Size = UDim2.new(1, -24, 0, 66),
 			Parent = card,
 		})
 		prices(card, key, def, profile, true)
