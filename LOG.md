@@ -229,3 +229,13 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Tijdens het maken van de modellen weigerde Roblox plots elke aanvraag van het account met "User is moderated". Vlak daarvoor was één beschrijving, een knielend demonenbeeld, afgekeurd. Of dat de oorzaak is, is niet zeker: ook andere projecten gebruiken dit account.
 - Meteen gestopt met modellen maken en uploaden. Beschrijvingen met demonen en schedels zijn herschreven. Er wordt niets meer gemaakt tot de eigenaar het bericht op roblox.com heeft gelezen.
 - Gevolg: 7 van de 39 nieuwe modellen bestaan (decor); 32 ontbreken, waaronder alle 15 monsters.
+
+**Subagents**
+- Abyss Gate: arena met gloeiende scheuren, leegte rondom en vier poorten. Bij het samenvoegen maakte ik de scheuren dunner en zwakker, ze leken op wegen.
+- Moeras en woestijn: twee arena's binnen het onderdelenbudget (421 en minder), met lichtbundels en nevel in plaats van losse onderdelen.
+- Wereldkaart: een reis langs zeven plekken die steeds groter worden, met slot en sterren per plek.
+- Heldenanimaties: zie hieronder.
+
+**Moeras bijgewerkt (hoofdsessie)**
+- De eerste versie was op het telefoonscherm één groene vlek met een oever van halve cirkels. Nu: donkerblauw water, warme modder, lichte wegen, lantaarnlicht langs de weg en een grillige oever. Groen blijft alleen over bij de poorten en de heks.
+- Geleerd: beoordeel een arena op het beeld van de telefoon tijdens een golf, niet van dichtbij in de editor.

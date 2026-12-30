@@ -59,10 +59,10 @@ Aanleiding: de test van de eigenaar ("te kinderachtig", "sneller", "de waves dur
 ## Fase 7: grotere maps, moeilijker, coolere helden
 Aanleiding: de eigenaar speelde alle maps op de gsm ("het is leuk", "draaide heel vlot") en vroeg extra maps die steeds groter worden, meer startmunten, wat moeilijker en coolere animaties.
 - [x] [model: opus, effort: high] Drie grotere maps in de config, 15 monsters, startmunten per map, kaartgrootte per map op server en client, balans.
-- [ ] [model: opus, effort: medium] [parallel] 39 nieuwe 3D-modellen.
-- [ ] [model: opus, effort: medium] [parallel] Arena's Blackwater Mire en Tombs of the Sun Kings.
-- [ ] [model: opus, effort: medium] [parallel] Arena The Abyss Gate.
-- [ ] [model: opus, effort: medium] [parallel] Wereldkaart met zeven plekken.
+- [ ] [model: opus, effort: medium] [parallel] 39 nieuwe 3D-modellen (7 klaar; de rest wacht op het Roblox-account, zie LOG.md).
+- [x] [model: opus, effort: medium] [parallel] Arena's Blackwater Mire en Tombs of the Sun Kings.
+- [x] [model: opus, effort: medium] [parallel] Arena The Abyss Gate.
+- [x] [model: opus, effort: medium] [parallel] Wereldkaart met zeven plekken.
 - [ ] [model: opus, effort: medium] [parallel] Heldenanimaties: uithalen, sprongen, draaislagen, landing.
 - [ ] [model: opus, effort: medium] Camera voor grote maps, muziek, grondkleur in de testplace.
 - [ ] [model: opus, effort: high] Samenvoegen, playtest op pc en telefoon, co-op- en stresstest.
