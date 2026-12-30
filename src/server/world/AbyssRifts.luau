@@ -9,9 +9,11 @@ local STEP = 12 -- studs between two kinks
 -- above the floor plates, below the road (0.075)
 local Y = 0.05
 local WALL = rgb(9, 8, 17)
-local RIM = 0.6 -- studs of black edge, also where a crack is thin
-local CRIMSON = { deep = rgb(150, 4, 38), glow = rgb(255, 40, 70) }
-local CYAN = { deep = rgb(0, 92, 168), glow = rgb(70, 226, 255) }
+local RIM = 0.45 -- studs of black edge, also where a crack is thin
+-- The list below gives generous widths; this keeps the cracks quieter than the roads and the monsters.
+local THIN = 0.6
+local CRIMSON = { deep = rgb(104, 8, 32), glow = rgb(226, 48, 70) }
+local CYAN = { deep = rgb(8, 66, 112), glow = rgb(60, 186, 226) }
 
 -- { colour, width at the start, width at the end, points }. They stay clear of the pads and cross roads squarely.
 local RIFTS = {
@@ -178,7 +180,7 @@ local function tear(rift, rng)
 	local widths = {}
 	for i in list do
 		local width = rift[2] + (rift[3] - rift[2]) * (i - 1) / (#list - 1)
-		widths[i] = width * rng:NextNumber(0.75, 1.2)
+		widths[i] = width * THIN * rng:NextNumber(0.75, 1.2)
 	end
 	return list, widths
 end
@@ -240,8 +242,8 @@ function Rifts.build(ctx)
 		local light = rift[1]
 		-- The play camera looks from the south, so it sees the lit north wall of a chasm and not the south wall.
 		strip(host, list, widths, -0.5, -0.3, -RIM, WALL)
-		strip(host, list, widths, -0.3, 0, 0, light.deep)
-		strip(host, list, widths, 0, 0.36, 0, light.glow, { Brightness = 1.5 })
+		strip(host, list, widths, -0.3, 0.06, 0, light.deep)
+		strip(host, list, widths, 0.06, 0.36, 0, light.glow)
 		strip(host, list, widths, 0.36, 0.5, RIM, WALL)
 	end
 end
