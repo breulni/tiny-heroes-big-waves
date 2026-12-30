@@ -23,7 +23,7 @@ end)
 remotes.Snapshot.OnClientEvent:Connect(function() seen.snapshots += 1 end)
 game:GetService("LogService").MessageOut:Connect(function(message, kind)
 	-- Studio's own CoreGui logs errors for the fake test accounts.
-	if kind == Enum.MessageType.MessageError and not string.find(message, "CoreGui") then table.insert(seen.errors, message) end
+	if kind == Enum.MessageType.MessageError and not string.find(message, "[Roblox]", 1, true) then table.insert(seen.errors, message) end
 end)
 
 channel.OnClientInvoke = function(command, a, b)
