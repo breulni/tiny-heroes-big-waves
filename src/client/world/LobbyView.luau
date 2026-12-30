@@ -27,7 +27,7 @@ local function addPrompts(lobby)
 				ObjectText = "",
 				MaxActivationDistance = 14,
 				RequiresLineOfSight = false,
-				Parent = part,
+				Parent = part:FindFirstChild("PromptSpot") or part,
 			})
 			prompt.Triggered:Connect(function()
 				if not Store.get("run") then

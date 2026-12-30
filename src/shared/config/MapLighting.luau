@@ -22,15 +22,16 @@ local function bloom(intensity, threshold)
 end
 
 return {
-	-- Blue dusk: the last cold light from the sky, everything warm comes from fire and gold.
+	-- Blue evening. Clock and latitude hang a huge moon low behind the citadel, so its towers stand out black;
+	-- everything warm comes from fire and gold.
 	Lobby = {
 		Lighting = {
-			ClockTime = 18.6,
-			GeographicLatitude = 25,
-			Brightness = 2,
-			Ambient = c(70, 78, 120),
-			OutdoorAmbient = c(84, 96, 154),
-			ExposureCompensation = 0.3,
+			ClockTime = 23.2,
+			GeographicLatitude = -47,
+			Brightness = 2.4,
+			Ambient = c(84, 94, 142),
+			OutdoorAmbient = c(100, 114, 176),
+			ExposureCompensation = 0.35,
 			EnvironmentDiffuseScale = 0.4,
 			EnvironmentSpecularScale = 0.6,
 		},
@@ -42,9 +43,9 @@ return {
 			Glare = 0,
 			Haze = 1.6,
 		},
-		ColorCorrection = grade(c(240, 242, 255), 0.02, 0.1, 0),
+		ColorCorrection = grade(c(240, 242, 255), -0.08, 0.12, 0),
 		Bloom = bloom(0.5, 1.8),
-		Sky = { StarCount = 5000, MoonAngularSize = 16 },
+		Sky = { StarCount = 5000, MoonAngularSize = 24 },
 	},
 	SunnyVillage = {
 		Lighting = {

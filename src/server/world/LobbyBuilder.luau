@@ -239,13 +239,18 @@ local function portal(model)
 	surface.Name = "PlayPortal"
 	surface.Transparency = 0.25
 	surface.CanQuery = true
+	-- the prompt hangs at eye height in front of the arch, in reach from the steps
+	local spot = Instance.new("Attachment")
+	spot.Name = "PromptSpot"
+	spot.Position = Vector3.new(0, -3.5, -5)
+	spot.Parent = surface
 	light(surface, CRYSTAL, 32, 1.5)
 	emitter(surface, {
 		Texture = "rbxasset://textures/particles/forcefield_vortex_main.dds",
 		Color = ColorSequence.new(rgb(170, 230, 255), rgb(60, 120, 255)),
 		LightEmission = 1,
 		Brightness = 3,
-		Size = NumberSequence.new(4, 12),
+		Size = NumberSequence.new(3, 9.5),
 		Transparency = fade(0.35),
 		Lifetime = NumberRange.new(2.4),
 		Rate = 3.5,
@@ -357,7 +362,7 @@ local function brazier(model, x, y, z, scale)
 		Color = ColorSequence.new(rgb(255, 196, 96), rgb(255, 72, 24)),
 		LightEmission = 1,
 		Brightness = 3,
-		Size = NumberSequence.new(2.8 * scale, 0.4),
+		Size = NumberSequence.new(2.3 * scale, 0.3),
 		Transparency = fade(0.25),
 		Lifetime = NumberRange.new(0.7, 1.1),
 		Rate = 13,
@@ -406,7 +411,7 @@ local function horizon(model)
 			block(model, flat, side * (27 + i * 10), 19.5, -140, 5, 3, 6, DARK, Material.Cobblestone)
 		end
 	end
-	light(ghost(model, "GateLight", Vector3.one, CFrame.new(0, 34, -92)), GOLD, 60, 2)
+	light(ghost(model, "GateLight", Vector3.one, CFrame.new(0, 34, -92)), GOLD, 60, 1)
 	-- the crag under the citadel and the mountains around the valley
 	for _, crag in
 		{
