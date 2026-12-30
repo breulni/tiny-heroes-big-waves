@@ -72,14 +72,7 @@ function Fx.bolt(from: Vector3, to: Vector3, width: number, color: Color3, durat
 	end
 end
 
-function Fx.light(
-	position: Vector3,
-	color: Color3,
-	range: number,
-	brightness: number,
-	duration: number,
-	delay: number?
-)
+function Fx.light(position: Vector3, color: Color3, range: number, brightness: number, duration: number, delay: number?)
 	emit(delay or 0, duration, "Light", color, nil, function(p, a)
 		p.CFrame = CF(position)
 		local light = p.PointLight
@@ -128,8 +121,10 @@ function Fx.shot(
 	delay: number?
 )
 	local spin = rand(6, 11)
+	local ready = false
 	emit(delay or 0, duration, "Streak", color, material, function(p, a)
-		if a == 0 or p.Size.X ~= size then
+		if not ready then
+			ready = true
 			p.Size = V3(size, size, size)
 			p.Top.Position = V3(0, size * 0.42, 0)
 			p.Bottom.Position = V3(0, -size * 0.42, 0)
@@ -143,14 +138,7 @@ end
 
 -- A soft picture on the ground that fades: burnt earth, wet stone, a glowing crack.
 local plateLayer = 0
-function Fx.scar(
-	position: Vector3,
-	radius: number,
-	color: Color3,
-	seconds: number,
-	delay: number?,
-	strength: number?
-)
+function Fx.scar(position: Vector3, radius: number, color: Color3, seconds: number, delay: number?, strength: number?)
 	local solid = 1 - (strength or 0.85)
 	local turn = ANG(0, math.random() * 6, 0)
 	plateLayer = (plateLayer + 1) % 12
@@ -182,14 +170,7 @@ function Fx.burnt(position: Vector3, radius: number, seconds: number, delay: num
 end
 
 -- Jagged glowing cracks running out from a hit.
-function Fx.cracks(
-	position: Vector3,
-	radius: number,
-	color: Color3,
-	seconds: number,
-	delay: number?,
-	n: number?
-)
+function Fx.cracks(position: Vector3, radius: number, color: Color3, seconds: number, delay: number?, n: number?)
 	local arms = Effects.count(n or 5)
 	local start = math.random() * 6
 	for i = 1, arms do
@@ -198,8 +179,7 @@ function Fx.cracks(
 		for piece = 1, 2 do
 			angle += rand(-0.5, 0.5)
 			local to = from + Fx.flat(angle) * radius * rand(0.4, 0.55)
-			local a0, a1, width =
-				from, to, (if piece == 1 then 0.5 else 0.28) * math.clamp(radius / 6, 0.6, 1.6)
+			local a0, a1, width = from, to, (if piece == 1 then 0.5 else 0.28) * math.clamp(radius / 6, 0.6, 1.6)
 			local length = (a1 - a0).Magnitude
 			local cf = CFrame.lookAt((a0 + a1) / 2, a1)
 			emit((delay or 0) + piece * 0.03, seconds, "Block", color, Neon, function(p, a)
@@ -296,9 +276,7 @@ function Fx.tentacle(
 			function(p, a)
 				local rise = math.sin(math.min(a / 0.3, 1) * math.pi / 2) * math.min((1 - a) / 0.25, 1)
 				-- first leaning back, then whipping forward
-				local curl = if a < 0.4
-					then -0.16 * (a / 0.4)
-					else -0.16 + math.min((a - 0.4) / 0.12, 1) * 0.5
+				local curl = if a < 0.4 then -0.16 * (a / 0.4) else -0.16 + math.min((a - 0.4) / 0.12, 1) * 0.5
 				local cf = CF(base - V3(0, height * (1 - rise), 0)) * yaw
 				for step = 1, i - 1 do
 					cf *= CF(0, length, 0) * ANG(
@@ -346,11 +324,7 @@ function Fx.chain(
 					return
 				end
 				p.Transparency = 0
-				p.Size = V3(
-					thickness * (if bright then 0.6 else 1),
-					thickness * (if bright then 1 else 0.5),
-					length
-				)
+				p.Size = V3(thickness * (if bright then 0.6 else 1), thickness * (if bright then 1 else 0.5), length)
 				p.CFrame = CFrame.lookAt((a0 + a1) / 2, a1)
 			end
 		)
@@ -358,14 +332,7 @@ function Fx.chain(
 end
 
 -- Column of light.
-function Fx.pillar(
-	position: Vector3,
-	color: Color3,
-	height: number,
-	width: number,
-	duration: number,
-	delay: number?
-)
+function Fx.pillar(position: Vector3, color: Color3, height: number, width: number, duration: number, delay: number?)
 	emit(delay or 0, duration, "Cylinder", color, Neon, function(p, a)
 		local h = height * math.min(a * 6, 1)
 		local w = width * (1 - a) ^ 1.5

@@ -42,15 +42,7 @@ function Numbers.coins(position: Vector3, amount: number)
 	local coin = { at = now, position = position, total = amount }
 	last = coin
 	Effects.emit(0, 0.8, "Coins", GOLD, nil, function(p, a)
-		pop(
-			p,
-			a,
-			position + V3(0, 3.5, 0),
-			3,
-			"+" .. short(coin.total),
-			GOLD,
-			if coin.total >= 60 then 1.15 else 0.8
-		)
+		pop(p, a, position + V3(0, 3.5, 0), 3, "+" .. short(coin.total), GOLD, if coin.total >= 60 then 1.15 else 0.8)
 	end)
 end
 

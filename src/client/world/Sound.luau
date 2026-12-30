@@ -191,8 +191,7 @@ local function build()
 	local output = Instance.new("AudioDeviceOutput")
 	output.Parent = folder
 	-- More body, less click, and twenty blows at once stay below the ceiling.
-	local compressor =
-		add("AudioCompressor", { Threshold = -16, Ratio = 5, Attack = 0.004, Release = 0.12 }, output)
+	local compressor = add("AudioCompressor", { Threshold = -16, Ratio = 5, Attack = 0.004, Release = 0.12 }, output)
 	local equalizer = add("AudioEqualizer", { LowGain = 5, MidGain = 0, HighGain = -4 }, compressor)
 	sfxFader = add("AudioFader", {}, equalizer)
 	musicFader = add("AudioFader", {}, output)

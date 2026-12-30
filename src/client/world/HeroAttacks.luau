@@ -27,17 +27,7 @@ local attacks = {}
 function attacks.BakerBram(ctx)
 	local target, s = ctx.targets[1], ctx.scale
 	local flight = 0.32 * ctx.pace
-	Fx.shot(
-		ctx.from,
-		target.centre,
-		7 + s * 2,
-		1.5 * s,
-		C(255, 120, 40),
-		Mat.CrackedLava,
-		FIRE,
-		flight,
-		ctx.wind
-	)
+	Fx.shot(ctx.from, target.centre, 7 + s * 2, 1.5 * s, C(255, 120, 40), Mat.CrackedLava, FIRE, flight, ctx.wind)
 	after(ctx.wind, function()
 		Bursts.at("sparks", ctx.from, FIRE, 0.8 * s, 5)
 	end)
@@ -165,14 +155,7 @@ function attacks.GardenerGwen(ctx)
 		local delay = ctx.wind + (i - 1) * 0.04
 		for r = 1, if i <= 3 then 3 else 2 do
 			local offset = Fx.flat(r * 2.1 + i) * (1 + 0.35 * s)
-			Fx.root(
-				target.foot + offset,
-				Fx.rand(3, 4.4) * (0.75 + 0.3 * s),
-				0.55 * s,
-				0.45,
-				delay + r * 0.02,
-				tip
-			)
+			Fx.root(target.foot + offset, Fx.rand(3, 4.4) * (0.75 + 0.3 * s), 0.55 * s, 0.45, delay + r * 0.02, tip)
 		end
 		after(delay, function()
 			Bursts.at("dust", target.foot, C(86, 70, 50), 0.9 * s, 5)

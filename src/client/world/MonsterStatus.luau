@@ -60,8 +60,7 @@ end
 function MonsterStatus.follow(monster, position: Vector3, clock: number)
 	local shield = monster.shield
 	if shield then
-		shield.CFrame = CFrame.new(position + V3(0, monster.height * 0.5, 0))
-			* CFrame.Angles(0, clock * 0.7, 0)
+		shield.CFrame = CFrame.new(position + V3(0, monster.height * 0.5, 0)) * CFrame.Angles(0, clock * 0.7, 0)
 	end
 end
 
