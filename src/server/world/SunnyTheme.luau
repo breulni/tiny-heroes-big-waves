@@ -37,73 +37,73 @@ Theme.style = {
 -- { key, x, z, yaw (0 faces the camera), scale }
 Theme.props = {
 	-- the street: every house shows another side
-	{ "House1", -67, -53, 18, 1 },
+	{ "House1", -67, -53, 18, 1.05 },
 	{ "House2", -40, -54, -10, 1.1 },
-	{ "House1", -12, -57, -35, 1.05 },
-	{ "House1", 24, -53, 12, 1.1 },
+	{ "House1", -12, -57, -35, 1.1 },
+	{ "House1", 24, -53, 12, 1.16 },
 	{ "House2", 50, -54, 35, 1 },
-	{ "Windmill", 82, -38, -24, 1.1 },
-	{ "Tower", 81, -5, -20, 1 },
+	{ "Windmill", 82, -38, -24, 1.32 },
+	{ "Tower", 81, -5, -20, 1.7 },
 
 	-- between the street and the road
-	{ "Cart", -12, -41, 24, 1 },
+	{ "Cart", -12, -41, 24, 1.25 },
 	{ "DeadTree", 4, -45, 60, 0.95 },
-	{ "Fence", -24, -46, 4, 1 },
-	{ "Fence", 38, -43, -6, 1 },
-	{ "Rocks", 62, -40, 30, 0.8 },
-	{ "Fence", 66, -31, 60, 1 },
+	{ "Fence", -24, -46, 4, 1.35 },
+	{ "Fence", 38, -43, -6, 1.35 },
+	{ "Rocks", 62, -40, 30, 1.2 },
+	{ "Fence", 66, -31, 60, 1.35 },
 	{ "DarkOak", 64, -21, 130, 0.9 },
-	{ "Banner", 76, 8, 20, 1 },
-	{ "Banner", 77, 32, -20, 1 },
+	{ "Banner", 76, 8, 20, 1.75 },
+	{ "Banner", 77, 32, -20, 1.75 },
 
 	-- the woods the monsters come from
 	{ "DeadTree", -84, -42, 0, 1.2 },
-	{ "Rocks", -88, -31, 80, 1.3 },
-	{ "DarkPine", -96, -38, 0, 1.2 },
-	{ "DarkPine", -92, -18, 50, 1.1 },
-	{ "Rocks", -84, -11, 200, 1 },
-	{ "DarkPine", -101, -26, 110, 1.35 },
-	{ "DarkPine", -99, -8, 20, 1 },
+	{ "Rocks", -88, -31, 80, 1.95 },
+	{ "DarkPine", -96, -38, 0, 1.68 },
+	{ "DarkPine", -92, -18, 50, 1.54 },
+	{ "Rocks", -84, -11, 200, 1.5 },
+	{ "DarkPine", -101, -26, 110, 1.89 },
+	{ "DarkPine", -99, -8, 20, 1.4 },
 
 	-- graveyard around the stone knight
 	{ "Statue", -69, 15, 25, 1.05 },
-	{ "Graves", -58, 9, -10, 1 },
-	{ "Graves", -57, 21, 15, 1.05 },
-	{ "Graves", -68, 29, -20, 0.95 },
-	{ "Graves", -82, 24, 30, 1 },
-	{ "Graves", -80, 8, 10, 0.9 },
+	{ "Graves", -58, 9, -10, 1.45 },
+	{ "Graves", -57, 21, 15, 1.52 },
+	{ "Graves", -68, 29, -20, 1.38 },
+	{ "Graves", -82, 24, 30, 1.45 },
+	{ "Graves", -80, 8, 10, 1.3 },
 	{ "DeadTree", -60, -3, 40, 0.95 },
 	{ "DeadTree", -88, 14, 170, 1.15 },
 	{ "DeadTree", -54, 37, 250, 1 },
-	{ "Fence", -45, 32, 72, 0.95 },
-	{ "Fence", -66, 41, 5, 1 },
-	{ "Fence", -76, 40, -8, 1 },
+	{ "Fence", -45, 32, 72, 1.28 },
+	{ "Fence", -66, 41, 5, 1.35 },
+	{ "Fence", -76, 40, -8, 1.35 },
 
 	-- low things in front, taller ones only in the corners
-	{ "Cart", -28, 43, 200, 1 },
-	{ "Rocks", -16, 45, 20, 0.7 },
-	{ "Fence", 0, 43, -5, 1 },
-	{ "Fence", 10, 44, 8, 1 },
+	{ "Cart", -28, 43, 200, 1.25 },
+	{ "Rocks", -16, 45, 20, 1.05 },
+	{ "Fence", 0, 43, -5, 1.35 },
+	{ "Fence", 10, 44, 8, 1.35 },
 	{ "DarkOak", 24, 44, 10, 0.9 },
-	{ "Rocks", 34, 40, 140, 0.8 },
-	{ "Cart", 70, 42, -40, 1 },
+	{ "Rocks", 34, 40, 140, 1.2 },
+	{ "Cart", 70, 42, -40, 1.25 },
 	{ "DarkOak", -84, 48, 80, 1.2 },
-	{ "DarkPine", -74, 55, 0, 1 },
+	{ "DarkPine", -74, 55, 0, 1.4 },
 	{ "DarkOak", 86, 46, 200, 1.2 },
-	{ "Rocks", 90, 26, 60, 1.1 },
-	{ "DarkPine", 95, 14, 60, 1 },
+	{ "Rocks", 90, 26, 60, 1.65 },
+	{ "DarkPine", 95, 14, 60, 1.4 },
 }
 
 Theme.backdrop = {
-	{ "Rocks", -150, -120, 20, 9, -4 },
-	{ "Rocks", -70, -165, 200, 12, -5 },
-	{ "Rocks", 40, -170, 70, 13, -6 },
-	{ "Rocks", 145, -125, 140, 10, -4 },
-	{ "Rocks", -190, 0, 90, 9, -4 },
-	{ "Rocks", 190, -10, 270, 9, -4 },
+	{ "Rocks", -150, -120, 20, 13.5, -4 },
+	{ "Rocks", -70, -165, 200, 18, -5 },
+	{ "Rocks", 40, -170, 70, 19.5, -6 },
+	{ "Rocks", 145, -125, 140, 15, -4 },
+	{ "Rocks", -190, 0, 90, 13.5, -4 },
+	{ "Rocks", 190, -10, 270, 13.5, -4 },
 	{ "House2", 4, -80, 150, 1.2 },
-	{ "House1", 74, -82, 200, 1.2 },
-	{ "House1", -98, -78, 100, 1.1 },
+	{ "House1", 74, -82, 200, 1.26 },
+	{ "House1", -98, -78, 100, 1.16 },
 }
 
 local FIRELIGHT = rgb(255, 138, 52)
@@ -178,7 +178,7 @@ function Theme.decorate(ctx)
 			end,
 		})
 	end
-	wood({ -125, 125, -84, -68 }, 20, { "DarkPine", "DarkPine", "DeadTree" }, 1, 1.5)
+	wood({ -125, 125, -84, -68 }, 20, { "DarkPine", "DarkPine", "DeadTree" }, 1.3, 2)
 	wood({ -135, -100, -64, 60 }, 10, { "DarkPine", "DarkOak" }, 1, 1.4)
 	wood({ 100, 135, -64, 60 }, 10, { "DarkPine", "DarkOak" }, 1, 1.4)
 
@@ -189,7 +189,7 @@ function Theme.decorate(ctx)
 		height = 1.5,
 		gap = 5,
 		make = function(x, z, rng)
-			local at = { "Rocks", x, z, rng:NextInteger(0, 359), rng:NextNumber(0.22, 0.36) }
+			local at = { "Rocks", x, z, rng:NextInteger(0, 359), rng:NextNumber(0.35, 0.55) }
 			Dressing.backdrop(ctx, { at })
 		end,
 	})

@@ -11,28 +11,28 @@ local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
 -- Footprint radius and height per prop at scale 1, for the layout rules.
 Dressing.FOOTPRINT = {
-	Banner = { 1, 9 },
-	Barrels = { 2.8, 4 },
-	Brazier = { 1.5, 5 },
-	Cart = { 3.6, 5 },
-	DarkOak = { 4, 13 },
-	DarkPine = { 3, 15 },
-	DeadTree = { 3, 13 },
-	Fence = { 3, 4 },
-	Graves = { 3.2, 4 },
-	HarborHouse = { 7.2, 14 },
-	House1 = { 7.5, 16 },
-	House2 = { 8, 12 },
-	IceSpikes = { 4, 10 },
-	Lighthouse = { 6, 30 },
-	Rocks = { 3.7, 4.5 },
-	Shipwreck = { 11, 24 },
-	SnowPine = { 3, 14 },
-	SnowRocks = { 3.7, 4.5 },
-	Statue = { 3.5, 14 },
-	Tower = { 5, 24 },
-	WhaleBones = { 7, 10 },
-	Windmill = { 7.5, 24 },
+	Banner = { 1, 5.1 },
+	Barrels = { 2.2, 4 },
+	Brazier = { 1.4, 4.1 },
+	Cart = { 2.6, 5 },
+	DarkOak = { 4.2, 13 },
+	DarkPine = { 3, 11.2 },
+	DeadTree = { 3, 14 },
+	Fence = { 1.6, 4 },
+	Graves = { 2.2, 4 },
+	HarborHouse = { 6.4, 11.6 },
+	House1 = { 5.3, 16 },
+	House2 = { 6.6, 12 },
+	IceSpikes = { 3.7, 7.7 },
+	Lighthouse = { 5.5, 21.5 },
+	Rocks = { 2.4, 5 },
+	Shipwreck = { 5, 12.7 },
+	SnowPine = { 3, 9.2 },
+	SnowRocks = { 3, 5 },
+	Statue = { 2.8, 14 },
+	Tower = { 5, 13.6 },
+	WhaleBones = { 3.8, 6.4 },
+	Windmill = { 6.5, 20.6 },
 }
 
 function Dressing.fits(layout, item)
@@ -153,7 +153,7 @@ function Dressing.brazier(ctx, x, z, scale)
 	end
 	Dressing.props(ctx, { item })
 	Dressing.stain(ctx, x, z, 15, 15, rgb(255, 120, 40), 0.45)
-	return Props.at(x, z, 0, 4.7 * scale)
+	return Props.at(x, z, 0, 3.9 * scale)
 end
 
 -- Birds circling a point: one group that the client turns.

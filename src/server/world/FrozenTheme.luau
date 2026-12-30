@@ -37,64 +37,64 @@ Theme.style = {
 
 -- { key, x, z, yaw (0 faces the camera), scale }
 Theme.props = {
-	{ "Shipwreck", -87, 1, 14, 1.15 },
-	{ "Lighthouse", 84, -22, 0, 1 },
+	{ "Shipwreck", -87, 1, 104, 2.53 },
+	{ "Lighthouse", 84, -22, 0, 1.35 },
 
 	-- ice pressed up around the hull
-	{ "IceSpikes", -66, -7, 20, 0.75 },
-	{ "IceSpikes", -67, 9, 140, 0.6 },
-	{ "SnowRocks", -58, 2, 60, 0.6 },
-	{ "Barrels", -56, -7, 30, 0.8 },
-	{ "IceSpikes", -106, -14, 80, 1.2 },
-	{ "IceSpikes", -108, 14, 200, 1.1 },
+	{ "IceSpikes", -66, -7, 20, 0.98 },
+	{ "IceSpikes", -67, 9, 140, 0.78 },
+	{ "SnowRocks", -58, 2, 60, 0.78 },
+	{ "Barrels", -56, -7, 30, 1 },
+	{ "IceSpikes", -106, -14, 80, 1.56 },
+	{ "IceSpikes", -108, 14, 200, 1.43 },
 
 	-- the shore street
-	{ "HarborHouse", -64, -55, 16, 1 },
-	{ "HarborHouse", -39, -58, -14, 1.05 },
-	{ "HarborHouse", 22, -55, 10, 1.05 },
-	{ "HarborHouse", 48, -57, -22, 1 },
-	{ "WhaleBones", -7, -53, 12, 1.1 },
-	{ "Barrels", 9, -45, 40, 1 },
-	{ "Barrels", -52, -50, -20, 0.8 },
-	{ "SnowRocks", 62, -46, 30, 1 },
-	{ "SnowPine", 70, -48, 0, 1.1 },
-	{ "SnowPine", 78, -44, 90, 0.9 },
-	{ "SnowPine", -82, -50, 40, 1.1 },
-	{ "SnowPine", -90, -44, 10, 0.95 },
+	{ "HarborHouse", -64, -55, 16, 1.12 },
+	{ "HarborHouse", -39, -58, -14, 1.18 },
+	{ "HarborHouse", 22, -55, 10, 1.18 },
+	{ "HarborHouse", 48, -57, -22, 1.12 },
+	{ "WhaleBones", -7, -53, 12, 2.31 },
+	{ "Barrels", 9, -45, 40, 1.25 },
+	{ "Barrels", -52, -50, -20, 1 },
+	{ "SnowRocks", 62, -46, 30, 1.3 },
+	{ "SnowPine", 70, -48, 0, 1.65 },
+	{ "SnowPine", 78, -44, 90, 1.35 },
+	{ "SnowPine", -82, -50, 40, 1.65 },
+	{ "SnowPine", -90, -44, 10, 1.42 },
 
 	-- around the lighthouse and the crystal
-	{ "SnowRocks", 74, -14, 100, 0.8 },
-	{ "SnowRocks", 92, -12, 10, 1.1 },
-	{ "Barrels", 72, -30, 0, 1 },
-	{ "Banner", 79, 3, 20, 1 },
-	{ "Banner", 79, 17, -10, 1 },
+	{ "SnowRocks", 74, -14, 100, 1.04 },
+	{ "SnowRocks", 92, -12, 10, 1.43 },
+	{ "Barrels", 72, -30, 0, 1.25 },
+	{ "Banner", 79, 3, 20, 1.75 },
+	{ "Banner", 79, 17, -10, 1.75 },
 
 	-- the front: bones on the right, camp on the left
-	{ "WhaleBones", 28, 36, -12, 1 },
-	{ "IceSpikes", 8, 34, 60, 0.7 },
-	{ "SnowRocks", 44, 34, 200, 0.7 },
-	{ "HarborHouse", 80, 42, -36, 1 },
-	{ "Barrels", 66, 37, 70, 1 },
-	{ "SnowPine", -84, 46, 70, 1.1 },
-	{ "SnowPine", -76, 52, 200, 1.2 },
-	{ "SnowRocks", -62, 50, 20, 0.9 },
-	{ "SnowPine", -20, 47, 20, 0.95 },
-	{ "SnowPine", -13, 51, 120, 1.15 },
-	{ "SnowRocks", -4, 46, 310, 0.8 },
-	{ "SnowPine", 96, 30, 0, 1.1 },
+	{ "WhaleBones", 28, 36, -12, 2.1 },
+	{ "IceSpikes", 8, 34, 60, 0.91 },
+	{ "SnowRocks", 44, 34, 200, 0.91 },
+	{ "HarborHouse", 80, 42, -36, 1.12 },
+	{ "Barrels", 66, 37, 70, 1.25 },
+	{ "SnowPine", -84, 46, 70, 1.65 },
+	{ "SnowPine", -76, 52, 200, 1.8 },
+	{ "SnowRocks", -62, 50, 20, 1.17 },
+	{ "SnowPine", -20, 47, 20, 1.42 },
+	{ "SnowPine", -13, 51, 120, 1.72 },
+	{ "SnowRocks", -4, 46, 310, 1.04 },
+	{ "SnowPine", 96, 30, 0, 1.65 },
 }
 
 Theme.backdrop = {
-	{ "SnowRocks", -160, -120, 20, 10, -4 },
-	{ "SnowRocks", -80, -170, 200, 13, -5 },
-	{ "SnowRocks", 50, -175, 70, 14, -6 },
-	{ "SnowRocks", 150, -120, 140, 10, -4 },
-	{ "SnowRocks", -195, 0, 90, 9, -4 },
-	{ "SnowRocks", 190, 0, 270, 9, -4 },
-	{ "IceSpikes", -26, -84, 30, 1.8, -1 },
-	{ "IceSpikes", 6, -92, 100, 2.4, -1 },
-	{ "IceSpikes", 84, -80, 200, 1.7, -1 },
-	{ "IceSpikes", -112, -70, 260, 2, -1 },
+	{ "SnowRocks", -160, -120, 20, 13, -4 },
+	{ "SnowRocks", -80, -170, 200, 16.9, -5 },
+	{ "SnowRocks", 50, -175, 70, 18.2, -6 },
+	{ "SnowRocks", 150, -120, 140, 13, -4 },
+	{ "SnowRocks", -195, 0, 90, 11.7, -4 },
+	{ "SnowRocks", 190, 0, 270, 11.7, -4 },
+	{ "IceSpikes", -26, -84, 30, 2.34, -1 },
+	{ "IceSpikes", 6, -92, 100, 3.12, -1 },
+	{ "IceSpikes", 84, -80, 200, 2.21, -1 },
+	{ "IceSpikes", -112, -70, 260, 2.6, -1 },
 }
 
 local LAMP = rgb(255, 206, 128)
@@ -224,7 +224,7 @@ function Theme.decorate(ctx)
 			height = 14,
 			gap = 0.5,
 			make = function(x, z, rng)
-				local at = { "SnowPine", x, z, rng:NextInteger(0, 359), rng:NextNumber(0.9, 1.4) }
+				local at = { "SnowPine", x, z, rng:NextInteger(0, 359), rng:NextNumber(1.3, 2) }
 				Dressing.backdrop(ctx, { at })
 			end,
 		})
@@ -240,7 +240,7 @@ function Theme.decorate(ctx)
 		gap = 5,
 		make = function(x, z, rng)
 			local key = if rng:NextNumber() < 0.35 then "IceSpikes" else "SnowRocks"
-			Dressing.backdrop(ctx, { { key, x, z, rng:NextInteger(0, 359), rng:NextNumber(0.2, 0.34) } })
+			Dressing.backdrop(ctx, { { key, x, z, rng:NextInteger(0, 359), rng:NextNumber(0.28, 0.45) } })
 		end,
 	})
 
