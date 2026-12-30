@@ -11,7 +11,7 @@ local Theme = {}
 
 Theme.playerSpawn = { 70, 24 }
 Theme.style = {
-	ground = rgb(128, 128, 92),
+	ground = rgb(176, 170, 126),
 	groundMaterial = MUD,
 	shoulder = rgb(84, 76, 58),
 	shoulderMaterial = Enum.Material.Ground,
@@ -33,6 +33,7 @@ Theme.style = {
 }
 
 local WATER = rgb(5, 12, 13)
+local SKY = rgb(84, 150, 122)
 local WITCH = rgb(120, 255, 90)
 local TEAL = rgb(60, 230, 200)
 
@@ -48,39 +49,37 @@ local FOOTPRINT = {
 }
 
 local function water(parent, part)
-	part.Reflectance = 0.08
+	part.Reflectance = 0.14
 	part.CastShadow = false
 	part.Parent = parent
 	return part
 end
 
--- One wide sheet of water with the mud banks on top of it. Headlands break up the straight sides of the bank.
+-- One wide sheet of water with the mud banks on top of it: a slab under the roads, and round headlands that hide
+-- its straight sides.
 function Theme.buildGround(model)
 	local lake = Props.solid(Props.block(model, origin, 0, -2.12, -60, 760, 4, 620, WATER))
 	lake.Name = "Lake"
 	water(model, lake)
-	local bank = Props.solid(Props.block(model, origin, -4, -1, -2, 176, 2, 98, Theme.style.ground, MUD))
+	local color = Theme.style.ground
+	local bank = Props.solid(Props.block(model, origin, 0, -1, -2, 164, 2, 84, color, MUD))
 	bank.Name = "Ground"
-	-- x, z, width, depth, yaw; without a depth it is round
 	for i, h in
 		{
-			{ -74, -50, 48, 26, 14 },
-			{ 4, -58, 70, 40, 0 },
-			{ 62, -48, 54, 30, -12 },
-			{ -74, 46, 44, 30, -16 },
-			{ -14, 44, 62, 26, 7 },
-			{ 84, 10, 34, 62, 12 },
-			{ -34, 48, 34 },
-			{ 12, 45, 36 },
+			{ -74, -42, 54 },
+			{ -38, -46, 42 },
+			{ 4, -56, 68 },
+			{ 46, -46, 46 },
+			{ 78, -38, 54 },
+			{ 84, 12, 62 },
+			{ -74, 40, 56 },
+			{ -34, 42, 46 },
+			{ 4, 38, 52 },
 		}
 	do
+		-- never level with a neighbour, that flickers
 		local y = -1.004 - i % 4 * 0.004
-		if h[4] then
-			local cf = Props.at(h[1], h[2], h[5])
-			Props.solid(Props.block(model, cf, 0, y, 0, h[3], 2, h[4], Theme.style.ground, MUD))
-		else
-			Props.solid(Props.drum(model, origin, h[1], y, h[2], h[3], 2, Theme.style.ground, MUD))
-		end
+		Props.solid(Props.drum(model, origin, h[1], y, h[2], h[3], 2, color, MUD))
 	end
 end
 
@@ -138,14 +137,21 @@ Theme.props = {
 function Theme.decorate(ctx)
 	local parent = ctx.parent
 	local stage = Stage.new(ctx, Vector3.new(190, 1, 116), 3)
-	Props.skyline(parent, rgb(84, 132, 92), rgb(20, 44, 44), 78, 470)
+	Props.skyline(parent, rgb(142, 170, 92), rgb(24, 62, 56), 110, 470)
 
 	for _, p in POOLS do
 		local pool = Props.drum(ctx.ground, origin, p[1], -0.01, p[2], p[3], 0.1, WATER)
 		water(ctx.ground, pool)
 		-- wet black earth around the water
-		stage:stain(p[1], p[2], p[3] * 1.75, p[3] * 1.6, p[1] * 7, rgb(20, 24, 16), 0.25)
+		stage:stain(p[1], p[2], p[3] * 1.75, p[3] * 1.6, p[1] * 7, rgb(20, 24, 16), 0)
 	end
+	for _, p in POOLS do
+		-- the evening sky in the water
+		stage:stain(p[1] - p[3] * 0.1, p[2] - p[3] * 0.14, p[3] * 0.62, p[3] * 0.26, -8, SKY, 0.35)
+	end
+	-- and the moon, a path of light over the lake
+	stage:stain(24, -128, 130, 34, 88, rgb(150, 230, 180), 0.35, 1.2)
+	stage:stain(24, -118, 90, 12, 88, rgb(220, 255, 220), 0.4, 1.2)
 	stage:props(FOOTPRINT, Theme.props)
 
 	-- the banks sink into the lake without a hard line
@@ -161,7 +167,7 @@ function Theme.decorate(ctx)
 			{ 101, 6, 90, 20, 100 },
 		}
 	do
-		stage:stain(s[1], s[2], s[3], s[4], s[5], rgb(12, 22, 20), 0.1)
+		stage:stain(s[1], s[2], s[3], s[4], s[5], rgb(10, 22, 20), 0)
 	end
 
 	-- moss on the high banks, peat along the roads
@@ -184,7 +190,7 @@ function Theme.decorate(ctx)
 			{ 0, 14, 40, 26, 30, peat },
 		}
 	do
-		stage:stain(s[1], s[2], s[3], s[4], s[5], s[6], if s[6] == moss then 0.1 else 0.35)
+		stage:stain(s[1], s[2], s[3], s[4], s[5], s[6], 0)
 	end
 
 	-- light: the witch, the temple door, and mushrooms that glow in the dark corners

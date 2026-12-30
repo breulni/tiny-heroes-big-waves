@@ -11,7 +11,6 @@ local TEXTURES = "rbxasset://textures/particles/"
 Stage.SMOKE = TEXTURES .. "smoke_main.dds"
 Stage.FIRE = TEXTURES .. "fire_main.dds"
 Stage.SPARK = TEXTURES .. "sparkles_main.dds"
-local SCORCH = TEXTURES .. "explosion01_core_main.dds"
 
 -- size = the volume the weather of this arena falls or rises from, y its height
 function Stage.new(ctx, size, y)
@@ -64,7 +63,7 @@ function Stage:stain(x, z, length, width, yaw, color, transparency, glow)
 	local centre = Vector3.new(x, 0.045 + self.sheets % 12 * 0.002, z)
 	local half = along * length / 2
 	local beam = self:strip(centre - half, centre + half, along:Cross(Vector3.yAxis), width, width, color)
-	beam.Texture = if color.R + color.G + color.B < 0.6 then SCORCH else Stage.SMOKE
+	beam.Texture = Stage.SMOKE
 	beam.TextureMode = Enum.TextureMode.Stretch
 	beam.TextureLength = 1
 	beam.TextureSpeed = 0
