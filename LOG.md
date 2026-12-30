@@ -173,3 +173,21 @@ Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's do
 | Dragonfire Pass | 1,21 | 1,30 | 1,27 |
 | The Shattered Crown | 1,21 (vol team) | 1,21 | 1,08, verloren in golf 15 |
 
+**Getest**
+- 158 unittests geslaagd (buiten Studio met Lune), selene 0 fouten.
+- Co-op met 3 echte clients: 92 van 92 controles goed, waaronder elkaars held niet kunnen overnemen, samen een reliek kiezen en samen naar de volgende map.
+- Stresstest met 4 clients op Nightmare en Endless: 26 van 26 goed, 12 keer vertrokken en teruggekomen. Nightmare gewonnen, Endless verloren in golf 42.
+- Volledige eerste run via de echte knoppen en verzoeken: slordig spel verliest in golf 8, redelijk spel wint in 5,5 minuten met 6 levens over. Daarna gratis held en volgende map.
+- Alle menu's en een baasgolf bekeken op pc en iPhone 7 (nagebootst); de vier maps als held. Geen fouten in de console.
+
+**Nog niet getest**
+- Een echte telefoon: framerate, touch-besturing van de held en opwarming. Dit is het grootste risico, want de nieuwe modellen zijn zwaarder.
+- Een echte controller, echt opslaan en echte aankopen.
+- Of de muziek en geluiden passen: Claude kan niet luisteren.
+- Een echte tablet (nagebootste iPad bekeken: lobby, wereldkaart, helden, shop, map 1 van boven en als held).
+
+**Bekende zwakke plekken**
+- Acht helden is weinig om te verzamelen.
+- Sommige modellen zijn matig van dichtbij: lavarotsen, grafstenen, banieren, walvisbotten.
+- Frostbreak Harbor heeft op Nightmare weinig marge (1,05) en The Shattered Crown wordt daar door de testspeler verloren. De testspeler wordt zelf geen held; een mens heeft dus meer kans.
+- De naam "Tiny Heroes, Big Waves" past niet meer bij de stijl. Voorstellen staan in `docs/PUBLISH.md`; de eigenaar kiest.

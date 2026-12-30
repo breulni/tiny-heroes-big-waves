@@ -52,7 +52,7 @@ return {
 			ClockTime = 17.2,
 			ExposureCompensation = 0.35,
 			GeographicLatitude = -40,
-			Brightness = 3.6,
+			Brightness = 2.7,
 			Ambient = c(150, 128, 142),
 			OutdoorAmbient = c(198, 176, 182),
 			EnvironmentDiffuseScale = 0.4,

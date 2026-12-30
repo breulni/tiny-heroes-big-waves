@@ -131,7 +131,9 @@ function Theme.decorate(ctx)
 	Dressing.props(ctx, Theme.props)
 	Dressing.backdrop(ctx, Theme.backdrop)
 	burningHouse(ctx, -40, -54)
-	Dressing.ridges(ctx, { rgb(74, 56, 78), rgb(136, 88, 100) })
+	-- dark on their own, because weak phones draw them without haze
+	Dressing.ridges(ctx, { rgb(42, 32, 48), rgb(66, 44, 58) })
+	Props.skyline(parent, rgb(212, 112, 82), rgb(112, 66, 92), 330)
 
 	for _, w in Theme.walls do
 		Dressing.wall(ctx, w[1], w[2], w[3], w[4], rgb(118, 108, 104))

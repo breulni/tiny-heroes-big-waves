@@ -49,9 +49,9 @@ Geen dagindeling. Werk door tot de game lanceerbaar is. Taken met [parallel] del
 Aanleiding: de test van de eigenaar ("te kinderachtig", "sneller", "de waves duren te lang", "map 1 is heel easy", "we zoeken Roblox hits").
 - [x] [model: opus, effort: high] Onderzoek naar wat op Roblox werkt; conclusies in GAME.md.
 - [x] [model: opus, effort: high] Serverlogica: kortere maps, relieken, monsterkrachten, doelkeuze, War Cry, Last Stand, BECOME, gratis eerste held, co-op-bonus.
-- [ ] [model: opus, effort: medium] [parallel] 3D-modellen voor helden, monsters en decor.
-- [ ] [model: opus, effort: medium] [parallel] Vier arena's en lobby in de nieuwe stijl.
-- [ ] [model: opus, effort: medium] [parallel] Interface: gevechtsscherm, wereldkaart, resultaat, summon, relieken.
-- [ ] [model: opus, effort: medium] [parallel] Effecten, camera, geluid, heldbesturing.
-- [ ] [model: opus, effort: high] Samenvoegen, playtest op pc, telefoon en tablet, co-op- en stresstest.
-- [ ] [model: sonnet, effort: low] Docs, publicatieteksten, screenshots, testbestand.
+- [x] [model: opus, effort: medium] [parallel] 3D-modellen voor helden, monsters en decor.
+- [x] [model: opus, effort: medium] [parallel] Vier arena's en lobby in de nieuwe stijl.
+- [x] [model: opus, effort: medium] [parallel] Interface: gevechtsscherm, wereldkaart, resultaat, summon, relieken.
+- [x] [model: opus, effort: medium] [parallel] Effecten, camera, geluid, heldbesturing.
+- [x] [model: opus, effort: high] Samenvoegen, playtest op pc, telefoon en tablet, co-op- en stresstest.
+- [x] [model: sonnet, effort: low] Docs, publicatieteksten, screenshots, testbestand.

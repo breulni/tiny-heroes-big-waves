@@ -222,7 +222,9 @@ function Dressing.ridges(ctx, colours)
 				local size = Vector3.new(thick, height, side[1])
 				local slope = cf * CFrame.new(-side[2] * side[1] / 2, top - height / 2, 0)
 				local turned = slope * CFrame.Angles(0, math.rad(90 * side[2]), 0)
-				Props.wedge(ctx.parent, size, turned, color).CastShadow = false
+				local slab = Props.wedge(ctx.parent, size, turned, color)
+				slab.CastShadow = false
+				slab.Material = Enum.Material.Fabric -- matte: smooth plastic flashes white in a low sun
 			end
 		end
 	end
