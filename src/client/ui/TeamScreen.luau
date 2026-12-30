@@ -5,6 +5,7 @@ local Heroes = require(Shared.config.Heroes)
 local Rarities = require(Shared.config.Rarities)
 local Skins = require(Shared.config.Skins)
 local Traits = require(Shared.config.Traits)
+local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local ScreenUtil = require(script.Parent.ScreenUtil)
@@ -128,7 +129,10 @@ local function renderGrid(profile)
 end
 
 local function statText(form): string
-	local lines = { `{form.damage} damage every {form.interval}s`, `Range {form.range}` }
+	local lines = {
+		`{math.floor(form.damage + 0.5)} damage every {string.format("%.2g", form.interval)}s`,
+		`Range {math.floor(form.range + 0.5)}`,
+	}
 	local extra = {}
 	if form.targets and form.targets > 1 then
 		table.insert(extra, `{form.targets} targets`)
@@ -299,7 +303,7 @@ local function renderDetail(profile, heroId: string)
 		Parent = body,
 	})
 	Kit.label({
-		Text = `{def.blurb} Costs {def.cost} coins to place.`,
+		Text = `{def.blurb} Costs {HeroStats.placeCost(heroId, owned and owned.trait)} coins to place.`,
 		TextSize = 19,
 		Position = UDim2.fromOffset(484, 0),
 		Size = UDim2.fromOffset(536, 56),
@@ -321,7 +325,7 @@ local function renderDetail(profile, heroId: string)
 		)
 		text(column, def.formNames[i], 82, 26, 20, true)
 		text(column, if i == Heroes.CHAMPION then "Champion" else `Level {i}`, 106, 20)
-		text(column, statText(form), 126, 68, 17)
+		text(column, statText(HeroStats.form(heroId, i, owned and owned.trait)), 126, 68, 17)
 	end
 	text(
 		body,

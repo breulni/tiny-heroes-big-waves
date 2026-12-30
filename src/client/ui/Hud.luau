@@ -66,13 +66,27 @@ local function fireSpecial(entry)
 	end
 end
 
+-- Fires the first special that is ready and has a target; heroes without monsters in range are skipped.
+local firing = false
 local function fireFirstReady()
-	local now = os.clock()
-	for _, entry in specials do
+	if firing then
+		return
+	end
+	firing = true
+	local now, problem = os.clock(), nil
+	for _, entry in table.clone(specials) do
 		if entry.readyAt <= now then
-			fireSpecial(entry)
-			return
+			local ok, message = Api.request("special", { towerId = entry.towerId })
+			if ok then
+				problem = nil
+				break
+			end
+			problem = message
 		end
+	end
+	firing = false
+	if problem then
+		Toast.show(tostring(problem), Kit.colors.red)
 	end
 end
 
@@ -221,7 +235,7 @@ local function refreshSpecials()
 	end
 	local groups = {}
 	for towerId, tower in current.towers do
-		if tower.owner ~= localId or not Heroes.get(tower.heroId) then
+		if not Heroes.get(tower.heroId) or not TowerPanel.canControl(tower, current) then
 			continue
 		end
 		local group = groups[tower.heroId]
@@ -233,7 +247,7 @@ local function refreshSpecials()
 		local readyAt = tower.readyAt or 0
 		if readyAt < group.readyAt then
 			group.readyAt, group.towerId, group.level, group.skin = readyAt, towerId, tower.level, tower.skin
-			group.total = TowerPanel.cooldownOf(tower)
+			group.total = TowerPanel.cooldownOf(tower) / current.speed
 		end
 	end
 
@@ -417,6 +431,9 @@ local function onRun(current)
 		end
 		return
 	end
+	if current.phase == "won" or current.phase == "lost" then
+		ui.confirm.Visible = false
+	end
 	prepClock = os.clock()
 	local wave = math.max(current.wave, 1)
 	ui.wave.Text = if current.totalWaves then `Wave {wave}/{current.totalWaves}` else `Wave {wave}`
@@ -583,13 +600,8 @@ local function buildBottom()
 end
 
 local function buildConfirm()
-	ui.confirm = Kit.make("Frame", {
+	ui.confirm = Kit.backdrop({
 		Name = "Confirm",
-		BackgroundColor3 = Kit.colors.ink,
-		BackgroundTransparency = 0.4,
-		Active = true,
-		Position = UDim2.fromScale(-0.5, -0.5),
-		Size = UDim2.fromScale(2, 2),
 		Visible = false,
 		ZIndex = 20,
 		Parent = root,
@@ -609,12 +621,14 @@ local function buildConfirm()
 		Size = UDim2.new(1, 0, 0, 60),
 		Parent = box,
 	})
-	Kit.button(
-		{ Text = "Stay", Position = UDim2.fromOffset(20, 112), Size = UDim2.fromOffset(180, 66), Parent = box },
-		function()
-			ui.confirm.Visible = false
-		end
-	)
+	Kit.button({
+		Text = "Stay",
+		Position = UDim2.fromOffset(20, 112),
+		Size = UDim2.fromOffset(180, 66),
+		Parent = box,
+	}, function()
+		ui.confirm.Visible = false
+	end)
 	Kit.button({
 		Text = "Leave",
 		Color = Kit.colors.red,

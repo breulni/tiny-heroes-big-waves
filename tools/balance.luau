@@ -233,7 +233,10 @@ else
 	for _, id in Heroes.ORDER do
 		table.insert(
 			rows,
-			{ "only " .. id, { map = "SunnyVillage", difficulty = "Normal", team = { id }, champions = true } }
+			{
+				"only " .. id,
+				{ map = "SunnyVillage", difficulty = "Normal", team = { id }, champions = true },
+			}
 		)
 	end
 	local shard, shards = string.match(a[2] or "1/1", "(%d+)/(%d+)")

@@ -247,7 +247,7 @@ local function renderControls()
 	local left = Rarities.PITY - (profile.pity or 0)
 	Kit.label({
 		Text = if left > 0
-			then `Epic or better guaranteed in {left} summons`
+			then `Epic or better guaranteed within {left + 1} summons`
 			else "Your next summon is guaranteed Epic or better!",
 		FontFace = Kit.fontBold,
 		TextSize = 22,

@@ -22,7 +22,9 @@ function ViewToggle.start()
 	local runId
 	Store.observe("run", function(run)
 		gui.Enabled = run ~= nil
-		if run and run.runId ~= runId then
+		if not run then
+			runId = nil
+		elseif run.runId ~= runId then
 			runId = run.runId
 			button.Text = "Walk"
 		end

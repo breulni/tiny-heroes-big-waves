@@ -8,22 +8,18 @@ local holder
 function Toast.show(text: string, color: Color3?)
 	if not holder then
 		local root = Kit.screen("Toasts", 100)
-		holder = Kit.make(
-			"Frame",
-			{
-				BackgroundTransparency = 1,
-				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.new(0.5, 0, 0, 84),
-				Size = UDim2.fromOffset(520, 200),
-				Parent = root,
-			},
-			{
-				Kit.make(
-					"UIListLayout",
-					{ Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }
-				),
-			}
-		)
+		holder = Kit.make("Frame", {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 84),
+			Size = UDim2.fromOffset(520, 200),
+			Parent = root,
+		}, {
+			Kit.make(
+				"UIListLayout",
+				{ Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center }
+			),
+		})
 	end
 	local label = Kit.label({
 		Text = text,

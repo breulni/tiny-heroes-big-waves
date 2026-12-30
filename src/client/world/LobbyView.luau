@@ -72,16 +72,12 @@ local function addBoard(lobby)
 		TextColor3 = Kit.colors.white,
 		Parent = gui,
 	})
-	local list = Kit.make(
-		"Frame",
-		{
-			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(20, 66),
-			Size = UDim2.new(1, -40, 1, -76),
-			Parent = gui,
-		},
-		{ Kit.make("UIListLayout", { Padding = UDim.new(0, 2) }) }
-	)
+	local list = Kit.make("Frame", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(20, 66),
+		Size = UDim2.new(1, -40, 1, -76),
+		Parent = gui,
+	}, { Kit.make("UIListLayout", { Padding = UDim.new(0, 2) }) })
 	task.spawn(function()
 		while true do
 			if not Store.get("run") then

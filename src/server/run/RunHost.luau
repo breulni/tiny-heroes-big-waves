@@ -64,6 +64,7 @@ local function fullState(run)
 			spent = tower.spent,
 			trait = tower.trait,
 			skin = tower.skin,
+			champion = tower.champion,
 			readyIn = math.max(0, (tower.specialAt - sim.time) / sim.speed),
 		}
 	end
@@ -156,16 +157,13 @@ local function enter(run, player: Player)
 	-- Someone who joins mid wave first needs to know every monster that is already walking.
 	local catchUp = {}
 	for _, monster in run.sim.monsters do
-		table.insert(
-			catchUp,
-			{
-				t = "spawn",
-				id = monster.id,
-				kind = monster.kind,
-				path = monster.pathIndex,
-				dist = monster.dist,
-			}
-		)
+		table.insert(catchUp, {
+			t = "spawn",
+			id = monster.id,
+			kind = monster.kind,
+			path = monster.pathIndex,
+			dist = monster.dist,
+		})
 	end
 	if #catchUp > 0 then
 		Net.push(player, "events", catchUp)

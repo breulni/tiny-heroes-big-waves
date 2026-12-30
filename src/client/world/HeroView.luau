@@ -74,12 +74,15 @@ local function billboard(
 	return board, button
 end
 
+local sending = false
 local function place(index)
 	local selection = Store.get("selection")
-	if not selection or selection.kind ~= "place" then
+	if sending or not selection or selection.kind ~= "place" then
 		return
 	end
+	sending = true
 	local ok, result = Api.request("place", { heroId = selection.heroId, slot = index })
+	sending = false
 	if ok then
 		if Store.get("selection") == selection then
 			Store.set("selection", nil)
@@ -117,7 +120,10 @@ function HeroView.start()
 		Color = Color3.fromRGB(120, 200, 255),
 		Transparency = 0.8,
 	})
-	Store.observe("selection", HeroView.refreshSelection)
+	Store.observe("selection", function()
+		showRing(nil)
+		HeroView.refreshSelection()
+	end)
 end
 
 function HeroView.reset(mapId: string?, arenaOrigin: Vector3?)

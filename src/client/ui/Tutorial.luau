@@ -96,15 +96,12 @@ function Tutorial.start()
 		Parent = mover,
 	})
 	Kit.corner(14).Parent = label
-	Kit.make(
-		"UIStroke",
-		{
-			Color = Kit.colors.ink,
-			Thickness = 3,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			Parent = label,
-		}
-	)
+	Kit.make("UIStroke", {
+		Color = Kit.colors.ink,
+		Thickness = 3,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = label,
+	})
 	arrow = Kit.title({
 		Text = "▼",
 		TextColor3 = Kit.colors.gold,

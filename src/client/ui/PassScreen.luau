@@ -59,21 +59,17 @@ end
 local function cell(column, tier, premium, pass, reached)
 	local reward = BattlePass.tiers[tier][if premium then "premium" else "free"]
 	local claimed = (if premium then pass.claimedPremium else pass.claimedFree) or {}
-	local frame = Kit.make(
-		"Frame",
-		{
-			BackgroundColor3 = if premium
-				then Kit.colors.gold:Lerp(Kit.colors.paper, 0.5)
-				else Kit.colors.paperDark,
-			Position = UDim2.fromOffset(0, if premium then 34 + CELL + 8 else 34),
-			Size = UDim2.fromOffset(COLUMN - 8, CELL),
-			Parent = column,
-		},
-		{
-			Kit.corner(14),
-			Kit.stroke(if tier <= reached then Kit.colors.green else nil, if tier <= reached then 4 else 2),
-		}
-	)
+	local frame = Kit.make("Frame", {
+		BackgroundColor3 = if premium
+			then Kit.colors.gold:Lerp(Kit.colors.paper, 0.5)
+			else Kit.colors.paperDark,
+		Position = UDim2.fromOffset(0, if premium then 34 + CELL + 8 else 34),
+		Size = UDim2.fromOffset(COLUMN - 8, CELL),
+		Parent = column,
+	}, {
+		Kit.corner(14),
+		Kit.stroke(if tier <= reached then Kit.colors.green else nil, if tier <= reached then 4 else 2),
+	})
 	if reward.skin then
 		skinArt(frame, reward.skin)
 		Kit.label({
@@ -250,16 +246,7 @@ end
 function PassScreen.start()
 	root, gui = Kit.screen("Pass", 10)
 	gui.Enabled = false
-	Kit.make(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Kit.colors.ink,
-			BackgroundTransparency = 0.45,
-			Active = true,
-			Parent = root,
-		}
-	)
+	Kit.backdrop({ Parent = root })
 	local content
 	content, panel = Kit.panel(root, BattlePass.SEASON_NAME, Vector2.new(1040, 600), function()
 		Store.set("screen", nil)

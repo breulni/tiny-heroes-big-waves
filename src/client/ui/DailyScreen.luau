@@ -139,16 +139,7 @@ end
 function DailyScreen.start()
 	root, gui = Kit.screen("Daily", 10)
 	gui.Enabled = false
-	Kit.make(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Kit.colors.ink,
-			BackgroundTransparency = 0.45,
-			Active = true,
-			Parent = root,
-		}
-	)
+	Kit.backdrop({ Parent = root })
 	content, panel = Kit.panel(root, "Daily Rewards", Vector2.new(1038, 520), function()
 		Store.set("screen", nil)
 	end)

@@ -154,6 +154,25 @@ function Kit.button(props: Props, onClick: (() -> ())?): TextButton
 	return button
 end
 
+-- Dims everything behind a panel. A button, because a plain frame lets taps through to buttons below it.
+function Kit.backdrop(props: Props): TextButton
+	local p: Props = {
+		Name = "Backdrop",
+		Text = "",
+		AutoButtonColor = false,
+		Selectable = false,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(3, 3),
+		BackgroundColor3 = Kit.colors.ink,
+		BackgroundTransparency = 0.45,
+	}
+	for k, v in props do
+		p[k] = v
+	end
+	return Kit.make("TextButton", p)
+end
+
 function Kit.setButton(button: TextButton, text: string?, color: Color3?, enabled: boolean?)
 	if text then
 		button.Text = text

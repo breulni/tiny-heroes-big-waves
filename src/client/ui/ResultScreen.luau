@@ -84,14 +84,7 @@ end
 local function build(result)
 	Kit.clear(root)
 	local won = result.won
-	Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.ink,
-		BackgroundTransparency = 0.35,
-		Active = true,
-		Position = UDim2.fromScale(-0.5, -0.5),
-		Size = UDim2.fromScale(2, 2),
-		Parent = root,
-	})
+	Kit.backdrop({ BackgroundTransparency = 0.35, Parent = root })
 	local content, panel = Kit.panel(root, "", Vector2.new(640, 560))
 	local title = panel:FindFirstChild("Title")
 	title.Text = if won then "Victory!" else "Defeat"

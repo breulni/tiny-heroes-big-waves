@@ -32,19 +32,7 @@ end
 function ScreenUtil.modal(name: string, title: string)
 	local root, gui = Kit.screen(name .. "Screen", 10)
 	gui.Enabled = false
-	-- A button, so taps do not fall through to the lobby menu underneath.
-	Kit.make("TextButton", {
-		Name = "Backdrop",
-		Text = "",
-		AutoButtonColor = false,
-		Selectable = false,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(3, 3),
-		BackgroundColor3 = Kit.colors.ink,
-		BackgroundTransparency = 0.45,
-		Parent = root,
-	})
+	Kit.backdrop({ Parent = root })
 	local content, panel = Kit.panel(root, title, PANEL_SIZE, ScreenUtil.close)
 	local view = { gui = gui, root = root, content = content, panel = panel, open = false }
 

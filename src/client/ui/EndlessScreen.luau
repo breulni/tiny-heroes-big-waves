@@ -129,16 +129,7 @@ end
 function EndlessScreen.start()
 	root, gui = Kit.screen("Endless", 10)
 	gui.Enabled = false
-	Kit.make(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Kit.colors.ink,
-			BackgroundTransparency = 0.45,
-			Active = true,
-			Parent = root,
-		}
-	)
+	Kit.backdrop({ Parent = root })
 	local content
 	content, panel = Kit.panel(root, "Endless", Vector2.new(1040, 600), function()
 		Store.set("screen", nil)
@@ -179,6 +170,7 @@ function EndlessScreen.start()
 		Parent = content,
 	}, function()
 		Sound.play("click")
+		Store.set("playEndless", true)
 		Store.set("screen", "Play")
 	end)
 

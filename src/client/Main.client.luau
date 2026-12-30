@@ -54,6 +54,7 @@ for _, name in
 		"ResultScreen",
 		"Tutorial",
 		"ViewToggle",
+		"PlayerListGuard",
 		"LobbyMenu",
 		"PlayScreen",
 		"TeamScreen",

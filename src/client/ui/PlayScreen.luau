@@ -284,7 +284,9 @@ function PlayScreen.start()
 	end, function()
 		selected.mapId = Progress.furthestMap(wins())
 		selected.difficultyId = Difficulties.ORDER[1]
-		selected.endless = false
+		-- The Endless screen sends the player here with its mode already chosen.
+		selected.endless = Store.get("playEndless") == true
+		Store.set("playEndless", nil)
 	end)
 	Store.observe("lobby", function()
 		view.render()

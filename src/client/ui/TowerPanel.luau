@@ -62,7 +62,8 @@ local function request(action)
 	end
 end
 
-local function canControl(tower, run)
+-- A hero whose owner left belongs to the whole team, same rule as on the server.
+function TowerPanel.canControl(tower, run): boolean
 	if tower.owner == localId then
 		return true
 	end
@@ -83,13 +84,13 @@ local function statLine(name, now, after, format)
 end
 
 local function updateSpecial()
-	local tower = selectedTower()
+	local tower, run = selectedTower()
 	if not tower or not panel.Visible then
 		return
 	end
 	local left = math.max(0, (tower.readyAt or 0) - os.clock())
 	local name = Heroes.defs[tower.heroId].special.name
-	local total = TowerPanel.cooldownOf(tower)
+	local total = TowerPanel.cooldownOf(tower) / run.speed
 	parts.fill.Size = UDim2.fromScale(math.clamp(1 - left / total, 0, 1), 1)
 	parts.fill.BackgroundColor3 = if left <= 0 then Kit.colors.orange else Kit.colors.blue
 	parts.specialLabel.Text = if left > 0 then `{name}  {math.ceil(left)}s` else name
@@ -107,9 +108,7 @@ local function refresh()
 	end
 	local def = Heroes.defs[tower.heroId]
 	local level = tower.level
-	local profile = Store.get("profile")
-	local owned = profile and profile.heroes[tower.heroId]
-	local mine = canControl(tower, run)
+	local mine = TowerPanel.canControl(tower, run)
 
 	local key = `{tower.heroId}/{level}/{tower.skin}`
 	if key ~= iconKey then
@@ -147,7 +146,7 @@ local function refresh()
 	local text, color, enabled = "Champion!", Kit.colors.purple, false
 	if cost then
 		local evolve = level == Heroes.MAX_LEVEL
-		if evolve and not (owned and owned.champion) then
+		if evolve and not tower.champion then
 			text, color = "Unlock Champion in Team", Kit.colors.gray
 		else
 			text = if evolve then `EVOLVE  {cost}` else `Upgrade  {cost}`
@@ -268,7 +267,6 @@ function TowerPanel.start()
 	build()
 	Store.observe("run", refresh)
 	Store.observe("selection", refresh)
-	Store.observe("profile", refresh)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

@@ -409,16 +409,7 @@ end
 function ShopScreen.start()
 	root, gui = Kit.screen("Shop", 10)
 	gui.Enabled = false
-	Kit.make(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Kit.colors.ink,
-			BackgroundTransparency = 0.45,
-			Active = true,
-			Parent = root,
-		}
-	)
+	Kit.backdrop({ Parent = root })
 	local content
 	content, panel = Kit.panel(root, "Shop", Vector2.new(1040, 600), close)
 	starsLabel = Kit.label({
@@ -450,16 +441,13 @@ function ShopScreen.start()
 		"UIListLayout",
 		{ Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll }
 	)
-	Kit.make(
-		"UIPadding",
-		{
-			PaddingTop = UDim.new(0, 4),
-			PaddingBottom = UDim.new(0, 4),
-			PaddingLeft = UDim.new(0, 4),
-			PaddingRight = UDim.new(0, 14),
-			Parent = scroll,
-		}
-	)
+	Kit.make("UIPadding", {
+		PaddingTop = UDim.new(0, 4),
+		PaddingBottom = UDim.new(0, 4),
+		PaddingLeft = UDim.new(0, 4),
+		PaddingRight = UDim.new(0, 14),
+		Parent = scroll,
+	})
 	Kit.label({
 		Text = "Private servers: use the Servers tab on the game page",
 		TextSize = 18,

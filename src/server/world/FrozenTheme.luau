@@ -182,7 +182,16 @@ function Theme.decorate(ctx)
 		end)
 	end
 	for _, b in
-		{ { -10, -55 }, { 44, -56 }, { 84, 30 }, { 76, 40 }, { -44, 12 }, { 2, 38 }, { -55, -54 }, { 66, 31 } }
+		{
+			{ -10, -55 },
+			{ 44, -56 },
+			{ 84, 30 },
+			{ 76, 40 },
+			{ -44, 12 },
+			{ 2, 38 },
+			{ -55, -54 },
+			{ 66, 31 },
+		}
 	do
 		Scatter.landmark(ctx, b[1], b[2], 1.2, 2.6, function()
 			Props.barrel(parent, Props.at(b[1], b[2]))
