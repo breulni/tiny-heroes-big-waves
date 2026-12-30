@@ -31,6 +31,13 @@ function hooks.unlock(player)
 	return "unlocked"
 end
 
+-- Shows the shop as players in unrestricted regions see it.
+function hooks.policy(player, restricted)
+	local _, flags = Profiles.get(player)
+	flags.randomItemsRestricted = restricted
+	Profiles.changed(player)
+end
+
 function hooks.team(player, team)
 	Profiles.get(player).team = team
 	Profiles.changed(player)

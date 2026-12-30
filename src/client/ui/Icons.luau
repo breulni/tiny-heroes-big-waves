@@ -68,7 +68,7 @@ function draw.star(box, _, color)
 			math.deg(angle) + 90
 		)
 	end
-	part(box, 0.5, 0.53, 0.36, 0.36, color, 0.5)
+	part(box, 0.5, 0.53, 0.42, 0.42, color, 0.5)
 end
 
 function draw.ticket(box, size, color)

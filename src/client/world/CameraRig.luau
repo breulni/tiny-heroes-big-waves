@@ -1,5 +1,6 @@
 -- Overview camera for a run: the whole map in view, with drag to pan and wheel or pinch to zoom.
 -- The player can switch to the normal avatar camera and back.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
@@ -15,6 +16,11 @@ local origin = Vector3.zero
 local zoom, pan = 1, Vector2.zero
 local dragging: InputObject? = nil
 local pinchStart = 1
+-- Back in the lobby the camera would keep looking wherever the run pointed it. For a few frames it is put
+-- behind the avatar, looking at the plaza. That only sticks while it is Scriptable: the avatar camera
+-- keeps its own angle and picks up ours when it takes over again.
+local LOBBY_FRAMES = 12
+local lobbyFrames = 0
 
 -- Free space the HUD needs, as share of the screen: sides, top bar, hero bar.
 local HUD_SHIFT = 5 -- studs
@@ -86,8 +92,22 @@ local function clampPan()
 	)
 end
 
+local function faceLobby(camera: Camera)
+	local character = Players.LocalPlayer.Character
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+	if rootPart then
+		lobbyFrames -= 1
+		camera.CameraType = if lobbyFrames > 0 then Enum.CameraType.Scriptable else Enum.CameraType.Custom
+		local focus = rootPart.Position + Vector3.new(0, 2, 0)
+		camera.CFrame = CFrame.lookAt(focus + Vector3.new(0, 4, 14), focus)
+	end
+end
+
 local function update()
 	local camera = workspace.CurrentCamera
+	if camera and not active and lobbyFrames > 0 then
+		faceLobby(camera)
+	end
 	if not active or not overview or not camera then
 		return
 	end
@@ -113,6 +133,7 @@ end
 function CameraRig.enter(arenaOrigin: Vector3, mapId: string)
 	measure(Maps.defs[mapId])
 	origin, active, overview = arenaOrigin, true, true
+	lobbyFrames = 0
 	zoom, pan = 1, Vector2.zero
 	update()
 	updateControls()
@@ -120,6 +141,7 @@ end
 
 function CameraRig.exit()
 	active = false
+	lobbyFrames = LOBBY_FRAMES
 	updateControls()
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Custom
@@ -142,6 +164,9 @@ function CameraRig.isOverview()
 end
 
 function CameraRig.start()
+	Players.LocalPlayer.CharacterAdded:Connect(function()
+		lobbyFrames = LOBBY_FRAMES
+	end)
 	RunService:BindToRenderStep("RunCamera", Enum.RenderPriority.Camera.Value + 1, update)
 	-- Raw pointer drags are not an action with a key, so they stay on UserInputService.
 	UserInputService.InputBegan:Connect(function(input, processed)
