@@ -225,8 +225,8 @@ local function updateControls()
 end
 
 local function use(mapId, wave)
-	-- two waves ahead: that is when a gate starts to crack
-	local roads = Maps.openPaths(mapId, wave + 2)
+	-- one wave ahead: the gate already cracks, and there is still time to place heroes
+	local roads = Maps.openPaths(mapId, wave + 1)
 	shownRoads = #roads
 	used = measure(Maps.defs[mapId], roads)
 end
@@ -250,7 +250,7 @@ end
 
 -- Called with every new state of the run; does something when another road comes into use.
 function CameraRig.widen(mapId: string, wave: number)
-	if not active or #Maps.openPaths(mapId, wave + 2) <= shownRoads then
+	if not active or #Maps.openPaths(mapId, wave + 1) <= shownRoads then
 		return
 	end
 	use(mapId, wave)
