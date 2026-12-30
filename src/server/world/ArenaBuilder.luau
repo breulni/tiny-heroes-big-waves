@@ -20,7 +20,7 @@ ArenaBuilder.MAX_PARTS = 350
 local rgb = Color3.fromRGB
 local block, drum = Props.block, Props.drum
 local origin = CFrame.identity
-local PAD_RUNE = rgb(70, 140, 150)
+local PAD_RUNE = rgb(48, 106, 116)
 
 local function folder(parent, name, className)
 	local instance = Instance.new(className or "Folder")

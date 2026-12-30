@@ -148,6 +148,7 @@ end
 function Theme.decorate(ctx)
 	local parent = ctx.parent
 	ridge(parent)
+	Props.skyline(parent, rgb(196, 70, 34), rgb(74, 22, 24), 330)
 
 	-- the bones: the skull stares at the crossroads, the rib cage trails off to the right
 	Props.meshes(parent, {

@@ -134,6 +134,7 @@ end
 function Theme.decorate(ctx)
 	local parent = ctx.parent
 	maelstrom(parent)
+	Props.skyline(parent, rgb(104, 62, 186), rgb(42, 20, 88), 330)
 	courtyard(ctx.ground)
 
 	-- the throne on its dais looks down on the crystal

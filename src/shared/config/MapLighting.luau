@@ -73,14 +73,14 @@ return {
 		ColorCorrection = grade(c(232, 246, 255), 0.14, 0.16, 0),
 		Bloom = bloom(0.6, 1.5),
 	},
-	-- ash dusk: a red sun behind the smoke, so lava and fire carry the warm light
+	-- night under burning smoke; the warm light comes from the lava, the grade and the haze ring
 	VolcanoPath = {
 		Lighting = {
-			ClockTime = 16.9,
-			GeographicLatitude = -38,
-			Brightness = 2.8,
-			Ambient = c(140, 120, 124),
-			OutdoorAmbient = c(158, 134, 138),
+			ClockTime = 0.4,
+			GeographicLatitude = 30,
+			Brightness = 4.5,
+			Ambient = c(196, 176, 176),
+			OutdoorAmbient = c(222, 198, 196),
 		},
 		Atmosphere = {
 			Density = 0.32,
@@ -90,7 +90,7 @@ return {
 			Glare = 0,
 			Haze = 2.4,
 		},
-		ColorCorrection = grade(c(255, 234, 222), 0.08, 0.16, 0.01),
+		ColorCorrection = grade(c(255, 238, 226), 0, 0.1, 0.03),
 		Bloom = bloom(0.55, 1.5),
 	},
 	-- midnight storm: violet haze, cold light from above
@@ -99,8 +99,8 @@ return {
 			ClockTime = 0.5,
 			GeographicLatitude = 30,
 			Brightness = 3.6,
-			Ambient = c(146, 132, 172),
-			OutdoorAmbient = c(168, 152, 200),
+			Ambient = c(162, 150, 186),
+			OutdoorAmbient = c(184, 170, 212),
 		},
 		Atmosphere = {
 			Density = 0.3,
