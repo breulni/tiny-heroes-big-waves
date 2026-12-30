@@ -22,19 +22,30 @@ local function bloom(intensity, threshold)
 end
 
 return {
-	Lobby = preset(
-		{ ClockTime = 14.8, Brightness = 2.3, Ambient = c(122, 118, 148), OutdoorAmbient = c(140, 138, 164) },
-		{
-			Density = 0.24,
-			Offset = 0.25,
-			Color = c(188, 218, 255),
-			Decay = c(110, 140, 215),
-			Glare = 0.2,
-			Haze = 1,
+	-- Blue dusk: the last cold light from the sky, everything warm comes from fire and gold.
+	Lobby = {
+		Lighting = {
+			ClockTime = 18.6,
+			GeographicLatitude = 25,
+			Brightness = 2,
+			Ambient = c(70, 78, 120),
+			OutdoorAmbient = c(84, 96, 154),
+			ExposureCompensation = 0.3,
+			EnvironmentDiffuseScale = 0.4,
+			EnvironmentSpecularScale = 0.6,
 		},
-		grade(c(255, 248, 238), 0.2, 0.08, 0),
-		bloom(0.6, 1.7)
-	),
+		Atmosphere = {
+			Density = 0.3,
+			Offset = 0.1,
+			Color = c(92, 122, 196),
+			Decay = c(48, 58, 120),
+			Glare = 0,
+			Haze = 1.6,
+		},
+		ColorCorrection = grade(c(240, 242, 255), 0.02, 0.1, 0),
+		Bloom = bloom(0.5, 1.8),
+		Sky = { StarCount = 5000, MoonAngularSize = 16 },
+	},
 	SunnyVillage = preset(
 		{ ClockTime = 14.3, Brightness = 2.4, Ambient = c(112, 112, 128), OutdoorAmbient = c(132, 136, 150) },
 		{

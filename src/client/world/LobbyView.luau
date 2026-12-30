@@ -1,4 +1,4 @@
--- Brings the lobby island to life: heroes on pedestals, prompts at the portal, shrine and stall, the weekly board.
+-- Brings the citadel courtyard to life: the hall of champions, prompts at the portal, altar and stall, the weekly board.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Heroes = require(ReplicatedStorage.Shared.config.Heroes)
@@ -11,6 +11,7 @@ local Kit = require(script.Parent.Parent.ui.Kit)
 local LobbyView = {}
 
 local BOARD_REFRESH = 90
+local STATUE_SCALE = 1.4 -- the champions tower over the players
 local PROMPTS = {
 	PlayPortal = { "Play", "Choose a map" },
 	SummonShrine = { "Summon", "Summon heroes" },
@@ -39,13 +40,21 @@ end
 
 local function addHeroes(lobby)
 	local pedestals = lobby:FindFirstChild("HeroPedestals", true)
-	for index, heroId in Heroes.ORDER do
+	for _, heroId in Heroes.ORDER do
 		local pedestal = pedestals and pedestals:FindFirstChild(heroId)
 		if pedestal then
-			-- Mixed forms show at a glance that heroes grow.
-			local model = HeroModels.build(heroId, if index % 3 == 0 then 4 else 2 + index % 2)
+			local model = HeroModels.build(heroId, pedestal:GetAttribute("Form") or 3)
+			model:ScaleTo(model:GetScale() * STATUE_SCALE)
 			model:PivotTo(pedestal.CFrame * CFrame.new(0, pedestal.Size.Y / 2, 0))
 			model.Parent = pedestals
+			-- the shards of light around a champion keep turning (see Ambience)
+			local orbit = model:FindFirstChild("Orbit")
+			if orbit then
+				orbit:SetAttribute("Motion", "spin")
+				orbit:SetAttribute("Speed", 0.8)
+				orbit:SetAttribute("Amplitude", 0.4)
+				orbit:AddTag("AmbientMotion")
+			end
 		end
 	end
 end
@@ -66,10 +75,10 @@ local function addBoard(lobby)
 	})
 	local title = Kit.label({
 		Text = "This week",
-		FontFace = Kit.fontBold,
-		TextSize = 44,
-		Size = UDim2.new(1, 0, 0, 60),
-		TextColor3 = Kit.colors.white,
+		FontFace = Kit.fontTitle,
+		TextSize = 52,
+		Size = UDim2.new(1, 0, 0, 62),
+		TextColor3 = Kit.colors.gold,
 		Parent = gui,
 	})
 	local list = Kit.make("Frame", {
@@ -94,7 +103,7 @@ local function addBoard(lobby)
 								Text = `{i}.  {entry.name}   wave {entry.score}`,
 								TextSize = 32,
 								Size = UDim2.new(1, 0, 0, 38),
-								TextColor3 = Kit.colors.white,
+								TextColor3 = if i == 1 then Kit.colors.gold else Kit.colors.text,
 								TextXAlignment = Enum.TextXAlignment.Left,
 								Parent = list,
 							})
@@ -102,10 +111,9 @@ local function addBoard(lobby)
 					end
 					if #board.entries == 0 then
 						Kit.label({
-							Text = "Nobody yet. Be the first!",
+							Text = "No name stands here yet. Claim it.",
 							TextSize = 34,
 							Size = UDim2.new(1, 0, 0, 60),
-							TextColor3 = Kit.colors.white,
 							Parent = list,
 						})
 					end
