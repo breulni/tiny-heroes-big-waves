@@ -102,7 +102,7 @@ end
 -- `stage.sun` and a shaded one. `lean` moves the top. Each slope is a strip that runs along the ground and gets wider: its lower half stays below the ground.
 function Stage:peak(x, z, width, height, lit, shaded, lean)
 	local foot = Vector3.new(x, 0, z)
-	local right = Vector3.yAxis:Cross(foot).Unit
+	local right = foot:Cross(-Vector3.yAxis).Unit
 	local top = foot + right * (lean or 0) * width
 	local sunny = if right:Dot(self.sun or -right) > 0 then 1 else -1
 	for _, side in { -1, 1 } do
@@ -187,21 +187,21 @@ local function stretch(model, factor)
 end
 
 -- items = { { key, x, z, yaw (0 faces the camera), scale, y } }
--- kinds[key] = { radius, height at scale 1, tall = how much the mesh is stretched upwards,
---   other = { key, scale, colour } to use as long as the library misses this mesh }
+-- kinds[key] = { radius, height: at scale 1; tall: how much the mesh is stretched upwards,
+--   other: { key, scale, colour } to use as long as the library misses this mesh }
 -- One that would cover the path or a pad is left out with a warning.
 function Stage:props(kinds, items)
 	local layout, parent = self.ctx.layout, self.ctx.parent
 	for _, item in items do
 		local key, x, z, yaw, scale, y = item[1], item[2], item[3], item[4] or 0, item[5] or 1, item[6]
 		local kind = kinds[key]
-		local shadow = kind[2] * scale > 6
+		local shadow = kind.height * scale > 6
 		local cf = Props.at(x, z, yaw + 180, y)
-		if not layout:isFree(x, z, kind[1] * scale, kind[2] * scale) then
+		if not layout:isFree(x, z, kind.radius * scale, kind.height * scale) then
 			warn(`{key} at {x},{z} does not fit`)
 		else
 			-- half the footprint: neighbours in a cluster may touch
-			layout:reserve(x, z, kind[1] * scale * 0.5)
+			layout:reserve(x, z, kind.radius * scale * 0.5)
 			local other = kind.other
 			if Models.has("prop/" .. key) then
 				local model = Models.place(parent, key, cf, scale, shadow)

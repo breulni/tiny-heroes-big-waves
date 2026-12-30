@@ -42,14 +42,14 @@ local DAMP = rgb(150, 176, 140)
 
 -- see Stage:props
 local KINDS = {
-	Mushrooms = { 2.2, 6 },
-	Rowboat = { 3.4, 3.5, other = { "Cart", 0.9, DAMP } },
-	SerpentIdol = { 3, 13, other = { "Statue", 0.93, DAMP } },
-	SunkenTemple = { 17, 24, other = { "CastleRuin", 1.05, DAMP } },
-	SwampRocks = { 3.4, 5, other = { "Rubble", 1.4, DAMP } },
-	SwampTree = { 3.6, 17, other = { "DeadTree", 1.5, rgb(140, 150, 130) } },
-	Totem = { 1.4, 9, other = { "Pillar", 0.8, DAMP } },
-	WitchHut = { 5, 15, other = { "House1", 0.95, DAMP } },
+	Mushrooms = { radius = 2.2, height = 6 },
+	Rowboat = { radius = 3.4, height = 3.5, other = { "Cart", 0.9, DAMP } },
+	SerpentIdol = { radius = 3, height = 13, other = { "Statue", 0.93, DAMP } },
+	SunkenTemple = { radius = 17, height = 24, other = { "CastleRuin", 1.05, DAMP } },
+	SwampRocks = { radius = 3.4, height = 5, other = { "Rubble", 1.4, DAMP } },
+	SwampTree = { radius = 3.6, height = 17, other = { "DeadTree", 1.5, rgb(140, 150, 130) } },
+	Totem = { radius = 1.4, height = 9, other = { "Pillar", 0.8, DAMP } },
+	WitchHut = { radius = 5, height = 15, other = { "House1", 0.95, DAMP } },
 }
 
 local function water(parent, part)
@@ -217,7 +217,7 @@ function Theme.decorate(ctx)
 	-- light: the witch, the temple door, and mushrooms that glow in the dark corners
 	stage:light(-80, 9, 10, WITCH, 24, 1.2)
 	stage:stain(-78, 14, 46, 34, 0, WITCH, 0.82, 1)
-	stage:light(4, 9, -58, WITCH, 20, 0.9)
+	stage:light(4, 9, -58, WITCH, 20, 0.6)
 	stage:stain(4, -56, 46, 18, 0, WITCH, 0.82, 1)
 	for _, m in { { -32, -17 }, { -15, 21 }, { 30, -2 }, { 48, 46 }, { 90, -20 }, { -88, -18 } } do
 		stage:stain(m[1], m[2], 20, 16, 0, TEAL, 0.74, 1.1)

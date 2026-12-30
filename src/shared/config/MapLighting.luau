@@ -147,7 +147,7 @@ return {
 	-- a sick green dusk over black water, cold light through the fog
 	BlackMire = {
 		Lighting = {
-			ExposureCompensation = 0.55,
+			ExposureCompensation = 0.85,
 			EnvironmentDiffuseScale = 0.2,
 			EnvironmentSpecularScale = 0.2,
 			ClockTime = 23.4,

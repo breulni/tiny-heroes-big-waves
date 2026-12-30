@@ -39,19 +39,19 @@ local DRY = rgb(255, 214, 160)
 
 -- see Stage:props
 local KINDS = {
-	Barrels = { 2.2, 4 },
-	Brazier = { 1.4, 4.1 },
-	Cart = { 2.6, 5 },
-	DeadPalm = { 2, 12.5 },
-	DragonRibs = { 5, 9.8 },
+	Barrels = { radius = 2.2, height = 4 },
+	Brazier = { radius = 1.4, height = 4.1 },
+	Cart = { radius = 2.6, height = 5 },
+	DeadPalm = { radius = 2, height = 12.5 },
+	DragonRibs = { radius = 5, height = 9.8 },
 	-- the mesh came out short and thick
-	Obelisk = { 2.5, 15, tall = 1.8 },
-	Pyramid = { 21, 34 },
-	SandRocks = { 3.4, 5, other = { "Rubble", 1.4, DRY } },
-	Sarcophagus = { 3.6, 5, other = { "Chest", 1.5, DRY } },
-	SunColossus = { 6, 26, other = { "KingStatue", 1.1, DRY } },
-	TombColumn = { 2.2, 14, other = { "Pillar", 1.25, DRY } },
-	TombRuin = { 7, 13, other = { "RuinArch", 1.5, DRY } },
+	Obelisk = { radius = 2.5, height = 15, tall = 1.8 },
+	Pyramid = { radius = 21, height = 34 },
+	SandRocks = { radius = 3.4, height = 5, other = { "Rubble", 1.4, DRY } },
+	Sarcophagus = { radius = 3.6, height = 5, other = { "Chest", 1.5, DRY } },
+	SunColossus = { radius = 6, height = 26, other = { "KingStatue", 1.1, DRY } },
+	TombColumn = { radius = 2.2, height = 14, other = { "Pillar", 1.25, DRY } },
+	TombRuin = { radius = 7, height = 13, other = { "RuinArch", 1.5, DRY } },
 }
 
 Theme.props = {
@@ -75,7 +75,7 @@ Theme.props = {
 	{ "Barrels", -57, -25, 0, 1.1 },
 	-- the square of columns around the fallen sun
 	{ "TombColumn", -22, -24, 0, 0.9 },
-	{ "TombColumn", -8, -12, 90, 0.9 },
+	{ "TombColumn", -11, -8, 90, 0.9 },
 	{ "TombColumn", -22, -2, 180, 0.7 },
 	{ "Obelisk", -16, -14, 0, 0.7 },
 	-- a caravan that never came home
