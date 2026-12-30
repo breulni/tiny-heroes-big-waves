@@ -73,17 +73,7 @@ end
 
 local function nextMap(mapId: string)
 	setCurtain(`To {Maps.defs[mapId].name}`)
-	-- With company the new map starts as an open party in the lobby, so the others can come along.
-	local together = playerCount > 1
-	local ok = toLobby()
-		and ScreenUtil.request("createParty", {
-			mapId = mapId,
-			difficultyId = Difficulties.ORDER[1],
-			mode = "story",
-			privacy = "open",
-			solo = not together,
-		})
-	if not ok or together then
+	if not ScreenUtil.request("again", { mapId = mapId }) then
 		setCurtain(nil)
 	end
 end
