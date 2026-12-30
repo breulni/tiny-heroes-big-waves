@@ -11,16 +11,16 @@ local Theme = {}
 
 Theme.playerSpawn = { 70, 24 }
 Theme.style = {
-	ground = rgb(176, 170, 126),
+	ground = rgb(158, 134, 104),
 	groundMaterial = MUD,
-	shoulder = rgb(84, 76, 58),
+	shoulder = rgb(66, 54, 44),
 	shoulderMaterial = Enum.Material.Ground,
-	pathEdge = rgb(86, 94, 80),
+	pathEdge = rgb(92, 88, 82),
 	pathEdgeMaterial = Enum.Material.Slate,
-	path = rgb(214, 210, 176),
+	path = rgb(236, 214, 176),
 	pathMaterial = Enum.Material.Cobblestone,
-	kerb = rgb(128, 136, 116),
-	kerbAlt = rgb(96, 104, 88),
+	kerb = rgb(146, 142, 130),
+	kerbAlt = rgb(104, 102, 96),
 	kerbMaterial = Enum.Material.Slate,
 	padRim = rgb(166, 172, 150),
 	padRimMaterial = Enum.Material.Slate,
@@ -32,11 +32,12 @@ Theme.style = {
 	overgrowth = rgb(98, 104, 66),
 }
 
-local WATER = rgb(5, 12, 13)
-local SKY = rgb(84, 150, 122)
+local WATER = rgb(8, 24, 32)
+local SKY = rgb(96, 158, 168)
 local STEP = rgb(112, 124, 104)
 local WITCH = rgb(120, 255, 90)
 local TEAL = rgb(60, 230, 200)
+local LANTERN = rgb(255, 150, 58)
 
 local DAMP = rgb(150, 176, 140)
 
@@ -53,14 +54,27 @@ local KINDS = {
 }
 
 local function water(parent, part)
-	part.Reflectance = 0.14
+	part.Reflectance = 0.2
 	part.CastShadow = false
 	part.Parent = parent
 	return part
 end
 
--- One wide sheet of water with the mud banks on top of it: a slab under the roads, and round headlands that hide
--- its straight sides.
+-- { x, z, width, depth, yaw }
+local HEADLANDS = {
+	{ -80, -40, 56 },
+	{ -36, -44, 58, 28, -9 },
+	{ 6, -56, 66 },
+	{ 48, -44, 52, 30, 13 },
+	{ 82, -36, 46, 44, 38 },
+	{ 86, 12, 58 },
+	{ -78, 40, 44, 42, 31 },
+	{ -34, 45, 60, 32, -8 },
+	{ 10, 40, 48, 34, 14 },
+}
+
+-- One wide sheet of water with the mud banks on top of it: a slab under the roads, and headlands of every shape
+-- that hide its straight sides. A headland without a depth is round.
 function Theme.buildGround(model)
 	local lake = Props.solid(Props.block(model, origin, 0, -2.12, -60, 760, 4, 620, WATER))
 	lake.Name = "Lake"
@@ -68,22 +82,26 @@ function Theme.buildGround(model)
 	local color = Theme.style.ground
 	local bank = Props.solid(Props.block(model, origin, 0, -1, -2, 164, 2, 84, color, MUD))
 	bank.Name = "Ground"
-	for i, h in
-		{
-			{ -74, -42, 54 },
-			{ -38, -46, 42 },
-			{ 4, -56, 68 },
-			{ 46, -46, 46 },
-			{ 78, -38, 54 },
-			{ 84, 12, 62 },
-			{ -74, 40, 56 },
-			{ -34, 42, 46 },
-			{ 4, 38, 52 },
-		}
-	do
+	for i, h in HEADLANDS do
 		-- never level with a neighbour, that flickers
 		local y = -1.004 - i % 4 * 0.004
-		Props.solid(Props.drum(model, origin, h[1], y, h[2], h[3], 2, color, MUD))
+		local x, z, width, depth, yaw = h[1], h[2], h[3], h[4], h[5]
+		Props.solid(
+			if depth
+				then Props.block(
+					model,
+					CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(yaw), 0),
+					0,
+					0,
+					0,
+					width,
+					2,
+					depth,
+					color,
+					MUD
+				)
+				else Props.drum(model, origin, x, y, z, width, 2, color, MUD)
+		)
 	end
 end
 
@@ -191,6 +209,25 @@ function Theme.decorate(ctx)
 		stage:stain(s[1], s[2], s[3], s[4], s[5], rgb(10, 22, 20), 0)
 	end
 
+	-- shallows: mud just below the water, so that the shore frays
+	for _, s in
+		{
+			{ -102, -44, 34, 26, 40 },
+			{ -58, -62, 44, 16, -14 },
+			{ -26, -63, 30, 18, 20 },
+			{ 28, -62, 40, 20, -24 },
+			{ 72, -62, 36, 22, 30 },
+			{ 108, -28, 34, 24, 70 },
+			{ 114, 24, 40, 20, 100 },
+			{ -102, 48, 36, 24, -36 },
+			{ -60, 64, 40, 18, 12 },
+			{ -8, 62, 46, 18, -10 },
+			{ 30, 58, 34, 22, 26 },
+		}
+	do
+		stage:stain(s[1], s[2], s[3], s[4], s[5], rgb(96, 80, 60), 0)
+	end
+
 	-- moss on the high banks, peat along the roads
 	local moss, peat = rgb(112, 136, 58), rgb(30, 26, 18)
 	for _, s in
@@ -222,11 +259,18 @@ function Theme.decorate(ctx)
 	for _, m in { { -32, -17 }, { -15, 21 }, { 30, -2 }, { 48, 46 }, { 90, -20 }, { -88, -18 } } do
 		stage:stain(m[1], m[2], 20, 16, 0, TEAL, 0.74, 1.1)
 	end
+	-- lanterns of the garrison: warm islands along the road
+	for _, l in { { -62, -26 }, { 2, -24 }, { 40, 11 }, { -38, 26 }, { 66, -10 }, { 72, 12 } } do
+		stage:stain(l[1], l[2], 34, 26, l[1], LANTERN, 0.8, 1)
+	end
+	stage:light(2, 7, -24, LANTERN, 24, 0.6)
+	stage:light(66, 7, -4, LANTERN, 24, 0.6)
+	stage:light(-44, 7, 26, LANTERN, 24, 0.6)
 	stage:light(48, 5, 44, TEAL, 16, 1.2)
 	stage:light(-15, 5, 19, TEAL, 14, 1.2)
 
 	-- mist lies on the water, never thick enough to hide a monster
-	local mist = rgb(150, 190, 160)
+	local mist = rgb(150, 184, 190)
 	for _, v in
 		{
 			{ -88, 2.2, -4, 70, 40, 80, 0.86 },
