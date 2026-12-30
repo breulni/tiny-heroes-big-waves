@@ -98,7 +98,7 @@ local function addBoard(index)
 	end)
 	board.Enabled = false
 	boards[index] = board
-	local light = GroundRing.create("SlotLight", Kit.colors.gold, 1.5)
+	local light = GroundRing.create("SlotLight", Kit.colors.gold, 5)
 	GroundRing.place(light, position + Vector3.new(0, 0.15, 0), 3.4)
 	lights[index] = light
 end
