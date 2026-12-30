@@ -99,16 +99,25 @@ function Stage:veil(x, y, z, length, width, yaw, color, transparency, speed)
 	return beam
 end
 
--- A mountain, dune or pyramid on the horizon that looks at the arena: a lit and a shaded slope. `lean` moves the top.
+-- A mountain, dune or pyramid on the horizon that looks at the arena: a lit slope on the side of
+-- `stage.sun` and a shaded one. `lean` moves the top. Each slope is a strip that runs along the ground and gets wider: its lower half stays below the ground.
 function Stage:peak(x, z, width, height, lit, shaded, lean)
-	local away = Vector3.new(x, 0, z)
-	local right = away.Unit:Cross(Vector3.yAxis)
-	local top = away + right * (lean or 0) * width + Vector3.new(0, height, 0)
-	local edge = away - Vector3.new(0, 6, 0)
-	local split = (lean or 0) * width
-	for _, side in { { -width / 2, split, lit }, { split, width / 2, shaded } } do
-		local base = edge + right * (side[1] + side[2]) / 2
-		self:strip(base, top, right, side[2] - side[1], 0, side[3])
+	local foot = Vector3.new(x, 0, z)
+	local right = Vector3.yAxis:Cross(foot).Unit
+	local top = foot + right * (lean or 0) * width
+	local sunny = if right:Dot(self.sun or -right) > 0 then 1 else -1
+	for _, side in { -1, 1 } do
+		local color = if side == sunny then lit else shaded
+		local slope = self:strip(
+			foot + right * side * width / 2,
+			top - right * side * 0.2,
+			Vector3.yAxis,
+			0,
+			height * 2,
+			color
+		)
+		-- nearer ones cover the ones behind them
+		slope.ZOffset = math.max(0, 40 - foot.Magnitude / 10)
 	end
 end
 

@@ -11,28 +11,28 @@ local Theme = {}
 
 Theme.playerSpawn = { 70, 24 }
 Theme.style = {
-	ground = rgb(74, 84, 62),
+	ground = rgb(128, 128, 92),
 	groundMaterial = MUD,
-	shoulder = rgb(62, 58, 48),
+	shoulder = rgb(84, 76, 58),
 	shoulderMaterial = Enum.Material.Ground,
 	pathEdge = rgb(86, 94, 80),
 	pathEdgeMaterial = Enum.Material.Slate,
-	path = rgb(176, 178, 150),
+	path = rgb(214, 210, 176),
 	pathMaterial = Enum.Material.Cobblestone,
 	kerb = rgb(128, 136, 116),
 	kerbAlt = rgb(96, 104, 88),
 	kerbMaterial = Enum.Material.Slate,
-	padRim = rgb(112, 122, 104),
+	padRim = rgb(166, 172, 150),
 	padRimMaterial = Enum.Material.Slate,
-	padTop = rgb(158, 168, 146),
+	padTop = rgb(206, 210, 188),
 	stone = rgb(108, 118, 104),
 	gateStone = rgb(52, 60, 52),
 	gateMaterial = Enum.Material.Slate,
 	gateGlow = rgb(110, 255, 120),
-	overgrowth = rgb(58, 74, 44),
+	overgrowth = rgb(98, 104, 66),
 }
 
-local WATER = rgb(8, 20, 20)
+local WATER = rgb(5, 12, 13)
 local WITCH = rgb(120, 255, 90)
 local TEAL = rgb(60, 230, 200)
 
@@ -48,7 +48,7 @@ local FOOTPRINT = {
 }
 
 local function water(parent, part)
-	part.Reflectance = 0.22
+	part.Reflectance = 0.08
 	part.CastShadow = false
 	part.Parent = parent
 	return part
@@ -148,6 +148,22 @@ function Theme.decorate(ctx)
 	end
 	stage:props(FOOTPRINT, Theme.props)
 
+	-- the banks sink into the lake without a hard line
+	for _, s in
+		{
+			{ -76, 60, 66, 20, -16 },
+			{ -14, 58, 90, 20, 6 },
+			{ 44, 56, 70, 18, 0 },
+			{ -78, -62, 64, 18, 14 },
+			{ -38, -52, 40, 16, 0 },
+			{ 66, -62, 68, 18, -12 },
+			{ -96, -20, 70, 18, 86 },
+			{ 101, 6, 90, 20, 100 },
+		}
+	do
+		stage:stain(s[1], s[2], s[3], s[4], s[5], rgb(12, 22, 20), 0.1)
+	end
+
 	-- moss on the high banks, peat along the roads
 	local moss, peat = rgb(112, 136, 58), rgb(30, 26, 18)
 	for _, s in
@@ -168,16 +184,16 @@ function Theme.decorate(ctx)
 			{ 0, 14, 40, 26, 30, peat },
 		}
 	do
-		stage:stain(s[1], s[2], s[3], s[4], s[5], s[6], if s[6] == moss then 0.45 else 0.3)
+		stage:stain(s[1], s[2], s[3], s[4], s[5], s[6], if s[6] == moss then 0.1 else 0.35)
 	end
 
 	-- light: the witch, the temple door, and mushrooms that glow in the dark corners
-	stage:light(-80, 9, 10, WITCH, 26, 2.2)
-	stage:stain(-78, 14, 46, 34, 0, WITCH, 0.6, 1.4)
-	stage:light(4, 9, -58, WITCH, 30, 1.8)
-	stage:stain(4, -54, 46, 22, 0, WITCH, 0.62, 1.4)
+	stage:light(-80, 9, 10, WITCH, 24, 1.2)
+	stage:stain(-78, 14, 46, 34, 0, WITCH, 0.82, 1)
+	stage:light(4, 9, -58, WITCH, 20, 0.9)
+	stage:stain(4, -56, 46, 18, 0, WITCH, 0.82, 1)
 	for _, m in { { -32, -17 }, { -15, 21 }, { 30, -2 }, { 48, 46 }, { 90, -20 }, { -88, -18 } } do
-		stage:stain(m[1], m[2], 20, 16, 0, TEAL, 0.6, 1.3)
+		stage:stain(m[1], m[2], 20, 16, 0, TEAL, 0.74, 1.1)
 	end
 	stage:light(48, 5, 44, TEAL, 16, 1.2)
 	stage:light(-15, 5, 19, TEAL, 14, 1.2)
@@ -186,12 +202,12 @@ function Theme.decorate(ctx)
 	local mist = rgb(150, 190, 160)
 	for _, v in
 		{
-			{ -88, 2.2, -4, 70, 40, 80, 0.72 },
-			{ 66, 2.4, 50, 90, 36, 6, 0.74 },
-			{ 0, 3, -66, 150, 30, 0, 0.7 },
-			{ -20, 3, 72, 190, 40, -4, 0.66 },
-			{ 112, 3, -10, 110, 40, 92, 0.66 },
-			{ 0, 5, -112, 320, 60, 3, 0.6 },
+			{ -88, 2.2, -4, 70, 40, 80, 0.86 },
+			{ 66, 2.4, 50, 90, 36, 6, 0.88 },
+			{ 0, 3, -66, 150, 30, 0, 0.88 },
+			{ -20, 3, 72, 190, 40, -4, 0.84 },
+			{ 112, 3, -10, 110, 40, 92, 0.84 },
+			{ 0, 5, -112, 320, 60, 3, 0.78 },
 		}
 	do
 		stage:veil(v[1], v[2], v[3], v[4], v[5], v[6], mist, v[7], 0.02)
@@ -203,7 +219,7 @@ function Theme.decorate(ctx)
 		{
 			{ 26, 1.0, 15, 26, rgb(18, 28, 24) },
 			{ 30, 1.35, 22, 36, rgb(36, 58, 48) },
-			{ 30, 1.8, 30, 46, rgb(56, 88, 68) },
+			{ 30, 1.8, 30, 46, rgb(44, 74, 60) },
 		}
 	do
 		for i = 1, look[1] do

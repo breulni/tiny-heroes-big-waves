@@ -106,10 +106,11 @@ local PAVING = {
 	{ -14, -72, 70, 16, 0 },
 }
 
--- A dune: one part that a mesh stretches into a long smooth hill.
+-- A dune: one part that a mesh stretches into a long smooth hill. Most of it is under the ground, so its foot is
+-- gentle and it flows out of the sand.
 local function dune(ctx, x, z, yaw, length, height, depth, color)
-	local size = Vector3.new(length, height * 2, depth)
-	local hill = Props.part(ctx.parent, size, Props.at(x, z, yaw), color, SAND)
+	local size = Vector3.new(length, height * 6, depth)
+	local hill = Props.part(ctx.parent, size, Props.at(x, z, yaw, -height * 2), color, SAND)
 	hill.CastShadow = false
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.Sphere
@@ -119,7 +120,7 @@ end
 function Theme.decorate(ctx)
 	local parent = ctx.parent
 	local stage = Stage.new(ctx, Vector3.new(230, 14, 140), 8)
-	Props.skyline(parent, rgb(236, 172, 98), rgb(176, 104, 78), 120, 560)
+	Props.skyline(parent, rgb(236, 172, 98), rgb(196, 112, 84), 230, 560)
 
 	for i, p in PAVING do
 		local cf = Props.at(p[1], p[2], p[5])
@@ -165,36 +166,37 @@ function Theme.decorate(ctx)
 			{ 0, 78, 240, 40, 2, pale },
 		}
 	do
-		stage:stain(s[1], s[2], s[3], s[4], s[5], s[6], if s[6] == pale then 0.4 else 0.35)
+		stage:stain(s[1], s[2], s[3], s[4], s[5], s[6], 0)
 	end
 
 	-- fire at the feet of the kings
 	for _, b in { { -88, 6, 1.5 }, { -92, -16, 1.5 }, { 90, 48, 1.4 }, { 106, 28, 1.4 } } do
-		stage:stain(b[1], b[2], 22, 20, 0, FIRELIGHT, 0.5, 1.5)
+		stage:stain(b[1], b[2], 22, 20, 0, FIRELIGHT, 0.72, 1.2)
 		stage:fire(b[1], 3.9 * b[3], b[2], 3, 9, rgb(255, 196, 96), rgb(255, 70, 20))
 	end
-	stage:light(-90, 9, -4, FIRELIGHT, 30, 1.6)
-	stage:light(90, 9, 48, FIRELIGHT, 18, 1.3)
+	stage:light(-90, 9, -4, FIRELIGHT, 26, 0.9)
+	stage:light(90, 9, 48, FIRELIGHT, 16, 0.8)
 	-- what the robbers woke
 	for _, g in { { -48, -28 }, { 60, -19 } } do
-		stage:stain(g[1], g[2], 20, 18, 0, GOLD, 0.45, 1.6)
-		stage:light(g[1], 5, g[2] + 1, GOLD, 16, 1.8)
+		stage:stain(g[1], g[2], 20, 18, 0, GOLD, 0.66, 1.2)
+		stage:light(g[1], 5, g[2] + 1, GOLD, 14, 1.1)
 	end
-	stage:stain(-14, -64, 44, 20, 0, GOLD, 0.6, 1.3)
+	stage:stain(-14, -64, 44, 20, 0, GOLD, 0.75, 1.1)
 
 	for _, d in
 		{
-			{ -132, -24, 80, 110, 12, 44 },
-			{ -122, 98, 22, 110, 9, 42 },
-			{ 136, 0, 96, 120, 13, 50 },
-			{ 64, -92, -8, 110, 9, 36 },
-			{ 30, 96, 6, 170, 9, 40 },
+			{ -157, -24, 80, 190, 15, 110 },
+			{ -100, 122, 14, 220, 12, 110 },
+			{ 158, 0, 96, 210, 16, 120 },
+			{ 84, -112, -8, 200, 13, 90 },
+			{ 70, 122, -8, 230, 10, 110 },
 		}
 	do
-		dune(ctx, d[1], d[2], d[3], d[4], d[5], d[6], rgb(202, 156, 100))
+		dune(ctx, d[1], d[2], d[3], d[4], d[5], d[6], rgb(196, 152, 98))
 	end
 
 	-- older pyramids and dune crests stand against the evening
+	stage.sun = Vector3.new(-0.5, 0, -0.85)
 	local lit, shade = rgb(232, 176, 110), rgb(150, 98, 72)
 	stage:peak(-210, -270, 150, 96, lit, shade, 0.08)
 	stage:peak(

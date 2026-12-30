@@ -147,7 +147,7 @@ return {
 	-- a sick green dusk over black water, cold light through the fog
 	BlackMire = {
 		Lighting = {
-			ExposureCompensation = 0.1,
+			ExposureCompensation = 0.55,
 			EnvironmentDiffuseScale = 0.2,
 			EnvironmentSpecularScale = 0.2,
 			ClockTime = 0.8,
@@ -157,7 +157,7 @@ return {
 			OutdoorAmbient = c(164, 190, 166),
 		},
 		Atmosphere = {
-			Density = 0.32,
+			Density = 0.25,
 			Offset = 0.1,
 			Color = c(92, 150, 112),
 			Decay = c(28, 62, 54),
