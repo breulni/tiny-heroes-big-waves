@@ -88,8 +88,17 @@ local function onEvents(events)
 	show()
 end
 
+-- Where the bar ends on the screen, 0 without a boss. Announcements stay below it.
+function BossBar.bottom(): number
+	if not ui.holder or not ui.holder.Visible then
+		return 0
+	end
+	return ui.strip.Position.Y.Offset + ui.strip.Size.Y.Offset + 8
+end
+
 function BossBar.start(root: Frame)
 	local strip = TopBar.lifted(root, "Boss", 64, 60)
+	ui.strip = strip
 	ui.holder = Kit.make("Frame", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),

@@ -4,9 +4,11 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Heroes = require(Shared.config.Heroes)
 local Rarities = require(Shared.config.Rarities)
 local Kit = require(script.Parent.Kit)
-local Portrait = require(script.Parent.Portrait)
+local ModelView = require(script.Parent.ModelView)
 
 local HeroIcon = {}
+
+local VIEW = { yaw = 26, pitch = 12, zoom = 1.2, rise = -0.05 }
 
 local function initials(heroId)
 	local def = Heroes.get(heroId)
@@ -51,10 +53,7 @@ function HeroIcon.create(props, heroId, form, skinId): Frame
 			}),
 		}),
 	})
-	local model = Portrait.hero(heroId, form or 1, skinId)
-	if model then
-		Portrait.show(frame, model, 0.86)
-	else
+	if not ModelView.hero({ Parent = frame }, heroId, form or 1, skinId, VIEW) then
 		Kit.label({
 			Text = initials(heroId),
 			FontFace = Kit.fontBold,

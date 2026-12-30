@@ -4,12 +4,13 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
-local Portrait = require(script.Parent.Portrait)
+local ModelView = require(script.Parent.ModelView)
 
 local WavePreview = {}
 
-local WIDTH, ROW, GAP = 286, 54, 5
+local WIDTH, ROW, GAP = 300, 58, 5
 local MAX = 4
+local VIEW = { yaw = 30, pitch = 12, zoom = 1.3, rise = -0.08 }
 local holder
 local shownKey
 
@@ -31,10 +32,7 @@ local function buildRow(index, entry)
 		ZIndex = 2,
 		Parent = plate,
 	}, { Kit.corner(4) })
-	local model = Portrait.monster(entry.monster)
-	if model then
-		Portrait.show(niche, model, 0.8, 30)
-	else
+	if not ModelView.monster({ Parent = niche }, entry.monster, VIEW) then
 		Icons.create("skull", 38, { Position = UDim2.fromOffset(11, 4), Parent = niche })
 	end
 	if boss then
@@ -48,7 +46,7 @@ local function buildRow(index, entry)
 		Kit.label({
 			Text = `x{entry.count}`,
 			FontFace = Kit.fontBold,
-			TextSize = 26,
+			TextSize = 30,
 			TextColor3 = Kit.colors.gold,
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, -12, 0, 0),
@@ -61,25 +59,25 @@ local function buildRow(index, entry)
 	Kit.label({
 		Text = def.name,
 		FontFace = Kit.fontBold,
-		TextSize = 20,
+		TextSize = 24,
 		TextWrapped = false,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(74, if def.hint then 4 else 0),
-		Size = if def.hint then UDim2.new(1, -132, 0, 26) else UDim2.new(1, -132, 1, 0),
+		Position = UDim2.fromOffset(74, if def.hint then 2 else 0),
+		Size = if def.hint then UDim2.new(1, -132, 0, 29) else UDim2.new(1, -132, 1, 0),
 		ZIndex = 2,
 		Parent = plate,
 	})
 	if def.hint then
 		Kit.label({
 			Text = def.hint,
-			TextSize = 17,
+			TextSize = 21,
 			TextColor3 = Color3.fromRGB(255, 150, 96),
 			TextWrapped = false,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(74, 27),
-			Size = UDim2.new(1, -126, 0, 22),
+			Position = UDim2.fromOffset(74, 29),
+			Size = UDim2.new(1, -126, 0, 25),
 			ZIndex = 2,
 			Parent = plate,
 		})
@@ -110,7 +108,7 @@ local function refresh()
 	Kit.clear(holder)
 	Kit.title({
 		Text = if run.wave <= 1 then "FIRST WAVE" else "NEXT WAVE",
-		TextSize = 21,
+		TextSize = 25,
 		TextColor3 = Kit.colors.gold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Size = UDim2.fromOffset(WIDTH, 26),

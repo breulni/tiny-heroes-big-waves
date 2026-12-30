@@ -9,6 +9,7 @@ local Maps = require(Shared.config.Maps)
 local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
 local CameraRig = require(script.Parent.CameraRig)
+local SeeThrough = require(script.Parent.SeeThrough)
 local Shake = require(script.Parent.Shake)
 
 local Possess = {}
@@ -110,6 +111,7 @@ local function leave()
 	mine = nil
 	context.Enabled = false
 	subject.Parent = nil
+	SeeThrough.update(nil)
 	local player = Players.LocalPlayer
 	player.CameraMinZoomDistance, player.CameraMaxZoomDistance = oldZoom[1], oldZoom[2]
 	oldZoom = nil
@@ -252,6 +254,7 @@ local function afterCamera()
 		flat = if flat.Magnitude > 4 then flat.Unit else Vector3.new(0, 0, -1)
 		camera.CFrame = CFrame.lookAt(focus - flat * 24 + Vector3.new(0, 13, 0), focus)
 	end
+	SeeThrough.update(headPosition(hero))
 	camera.CFrame *= Shake.offset(24)
 end
 

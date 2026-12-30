@@ -62,17 +62,23 @@ local function ring(model, form, glow)
 		Enum.Material.Metal
 	)
 	local inner = spec.size - 0.7
+	if form == 4 then
+		-- a thin line of light in the hero's own color
+		local line = Vector3.new(0.13, inner, inner)
+		detail(model, cylinder, line, CFrame.new(0, 0.065, 0) * flat, glow, Enum.Material.Neon)
+		inner -= 0.45
+	end
 	detail(
 		model,
 		cylinder,
 		Vector3.new(0.14, inner, inner),
 		CFrame.new(0, 0.07, 0) * flat,
-		if form == 4 then glow else Color3.fromRGB(38, 36, 44),
-		if form == 4 then Enum.Material.Neon else Enum.Material.Slate
+		Color3.fromRGB(38, 36, 44),
+		Enum.Material.Slate
 	)
 end
 
--- Three shards of light that circle a champion.
+-- Three slivers of light that circle a champion.
 local function orbit(model, color)
 	local group = Instance.new("Model")
 	group.Name = "Orbit"
@@ -82,7 +88,7 @@ local function orbit(model, color)
 		detail(
 			group,
 			Enum.PartType.Block,
-			Vector3.new(0.35, 0.95, 0.35),
+			Vector3.new(0.14, 0.7, 0.14),
 			turn * CFrame.Angles(0.3, 0.8, 0.3),
 			color,
 			Enum.Material.Neon

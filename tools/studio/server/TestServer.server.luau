@@ -107,6 +107,29 @@ local function scenarios()
 	check("same slot refused", not request(b, "place", { heroId = "FisherFinn", slot = 9 }))
 	check("b can't sell a's hero", not request(b, "sell", { towerId = towerA }))
 	check("b can't start the wave", not request(b, "startWave"))
+	-- BECOME: walking around as a hero, over the real remotes
+	check("b can't become a's hero", not request(b, "possess", { towerId = towerA }))
+	check("a becomes a hero", request(a, "possess", { towerId = towerA }))
+	check("b becomes a hero", request(b, "possess", { towerId = towerB }))
+	local walker = run.sim.towers[towerA]
+	local fromX = walker.x
+	for _ = 1, 10 do
+		channel:InvokeClient(a, "steer", 1, 0)
+		task.wait(0.05)
+	end
+	check("a's hero walks", math.abs(walker.x - fromX) > 4, walker.x - fromX)
+	channel:InvokeClient(a, "steer", 1000, 0)
+	local at, since = walker.x, os.clock()
+	task.wait(0.3)
+	local pace = math.abs(walker.x - at) / (os.clock() - since)
+	check("no speed cheating", pace < 40, pace)
+	channel:InvokeClient(a, "steer", 0 / 0, "x")
+	check("strike", request(a, "strike"))
+	check("no double strike", not request(a, "strike"))
+	check("others see the walking hero", report(b).drivenSeen >= 1, report(b).drivenSeen)
+	check("a lets go", request(a, "release"))
+	check("hero is back on its spot", walker.driver == nil and walker.x == run.sim.map.slots[walker.slot][1])
+
 	-- Two clients spending the same coins at the same moment
 	run.sim.coins = 100
 	local results = {}
@@ -137,6 +160,11 @@ local function scenarios()
 			{ "setSpeed", { speed = 1000 } },
 			{ "setSpeed", { speed = 0 / 0 } },
 			{ "special", {} },
+			{ "possess", { towerId = 0 / 0 } },
+			{ "strike", {} },
+			{ "relic", { index = 1.5 } },
+			{ "target", { towerId = 1, mode = "all" } },
+			{ "overdrive", {} },
 			{ "addCoins", { amount = 1e9 } },
 			{ "summon", { lucky = true } },
 			{ "claimPass", { tier = 1.5 } },
@@ -198,6 +226,7 @@ local function scenarios()
 		run.sim:playerCount()
 	)
 	check("b's hero stays", run.sim.towers[towerB] ~= nil)
+	check("nobody is b's hero any more", run.sim.towers[towerB].driver == nil)
 	check("team can sell b's hero", request(c, "sell", { towerId = towerB }))
 
 	-- Leader leaves, the next one takes over, old leader comes back mid run
@@ -214,14 +243,15 @@ local function scenarios()
 	)
 
 	-- Finish the run fast and check that both get the same result once, then play again
-	run.sim.wave = 20
+	run.sim.wave = run.sim.totalWaves
 	run.sim.lives = 20
 	run.sim.queue, run.sim.queueIndex, run.sim.monsters = {}, 1, {}
 	run.sim.phase = "wave"
 	for _, player in run.sim.players do
-		player.wavesPresent = 19
+		player.wavesPresent = run.sim.totalWaves - 1
 	end
 	local starsA = Profiles.get(a).stars
+	local fair = 30 * run.sim.totalWaves / 15
 	check(
 		"run ends",
 		waitUntil(5, function()
@@ -230,11 +260,16 @@ local function scenarios()
 	)
 	task.wait(0.5)
 	check("won", run.sim.phase == "won", run.sim.phase)
-	check("stars paid once", Profiles.get(a).stars - starsA == 30, Profiles.get(a).stars - starsA)
+	local paid = Profiles.get(a).stars - starsA
+	check("stars paid once, with the co-op bonus", paid >= fair and paid <= fair * 1.4, paid)
+	check("a free summon after the first run", Profiles.get(a).freeSummons == 1, Profiles.get(a).freeSummons)
 	check("both see the result", report(a).results == 1 and report(c).results == 1)
 	check("win unlocked frozen harbor", (Profiles.get(a).wins.SunnyVillage or {}).Normal == true)
 	check("play again only for the leader", not request(a, "again"))
-	check("play again", request(c, "again"))
+	check("a locked map is refused", not request(c, "again", { mapId = "VolcanoPath" }))
+	check("a nonsense map is refused", not request(c, "again", { mapId = 7 }))
+	check("the team goes on to the next map", request(c, "again", { mapId = "FrozenHarbor" }))
+	check("next map for both", run.sim.mapId == "FrozenHarbor" and RunHost.of(a.UserId) == run, run.sim.mapId)
 	check(
 		"fresh run",
 		run.sim.wave == 1 and run.sim.coins == 577 and next(run.sim.towers) == nil,
@@ -334,6 +369,22 @@ local function stress()
 						joins += 1
 					end
 					continue
+				end
+				if sim.relicChoice then
+					task.spawn(request, player, "relic", { index = random:NextInteger(1, 3) })
+				end
+				if random:NextNumber() < 0.04 then
+					local mine = next(sim.towers)
+					if mine then
+						task.spawn(request, player, "possess", { towerId = mine })
+					end
+				elseif random:NextNumber() < 0.02 then
+					task.spawn(request, player, "release")
+				else
+					task.spawn(request, player, "strike")
+				end
+				if sim.energy >= 1 then
+					task.spawn(request, player, "overdrive")
 				end
 				if random:NextNumber() < 0.008 and sim:playerCount() > 1 then
 					if request(player, "leaveRun") then

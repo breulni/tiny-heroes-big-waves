@@ -4,6 +4,7 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
+local TopBar = require(script.Parent.TopBar)
 local SoundToggle = require(script.Parent.SoundToggle)
 local ViewToggle = require(script.Parent.ViewToggle)
 
@@ -62,9 +63,9 @@ function CornerMenu.start(root: Frame)
 		Text = "",
 		Color = Kit.colors.paperDark,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 8),
+		Position = UDim2.new(1, -12, 0, 0),
 		Size = UDim2.fromOffset(HudKit.TOUCH, HudKit.TOUCH),
-		Parent = root,
+		Parent = TopBar.lifted(root, "Corner", 4, HudKit.TOUCH),
 	}, function()
 		ui.shield.Visible = true
 		Kit.popIn(ui.menu)
@@ -122,10 +123,10 @@ function CornerMenu.start(root: Frame)
 	-- The names of a team, small, under the button.
 	ui.players = Kit.title({
 		Text = "",
-		TextSize = 18,
+		TextSize = 22,
 		RichText = true,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -14, 0, 98),
+		Position = UDim2.new(1, -14, 0, 44),
 		Size = UDim2.fromOffset(180, 100),
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextYAlignment = Enum.TextYAlignment.Top,

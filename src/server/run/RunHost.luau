@@ -17,12 +17,15 @@ local Rewards = require(Server.Rewards)
 local Daily = require(Server.Daily)
 local Leaderboard = require(Server.Leaderboard)
 local Analytics = require(Server.Analytics)
+local Progress = require(Shared.Progress)
+local Difficulties = require(Shared.config.Difficulties)
 
 local RunHost = {}
 
 local SNAPSHOT_EVERY = 2 -- ticks
 local STATE_EVERY = 0.2 -- seconds between state pushes at most
 local ARENA_ROW_Z = 3000
+local FIRST_DIFFICULTY = Difficulties.ORDER[1]
 
 local runs = {} -- [runId] = run
 local runByUser = {}
@@ -302,12 +305,49 @@ function RunHost.leave(player: Player, disconnected: boolean?)
 	end
 end
 
-function RunHost.again(run)
-	if not run.sim:isOver() then
+-- Swaps the arena under a finished run. Building may yield, so everything is checked again afterwards.
+local function changeMap(run, mapId)
+	local leader = Players:GetPlayerByUserId(run.party.leader)
+	local data = leader and Profiles.get(leader)
+	if run.party.mode ~= "story" or type(mapId) ~= "string" or not Maps.get(mapId) then
+		return false, "Unknown map."
+	end
+	if not data or not Progress.isUnlocked(data.wins, mapId, FIRST_DIFFICULTY) then
+		return false, "You have not unlocked this yet."
+	end
+	if run.moving then
+		return false, "Already on the way."
+	end
+	run.moving = true
+	local ok, arena = pcall(buildArena, mapId, run.origin)
+	run.moving = false
+	if not ok then
+		warn("arena", arena)
+		return false, "That did not work, try again."
+	end
+	if runs[run.id] ~= run then
+		arena:Destroy()
+		return false, "That run is gone."
+	end
+	run.arena:Destroy()
+	run.arena = arena
+	run.party.mapId, run.party.difficultyId = mapId, FIRST_DIFFICULTY
+	return true
+end
+
+-- mapId (optional): go on with the whole team on another map that the leader has opened.
+function RunHost.again(run, mapId: string?)
+	if not run.sim:isOver() or run.moving then
 		return false, "The run is still going."
 	end
 	if run.sim.mode == "endless" and run.party.mapId ~= Leaderboard.map() then
 		return false, "A new week, a new map! Start again from the lobby."
+	end
+	if mapId ~= nil and mapId ~= run.party.mapId then
+		local ok, message = changeMap(run, mapId)
+		if not ok then
+			return false, message
+		end
 	end
 	local id = nextRunId
 	nextRunId += 1
@@ -477,7 +517,7 @@ function RunHost.action(player: Player, name: string, payload)
 	elseif name == "setSpeed" then
 		ok, result = sim:setSpeed(payload.speed)
 	elseif name == "again" then
-		return RunHost.again(run)
+		return RunHost.again(run, payload.mapId)
 	end
 	if ok then
 		run.lastPush = 0 -- answer actions without delay

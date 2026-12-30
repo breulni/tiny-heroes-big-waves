@@ -71,7 +71,7 @@ local function refresh()
 	local lift = if possessed then 196 elseif HudKit.walkingOnTouch() then 230 else 0
 	ui.start.Position = UDim2.new(1, -14, 1, -16 - lift)
 	ui.countdown.Position = UDim2.new(1, -14, 1, -110 - lift)
-	ui.waiting.Position = ui.start.Position
+	ui.waiting.Position = UDim2.new(1, -14, 1, -76 - lift)
 
 	ui.speed.Visible = leader and (run.phase == "prep" or run.phase == "wave")
 	ui.speedText.Text = `{run.speed or 1}x`
@@ -121,16 +121,16 @@ function WaveControls.start(root: Frame)
 	HudKit.key(ui.start, "F", UDim2.fromScale(0, 0))
 	ui.countdown = Kit.title({
 		Text = "",
-		TextSize = 21,
+		TextSize = 25,
 		AnchorPoint = Vector2.new(1, 1),
 		Size = UDim2.fromOffset(262, 28),
 		Parent = root,
 	})
 	ui.waiting = Kit.title({
 		Text = "",
-		TextSize = 22,
+		TextSize = 25,
 		AnchorPoint = Vector2.new(1, 1),
-		Size = UDim2.fromOffset(262, 90),
+		Size = UDim2.fromOffset(262, 32),
 		Visible = false,
 		Parent = root,
 	})
@@ -139,9 +139,9 @@ function WaveControls.start(root: Frame)
 		Text = "",
 		Color = Kit.colors.paperDark,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -104, 0, 8),
+		Position = UDim2.new(1, -104, 0, 0),
 		Size = UDim2.fromOffset(HudKit.TOUCH, HudKit.TOUCH),
-		Parent = root,
+		Parent = TopBar.lifted(root, "Speed", 4, HudKit.TOUCH),
 	}, function()
 		local run = Store.get("run")
 		if run then
@@ -164,7 +164,7 @@ function WaveControls.start(root: Frame)
 		Size = UDim2.new(1, 0, 0, 28),
 		Parent = ui.speed,
 	})
-	HudKit.anchors.start = ui.start
+	HudKit.anchors.start = ui.countdown
 	Store.observe("run", refresh)
 	Store.observe("possess", refresh)
 	Store.observe("walking", refresh)

@@ -7,6 +7,7 @@ local Relics = require(game:GetService("ReplicatedStorage").Shared.config.Relics
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
+local BossBar = require(script.Parent.BossBar)
 
 local Banner = {}
 
@@ -39,7 +40,7 @@ local function present(item)
 	local holder = Kit.make("Frame", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 82),
+		Position = UDim2.new(0.5, 0, 0, math.max(62, BossBar.bottom())),
 		Size = UDim2.fromOffset(900, height),
 		Parent = parent,
 	})
@@ -55,14 +56,14 @@ local function present(item)
 		Text = item.text,
 		FontFace = Kit.fontTitle,
 		TextSize = 86,
-		TextColor3 = item.color:Lerp(Kit.colors.white, 0.35),
+		TextColor3 = item.color:Lerp(Color3.fromRGB(255, 236, 200), 0.22),
 		TextWrapped = false,
 		Size = UDim2.new(1, 0, 0, 92),
 		Parent = holder,
 	})
 	Kit.make("UIGradient", {
 		Rotation = 90,
-		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(176, 150, 140)),
+		Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 170, 150)),
 		Parent = title,
 	})
 	local fading: { any } = { title, title:FindFirstChildOfClass("UIStroke") }
@@ -89,7 +90,7 @@ local function present(item)
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.new(0.5, side * half, 0, 48),
 					Parent = holder,
-				}, item.iconColor)
+				})
 			)
 		end
 	end
@@ -133,7 +134,12 @@ local function present(item)
 	holder:Destroy()
 end
 
--- options: color, sub (second line), icon and iconColor, urgent (goes before everything that waits)
+-- True while an announcement is on the screen, so hints can keep quiet.
+function Banner.showing(): boolean
+	return busy
+end
+
+-- options: color, sub (second line), icon, urgent (goes before everything that waits)
 function Banner.show(text: string, options: { [string]: any }?)
 	local item = table.clone(options or {})
 	item.text = text
@@ -211,10 +217,11 @@ end
 function on.relic(event)
 	local relic = Relics.defs[event.id]
 	if relic then
-		Banner.show(
-			relic.name,
-			{ color = relic.color, sub = relic.text, icon = relic.icon, iconColor = relic.color }
-		)
+		Banner.show(relic.name, {
+			color = relic.color:Lerp(Color3.fromRGB(255, 236, 200), 0.2),
+			sub = relic.text,
+			icon = relic.icon,
+		})
 	end
 end
 

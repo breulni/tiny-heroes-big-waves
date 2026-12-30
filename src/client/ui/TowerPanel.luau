@@ -15,7 +15,10 @@ local Toast = require(script.Parent.Toast)
 
 local TowerPanel = {}
 
-local WIDTH, HEIGHT = 292, 524
+local WIDTH = 292
+-- Top edge of the buttons, and room for the ones that are there: { name, height }
+local ACTIONS_Y = 202
+local ACTIONS = { { "become", 74 }, { "upgrade", 74 }, { "special", 74 }, { "target", 72 } }
 local TARGETS = { "first", "strong", "fast", "near" }
 local TARGET_NAMES = { first = "First", strong = "Strongest", fast = "Fastest", near = "Nearest" }
 local TARGET_ICONS = { first = "flag", strong = "skull", fast = "speed", near = "target" }
@@ -73,9 +76,9 @@ local function updateSpecial()
 	local stunned = HudKit.left(tower.stunnedUntil)
 	ui.stunned.Visible = stunned > 0
 	if stunned > 0 then
-		ui.stunnedText.Text = string.format("Stunned  %.1f", stunned)
+		ui.stunnedText.Text = string.format("Stunned %.0f", stunned)
 	end
-	local left = HudKit.left(tower.readyAt)
+	local left = math.max(HudKit.left(tower.readyAt), stunned)
 	local total = HeroStats.specialCooldown(tower.heroId, tower.trait) / (run.speed or 1)
 	ui.fill.Size = UDim2.fromScale(math.clamp(1 - left / total, 0, 1), 1)
 	ui.fill.BackgroundColor3 = if left <= 0 then Kit.colors.orange else Kit.colors.blue
@@ -83,10 +86,10 @@ local function updateSpecial()
 	ui.specialIcon.Visible = left <= 0
 end
 
-local function refreshUpgrade(tower, run, mine)
+local function refreshUpgrade(tower, run)
 	local cost = HeroStats.upgradeCost(tower.heroId, tower.trait, tower.level + 1)
 	local evolve = tower.level == Heroes.MAX_LEVEL
-	local text, color, enabled = "UPGRADE", Kit.colors.green, mine
+	local text, color, enabled = "UPGRADE", Kit.colors.green, true
 	if tower.level >= Heroes.CHAMPION then
 		text, color, enabled, cost = "CHAMPION", Kit.colors.purple, false, nil
 	elseif evolve and not tower.champion then
@@ -104,9 +107,25 @@ local function refreshUpgrade(tower, run, mine)
 	ui.upgradeCost.TextColor3 = if short then Color3.fromRGB(255, 96, 84) else Color3.fromRGB(255, 226, 150)
 end
 
+-- A hero of a teammate only shows its numbers; one whose owner left cannot be become, but the rest works.
+local function layoutActions(own: boolean, mine: boolean)
+	local y = ACTIONS_Y
+	for _, entry in ACTIONS do
+		local button = ui[entry[1]]
+		button.Visible = mine and (own or entry[1] ~= "become")
+		if button.Visible then
+			button.Position = UDim2.fromOffset(10, y)
+			y += entry[2] + 6
+		end
+	end
+	ui.sell.Visible = mine
+	ui.sell.Position = UDim2.fromOffset(182, ui.target.Position.Y.Offset)
+	panel.Size = UDim2.fromOffset(WIDTH, y + 4)
+end
+
 local function refresh()
 	local tower, run, selection = selectedTower()
-	if not tower then
+	if not tower or Store.get("result") then
 		panel.Visible = false
 		-- The tower was sold or the run ended: drop the stale selection.
 		if selection then
@@ -147,11 +166,9 @@ local function refresh()
 	setStat(ui.speed, 1 / now.interval, after and 1 / after.interval, "%.1f/s")
 	setStat(ui.range, now.range, after and after.range, "%.0f")
 
-	refreshUpgrade(tower, run, mine)
-	local driven = tower.driver ~= nil
-	ui.become.Visible = tower.owner == localId
-	Kit.setButton(ui.become, nil, nil, not driven)
-	Kit.setButton(ui.special, nil, nil, mine)
+	refreshUpgrade(tower, run)
+	layoutActions(tower.owner == localId, mine)
+	Kit.setButton(ui.become, nil, nil, tower.driver == nil)
 	ui.specialName.Text = def.special.name
 
 	local targeting = tower.targeting or "first"
@@ -167,8 +184,6 @@ local function refresh()
 		})
 		ui.targetName.Text = TARGET_NAMES[targeting]
 	end
-	Kit.setButton(ui.target, nil, nil, mine)
-	Kit.setButton(ui.sell, nil, nil, mine)
 	ui.sellValue.Text = `+{math.floor(tower.spent * Balance.SELL_REFUND)}`
 
 	if not panel.Visible then
@@ -189,21 +204,21 @@ local function buildHeader()
 	ui.name = text({
 		Text = "",
 		FontFace = Kit.fontTitle,
-		TextSize = 27,
+		TextSize = 28,
 		TextWrapped = true,
 		LineHeight = 0.85,
 		TextColor3 = Kit.colors.gold,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Position = UDim2.fromOffset(114, 10),
-		Size = UDim2.fromOffset(98, 52),
+		Size = UDim2.fromOffset(112, 56),
 		Parent = panel,
 	})
 	ui.owner = text({
 		Text = "",
-		TextSize = 16,
+		TextSize = 20,
 		TextColor3 = Kit.colors.muted,
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		Position = UDim2.fromOffset(114, 62),
+		Position = UDim2.fromOffset(114, 64),
 		Size = UDim2.fromOffset(94, 20),
 		Parent = panel,
 	})
@@ -253,7 +268,7 @@ local function buildHeader()
 	})
 	ui.stunnedText = Kit.title({
 		Text = "",
-		TextSize = 17,
+		TextSize = 21,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
 		Size = UDim2.new(1, 0, 0, 26),
@@ -266,7 +281,7 @@ local function buildStat(index, name)
 	local y = 116 + (index - 1) * 27
 	text({
 		Text = name,
-		TextSize = 19,
+		TextSize = 23,
 		TextColor3 = Kit.colors.muted,
 		Position = UDim2.fromOffset(16, y),
 		Size = UDim2.fromOffset(90, 26),
@@ -276,7 +291,7 @@ local function buildStat(index, name)
 		now = text({
 			Text = "",
 			FontFace = Kit.fontBold,
-			TextSize = 21,
+			TextSize = 25,
 			TextXAlignment = Enum.TextXAlignment.Right,
 			Position = UDim2.fromOffset(100, y),
 			Size = UDim2.fromOffset(72, 26),
@@ -290,7 +305,7 @@ local function buildStat(index, name)
 		after = text({
 			Text = "",
 			FontFace = Kit.fontBold,
-			TextSize = 21,
+			TextSize = 25,
 			TextColor3 = BETTER,
 			Position = UDim2.fromOffset(206, y),
 			Size = UDim2.fromOffset(76, 26),
@@ -299,12 +314,11 @@ local function buildStat(index, name)
 	}
 end
 
-local function action(name, y, height, color, onClick)
+local function action(name, height, color, onClick)
 	return Kit.button({
 		Name = name,
 		Text = "",
 		Color = color,
-		Position = UDim2.fromOffset(10, y),
 		Size = UDim2.new(1, -20, 0, height),
 		ZIndex = 2,
 		Parent = panel,
@@ -312,7 +326,7 @@ local function action(name, y, height, color, onClick)
 end
 
 local function buildActions()
-	ui.become = action("Become", 202, 74, Color3.fromRGB(214, 142, 40), function()
+	ui.become = action("Become", 74, Color3.fromRGB(214, 142, 40), function()
 		local tower = selectedTower()
 		if tower then
 			local ok, message = Possess.start(tower.id)
@@ -337,7 +351,7 @@ local function buildActions()
 	ui.glint = Kit.glow(ui.become, Kit.colors.gold, UDim2.fromScale(1.25, 2), -1)
 	Kit.pulse(ui.glint, 1.08)
 
-	ui.upgrade = action("Upgrade", 282, 74, Kit.colors.green, function()
+	ui.upgrade = action("Upgrade", 74, Kit.colors.green, function()
 		request("upgrade")
 	end)
 	ui.upgradeText = Kit.title({
@@ -354,7 +368,7 @@ local function buildActions()
 		Parent = ui.upgrade,
 	}, "coin", 30, { Text = "", FontFace = Kit.fontBold, TextSize = 28 })
 
-	ui.special = action("Special", 362, 74, Kit.colors.ink, function()
+	ui.special = action("Special", 74, Kit.colors.ink, function()
 		request("special")
 	end)
 	ui.fill = Kit.make("Frame", { Size = UDim2.fromScale(0, 1), ZIndex = 0, Parent = ui.special }, {
@@ -387,7 +401,7 @@ local function buildActions()
 		Parent = ui.special,
 	})
 
-	ui.target = action("Target", 442, 72, Kit.colors.paperDark, function()
+	ui.target = action("Target", 72, Kit.colors.paperDark, function()
 		local tower = selectedTower()
 		if tower then
 			local index = table.find(TARGETS, tower.targeting or "first") or 1
@@ -397,7 +411,7 @@ local function buildActions()
 	ui.target.Size = UDim2.fromOffset(166, 72)
 	text({
 		Text = "Target",
-		TextSize = 16,
+		TextSize = 20,
 		TextColor3 = Kit.colors.muted,
 		Position = UDim2.fromOffset(52, 10),
 		Size = UDim2.new(1, -56, 0, 20),
@@ -406,19 +420,18 @@ local function buildActions()
 	ui.targetName = text({
 		Text = "",
 		FontFace = Kit.fontBold,
-		TextSize = 21,
+		TextSize = 25,
 		Position = UDim2.fromOffset(52, 30),
 		Size = UDim2.new(1, -56, 0, 28),
 		Parent = ui.target,
 	})
-	ui.sell = action("Sell", 442, 72, Color3.fromRGB(110, 40, 44), function()
+	ui.sell = action("Sell", 72, Color3.fromRGB(110, 40, 44), function()
 		request("sell")
 	end)
-	ui.sell.Position = UDim2.fromOffset(182, 442)
 	ui.sell.Size = UDim2.fromOffset(100, 72)
 	Kit.label({
 		Text = "Sell",
-		TextSize = 16,
+		TextSize = 20,
 		Position = UDim2.fromOffset(0, 10),
 		Size = UDim2.new(1, 0, 0, 20),
 		Parent = ui.sell,
@@ -439,7 +452,7 @@ function TowerPanel.start()
 		BackgroundColor3 = Kit.colors.paperDark,
 		BackgroundTransparency = 0,
 		Position = UDim2.fromOffset(12, 76),
-		Size = UDim2.fromOffset(WIDTH, HEIGHT),
+		Size = UDim2.fromOffset(WIDTH, ACTIONS_Y),
 		Active = true,
 		Visible = false,
 		Parent = root,
@@ -448,8 +461,10 @@ function TowerPanel.start()
 	ui.damage, ui.speed, ui.range = buildStat(1, "Damage"), buildStat(2, "Speed"), buildStat(3, "Range")
 	buildActions()
 	HudKit.anchors.upgrade, HudKit.anchors.become = ui.upgrade, ui.become
+	HudKit.anchors.panel = panel
 	Store.observe("run", refresh)
 	Store.observe("selection", refresh)
+	Store.observe("result", refresh)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

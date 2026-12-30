@@ -164,11 +164,10 @@ local function renderPlan()
 	ScreenUtil.line({
 		Text = if selected.endless then "Endless" else def.name,
 		FontFace = Kit.fontTitle,
-		TextSize = 50,
-		TextWrapped = false,
+		TextSize = 62,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(PAD, 128),
-		Size = UDim2.fromOffset(INNER, 54),
+		Position = UDim2.fromOffset(PAD, 114),
+		Size = UDim2.fromOffset(INNER, 70),
 		Parent = plan,
 	})
 	text({
@@ -202,26 +201,27 @@ local function renderPlan()
 	end
 
 	local need = blocked()
-	local march = Kit.button({
+	local march: Kit.Props = {
 		Name = "March",
 		Text = "MARCH",
-		Color = Kit.colors.orange,
-		TextSize = 50,
+		TextSize = 60,
 		Position = UDim2.fromOffset(PAD, 376),
 		Size = UDim2.fromOffset(INNER, 112),
 		Parent = plan,
-	}, function()
-		start(true)
-	end)
+	}
 	if need then
-		march.TextSize = 26
-		Kit.setButton(march, need, Kit.colors.gray, false)
+		march.Text, march.TextSize = need, 28
+		Kit.setButton(Kit.button(march), nil, Kit.colors.gray, false)
+	else
+		ScreenUtil.fireButton(march, function()
+			start(true)
+		end)
 	end
 	Kit.button({
 		Name = "Friends",
 		Text = "WITH FRIENDS",
 		Color = Kit.colors.paperDark,
-		TextSize = 28,
+		TextSize = 31,
 		Position = UDim2.fromOffset(PAD, 502),
 		Size = UDim2.fromOffset(INNER, 86),
 		Parent = plan,
@@ -295,7 +295,6 @@ local function renderParties()
 	ScreenUtil.line({
 		Text = if need then need else place,
 		TextSize = 25,
-		TextWrapped = false,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(PAD, 100),
 		Size = UDim2.fromOffset(INNER, 32),

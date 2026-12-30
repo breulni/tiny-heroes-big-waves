@@ -14,7 +14,8 @@ local ScreenUtil = require(script.Parent.ScreenUtil)
 
 local ResultScreen = {}
 
-local COLUMN = 510
+local COLUMN = 506
+local TITLE_SCALE = 1.5 -- a TextLabel stops at 100, the verdict should not
 local COUNT_FROM, COUNT_TIME = 0.7, 1.1
 local REVEAL_AT = 2 -- the moment the fog lifts from a new map
 local BUTTONS_AT = 1.7
@@ -72,17 +73,7 @@ end
 
 local function nextMap(mapId: string)
 	setCurtain(`To {Maps.defs[mapId].name}`)
-	-- With company the new map starts as an open party in the lobby, so the others can come along.
-	local together = playerCount > 1
-	local ok = toLobby()
-		and ScreenUtil.request("createParty", {
-			mapId = mapId,
-			difficultyId = Difficulties.ORDER[1],
-			mode = "story",
-			privacy = "open",
-			solo = not together,
-		})
-	if not ok or together then
+	if not ScreenUtil.request("again", { mapId = mapId }) then
 		setCurtain(nil)
 	end
 end
@@ -142,7 +133,8 @@ function renderButtons()
 	for _, option in options do
 		local main = option.color ~= nil
 		local width = if main then 400 else 210
-		local button = Kit.button({
+		local make = if main then ScreenUtil.fireButton else Kit.button
+		local button = make({
 			Name = option.text,
 			Text = option.text,
 			Color = option.color or Kit.colors.paperDark,
@@ -186,11 +178,11 @@ local function deeds(parent: Frame, result, counters)
 	do
 		local cell = ScreenUtil.box({
 			Position = UDim2.fromScale((i - 1) / 3, 0),
-			Size = UDim2.new(1 / 3, 0, 0, 82),
+			Size = UDim2.new(1 / 3, 0, 0, 86),
 			Parent = parent,
 		})
 		local number = label(cell, 0, 50, { Text = "0", FontFace = Kit.fontBold, TextSize = 44 })
-		label(cell, 50, 28, { Text = entry[1], TextSize = 21, TextColor3 = Kit.colors.muted })
+		label(cell, 50, 32, { Text = entry[1], TextSize = 25, TextColor3 = Kit.colors.muted })
 		table.insert(counters, { label = number, value = entry[2] or 0, format = commas })
 	end
 end
@@ -233,25 +225,25 @@ local function teamList(parent: Frame, result)
 		label(row, 0, 28, {
 			Text = member.name or "?",
 			FontFace = Kit.fontBold,
-			TextSize = 23,
+			TextSize = 27,
 			TextColor3 = if mine then Kit.colors.crystal else Kit.colors.text,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextWrapped = false,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			Position = UDim2.fromOffset(62, 0),
-			Size = UDim2.new(1, -270, 0, 28),
+			Size = UDim2.new(1, -320, 0, 32),
 		})
 		label(row, 0, 28, {
 			Text = `{commas(member.damage or 0)} dmg, {commas(member.kills or 0)} kills`,
-			TextSize = 21,
+			TextSize = 24,
 			TextColor3 = Kit.colors.muted,
 			TextXAlignment = Enum.TextXAlignment.Right,
 			TextWrapped = false,
 			Position = UDim2.fromOffset(62, 0),
-			Size = UDim2.new(1, -62, 0, 28),
+			Size = UDim2.new(1, -62, 0, 32),
 		})
 		local track = Kit.make("Frame", {
-			Position = UDim2.fromOffset(62, 34),
+			Position = UDim2.fromOffset(62, 38),
 			Size = UDim2.new(1, -62, 0, 10),
 			BackgroundColor3 = Kit.colors.paperDark,
 			Parent = row,
@@ -455,7 +447,7 @@ local function build(result)
 	local won = result.won
 	local tone = if won then Kit.colors.gold else Kit.colors.red
 	local bleed = Scene.bleed(root)
-	bleed.BackgroundTransparency = 0.22
+	bleed.BackgroundTransparency = 0.06
 	local sequence = { skip = false, reveal = nil }
 	bleed.Activated:Connect(function()
 		sequence.skip = true
@@ -466,8 +458,7 @@ local function build(result)
 
 	local stage = ScreenUtil.box({ Name = "Stage", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = root })
 	if won then
-		local rays = Kit.rays(stage, Kit.colors.gold, 1300)
-		rays.Position = UDim2.new(0.5, 0, 0, 66)
+		Scene.beams(stage, UDim2.new(0.5, 0, 0, 66), Kit.colors.gold, 1700)
 	end
 	Scene.image("glow", {
 		Position = UDim2.new(0.5, 0, 0, 66),
@@ -480,10 +471,11 @@ local function build(result)
 		Name = "Title",
 		Text = if won then "Victory" else "Defeat",
 		FontFace = Kit.fontTitle,
-		TextSize = 136,
+		TextSize = 100,
 		TextWrapped = false,
-		Position = UDim2.fromOffset(0, -14),
-		Size = UDim2.new(1, 0, 0, 130),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 58),
+		Size = UDim2.fromOffset(700, 110),
 		Parent = stage,
 	})
 	Kit.make("UIGradient", {
@@ -497,9 +489,9 @@ local function build(result)
 	local difficulty = Difficulties.defs[result.difficultyId]
 	local mode = if result.mode == "endless" then "Endless" else difficulty and difficulty.name or ""
 	local wave = `wave {result.wave}` .. (if result.totalWaves then ` of {result.totalWaves}` else "")
-	local place = label(stage, 116, 32, {
+	local place = label(stage, 116, 36, {
 		Text = `{map and map.name or ""}, {mode}, {wave}`,
-		TextSize = 24,
+		TextSize = 28,
 		TextColor3 = Kit.colors.text,
 	})
 	Scene.rule({
@@ -520,6 +512,13 @@ local function build(result)
 			Parent = stage,
 		})
 	end
+	-- Calms the light behind the numbers.
+	Scene.gradient({
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 156),
+		Size = UDim2.new(2, 0, 0, 350),
+		Parent = stage,
+	}, { Kit.colors.ink }, { 0.25, 0.6 })
 	local left, right = column(-1, "Deeds"), column(1, "Reward")
 	deeds(left, result, counters)
 	teamList(left, result)
@@ -568,9 +567,10 @@ local function build(result)
 		Size = UDim2.new(1, 0, 0, 104),
 		Parent = stage,
 	})
+	local scale = Kit.make("UIScale", { Scale = TITLE_SCALE, Parent = title })
 	if not GuiService.ReducedMotionEnabled then
-		local scale = Kit.make("UIScale", { Scale = 1.9, Parent = title })
-		Scene.tween(scale, 0.45, { Scale = 1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+		scale.Scale = TITLE_SCALE * 1.9
+		Scene.tween(scale, 0.45, { Scale = TITLE_SCALE }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
 	end
 	task.spawn(direct, result, counters, pieces, sequence)
 end
@@ -595,6 +595,7 @@ function ResultScreen.start()
 	localId = Players.LocalPlayer.UserId
 	root, gui = Kit.screen("ResultScreen", 10)
 	gui.Enabled = false
+	ScreenUtil.tall(gui, root)
 	local curtainRoot, curtainGui = Kit.screen("Curtain", 30)
 	curtainGui.Enabled = false
 	curtain = { root = curtainRoot, gui = curtainGui, serial = 0 }

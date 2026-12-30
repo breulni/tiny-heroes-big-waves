@@ -22,45 +22,64 @@ local function bloom(intensity, threshold)
 end
 
 return {
-	Lobby = preset(
-		{ ClockTime = 14.8, Brightness = 2.3, Ambient = c(122, 118, 148), OutdoorAmbient = c(140, 138, 164) },
-		{
-			Density = 0.24,
-			Offset = 0.25,
-			Color = c(188, 218, 255),
-			Decay = c(110, 140, 215),
-			Glare = 0.2,
-			Haze = 1,
-		},
-		grade(c(255, 248, 238), 0.2, 0.08, 0),
-		bloom(0.6, 1.7)
-	),
-	SunnyVillage = {
+	-- Blue evening. Clock and latitude hang a huge moon low behind the citadel, so its towers stand out black;
+	-- everything warm comes from fire and gold.
+	Lobby = {
 		Lighting = {
-			ClockTime = 17.35,
-			GeographicLatitude = -38,
-			Brightness = 3,
-			Ambient = c(74, 66, 92),
-			OutdoorAmbient = c(96, 84, 112),
+			ClockTime = 23.2,
+			GeographicLatitude = -47,
+			Brightness = 2.4,
+			Ambient = c(84, 94, 142),
+			OutdoorAmbient = c(100, 114, 176),
+			ExposureCompensation = 0.35,
+			EnvironmentDiffuseScale = 0.4,
+			EnvironmentSpecularScale = 0.6,
 		},
 		Atmosphere = {
 			Density = 0.3,
 			Offset = 0.1,
-			Color = c(255, 164, 104),
-			Decay = c(150, 62, 44),
-			Glare = 0.4,
-			Haze = 1.8,
+			Color = c(92, 122, 196),
+			Decay = c(48, 58, 120),
+			Glare = 0,
+			Haze = 1.6,
 		},
-		ColorCorrection = grade(c(255, 238, 220), 0.12, 0.16, 0.01),
+		ColorCorrection = grade(c(240, 242, 255), -0.08, 0.12, 0),
+		Bloom = bloom(0.5, 1.8),
+		Sky = { StarCount = 5000, MoonAngularSize = 24 },
+	},
+	SunnyVillage = {
+		Lighting = {
+			ClockTime = 17.2,
+			ExposureCompensation = 0.35,
+			GeographicLatitude = -40,
+			Brightness = 3.6,
+			Ambient = c(150, 128, 142),
+			OutdoorAmbient = c(198, 176, 182),
+			EnvironmentDiffuseScale = 0.4,
+			EnvironmentSpecularScale = 0.3,
+		},
+		Atmosphere = {
+			Density = 0.31,
+			Offset = 0,
+			Color = c(240, 146, 132),
+			Decay = c(150, 92, 120),
+			Glare = 0.2,
+			Haze = 2.6,
+		},
+		ColorCorrection = grade(c(255, 238, 220), 0.12, 0.2, 0),
 		Bloom = bloom(0.6, 1.5),
+		Sky = { SunAngularSize = 16, StarCount = 0 },
 	},
 	FrozenHarbor = {
 		Lighting = {
-			ClockTime = 0.6,
-			GeographicLatitude = 30,
-			Brightness = 2.6,
-			Ambient = c(62, 82, 128),
-			OutdoorAmbient = c(82, 108, 156),
+			ClockTime = 1.5,
+			ExposureCompensation = 0.05,
+			GeographicLatitude = -30,
+			Brightness = 4,
+			Ambient = c(140, 150, 176),
+			OutdoorAmbient = c(172, 184, 210),
+			EnvironmentDiffuseScale = 0.4,
+			EnvironmentSpecularScale = 0.3,
 		},
 		Atmosphere = {
 			Density = 0.28,
@@ -68,35 +87,50 @@ return {
 			Color = c(96, 150, 190),
 			Decay = c(36, 70, 110),
 			Glare = 0,
-			Haze = 1.2,
+			Haze = 2,
 		},
-		ColorCorrection = grade(c(232, 246, 255), 0.14, 0.16, 0),
+		ColorCorrection = grade(c(240, 247, 255), -0.05, 0.14, 0.02),
+		Bloom = bloom(0.6, 1.5),
+		Sky = { MoonAngularSize = 18, StarCount = 5000 },
+	},
+	-- night under burning smoke; the warm light comes from the lava, the grade and the haze ring
+	VolcanoPath = {
+		Lighting = {
+			ClockTime = 0.4,
+			GeographicLatitude = 30,
+			Brightness = 4.5,
+			Ambient = c(196, 176, 176),
+			OutdoorAmbient = c(222, 198, 196),
+		},
+		Atmosphere = {
+			Density = 0.32,
+			Offset = 0.1,
+			Color = c(186, 74, 48),
+			Decay = c(110, 26, 20),
+			Glare = 0,
+			Haze = 2.4,
+		},
+		ColorCorrection = grade(c(255, 238, 226), 0, 0.1, 0.03),
+		Bloom = bloom(0.55, 1.5),
+	},
+	-- midnight storm: violet haze, cold light from above
+	ShatteredCrown = {
+		Lighting = {
+			ClockTime = 0.5,
+			GeographicLatitude = 30,
+			Brightness = 3.6,
+			Ambient = c(162, 150, 186),
+			OutdoorAmbient = c(184, 170, 212),
+		},
+		Atmosphere = {
+			Density = 0.3,
+			Offset = 0.1,
+			Color = c(120, 76, 190),
+			Decay = c(56, 26, 110),
+			Glare = 0,
+			Haze = 2,
+		},
+		ColorCorrection = grade(c(244, 234, 255), 0.02, 0.14, 0.04),
 		Bloom = bloom(0.6, 1.5),
 	},
-	VolcanoPath = preset(
-		{ ClockTime = 14.6, Brightness = 2.4, Ambient = c(138, 126, 130), OutdoorAmbient = c(156, 142, 142) },
-		{
-			Density = 0.2,
-			Offset = 0.1,
-			Color = c(176, 140, 132),
-			Decay = c(110, 72, 70),
-			Glare = 0,
-			Haze = 0.6,
-		},
-		grade(c(252, 246, 242), 0.14, 0.1, 0),
-		bloom(0.25, 2)
-	),
-	ShatteredCrown = preset(
-		{ ClockTime = 18.2, Brightness = 1.8, Ambient = c(96, 92, 140), OutdoorAmbient = c(116, 108, 160) },
-		{
-			Density = 0.22,
-			Offset = 0.15,
-			Color = c(120, 104, 170),
-			Decay = c(70, 48, 110),
-			Glare = 0,
-			Haze = 0.8,
-		},
-		grade(c(240, 236, 255), 0.12, 0.16, 0),
-		bloom(0.4, 1.9)
-	),
 }

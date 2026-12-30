@@ -19,11 +19,11 @@ local HOT = Color3.fromRGB(214, 62, 20)
 local EMBER = Color3.fromRGB(255, 132, 44)
 -- x, y, size, turn of the flames around the rim
 local FLAMES = {
-	{ 0.08, 0.3, 0.42, -34 },
-	{ 0.27, 0.05, 0.5, -16 },
-	{ 0.52, -0.05, 0.58, 2 },
-	{ 0.77, 0.06, 0.5, 18 },
-	{ 0.94, 0.32, 0.42, 36 },
+	{ 0.04, 0.42, 0.56, -30 },
+	{ 0.22, 0.16, 0.7, -14 },
+	{ 0.5, 0.02, 0.86, 3 },
+	{ 0.78, 0.15, 0.7, 14 },
+	{ 0.96, 0.42, 0.56, 30 },
 }
 
 local ui = {}
@@ -154,7 +154,7 @@ function WarCry.start(root: Frame)
 	})
 	Kit.title({
 		Text = "WAR CRY",
-		TextSize = 21,
+		TextSize = 25,
 		TextWrapped = false,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.75),
@@ -175,7 +175,7 @@ function WarCry.start(root: Frame)
 	Store.observe("events", function(events)
 		local run = Store.get("run")
 		for _, event in run and events or {} do
-			if event.t == "overdrive" then
+			if event.t == "overdrive" and not Store.get("result") then
 				Vignette.burn((event.duration or Balance.OVERDRIVE_TIME) / (run.speed or 1))
 			end
 		end

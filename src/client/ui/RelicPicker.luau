@@ -72,21 +72,21 @@ local function buildCard(index, id)
 		Position = UDim2.fromScale(0.5, 0.5),
 		ZIndex = 2,
 		Parent = niche,
-	}, relic.color)
+	})
 	Kit.title({
 		Text = relic.name,
 		FontFace = Kit.fontTitle,
-		TextSize = 33,
+		TextSize = 36,
 		TextWrapped = false,
-		TextColor3 = relic.color:Lerp(Kit.colors.white, 0.45),
+		TextColor3 = relic.color:Lerp(Color3.fromRGB(255, 236, 200), 0.5),
 		Position = UDim2.fromOffset(4, 152),
 		Size = UDim2.new(1, -8, 0, 40),
 		Parent = button,
 	})
 	Kit.label({
 		Text = relic.text,
-		TextSize = 21,
-		LineHeight = 0.95,
+		TextSize = 25,
+		LineHeight = 0.92,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Position = UDim2.fromOffset(16, 194),
 		Size = UDim2.new(1, -32, 1, -200),
@@ -156,8 +156,9 @@ local function showVotes(run, votes)
 	end
 end
 
-local function refresh(run)
-	local choice = run and run.relicChoice
+local function refresh()
+	local run = Store.get("run")
+	local choice = run and not Store.get("result") and run.relicChoice or nil
 	ui.gui.Enabled = choice ~= nil
 	if not choice then
 		if shownKey then
@@ -177,7 +178,6 @@ local function refresh(run)
 				buildCard(index, id)
 			end
 		end
-		HudKit.anchors.relic = ui.title
 		Kit.popIn(ui.title)
 		Sound.play("evolve")
 	end
@@ -214,7 +214,7 @@ function RelicPicker.start()
 		Parent = root,
 	})
 	ui.title = Kit.title({
-		Text = "Choose a relic",
+		Text = "Choose a relic for this run",
 		FontFace = Kit.fontTitle,
 		TextSize = 50,
 		TextColor3 = Kit.colors.gold,
@@ -243,6 +243,7 @@ function RelicPicker.start()
 		Parent = area,
 	})
 	Store.observe("run", refresh)
+	Store.observe("result", refresh)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

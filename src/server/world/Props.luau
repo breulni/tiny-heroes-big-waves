@@ -1,4 +1,6 @@
--- Low poly scenery built from parts. Every prop stands on the ground at (x, z) and is turned by yaw degrees.
+-- Scenery helpers: generated meshes, and shapes built from parts. Every prop stands on the ground at (x, z) and is turned by yaw degrees.
+local Models = require(game:GetService("ReplicatedStorage").Shared.Models)
+
 local Props = {}
 
 local rgb = Color3.fromRGB
@@ -72,6 +74,29 @@ function Props.roof(parent, base, y, width, height, depth, color, material)
 	end
 end
 
+-- A generated prop. Returns nil when the mesh library does not have it, so an arena always builds.
+function Props.mesh(parent, key, cf, scale, shadow)
+	if not Models.has("prop/" .. key) then
+		return nil
+	end
+	return Models.place(parent, key, cf, scale, shadow)
+end
+
+-- A list of props: { key, x, z, yaw, scale, y, shadow }.
+function Props.meshes(parent, list)
+	for _, p in list do
+		Props.mesh(parent, p[1], Props.at(p[2], p[3], p[4], p[6]), p[5], p[7])
+	end
+end
+
+-- something the avatar can stand on
+function Props.solid(part)
+	part.CanCollide = true
+	part.CanQuery = true
+	part.CastShadow = false
+	return part
+end
+
 local block, drum, ball, roof = Props.block, Props.drum, Props.ball, Props.roof
 
 function Props.wedge(parent, size, cf, color, material, className)
@@ -142,6 +167,48 @@ function Props.weather(parent, height, direction, properties)
 	sheet.CastShadow = false
 	local emitter = Props.emitter(sheet, properties)
 	emitter.EmissionDirection = direction
+end
+
+-- A ring of glowing haze far around an arena that fades up into the night sky. Weak phones do not draw the
+-- Atmosphere, so without this they see the bare default sky behind the scenery.
+function Props.skyline(parent, low, high, top)
+	local SIDES, RADIUS, BOTTOM = 10, 400, -60
+	local host = Props.part(parent, Vector3.one, CFrame.new(), low)
+	host.Name = "Skyline"
+	host.Transparency = 1
+	host.CastShadow = false
+	for i = 1, SIDES do
+		local out = CFrame.Angles(0, rad(360 / SIDES * i), 0)
+		local at = out.LookVector * RADIUS
+		local function anchor(y)
+			local attachment = Instance.new("Attachment")
+			-- a beam leaves along X and is as wide as Y
+			attachment.CFrame = CFrame.fromMatrix(at + Vector3.new(0, y, 0), Vector3.yAxis, out.RightVector)
+			attachment.Parent = host
+			return attachment
+		end
+		local beam = Instance.new("Beam")
+		beam.Attachment0, beam.Attachment1 = anchor(BOTTOM), anchor(top)
+		local width = 2 * RADIUS * math.tan(math.pi / SIDES) + 0.1
+		beam.Width0, beam.Width1 = width, width
+		beam.CurveSize0, beam.CurveSize1 = 0, 0
+		beam.Segments = 12
+		beam.FaceCamera = false
+		beam.LightInfluence = 0
+		beam.LightEmission = 0
+		beam.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, low),
+			ColorSequenceKeypoint.new(0.25, low),
+			ColorSequenceKeypoint.new(0.6, high),
+			ColorSequenceKeypoint.new(1, high),
+		})
+		beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.5, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		beam.Parent = host
+	end
 end
 
 function Props.at(x, z, yaw, y)
