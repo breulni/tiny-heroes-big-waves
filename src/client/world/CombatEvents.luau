@@ -45,6 +45,8 @@ local SPECIAL_FACTOR = {
 	Inferno = 5,
 }
 local NUMBER_GAP = 0.7
+local STRIKE_FORCE = 2.2 -- lifts what survives off its feet
+local STAGGER = 1.7 -- times the radius of a strike: how far the ground shakes
 
 local blows = {} -- [monsterId] = { at, from, power, fire } of the blow that lands last
 local numberAt = {}
@@ -182,8 +184,9 @@ function CombatEvents.strike(event, run)
 	Effects.after(wind, function()
 		HeroStrikes.play(tower.heroId, ctx.base, spot, event.radius, color, mine, #event.targets)
 		Sound.play("strike")
+		MonsterView.stagger(spot, event.radius * STAGGER)
 	end)
-	land(ctx.targets, wind, 0.015, ctx.base, 1, BURNS[tower.heroId])
+	land(ctx.targets, wind, 0, ctx.base, STRIKE_FORCE, BURNS[tower.heroId])
 	if mine then
 		local amount = event.damage or ctx.stats.damage / ctx.stats.interval * Balance.STRIKE_POWER
 		for i, target in ctx.targets do

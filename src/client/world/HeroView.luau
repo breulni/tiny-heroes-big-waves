@@ -6,6 +6,7 @@ local Store = require(script.Parent.Parent.Store)
 local Boards = require(script.Parent.Boards)
 local Bursts = require(script.Parent.Bursts)
 local Effects = require(script.Parent.Effects)
+local GroundRing = require(script.Parent.GroundRing)
 local HeroMoments = require(script.Parent.HeroMoments)
 local HeroMotion = require(script.Parent.HeroMotion)
 local Possess = require(script.Parent.Possess)
@@ -19,12 +20,11 @@ local REST_AFTER = 4 -- seconds without attacking before a hero turns back to th
 local POPS = { place = 0.55, upgrade = 0.55, evolve = 1.5, possess = 0.45 }
 local LANDS = { place = 0.165, evolve = 1.02 } -- seconds into the pop at which it touches the ground
 -- Models are drawn larger than built, so they read well on a phone.
-local SCALE = { 1.6, 1.5, 1.4, 1.2 }
+local SCALE = { 1.84, 1.72, 1.6, 1.38 }
 local DRIVEN_SCALE = 1.14
 local SHORTEST_MOVE = 0.16
 local STRIDE = 0.42 -- radians of run cycle per stud
 local CRYSTAL = Color3.fromRGB(80, 200, 255)
-local LAYING = CFrame.Angles(0, 0, math.pi / 2)
 
 local folder: Folder
 local towers = {} -- [towerId] = view
@@ -112,9 +112,22 @@ local function buildModel(view, tower, pop: string?)
 	for _, name in JOINTS do
 		local joint = model:FindFirstChild(name)
 		if joint then
+			if name == "ArmR" then
+				joint.WorldPivot = cframe * HeroMotion.grip(joint, cframe, view.height)
+			end
 			view.joints[name] = { model = joint, rest = cframe:ToObjectSpace(joint:GetPivot()) }
 		end
 	end
+	-- the rings of the form stay flat on the ground while the body leans; a walking hero has its own ring of light
+	view.rings = {}
+	for _, item in model:GetChildren() do
+		if item:IsA("Part") and item.Shape == Enum.PartType.Cylinder then
+			item.Transparency = if tower.driver then 1 else item.Transparency
+			table.insert(view.rings, { part = item, rest = cframe:ToObjectSpace(item.CFrame) })
+		end
+	end
+	local arm = view.joints.ArmR
+	view.hanging = arm ~= nil and HeroMotion.hangs(arm.model, cframe, view.height)
 	local muzzle = model.PrimaryPart and model.PrimaryPart:FindFirstChild("Muzzle")
 	view.muzzle = if muzzle then CFrame.new(muzzle.Position) else CFrame.new(0, view.height * 0.6, -2)
 	view.flames, view.burning = nil, nil
@@ -127,17 +140,10 @@ end
 -- Crystal light under the feet, so the whole team sees which hero is alive.
 local function setHalo(view, on: boolean)
 	if on and not view.halo then
-		local halo = Instance.new("Part")
-		halo.Name = "Halo"
-		halo.Shape = Enum.PartType.Cylinder
-		halo.Material = Enum.Material.Neon
-		halo.Color = CRYSTAL
-		halo.Transparency = 0.45
-		halo.Anchored = true
-		halo.CanCollide, halo.CanQuery, halo.CanTouch, halo.CastShadow = false, false, false, false
+		local halo = GroundRing.create("Halo", CRYSTAL, 2.2, true)
 		halo.Parent = folder
 		local light = Instance.new("PointLight")
-		light.Color, light.Range, light.Brightness, light.Shadows = CRYSTAL, 16, 2.5, false
+		light.Color, light.Range, light.Brightness, light.Shadows = CRYSTAL, 14, 1.6, false
 		light.Parent = halo
 		Bursts.loop("glow", halo, CRYSTAL, 2.2, 1.6)
 		view.halo = halo
@@ -226,7 +232,7 @@ function HeroView.attack(id, target: Vector3?): (Vector3?, number, number)
 	if not view then
 		return nil, 0, 1
 	end
-	local now = os.clock()
+	local now = Effects.clock()
 	local move = HeroMotion.get(view.heroId)
 	local gap = now - view.swingAt
 	view.moveTime = math.clamp(gap * 0.95, SHORTEST_MOVE, move.time)
@@ -325,9 +331,8 @@ local function follow(view, live: CFrame, moving: boolean, dt)
 	end
 	view.stride = stride
 	if view.halo then
-		local size = view.height * 0.95
-		view.halo.Size = Vector3.new(0.1, size, size)
-		view.halo.CFrame = CFrame.new(live.Position + Vector3.new(0, 0.12, 0)) * LAYING
+		GroundRing.place(view.halo, live.Position + Vector3.new(0, 0.2, 0), view.height * 0.46)
+		GroundRing.turn(view.halo, os.clock() * 40)
 	end
 end
 
@@ -338,15 +343,15 @@ local function pose(view, now, clock, dt)
 	local body = CFrame.new(0, 0.05 + 0.05 * breathe, 0) * CFrame.Angles(0.012 * breathe, 0, 0)
 	local arm = CFrame.Angles(math.sin(idle - 0.8) * 0.045, 0, 0)
 	local wings = math.sin(clock * 3 + view.phase) * 0.16
-	local t = (now - view.swingAt) / view.moveTime
+	local t = (clock - view.swingAt) / view.moveTime
 	if view.stunUntil > now then
 		body, arm, wings = HeroMotion.stunned(clock)
 	elseif t <= 1 then
-		local moveBody, moveArm, moveWings = HeroMotion.get(view.heroId).pose(t)
+		local moveBody, moveArm, moveWings = HeroMotion.get(view.heroId).pose(t, view.hanging)
 		body *= moveBody
 		arm = moveArm
 		wings = moveWings or wings
-	elseif now - view.swingAt > REST_AFTER and not view.driver then
+	elseif clock - view.swingAt > REST_AFTER and not view.driver then
 		view.cframe = facing(view.slot)
 	end
 	if view.running > 0.02 then
@@ -358,6 +363,9 @@ local function pose(view, now, clock, dt)
 	end
 	local root = view.shown * body
 	view.model:PivotTo(root)
+	for _, ring in view.rings do
+		ring.part.CFrame = view.shown * ring.rest
+	end
 	moveJoints(view, root, arm, wings, clock)
 end
 
@@ -416,7 +424,7 @@ function HeroView.step()
 			settle(view)
 		end
 		-- on a slow phone, resting heroes are animated every other frame
-		if not slow or live or now - view.swingAt < 1 or (frame + id) % 2 == 0 then
+		if not slow or live or clock - view.swingAt < 1 or (frame + id) % 2 == 0 then
 			pose(view, now, clock, if slow and not live then dt * 2 else dt)
 		end
 	end

@@ -8,6 +8,7 @@ local Kit = require(script.Parent.Parent.ui.Kit)
 local Toast = require(script.Parent.Parent.ui.Toast)
 local Boards = require(script.Parent.Boards)
 local Effects = require(script.Parent.Effects)
+local GroundRing = require(script.Parent.GroundRing)
 local Sound = require(script.Parent.Sound)
 
 local SlotView = {}
@@ -23,26 +24,14 @@ end
 
 function SlotView.ring(position: Vector3?, radius: number?)
 	if not ring then
-		ring = Kit.make("Part", {
-			Name = "RangeRing",
-			Shape = Enum.PartType.Cylinder,
-			Anchored = true,
-			CanCollide = false,
-			CanQuery = false,
-			CanTouch = false,
-			CastShadow = false,
-			Material = Enum.Material.Neon,
-			Color = Kit.colors.crystal,
-			Transparency = 0.82,
-		})
+		ring = GroundRing.create("RangeRing", Kit.colors.crystal, 1.6)
 	end
 	local disc = ring :: Part
 	if not position or not radius then
 		disc.Parent = nil
 		return
 	end
-	disc.Size = Vector3.new(0.15, radius * 2, radius * 2)
-	disc.CFrame = CFrame.new(position + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	GroundRing.place(disc, position + Vector3.new(0, 0.2, 0), radius)
 	disc.Parent = Effects.folder()
 end
 

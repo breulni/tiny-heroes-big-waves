@@ -28,11 +28,11 @@ local moves = {
 		release = 0.42,
 		pose = function(t)
 			return CF(0, swing(t, 0.42, 0.25, 0), swing(t, 0.42, 0.5, -0.9)) * ANG(
-				swing(t, 0.42, 0.28, -0.42),
+				swing(t, 0.42, 0.24, -0.32),
 				swing(t, 0.42, -0.4, 0.35),
 				0
 			),
-				ANG(swing(t, 0.42, 2.7, 0.5), 0, 0)
+				ANG(swing(t, 0.42, 1.1, -1.1), 0, 0)
 		end,
 	},
 	-- throws the harpoon side-on, then heaves back on the chain
@@ -46,7 +46,7 @@ local moves = {
 				swing(t, 0.32, -0.55, 0.3),
 				0
 			),
-				ANG(swing(t, 0.32, 2.2, 1.1) + heave * 0.6, 0, 0)
+				ANG(swing(t, 0.32, 0.8, -1.35) + heave * 0.7, 0, 0)
 		end,
 	},
 	-- rises, then sends the swarm with an outstretched arm
@@ -60,20 +60,20 @@ local moves = {
 				0,
 				sin(t * pi * 2) * 0.06
 			),
-				ANG(swing(t, 0.34, -0.5, 1.5), 0, 0)
+				ANG(swing(t, 0.34, 0.6, -1.2), 0, 0)
 		end,
 	},
 	-- war hammer over the head and through the ground
 	BlacksmithBerta = {
 		time = 0.5,
 		release = 0.5,
-		pose = function(t)
+		pose = function(t, hanging)
 			return CF(0, swing(t, 0.5, 0.7, -0.15), swing(t, 0.5, 0.3, -0.8)) * ANG(
-				swing(t, 0.5, 0.3, -0.55),
+				swing(t, 0.5, 0.24, -0.34),
 				swing(t, 0.5, -0.25, 0.15),
 				0
 			),
-				ANG(swing(t, 0.5, 2.9, 0.35), 0, 0)
+				if hanging then ANG(swing(t, 0.5, 2.8, 0.5), 0, 0) else ANG(swing(t, 0.5, 0.9, -1.25), 0, 0)
 		end,
 	},
 	-- plants the staff: the ground answers
@@ -86,7 +86,7 @@ local moves = {
 				0,
 				0
 			),
-				ANG(swing(t, 0.36, 1.7, 0.15), 0, 0)
+				CF(0, swing(t, 0.36, 1.1, -0.2), 0) * ANG(swing(t, 0.36, 0.25, -0.1), 0, 0)
 		end,
 	},
 	-- braces, fires, and is thrown back by the gun
@@ -107,7 +107,7 @@ local moves = {
 		pose = function(t)
 			local lift = sin(math.min(t * 1.4, 1) * pi)
 			return CF(0, lift * 1.2, swing(t, 0.38, 0.25, -0.6)) * ANG(swing(t, 0.38, 0.26, -0.3), 0, 0),
-				ANG(swing(t, 0.38, 2.6, 1.3), 0, 0)
+				CF(0, swing(t, 0.38, 0.9, 0), 0) * ANG(swing(t, 0.38, 0.5, -1.2), 0, 0)
 		end,
 	},
 	-- rears up with spread wings, then the neck snaps forward
@@ -130,9 +130,35 @@ local FALLBACK = {
 	time = 0.4,
 	release = 0.4,
 	pose = function(t)
-		return ANG(swing(t, 0.4, 0.2, -0.3), 0, 0), ANG(swing(t, 0.4, 2, 0.4), 0, 0)
+		return ANG(swing(t, 0.4, 0.2, -0.3), 0, 0), ANG(swing(t, 0.4, 0.8, -0.9), 0, 0)
 	end,
 }
+
+local function weaponBox(arm, frame, height)
+	local mesh = arm:FindFirstChildWhichIsA("BasePart")
+	if not mesh then
+		return nil, 0
+	end
+	return frame:PointToObjectSpace(mesh.Position), mesh.Size.Y / height
+end
+
+-- The weapon arm of most models is only the weapon, so it has to turn in the hand and not around the shoulder.
+-- A gun (flat and long) does rest on the shoulder and keeps its own pivot. Returned relative to the hero.
+function HeroMotion.grip(arm: Model, frame: CFrame, height: number): CFrame
+	local centre, tall = weaponBox(arm, frame, height)
+	if not centre or tall < 0.3 then
+		return frame:ToObjectSpace(arm:GetPivot())
+	end
+	local half = tall * height / 2
+	local hand = math.clamp(height * 0.48, centre.Y - half * 0.85, centre.Y + half * 0.85)
+	return CF(centre.X, hand, centre.Z)
+end
+
+-- A hammer that is held head down swings up and over; anything else chops forward.
+function HeroMotion.hangs(arm: Model, frame: CFrame, height: number): boolean
+	local centre = weaponBox(arm, frame, height)
+	return centre ~= nil and centre.Y < height * 0.45
+end
 
 function HeroMotion.get(heroId)
 	return moves[heroId] or FALLBACK

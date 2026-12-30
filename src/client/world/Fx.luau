@@ -183,7 +183,8 @@ function Fx.burnt(position: Vector3, radius: number, seconds: number, delay: num
 	end
 end
 
--- Jagged glowing cracks running out from a hit.
+-- Jagged glowing cracks running out from a hit: white hot and thin, cooling down to black from the ends inwards.
+local HOT, COLD = C(255, 244, 214), C(18, 12, 14)
 function Fx.cracks(
 	position: Vector3,
 	radius: number,
@@ -192,23 +193,29 @@ function Fx.cracks(
 	delay: number?,
 	n: number?
 )
+	local slow = Effects.isSlow()
 	local arms = Effects.count(n or 5)
+	local pieces = if slow then 2 else 4
 	local start = math.random() * 6
+	local base = 0.34 * math.clamp(radius / 8, 0.55, 1.5)
+	Fx.scar(position, radius * 0.55, C(10, 7, 9), seconds * 1.6, delay, 0.75)
 	for i = 1, arms do
-		local angle = start + i / arms * math.pi * 2 + rand(-0.3, 0.3)
-		local from = V3(position.X, position.Y + 0.42, position.Z)
-		for piece = 1, 2 do
-			angle += rand(-0.5, 0.5)
-			local to = from + Fx.flat(angle) * radius * rand(0.4, 0.55)
-			local a0, a1, width =
-				from, to, (if piece == 1 then 0.5 else 0.28) * math.clamp(radius / 6, 0.6, 1.6)
-			local length = (a1 - a0).Magnitude
-			local cf = CFrame.lookAt((a0 + a1) / 2, a1)
-			emit((delay or 0) + piece * 0.03, seconds, "Block", color, Neon, function(p, a)
-				p.Size = V3(width * (1 - a * 0.6), 0.06, length)
+		local angle = start + (i + rand(-0.3, 0.3)) / arms * math.pi * 2
+		local from = V3(position.X, position.Y + 0.42, position.Z) + Fx.flat(angle) * radius * 0.08
+		local reach = radius * rand(0.5, 0.95) / pieces
+		local side = if i % 2 == 0 then 1 else -1
+		for piece = 1, pieces do
+			side = -side
+			local to = from + Fx.flat(angle + side * rand(0.35, 0.8)) * reach
+			local width = base * (1 - (piece - 1) / pieces * 0.85)
+			local cf = CFrame.lookAt((from + to) / 2, to)
+			local length = (to - from).Magnitude + width * 0.5
+			local life = seconds * (1 - (piece - 1) / pieces * 0.5)
+			emit((delay or 0) + piece * 0.025, life, "Block", color, Neon, function(p, a)
+				p.Size = V3(width * (1 - a * 0.7), 0.05, length)
 				p.CFrame = cf
-				p.Transparency = a * a
-				p.Color = color:Lerp(C(20, 12, 14), math.min(a * 1.4, 1))
+				p.Color = if a < 0.15 then HOT:Lerp(color, a / 0.15) else color:Lerp(COLD, (a - 0.15) / 0.85)
+				p.Transparency = math.max(0, a * 1.5 - 0.5)
 			end)
 			from = to
 		end
@@ -330,33 +337,38 @@ function Fx.chain(
 	delay: number?,
 	getEnds: (number) -> (Vector3, Vector3)
 )
-	local links = if Effects.isSlow() then 1 else 5
+	local links = if Effects.isSlow() then 1 else 9
 	for i = 1, links do
-		local bright = links > 1 and i % 2 == 0
-		emit(
-			delay or 0,
-			duration,
-			"Block",
-			if bright then glow else color,
-			if bright then Neon else Enum.Material.Metal,
-			function(p, a)
-				local from, to = getEnds(a)
-				local a0, a1 = from:Lerp(to, (i - 1) / links), from:Lerp(to, i / links)
-				local length = (a1 - a0).Magnitude
-				if length < 0.05 then
-					p.Transparency = 1
-					return
-				end
-				p.Transparency = 0
-				p.Size = V3(
-					thickness * (if bright then 0.6 else 1),
-					thickness * (if bright then 1 else 0.5),
-					length
-				)
-				p.CFrame = CFrame.lookAt((a0 + a1) / 2, a1)
+		local flat = i % 2 == 0
+		emit(delay or 0, duration, "Block", color, Enum.Material.Metal, function(p, a)
+			local from, to = getEnds(a)
+			local a0, a1 = from:Lerp(to, (i - 1) / links), from:Lerp(to, i / links)
+			local length = (a1 - a0).Magnitude
+			if length < 0.05 then
+				p.Transparency = 1
+				return
 			end
-		)
+			p.Transparency = 0
+			p.Size = V3(
+				thickness * (if flat then 1.3 else 0.35),
+				thickness * (if flat then 0.35 else 1.3),
+				length * 0.92
+			)
+			p.CFrame = CFrame.lookAt((a0 + a1) / 2, a1)
+		end)
 	end
+	-- a spell runs through the links
+	emit(delay or 0, duration, "Block", glow, Neon, function(p, a)
+		local from, to = getEnds(a)
+		local length = (to - from).Magnitude
+		if length < 0.05 then
+			p.Transparency = 1
+			return
+		end
+		p.Transparency = 0.15 + 0.5 * a
+		p.Size = V3(thickness * 0.3, thickness * 0.3, length)
+		p.CFrame = CFrame.lookAt((from + to) / 2, to)
+	end)
 end
 
 -- Column of light.

@@ -53,6 +53,8 @@ local function build(name)
 		emitter.Size = sized(look, 1)
 		emitter.Orientation = look.orientation or Enum.ParticleOrientation.FacingCamera
 		emitter.EmissionDirection = Enum.NormalId.Front
+		-- drawn a little toward the camera, or the ground cuts fire and smoke off in a straight line
+		emitter.ZOffset = look.front or 0
 		if look.turn then
 			emitter.Rotation = NumberRange.new(0, 360)
 		end
