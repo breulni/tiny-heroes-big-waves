@@ -33,3 +33,35 @@ Project opgezet door Muse op basis van het grondige marktonderzoek van 29 decemb
 **Geleerd**
 - BillboardGuis werken alleen direct in PlayerGui, niet in een ScreenGui.
 - De MCP-screenshot laat AlwaysOnTop-billboards weg. In het echte venster staan ze er wel.
+
+### Fase 2: acht helden, summon en evolutie
+**Gedaan**
+- Alle acht helden met eigen aanval, vier zichtbare vormen en een speciale aanval die je zelf activeert.
+- Summon op de server met zichtbare kansen, pity na 30, dubbele helden als evolutiemateriaal. Tijdens de garantie toont het scherm de echte kansen (epic 87,5%, legendary 12,5%).
+- Opslag via ProfileStore (loleris, Apache 2.0, meegeleverd in src/server/lib) met sessie-locking.
+- Team-scherm, evolutie ontgrendelen, traits.
+- Balans met een bot die volledige runs speelt (`tools/matrix.sh`). "Power" is hoeveel extra monstergezondheid het team aankan; 1 is precies genoeg.
+
+| Situatie | Power | Duur |
+|---|---|---|
+| Sunny Village Normal, starthelden, solo | 1,24 | 15,3 min |
+| Zelfde, zonder speciale aanvallen | 1,08 | 16,3 min |
+| Zelfde, op 1,25x snelheid | 1,24 | 12,2 min |
+| Zelfde, 4 spelers | 1,30 | 14,9 min |
+| Frozen Harbor Normal, starthelden | 1,10 | 17,8 min |
+| Volcano Path Normal, starthelden | 1,18 | 15,4 min |
+| Hard met volledig team | 1,10 tot 1,16 | 15,0 tot 17,5 min |
+| Nightmare met topteam | 0,92 tot 1,18 | 17,7 tot 19,2 min |
+
+De bot plaatst degelijk maar niet slim. Sunny Village op Nightmare vraagt dus betere plaatsing dan de bot doet; dat is bedoeld als uitdaging. Speciale aanvallen geven ongeveer 15% extra power, ruim onder de grens van een derde.
+
+**Keuzes**
+- Zeldzaamheid: Bram, Finn, Bea en Berta common; Gwen en Pip rare; Wisp epic; Dodo legendary.
+- Evolutie: de Champion-vorm ontgrendel je één keer per held met kopieën en sterren. Daarna kost evolueren in een run 3,5x de plaatsingsprijs. Overbodige kopieën worden sterren.
+- Nieuwe spelers krijgen 50 sterren, precies één summon.
+- "Betere summon-kansen" bij hogere moeilijkheid: een gewonnen run op Hard geeft 1 en op Nightmare 2 Lucky Tickets, die een summon betere (ook zichtbare) kansen geven. Niet te koop.
+- Verloren runs geven een klein beetje sterren (maximaal een kwart, naar rato van de gehaalde golven).
+
+**Wat stuk ging en is opgelost**
+- Veel Finns samen konden monsters eindeloos terugtrekken. Eén monster kan nu in totaal maximaal 70 studs terug.
+- Vrienden konden kort meedoen om startmunten of dubbele beloningen te geven. Munten horen nu bij het aantal spelers op het moment dat een monster verschijnt, en alleen hele golven tellen mee.
