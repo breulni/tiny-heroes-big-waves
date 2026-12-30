@@ -147,17 +147,17 @@ return {
 	-- a sick green dusk over black water, cold light through the fog
 	BlackMire = {
 		Lighting = {
-			ExposureCompensation = 0.1,
+			ExposureCompensation = 0.85,
 			EnvironmentDiffuseScale = 0.2,
 			EnvironmentSpecularScale = 0.2,
-			ClockTime = 0.8,
-			GeographicLatitude = -30,
+			ClockTime = 23.4,
+			GeographicLatitude = -50,
 			Brightness = 3.8,
 			Ambient = c(136, 160, 140),
 			OutdoorAmbient = c(164, 190, 166),
 		},
 		Atmosphere = {
-			Density = 0.32,
+			Density = 0.25,
 			Offset = 0.1,
 			Color = c(92, 150, 112),
 			Decay = c(28, 62, 54),
@@ -166,7 +166,7 @@ return {
 		},
 		ColorCorrection = grade(c(236, 255, 236), 0, 0.14, 0.02),
 		Bloom = bloom(0.6, 1.5),
-		Sky = { StarCount = 800, MoonAngularSize = 20 },
+		Sky = { StarCount = 800, MoonAngularSize = 17 },
 	},
 	-- the last gold of the evening, long before the dead wake
 	SunTombs = {
@@ -176,7 +176,7 @@ return {
 			EnvironmentSpecularScale = 0.2,
 			ClockTime = 16.6,
 			GeographicLatitude = -35,
-			Brightness = 3,
+			Brightness = 2.5,
 			Ambient = c(158, 138, 122),
 			OutdoorAmbient = c(196, 172, 148),
 		},
