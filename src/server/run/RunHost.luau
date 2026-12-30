@@ -493,8 +493,19 @@ function RunHost.action(player: Player, name: string, payload)
 			elseif name == "upgrade" then
 				Analytics.onboarding(player, "UpgradedHero")
 				if sim.towers[payload.towerId].level == 4 then
+					Analytics.onboarding(player, "EvolvedHero")
 					changed = Daily.raise(data, today, "evolve")
 				end
+			elseif name == "possess" then
+				Analytics.onboarding(player, "BecameHero")
+				Analytics.event(
+					player,
+					"BecameHero",
+					sim.wave,
+					{ sim.towers[payload.towerId].heroId, sim.mapId }
+				)
+			elseif name == "relic" then
+				Analytics.event(player, "RelicVote", payload.index, { sim.mapId })
 			end
 			if changed then
 				Profiles.changed(player)
