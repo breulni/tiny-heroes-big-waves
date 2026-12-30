@@ -9,10 +9,12 @@ local Api = require(script.Parent.Parent.Api)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
+local Icons = require(script.Parent.Icons)
 
 local ResultScreen = {}
 
-local COUNT_TIME = 1.2
+local COUNT_TIME = 1.1
+local COUNT_DELAY = 0.35
 
 local localId
 local root, gui
@@ -38,24 +40,43 @@ local function refreshLeader()
 	waiting.Text = `Waiting for {leaderName or "the leader"} to play again`
 end
 
-local function countUp(label, amount, result)
+-- Pops the pieces in one after another while the stars count up. Setting `skip` shows everything at once.
+local function playMoment(result, label, amount, pieces, sequence)
 	local function show(value)
-		label.Text = `★ +{value}`
+		label.Text = `+{value}`
 	end
-	if GuiService.ReducedMotionEnabled or amount <= 0 then
+	if GuiService.ReducedMotionEnabled then
 		show(amount)
 		return
 	end
 	show(0)
+	for _, piece in pieces do
+		piece.gui.Visible = false
+	end
 	task.spawn(function()
-		task.wait(0.4)
 		local started = os.clock()
-		local progress = 0
-		while progress < 1 and shown == result and label.Parent do
-			progress = math.min(1, (os.clock() - started) / COUNT_TIME)
-			show(math.floor(amount * progress + 0.5))
+		local last = pieces[#pieces]
+		local finish = math.max(COUNT_DELAY + COUNT_TIME, if last then last.at else 0)
+		local elapsed = 0
+		while elapsed < finish and not sequence.skip and shown == result and label.Parent do
+			elapsed = os.clock() - started
+			show(math.floor(amount * math.clamp((elapsed - COUNT_DELAY) / COUNT_TIME, 0, 1) + 0.5))
+			for _, piece in pieces do
+				if not piece.gui.Visible and elapsed >= piece.at then
+					piece.gui.Visible = true
+					Kit.bump(piece.gui)
+				end
+			end
 			task.wait()
 		end
+		if shown ~= result or not label.Parent then
+			return
+		end
+		show(amount)
+		for _, piece in pieces do
+			piece.gui.Visible = true
+		end
+		Kit.bump(label.Parent, 1.25)
 	end)
 end
 
@@ -76,19 +97,36 @@ local function statBox(parent, index, name, value)
 		Position = UDim2.fromOffset((index - 1) * 204, 264),
 		Size = UDim2.fromOffset(192, 90),
 		Parent = parent,
-	}, { Kit.corner(14) })
+	}, { Kit.corner(14), Kit.stroke(nil, 3) })
 	text(box, 8, 44, 32, tostring(math.floor(value or 0))).FontFace = Kit.fontBold
 	text(box, 54, 26, 17, name)
+	return box
 end
 
 local function build(result)
 	Kit.clear(root)
 	local won = result.won
-	Kit.backdrop({ BackgroundTransparency = 0.35, Parent = root })
-	local content, panel = Kit.panel(root, "", Vector2.new(640, 560))
+	local backdrop = Kit.backdrop({ BackgroundTransparency = 0.35, ZIndex = 0, Parent = root })
+	if won then
+		Kit.rays(root, Kit.colors.gold, 1200).ZIndex = 1
+	end
+	local content, panel =
+		Kit.panel(root, "", Vector2.new(640, 560), nil, if won then Kit.colors.green else Kit.colors.red)
+	panel.ZIndex = 2
+	local sequence = { skip = false }
+	backdrop.Activated:Connect(function()
+		sequence.skip = true
+	end)
+	panel.InputBegan:Connect(function(input)
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
+			sequence.skip = true
+		end
+	end)
 	local title = panel:FindFirstChild("Title")
 	title.Text = if won then "Victory!" else "Defeat"
-	title.TextColor3 = if won then Kit.colors.green else Kit.colors.red
 	title.Size = UDim2.new(1, 0, 0, 64)
 	title.Position = UDim2.fromOffset(0, 4)
 	title.TextSize = 46
@@ -103,9 +141,12 @@ local function build(result)
 		else `Waves reached: {result.wave}`
 	text(content, 32, 28, 21, waves)
 
-	local stars = text(content, 64, 70, 56, "", Kit.colors.orange)
-	stars.FontFace = Kit.fontBold
-	countUp(stars, result.stars or 0, result)
+	local _, stars = Icons.row(
+		{ Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 70), Parent = content },
+		"star",
+		66,
+		{ Text = "", FontFace = Kit.fontBold, TextSize = 56, TextColor3 = Kit.colors.orange }
+	)
 
 	local extras = {}
 	if (result.luckyTickets or 0) > 0 then
@@ -117,13 +158,25 @@ local function build(result)
 	if result.newBest then
 		table.insert(extras, "New best!")
 	end
-	text(content, 138, 30, 23, table.concat(extras, "    "), Kit.colors.purple)
-	text(content, 172, 80, 22, if result.unlocked then `Unlocked: {result.unlocked}` else "", Kit.colors.blue)
+	local extra = text(content, 138, 30, 23, table.concat(extras, "    "), Kit.colors.purple)
+	local unlocked = text(
+		content,
+		172,
+		80,
+		22,
+		if result.unlocked then `Unlocked: {result.unlocked}` else "",
+		Kit.colors.blue
+	)
 
 	local stats = result.stats or {}
-	statBox(content, 1, "Monsters beaten", stats.kills)
-	statBox(content, 2, "Damage dealt", stats.damage)
-	statBox(content, 3, "Heroes placed", stats.placed)
+	local pieces = {
+		{ at = 0.6, gui = statBox(content, 1, "Monsters beaten", stats.kills) },
+		{ at = 0.8, gui = statBox(content, 2, "Damage dealt", stats.damage) },
+		{ at = 1, gui = statBox(content, 3, "Heroes placed", stats.placed) },
+		{ at = 1.4, gui = extra },
+		{ at = 1.6, gui = unlocked },
+	}
+	playMoment(result, stars, result.stars or 0, pieces, sequence)
 
 	again = Kit.button({
 		Name = "Again",
@@ -131,19 +184,20 @@ local function build(result)
 		Color = Kit.colors.green,
 		TextSize = 30,
 		Position = UDim2.fromOffset(0, 388),
-		Size = UDim2.fromOffset(290, 76),
+		Size = UDim2.fromOffset(290, 86),
 		Parent = content,
 	}, function()
 		request("again")
 	end)
-	waiting = text(content, 388, 76, 20, "")
-	waiting.Size = UDim2.fromOffset(290, 76)
+	Icons.onButton(again, "play", 36)
+	waiting = text(content, 388, 86, 20, "")
+	waiting.Size = UDim2.fromOffset(290, 86)
 	Kit.button({
 		Name = "Lobby",
 		Text = "Lobby",
 		TextSize = 30,
 		Position = UDim2.fromOffset(310, 388),
-		Size = UDim2.fromOffset(290, 76),
+		Size = UDim2.fromOffset(290, 86),
 		Parent = content,
 	}, function()
 		if request("leaveRun") then

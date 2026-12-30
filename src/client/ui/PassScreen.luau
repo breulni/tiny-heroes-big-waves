@@ -6,6 +6,7 @@ local Store = require(script.Parent.Parent.Store)
 local Sound = require(script.Parent.Parent.world.Sound)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
+local Icons = require(script.Parent.Icons)
 local config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("config")
 local BattlePass = require(config.BattlePass)
 local Products = require(config.Products)
@@ -14,7 +15,7 @@ local Skins = require(config.Skins)
 local PassScreen = {}
 
 local COLUMN = 140
-local CELL = 156
+local CELL = 166
 
 local root, gui, panel, track, footer, setXp
 
@@ -34,7 +35,7 @@ local function skinArt(parent, skinId)
 	local props = {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.fromOffset(52, 52),
+		Size = UDim2.fromOffset(46, 46),
 		Parent = parent,
 	}
 	if skin.kind == "hero" then
@@ -75,35 +76,30 @@ local function cell(column, tier, premium, pass, reached)
 		Kit.label({
 			Text = Skins.defs[reward.skin].name,
 			TextSize = 16,
-			Position = UDim2.fromOffset(2, 60),
-			Size = UDim2.new(1, -4, 0, 34),
+			Position = UDim2.fromOffset(2, 54),
+			Size = UDim2.new(1, -4, 0, 32),
 			Parent = frame,
 		})
 	else
-		Kit.label({
-			Text = `★ {reward.stars}`,
-			FontFace = Kit.fontBold,
-			TextSize = 34,
-			TextColor3 = Kit.colors.ink,
-			Position = UDim2.fromOffset(0, 18),
-			Size = UDim2.new(1, 0, 0, 60),
-			Parent = frame,
-		})
+		Icons.row(
+			{ Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 56), Parent = frame },
+			"star",
+			42,
+			{ Text = tostring(reward.stars), FontFace = Kit.fontBold, TextSize = 34 }
+		)
 	end
 
-	local at = { Position = UDim2.new(0, 6, 1, -60), Size = UDim2.new(1, -12, 0, 54), Parent = frame }
-	local status
+	local at = { Position = UDim2.new(0, 6, 1, -80), Size = UDim2.new(1, -12, 0, 74), Parent = frame }
+	local status, icon
 	if claimed[tostring(tier)] then
-		status = "✔ Claimed"
+		status, icon = "Claimed", "check"
 	elseif premium and not pass.premium then
-		status = "Premium"
+		status, icon = "Premium", "lock"
 	elseif tier > reached then
-		status = "Locked"
+		status, icon = "Locked", "lock"
 	end
 	if status then
-		at.Text = status
-		at.TextSize = 20
-		Kit.label(at)
+		Icons.row(at, icon, 28, { Text = status, TextSize = 20 })
 		return
 	end
 	at.Text = "Claim"
@@ -125,15 +121,12 @@ local function renderFooter(pass, stars)
 		Parent = footer,
 	})
 	if pass.premium then
-		Kit.label({
-			Text = "✔ Premium unlocked",
-			FontFace = Kit.fontBold,
-			TextSize = 24,
+		Icons.row({
 			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, 0, 0, 8),
+			Position = UDim2.new(1, 0, 0, 20),
 			Size = UDim2.fromOffset(300, 40),
 			Parent = footer,
-		})
+		}, "check", 32, { Text = "Premium unlocked", FontFace = Kit.fontBold, TextSize = 24 })
 		return
 	end
 	local def = Products.defs.PremiumPass
@@ -145,7 +138,7 @@ local function renderFooter(pass, stars)
 		TextSize = 20,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -220, 0, 0),
-		Size = UDim2.fromOffset(210, 60),
+		Size = UDim2.fromOffset(210, 86),
 		Parent = footer,
 	}, function()
 		send("buy", { productKey = "PremiumPass" })
@@ -155,31 +148,35 @@ local function renderFooter(pass, stars)
 		Kit.setButton(buy, nil, Kit.colors.gray, false)
 	end
 
-	local text = `Unlock premium\n★ {def.starPrice} (you: {stars})`
+	local text = `Unlock premium\n{def.starPrice} (you: {stars})`
 	local armed = false
-	local button
+	local button, icon
 	button = Kit.button({
 		Text = text,
 		Color = Kit.colors.orange,
 		TextSize = 20,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.fromOffset(210, 60),
+		Size = UDim2.fromOffset(210, 86),
 		Parent = footer,
 	}, function()
 		if not armed then
 			armed = true
 			button.Text = "Tap to confirm"
+			icon.Visible = false
 			task.delay(3, function()
 				armed = false
 				button.Text = text
+				icon.Visible = true
 			end)
 			return
 		end
 		armed = false
 		button.Text = text
+		icon.Visible = true
 		send("buyWithStars", { itemKey = "PremiumPass" }, "Premium unlocked!")
 	end)
+	icon = Icons.onButton(button, "star", 30)
 end
 
 local function reachedTier(pass)
@@ -250,7 +247,7 @@ function PassScreen.start()
 	local content
 	content, panel = Kit.panel(root, BattlePass.SEASON_NAME, Vector2.new(1040, 600), function()
 		Store.set("screen", nil)
-	end)
+	end, Kit.colors.gold)
 	local _, set = Kit.bar({ Size = UDim2.new(1, 0, 0, 34), Parent = content }, Kit.colors.purple)
 	setXp = set
 	for i, text in { "FREE", "PREMIUM" } do
@@ -275,7 +272,7 @@ function PassScreen.start()
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 62),
+		Size = UDim2.new(1, 0, 0, 86),
 		Parent = content,
 	})
 

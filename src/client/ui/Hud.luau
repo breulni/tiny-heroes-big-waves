@@ -1,15 +1,18 @@
 -- The permanent screen during a run: wave and crystal, coins, players, hero bar, special buttons and wave controls.
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared.config.Balance)
 local Heroes = require(Shared.config.Heroes)
+local Rarities = require(Shared.config.Rarities)
 local Api = require(script.Parent.Parent.Api)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
 local HeroIcon = require(script.Parent.HeroIcon)
+local Icons = require(script.Parent.Icons)
 local TowerPanel = require(script.Parent.TowerPanel)
 
 local Hud = {}
@@ -33,6 +36,7 @@ local specials = {}
 local cardKey, specialKey
 local prepClock = 0
 local lastWave, lastPhase, lastRunId
+local shownCoins, shownLives, shownWave
 local bannerToken = 0
 local inputContext
 
@@ -90,14 +94,29 @@ local function fireFirstReady()
 	end
 end
 
+local SELECTED = Color3.fromRGB(255, 228, 130)
+local TOO_EXPENSIVE = Color3.fromRGB(190, 186, 190)
+
+local function paintCard(card)
+	card.stroke.Color = if card.selected then Kit.colors.gold else Kit.colors.ink
+	card.stroke.Thickness = if card.selected then 6 else 3
+	card.button.BackgroundColor3 = if card.selected
+		then SELECTED
+		elseif card.short then TOO_EXPENSIVE
+		else card.color
+	card.check.Visible = card.selected
+end
+
 local function refreshSelection()
 	local selection = Store.get("selection")
 	local placing = selection and selection.kind == "place" and selection.heroId
 	for _, card in cards do
 		local selected = card.heroId == placing
-		card.stroke.Color = if selected then Kit.colors.gold else Kit.colors.ink
-		card.stroke.Thickness = if selected then 6 else 3
-		card.button.BackgroundColor3 = if selected then Color3.fromRGB(255, 236, 170) else Kit.colors.paper
+		if selected and not card.selected then
+			Kit.bump(card.button, 1.1)
+		end
+		card.selected = selected
+		paintCard(card)
 	end
 	local profile = Store.get("profile")
 	-- On the very first run the tutorial says the same thing, with a step number.
@@ -125,10 +144,12 @@ local function refreshCards()
 			if not def then
 				continue
 			end
+			local rarity = Rarities.defs[def.rarity]
+			local color = (if rarity then rarity.color else Kit.colors.gray):Lerp(Kit.colors.paper, 0.6)
 			local button = Kit.button({
 				Name = heroId,
 				Text = "",
-				Color = Kit.colors.paper,
+				Color = color,
 				Size = UDim2.fromOffset(CARD_WIDTH, 128),
 				LayoutOrder = index,
 				Parent = ui.bar,
@@ -148,14 +169,13 @@ local function refreshCards()
 				Size = UDim2.new(1, -4, 0, 30),
 				Parent = button,
 			})
-			local cost = Kit.label({
-				Text = "",
-				FontFace = Kit.fontBold,
-				TextSize = 23,
-				Position = UDim2.fromOffset(0, 101),
-				Size = UDim2.new(1, 0, 0, 25),
-				Parent = button,
-			})
+			local priceRow, cost = Icons.row(
+				{ Position = UDim2.fromOffset(0, 101), Size = UDim2.new(1, 0, 0, 24), Parent = button },
+				"coin",
+				22,
+				{ Text = "", FontFace = Kit.fontBold, TextSize = 23 }
+			)
+			priceRow.Name = "Price"
 			local shade = Kit.make("Frame", {
 				BackgroundColor3 = Kit.colors.ink,
 				BackgroundTransparency = 0.55,
@@ -173,8 +193,20 @@ local function refreshCards()
 				Visible = keyboard(),
 				Parent = button,
 			})
+			local check = Kit.make("Frame", {
+				BackgroundColor3 = Kit.colors.white,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(1, -8, 0, 6),
+				Size = UDim2.fromOffset(32, 32),
+				ZIndex = 4,
+				Visible = false,
+				Parent = button,
+			}, { Kit.corner(16), Kit.stroke() })
+			Icons.create("check", 24, { Position = UDim2.fromOffset(4, 4), Parent = check })
 			cards[index] = {
 				heroId = heroId,
+				color = color,
+				check = check,
 				button = button,
 				stroke = button:FindFirstChildOfClass("UIStroke"),
 				cost = cost,
@@ -189,9 +221,11 @@ local function refreshCards()
 		local owned = profile.heroes[card.heroId]
 		local price = TowerPanel.placeCost(card.heroId, owned and owned.trait)
 		local short = current.coins < price
-		card.cost.Text = `● {price}`
-		card.cost.TextColor3 = if short then Kit.colors.red else Kit.colors.ink
+		card.cost.Text = tostring(price)
+		card.cost.TextColor3 = if short then Color3.fromRGB(176, 30, 30) else Kit.colors.ink
 		card.shade.Visible = short
+		card.short = short
+		paintCard(card)
 	end
 end
 
@@ -271,15 +305,20 @@ local function refreshSpecials()
 				Name = group.heroId,
 				Text = "",
 				Color = Kit.colors.paper,
-				Size = UDim2.fromOffset(64, 64),
+				Size = UDim2.fromOffset(86, 86),
 				LayoutOrder = index,
 				Parent = ui.specials,
 			}, function()
 				fireSpecial(entry)
 			end)
 			button:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+			-- The straight highlight would stick out of a round button.
+			local gloss = button:FindFirstChild("Gloss")
+			if gloss then
+				gloss:Destroy()
+			end
 			local icon = HeroIcon.create(
-				{ Size = UDim2.fromOffset(56, 56), Position = UDim2.fromOffset(4, 4), Parent = button },
+				{ Size = UDim2.fromOffset(74, 74), Position = UDim2.fromOffset(6, 5), Parent = button },
 				group.heroId,
 				group.level,
 				group.skin
@@ -293,7 +332,7 @@ local function refreshSpecials()
 				ZIndex = 2,
 				Visible = false,
 				Parent = button,
-			}, { Kit.corner(32) })
+			}, { Kit.corner(43) })
 			entry.gradient = Kit.make("UIGradient", { Rotation = 90, Parent = entry.sweep })
 			entry.number = Kit.title({
 				Text = "",
@@ -306,7 +345,7 @@ local function refreshSpecials()
 				Text = "",
 				TextSize = 18,
 				Size = UDim2.fromOffset(32, 22),
-				Position = UDim2.new(1, -28, 1, -18),
+				Position = UDim2.new(1, -30, 1, -22),
 				ZIndex = 3,
 				Parent = button,
 			})
@@ -349,6 +388,7 @@ local function showBanner(text, color)
 	ui.banner.BackgroundColor3 = color
 	ui.banner.Visible = true
 	Kit.popIn(ui.banner)
+	Kit.bump(ui.banner, 1.3)
 	task.delay(2.4, function()
 		if token == bannerToken then
 			ui.banner.Visible = false
@@ -385,10 +425,10 @@ local function layoutControls()
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	if touch then
 		ui.start.Position = UDim2.new(1, -12, 1, -352)
-		ui.speed.Position = UDim2.new(1, -250, 1, -352)
+		ui.speed.Position = UDim2.new(1, -274, 1, -352)
 	else
 		ui.start.Position = UDim2.new(1, -12, 1, -16)
-		ui.speed.Position = UDim2.new(1, -12, 1, -96)
+		ui.speed.Position = UDim2.new(1, -12, 1, -114)
 	end
 	ui.waiting.Position = ui.start.Position
 	for _, card in cards do
@@ -417,6 +457,37 @@ local function refreshControls(current)
 	ui.speed.Text = `{current.speed or 1}x`
 end
 
+local function flashLives()
+	Kit.bump(ui.livesBar, 1.2)
+	local flash = Kit.make("Frame", {
+		BackgroundColor3 = Kit.colors.white,
+		BackgroundTransparency = 0.1,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 3,
+		Parent = ui.livesBar,
+	}, { Kit.corner(12) })
+	TweenService:Create(flash, TweenInfo.new(0.45), { BackgroundTransparency = 1 }):Play()
+	task.delay(0.5, function()
+		flash:Destroy()
+	end)
+end
+
+-- Small motions for what changed since the last push.
+local function animateChanges(current, coins, wave)
+	if current.runId == lastRunId then
+		if shownCoins and coins ~= shownCoins then
+			Kit.bump(ui.purse, 1.1)
+		end
+		if shownLives and current.lives < shownLives then
+			flashLives()
+		end
+		if shownWave and wave ~= shownWave then
+			Kit.bump(ui.wave, 1.3)
+		end
+	end
+	shownCoins, shownLives, shownWave = coins, current.lives, wave
+end
+
 local function onRun(current)
 	gui.Enabled = current ~= nil
 	if inputContext then
@@ -437,8 +508,11 @@ local function onRun(current)
 	prepClock = os.clock()
 	local wave = math.max(current.wave, 1)
 	ui.wave.Text = if current.totalWaves then `Wave {wave}/{current.totalWaves}` else `Wave {wave}`
-	ui.setLives(current.lives / math.max(current.maxLives, 1), `♥ {current.lives}/{current.maxLives}`)
-	ui.coins.Text = tostring(math.floor(current.coins))
+	ui.setLives(current.lives / math.max(current.maxLives, 1), `{current.lives}/{current.maxLives}`)
+	local coins = math.floor(current.coins)
+	ui.coins.Text = tostring(coins)
+	-- Before checkBanner, which moves lastRunId on.
+	animateChanges(current, coins, wave)
 	refreshPlayers(current)
 	refreshControls(current)
 	refreshCards()
@@ -452,37 +526,54 @@ local function buildTop()
 		Text = "",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 2),
-		Size = UDim2.fromOffset(320, 40),
+		Size = UDim2.fromOffset(250, 40),
+		BackgroundColor3 = Kit.colors.ink,
+		BackgroundTransparency = 0.25,
 		Parent = root,
 	})
-	local _, setLives = Kit.bar({
+	Kit.corner(20).Parent = ui.wave
+	local livesBar, setLives = Kit.bar({
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 44),
+		Position = UDim2.new(0.5, 0, 0, 46),
 		Size = UDim2.fromOffset(300, 30),
 		Parent = root,
 	}, Kit.colors.red)
+	ui.livesBar = livesBar
 	ui.setLives = setLives
+	local badge = Kit.make("Frame", {
+		BackgroundColor3 = Kit.colors.paper,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, -154, 0, 61),
+		Size = UDim2.fromOffset(46, 46),
+		ZIndex = 3,
+		Parent = root,
+	}, { Kit.corner(23), Kit.stroke() })
+	Icons.create("heart", 34, { Position = UDim2.fromOffset(6, 7), Parent = badge })
 	ui.prep = Kit.title({
 		Text = "",
 		TextSize = 24,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 78),
+		Position = UDim2.new(0.5, 0, 0, 80),
 		Size = UDim2.fromOffset(300, 28),
 		Parent = root,
 	})
 
 	local purse = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.paper,
-		Position = UDim2.fromOffset(12, 8),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(112, 36),
 		Size = UDim2.fromOffset(200, 56),
 		Parent = root,
-	}, { Kit.corner(28), Kit.stroke() })
-	Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.gold,
-		Position = UDim2.fromOffset(10, 9),
-		Size = UDim2.fromOffset(38, 38),
-		Parent = purse,
-	}, { Kit.corner(19), Kit.stroke() })
+	}, {
+		Kit.corner(28),
+		Kit.stroke(),
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(232, 222, 200)),
+		}),
+	})
+	ui.purse = purse
+	Icons.create("coin", 46, { Position = UDim2.fromOffset(6, 5), Parent = purse })
 	ui.coins = Kit.label({
 		Text = "0",
 		FontFace = Kit.fontBold,
@@ -493,24 +584,25 @@ local function buildTop()
 		Parent = purse,
 	})
 
-	Kit.button({
+	local leave = Kit.button({
 		Name = "Leave",
 		Text = "Leave",
 		Color = Kit.colors.red,
 		TextSize = 22,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, 8),
-		Size = UDim2.fromOffset(110, 56),
+		Size = UDim2.fromOffset(134, 86),
 		Parent = root,
 	}, function()
 		Store.set("selection", nil)
 		ui.confirm.Visible = true
 	end)
+	Icons.onButton(leave, "leave", 34)
 	ui.players = Kit.title({
 		Text = "",
 		TextSize = 18,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 72),
+		Position = UDim2.new(1, -12, 0, 100),
 		Size = UDim2.fromOffset(180, 100),
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -530,6 +622,7 @@ local function buildTop()
 		Parent = root,
 	})
 	Kit.corner(18).Parent = ui.banner
+	Kit.stroke(nil, 4).Parent = ui.banner
 end
 
 local function buildBottom()
@@ -553,12 +646,12 @@ local function buildBottom()
 		})
 	end
 	ui.bar = row("HeroBar", 8, 128, CARD_GAP)
-	ui.specials = row("Specials", 146, 64, 8)
+	ui.specials = row("Specials", 146, 86, 8)
 	ui.hint = Kit.title({
 		Text = "Tap a glowing spot",
 		TextSize = 26,
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -218),
+		Position = UDim2.new(0.5, 0, 1, -240),
 		Size = UDim2.fromOffset(360, 34),
 		Visible = false,
 		Parent = root,
@@ -570,16 +663,17 @@ local function buildBottom()
 		Color = Kit.colors.green,
 		TextSize = 30,
 		AnchorPoint = Vector2.new(1, 1),
-		Size = UDim2.fromOffset(230, 72),
+		Size = UDim2.fromOffset(250, 88),
 		Parent = root,
 	}, function()
 		request("startWave")
 	end)
+	Icons.onButton(ui.start, "play", 36)
 	ui.speed = Kit.button({
 		Name = "Speed",
 		Text = "1x",
 		AnchorPoint = Vector2.new(1, 1),
-		Size = UDim2.fromOffset(90, 60),
+		Size = UDim2.fromOffset(108, 86),
 		Parent = root,
 	}, function()
 		local current = run()
@@ -589,11 +683,12 @@ local function buildBottom()
 		local index = table.find(Balance.SPEEDS, current.speed) or 1
 		request("setSpeed", { speed = Balance.SPEEDS[index % #Balance.SPEEDS + 1] })
 	end)
+	Icons.onButton(ui.speed, "speed", 34)
 	ui.waiting = Kit.title({
 		Text = "",
 		TextSize = 22,
 		AnchorPoint = Vector2.new(1, 1),
-		Size = UDim2.fromOffset(230, 72),
+		Size = UDim2.fromOffset(250, 88),
 		Visible = false,
 		Parent = root,
 	})
@@ -610,7 +705,7 @@ local function buildConfirm()
 		BackgroundColor3 = Kit.colors.paper,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(420, 200),
+		Size = UDim2.fromOffset(420, 222),
 		Parent = ui.confirm,
 	}, { Kit.corner(22), Kit.stroke(nil, 4) })
 	Kit.label({
@@ -624,7 +719,7 @@ local function buildConfirm()
 	Kit.button({
 		Text = "Stay",
 		Position = UDim2.fromOffset(20, 112),
-		Size = UDim2.fromOffset(180, 66),
+		Size = UDim2.fromOffset(180, 86),
 		Parent = box,
 	}, function()
 		ui.confirm.Visible = false
@@ -633,7 +728,7 @@ local function buildConfirm()
 		Text = "Leave",
 		Color = Kit.colors.red,
 		Position = UDim2.fromOffset(220, 112),
-		Size = UDim2.fromOffset(180, 66),
+		Size = UDim2.fromOffset(180, 86),
 		Parent = box,
 	}, function()
 		ui.confirm.Visible = false

@@ -10,6 +10,7 @@ local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local ScreenUtil = require(script.Parent.ScreenUtil)
+local Icons = require(script.Parent.Icons)
 
 local LobbyMenu = {}
 
@@ -67,27 +68,31 @@ local function attention(profile): { [string]: boolean }
 	}
 end
 
-local function currency(parent: Instance, x: number, color: Color3): TextLabel
+local function currency(parent: Instance, x: number, icon: string): TextLabel
 	local pill = Kit.make("Frame", {
 		Position = UDim2.fromOffset(x, 10),
 		Size = UDim2.fromOffset(190, 52),
 		BackgroundColor3 = Kit.colors.paper,
 		Parent = parent,
-	}, { Kit.corner(26), Kit.stroke() })
-	Kit.make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0, 28, 0.5, 0),
-		Size = UDim2.fromOffset(22, 22),
-		Rotation = 45,
-		BackgroundColor3 = color,
+	}, {
+		Kit.corner(26),
+		Kit.stroke(),
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(232, 222, 200)),
+		}),
+	})
+	Icons.create(icon, 42, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 8, 0.5, 0),
 		Parent = pill,
-	}, { Kit.corner(4), Kit.stroke(nil, 2) })
+	})
 	return Kit.label({
 		Text = "",
 		FontFace = Kit.fontBold,
 		TextSize = 24,
-		Position = UDim2.fromOffset(52, 0),
-		Size = UDim2.new(1, -60, 1, 0),
+		Position = UDim2.fromOffset(56, 0),
+		Size = UDim2.new(1, -64, 1, 0),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = pill,
 	})
@@ -145,7 +150,7 @@ local function renderParty(panel: Frame, party)
 			Text = "Start",
 			Color = Kit.colors.green,
 			TextSize = 30,
-			Size = UDim2.fromOffset(330, 70),
+			Size = UDim2.fromOffset(330, 86),
 			Position = UDim2.fromOffset(16, 146),
 			Parent = panel,
 		}, function()
@@ -155,14 +160,14 @@ local function renderParty(panel: Frame, party)
 		Kit.label({
 			Text = "Waiting for the leader to start...",
 			Position = UDim2.fromOffset(16, 146),
-			Size = UDim2.fromOffset(330, 70),
+			Size = UDim2.fromOffset(330, 86),
 			Parent = panel,
 		})
 	end
 	Kit.button({
 		Text = "Leave",
 		Color = Kit.colors.red,
-		Size = UDim2.fromOffset(182, 70),
+		Size = UDim2.fromOffset(182, 86),
 		Position = UDim2.fromOffset(362, 146),
 		Parent = panel,
 	}, function()
@@ -173,8 +178,8 @@ end
 function LobbyMenu.start()
 	local root, gui = Kit.screen("LobbyMenu", 1)
 
-	local stars = currency(root, 12, Kit.colors.gold)
-	local tickets = currency(root, 214, Kit.colors.green)
+	local stars = currency(root, 12, "star")
+	local tickets = currency(root, 214, "ticket")
 
 	local dots = {}
 	for i, entry in BUTTONS do
@@ -182,25 +187,40 @@ function LobbyMenu.start()
 			Name = entry.screen,
 			Text = entry.screen,
 			Color = entry.color,
-			TextSize = 23,
-			Size = UDim2.fromOffset(128, 62),
-			Position = UDim2.fromOffset(12 + ((i - 1) % 2) * 138, 76 + math.floor((i - 1) / 2) * 72),
+			TextSize = 26,
+			TextYAlignment = Enum.TextYAlignment.Bottom,
+			Size = UDim2.fromOffset(140, 86),
+			Position = UDim2.fromOffset(12 + ((i - 1) % 2) * 150, 72 + math.floor((i - 1) / 2) * 94),
 			Parent = root,
 		}, function()
 			Store.set("screen", entry.screen)
 		end)
+		Kit.make("UIPadding", { PaddingBottom = UDim.new(0, 10), Parent = button })
+		Icons.create(string.lower(entry.screen), 42, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 7),
+			Parent = button,
+		})
 		dots[entry.screen] = ScreenUtil.dot(button)
 	end
 
+	-- The holder breathes, so the button keeps its own scale for pressing.
+	local playHolder = Kit.make("Frame", {
+		Name = "PlayHolder",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(360, 116),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -20),
+		Parent = root,
+	})
+	Kit.pulse(playHolder, 1.05)
 	local play = Kit.button({
 		Name = "Play",
 		Text = "PLAY",
 		Color = Kit.colors.green,
 		TextSize = 56,
-		Size = UDim2.fromOffset(360, 116),
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -20),
-		Parent = root,
+		Size = UDim2.fromScale(1, 1),
+		Parent = playHolder,
 	}, function()
 		local profile = Store.get("profile")
 		if not profile then
@@ -219,12 +239,13 @@ function LobbyMenu.start()
 			Store.set("screen", "Play")
 		end
 	end)
+	Icons.onButton(play, "play", 56).Position += UDim2.fromOffset(52, 0)
 
 	local partyPanel = Kit.make("Frame", {
 		Name = "Party",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -12),
-		Size = UDim2.fromOffset(560, 228),
+		Size = UDim2.fromOffset(560, 244),
 		BackgroundColor3 = Kit.colors.paper,
 		Active = true,
 		Visible = false,
@@ -242,7 +263,7 @@ function LobbyMenu.start()
 	Store.observe("lobby", function(lobby)
 		local party = findParty(lobby)
 		partyPanel.Visible = party ~= nil
-		play.Visible = party == nil
+		playHolder.Visible = party == nil
 		if party then
 			renderParty(partyPanel, party)
 		end

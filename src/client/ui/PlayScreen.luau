@@ -8,6 +8,7 @@ local Progress = require(Shared.Progress)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local ScreenUtil = require(script.Parent.ScreenUtil)
+local Icons = require(script.Parent.Icons)
 
 local PlayScreen = {}
 
@@ -28,6 +29,14 @@ local function choice(props: Kit.Props, isSelected: boolean, locked: boolean, on
 		else Kit.colors.paperDark
 	props.Parent = choices
 	local button = Kit.button(props, onClick)
+	if locked then
+		Icons.create("lock", 38, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(1, -14, 0, 14),
+			ZIndex = 3,
+			Parent = button,
+		})
+	end
 	if isSelected then
 		local stroke = button:FindFirstChildOfClass("UIStroke")
 		if stroke then
@@ -135,7 +144,7 @@ local function renderChoices()
 	local endless = choice(
 		{
 			Name = "Endless",
-			Size = UDim2.fromOffset(684, 78),
+			Size = UDim2.fromOffset(684, 86),
 			Position = UDim2.fromOffset(0, 296),
 		},
 		selected.endless,
@@ -172,7 +181,7 @@ local function renderChoices()
 		friendsOnly = not friendsOnly
 		view.render()
 	end)
-	Kit.button({
+	local solo = Kit.button({
 		Name = "Solo",
 		Text = "Play solo",
 		Color = Kit.colors.green,
@@ -183,6 +192,7 @@ local function renderChoices()
 	}, function()
 		start(true)
 	end)
+	Icons.onButton(solo, "play", 36)
 	Kit.button({
 		Name = "Create",
 		Text = "Create party",
@@ -237,7 +247,7 @@ local function renderParties()
 		Kit.button({
 			Text = "Join",
 			Color = Kit.colors.green,
-			Size = UDim2.fromOffset(90, 70),
+			Size = UDim2.fromOffset(90, 86),
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -8, 0.5, 0),
 			Parent = row,
@@ -258,7 +268,7 @@ local function renderParties()
 end
 
 function PlayScreen.start()
-	view = ScreenUtil.modal("Play", "Play")
+	view = ScreenUtil.modal("Play", "Play", Kit.colors.green)
 	choices = ScreenUtil.box({ Size = UDim2.fromOffset(684, 500), Parent = view.content })
 	Kit.label({
 		Text = "Parties in this server",

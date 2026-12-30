@@ -7,6 +7,7 @@ local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local ScreenUtil = require(script.Parent.ScreenUtil)
+local Icons = require(script.Parent.Icons)
 
 local SummonScreen = {}
 
@@ -15,6 +16,14 @@ local showLucky = false
 local reveal = 0 -- current reveal; raising it cancels the running animation
 local skip = false
 local revealDone = false
+local hidden = {} -- parts of the hero card that have not popped in yet
+
+local function showAll()
+	for _, piece in hidden do
+		piece.Visible = true
+	end
+	table.clear(hidden)
+end
 
 local function oddsLine(table_): string
 	local parts = {}
@@ -43,7 +52,7 @@ local function renderOdds()
 			Text = if lucky then "Lucky chances" else "Normal chances",
 			Color = if lucky == showLucky then Kit.colors.ink else Kit.colors.gray,
 			TextSize = 20,
-			Size = UDim2.fromOffset(264, 56),
+			Size = UDim2.fromOffset(264, 80),
 			Position = UDim2.fromOffset((i - 1) * 276, 0),
 			Parent = odds,
 		}, function()
@@ -54,12 +63,12 @@ local function renderOdds()
 	for i, rarityId in Rarities.ORDER do
 		local rarity = Rarities.defs[rarityId]
 		local row = ScreenUtil.card({
-			Size = UDim2.fromOffset(540, 104),
-			Position = UDim2.fromOffset(0, 64 + (i - 1) * 110),
+			Size = UDim2.fromOffset(540, 96),
+			Position = UDim2.fromOffset(0, 88 + (i - 1) * 102),
 			Parent = odds,
 		})
 		local chip = Kit.make("Frame", {
-			Size = UDim2.fromOffset(150, 92),
+			Size = UDim2.fromOffset(150, 84),
 			Position = UDim2.fromOffset(6, 6),
 			BackgroundColor3 = rarity.color,
 			Parent = row,
@@ -89,27 +98,18 @@ local function renderOdds()
 	end
 end
 
-local function star(parent: Instance, size: number, color: Color3): Frame
-	local holder = ScreenUtil.box({
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(size, size),
-		Parent = parent,
-	})
-	for _, angle in { 0, 45 } do
-		Kit.make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(0.72, 0.72),
-			Rotation = angle,
-			BackgroundColor3 = color,
-			Parent = holder,
-		}, { Kit.corner(8) })
-	end
-	return holder
+local function star(parent: Instance, size: number): Frame
+	return Icons.create(
+		"star",
+		size,
+		{ AnchorPoint = Vector2.new(0.5, 0.5), Parent = parent },
+		Kit.colors.gold
+	)
 end
 
 local function hideReveal()
 	reveal += 1
+	table.clear(hidden)
 	overlay.Visible = false
 	Kit.clear(stage)
 end
@@ -128,7 +128,9 @@ local function showHero(result)
 		BackgroundColor3 = Kit.colors.paper,
 		Parent = stage,
 	}, { Kit.corner(24), Kit.stroke(rarity.color, 8) })
-	Kit.title({
+	card.ZIndex = 1
+	Kit.rays(stage, rarity.color, 1100)
+	local title = Kit.title({
 		Text = rarity.name,
 		TextColor3 = rarity.color,
 		TextSize = 34,
@@ -137,13 +139,13 @@ local function showHero(result)
 		Parent = card,
 	})
 	local owned = (Store.get("profile") or {}).heroes
-	ScreenUtil.heroIcon(
+	local art = ScreenUtil.heroIcon(
 		{ Size = UDim2.fromOffset(230, 230), Position = UDim2.fromOffset(105, 62), Parent = card },
 		result.heroId,
 		1,
 		owned and owned[result.heroId] and owned[result.heroId].skin
 	)
-	Kit.label({
+	local name = Kit.label({
 		Text = def.name,
 		FontFace = Kit.fontBold,
 		TextSize = 34,
@@ -158,7 +160,7 @@ local function showHero(result)
 	if result.pity then
 		outcome ..= " (guaranteed)"
 	end
-	Kit.label({
+	local note = Kit.label({
 		Text = outcome,
 		FontFace = Kit.fontBold,
 		TextSize = if result.isNew then 34 else 24,
@@ -175,6 +177,25 @@ local function showHero(result)
 		Parent = card,
 	})
 	Kit.popIn(card)
+	if GuiService.ReducedMotionEnabled then
+		return
+	end
+	local token = reveal
+	for i, piece in { title, art, name, note } do
+		piece.Visible = false
+		table.insert(hidden, piece)
+		task.delay(i * 0.16, function()
+			if token == reveal and not piece.Visible then
+				piece.Visible = true
+				Kit.bump(piece, if result.isNew and piece == note then 1.5 else 1.2)
+			end
+		end)
+	end
+	task.delay(0.7, function()
+		if token == reveal then
+			table.clear(hidden)
+		end
+	end)
 end
 
 local function play(result)
@@ -184,7 +205,7 @@ local function play(result)
 	overlay.Visible = true
 	local rarity = Rarities.defs[result.rarity]
 	if not GuiService.ReducedMotionEnabled then
-		local shaking = star(stage, 220, Kit.colors.gold)
+		local shaking = star(stage, 220)
 		shaking.Position = UDim2.fromScale(0.5, 0.5)
 		for step = 1, 24 do
 			if skip or token ~= reveal then
@@ -241,7 +262,7 @@ local function renderControls()
 		Size = UDim2.new(1, 0, 0, 56),
 		Parent = controls,
 	})
-	local art = star(controls, 130, Kit.colors.gold)
+	local art = star(controls, 130)
 	art.Position = UDim2.fromOffset(234, 130)
 
 	local left = Rarities.PITY - (profile.pity or 0)
@@ -267,6 +288,7 @@ local function renderControls()
 	}, function()
 		summon(false)
 	end)
+	Icons.onButton(normal, "summon", 48)
 	Kit.setButton(normal, nil, nil, stars >= Rarities.SUMMON_COST)
 
 	local lucky = Kit.button({
@@ -280,6 +302,7 @@ local function renderControls()
 	}, function()
 		summon(true)
 	end)
+	Icons.onButton(lucky, "ticket", 48)
 	Kit.setButton(lucky, nil, nil, stars >= Rarities.SUMMON_COST and tickets >= 1)
 
 	Kit.label({
@@ -292,7 +315,7 @@ local function renderControls()
 end
 
 function SummonScreen.start()
-	view = ScreenUtil.modal("Summon", "Summon heroes")
+	view = ScreenUtil.modal("Summon", "Summon heroes", Kit.colors.purple)
 	odds = ScreenUtil.box({ Size = UDim2.fromOffset(540, 504), Parent = view.content })
 	controls = ScreenUtil.box({
 		Position = UDim2.fromOffset(552, 0),
@@ -321,7 +344,9 @@ function SummonScreen.start()
 		Parent = overlay,
 	})
 	overlay.Activated:Connect(function()
-		if revealDone then
+		if revealDone and #hidden > 0 then
+			showAll()
+		elseif revealDone then
 			hideReveal()
 		else
 			skip = true

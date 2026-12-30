@@ -85,7 +85,14 @@ function HeroIcon.create(props, heroId, form, skinId): Frame
 			p[key] = value
 		end
 	end
-	local frame = Kit.make("Frame", p, { Kit.corner(14), Kit.stroke(color, 3) })
+	local frame = Kit.make("Frame", p, {
+		Kit.corner(14),
+		Kit.stroke(color, 3),
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(176, 176, 196)),
+		}),
+	})
 	local model = buildModel(heroId, form or 1, skinId)
 	if model then
 		addViewport(frame, model)

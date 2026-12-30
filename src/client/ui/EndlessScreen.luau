@@ -5,6 +5,7 @@ local Store = require(script.Parent.Parent.Store)
 local Sound = require(script.Parent.Parent.world.Sound)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
+local Icons = require(script.Parent.Icons)
 local Maps = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("config").Maps)
 
 local EndlessScreen = {}
@@ -133,7 +134,7 @@ function EndlessScreen.start()
 	local content
 	content, panel = Kit.panel(root, "Endless", Vector2.new(1040, 600), function()
 		Store.set("screen", nil)
-	end)
+	end, Kit.colors.red)
 
 	local function left(props)
 		props.Parent = content
@@ -160,7 +161,7 @@ function EndlessScreen.start()
 		Position = UDim2.fromOffset(0, 344),
 		Size = UDim2.fromOffset(420, 56),
 	})
-	Kit.button({
+	local play = Kit.button({
 		Text = "Play",
 		Color = Kit.colors.green,
 		TextSize = 34,
@@ -173,6 +174,7 @@ function EndlessScreen.start()
 		Store.set("playEndless", true)
 		Store.set("screen", "Play")
 	end)
+	Icons.onButton(play, "play", 40)
 
 	Kit.label({
 		Text = "This week's leaderboard",
