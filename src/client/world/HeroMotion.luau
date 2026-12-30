@@ -400,11 +400,15 @@ local function shoulder(view, turn, pose): CFrame
 	return if goal.Magnitude > 0.05 then CFrame.fromRotationBetweenVectors(reach, goal) else CFrame.identity
 end
 
+-- a weapon in either hand: how far above the middle of the arm its shoulder plate turns, how high the arms go
+local PLATE, PAIR_HIGH = 0.16, 2.3
+
 -- Turn of a joint around its own pivot.
 function HeroMotion.joint(view, name: string, pose): CFrame
 	local size, side = view.height / BUILT_FOR, view.side
 	if view.pair and (name == "ArmR" or name == "ArmL" or name == "LimbR") then
-		return ANG(math.clamp(pose[ARM], -0.6, 3.2), 0, 0)
+		-- they can not be spun in the hands: where others lift and twirl, both go up in the air
+		return ANG(math.clamp(math.max(pose[ARM], pose[ARM_Y] * 1.5), -0.6, PAIR_HIGH), 0, 0)
 	elseif name == "ArmR" or name == "LimbR" then
 		local turn = YXZ(pose[ARM], pose[ARM_YAW] * side, pose[ARM_ROLL] * side)
 		if not view.reach then
@@ -493,9 +497,19 @@ function HeroMotion.grip(view, arm: Model, frame: CFrame)
 	end
 	if limb and centre and weaponWidth(arm) > height * WIDE then
 		-- one mesh with something in either hand: both arms and the weapons turn together around the shoulders
-		local joint = frame:PointToObjectSpace(limb.WorldPivot.Position)
-		view.pair, view.extraTurn, view.pole = true, pi, centre.Y - joint.Y
-		arm.WorldPivot = frame * CF(centre.X, joint.Y, joint.Z)
+		-- on one axis through the middle of the shoulder plates, or the plates would come off the torso
+		local other = view.model:FindFirstChild("ArmL") :: Model?
+		local plate = (other or limb):FindFirstChildWhichIsA("BasePart") :: BasePart
+		local z = frame:PointToObjectSpace(limb.WorldPivot.Position).Z
+		local high = frame:PointToObjectSpace(plate.Position).Y + plate.Size.Y * PLATE
+		view.pair, view.extraTurn, view.pole = true, pi, centre.Y - high
+		arm.WorldPivot = frame * CF(centre.X, high, z)
+		for _, one in { limb, other } do
+			if one then
+				local x = frame:PointToObjectSpace(one.WorldPivot.Position).X
+				one.WorldPivot = frame * CF(x, high, z)
+			end
+		end
 		return
 	elseif not centre or tall < 0.3 then
 		if limb and centre then
