@@ -224,6 +224,17 @@ local function renderControls()
 	)
 
 	if affordable("free") then
+		-- Same rule as the server: the lowest rarity that still has a hero this player misses.
+		for _, rarityId in Rarities.ORDER do
+			local missing = 0
+			for _, heroId in heroesOf(rarityId) do
+				missing += if profile.heroes and profile.heroes[heroId] then 0 else 1
+			end
+			if missing > 0 then
+				setPity(1, `100% a new {Rarities.defs[rarityId].name} hero`)
+				break
+			end
+		end
 		local free = Kit.button({
 			Name = "Free",
 			Text = "FREE HERO",

@@ -16,14 +16,14 @@ MapArt.COLORS = {
 -- { prop, x, z, yaw, scale }
 local DIORAMAS = {
 	SunnyVillage = {
-		{ "House1", -5, 1, 25, 1 },
-		{ "House2", 7, 3, -30, 1 },
-		{ "DeadTree", 1, -7, 0, 0.8 },
+		{ "House1", -9, 0, 28, 1 },
+		{ "House2", 10, 2, -28, 1 },
+		{ "Windmill", 2, 16, 10, 1 },
 	},
 	FrozenHarbor = {
-		{ "Lighthouse", 5, 3, 0, 1 },
-		{ "Shipwreck", -6, -2, 35, 0.8 },
-		{ "IceSpikes", 9, -6, 0, 1 },
+		{ "Lighthouse", 9, 6, 0, 1 },
+		{ "Shipwreck", -7, 0, 24, 0.85 },
+		{ "IceSpikes", 14, -6, 0, 1 },
 	},
 	VolcanoPath = { { "Volcano", 0, 0, 0, 1 } },
 	ShatteredCrown = { { "Citadel", 0, 0, 0, 1 } },

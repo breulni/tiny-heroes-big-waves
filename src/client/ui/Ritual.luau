@@ -51,6 +51,9 @@ end
 
 -- What this summon means for the player, in one line.
 local function outcome(result, def, rarity): string
+	if result.joined then
+		return "Joins your team right away"
+	end
 	if result.isNew then
 		return def.blurb
 	end
@@ -262,9 +265,9 @@ function Ritual.play(result, actions)
 	end
 
 	local options = {}
-	if result.isNew then
+	if result.isNew and not result.joined then
 		table.insert(options, teamButton(result.heroId, done))
-	elseif actions.again and actions.again.can() then
+	elseif not result.isNew and actions.again and actions.again.can() then
 		table.insert(options, {
 			name = "Again",
 			text = actions.again.text,
@@ -274,7 +277,12 @@ function Ritual.play(result, actions)
 			end,
 		})
 	end
-	table.insert(options, { name = "Continue", text = "CONTINUE", act = done })
+	table.insert(options, {
+		name = "Continue",
+		text = "CONTINUE",
+		color = if result.joined then Kit.colors.orange else nil,
+		act = done,
+	})
 	showButtons(options)
 end
 

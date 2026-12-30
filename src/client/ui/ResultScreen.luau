@@ -72,21 +72,17 @@ end
 
 local function nextMap(mapId: string)
 	setCurtain(`To {Maps.defs[mapId].name}`)
-	local ok
-	if playerCount > 1 then
-		-- Keeps the party together; the server moves everyone to the new map.
-		ok = ScreenUtil.request("again", { mapId = mapId })
-	else
-		ok = toLobby()
-			and ScreenUtil.request("createParty", {
-				mapId = mapId,
-				difficultyId = Difficulties.ORDER[1],
-				mode = "story",
-				privacy = "open",
-				solo = true,
-			})
-	end
-	if not ok then
+	-- With company the new map starts as an open party in the lobby, so the others can come along.
+	local together = playerCount > 1
+	local ok = toLobby()
+		and ScreenUtil.request("createParty", {
+			mapId = mapId,
+			difficultyId = Difficulties.ORDER[1],
+			mode = "story",
+			privacy = "open",
+			solo = not together,
+		})
+	if not ok or together then
 		setCurtain(nil)
 	end
 end
@@ -95,10 +91,15 @@ local renderButtons
 
 local function freeHero()
 	-- Loaded late: the summon screen is a lobby screen and may start after this one.
-	require(script.Parent.SummonScreen).summon("free", function()
+	local function taken()
 		freeTaken = true
 		renderButtons()
-	end)
+	end
+	local ok = require(script.Parent.SummonScreen).summon("free", taken)
+	local profile = Store.get("profile")
+	if not ok and profile and (profile.freeSummons or 0) == 0 then
+		taken()
+	end
 end
 
 function renderButtons()
