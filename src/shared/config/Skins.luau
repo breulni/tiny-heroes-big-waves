@@ -116,14 +116,14 @@ return {
 			color = c(255, 200, 50),
 		},
 		BramGalaxy = {
-			name = "Galaxy Bram",
+			name = "Starforged Bram",
 			kind = "hero",
 			heroId = "BakerBram",
 			source = "pass",
 			palette = { primary = c(80, 50, 160), secondary = c(230, 220, 255), accent = c(90, 220, 255) },
 		},
 		BertaNeon = {
-			name = "Neon Berta",
+			name = "Witchfire Berta",
 			kind = "hero",
 			heroId = "BlacksmithBerta",
 			source = "pass",

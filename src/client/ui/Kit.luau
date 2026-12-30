@@ -151,8 +151,8 @@ end
 local function raised(lip: number): ColorSequence
 	return ColorSequence.new({
 		ColorSequenceKeypoint.new(0, shade(1)),
-		ColorSequenceKeypoint.new(0.5, shade(0.78)),
-		ColorSequenceKeypoint.new(1 - lip - 0.002, shade(0.6)),
+		ColorSequenceKeypoint.new(0.62, shade(0.93)), -- also tints the text, so it stays light until below the letters
+		ColorSequenceKeypoint.new(1 - lip - 0.002, shade(0.68)),
 		ColorSequenceKeypoint.new(1 - lip, shade(0.38)),
 		ColorSequenceKeypoint.new(1, shade(0.38)),
 	})

@@ -397,6 +397,7 @@ function WorldMap.create(root: Frame, bleed: GuiObject, panelWidth: number, onSe
 		)
 		local function add(id: string, at: Vector2)
 			local node = holder(canvas, id, at)
+			node.ZIndex = 10 - math.floor(at.Y * 10) -- a banner never covers the name of the place above it
 			nodes[id] = node
 			ScreenUtil.tap(node, function()
 				onSelect(id)
