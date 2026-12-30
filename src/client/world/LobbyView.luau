@@ -22,10 +22,16 @@ local function addPrompts(lobby)
 		local part = lobby:FindFirstChild(partName, true)
 		if part then
 			local prompt = Kit.make("ProximityPrompt", {
-				ActionText = info[2], ObjectText = "", MaxActivationDistance = 14, RequiresLineOfSight = false, Parent = part,
+				ActionText = info[2],
+				ObjectText = "",
+				MaxActivationDistance = 14,
+				RequiresLineOfSight = false,
+				Parent = part,
 			})
 			prompt.Triggered:Connect(function()
-				if not Store.get("run") then Store.set("screen", info[1]) end
+				if not Store.get("run") then
+					Store.set("screen", info[1])
+				end
 			end)
 		end
 	end
@@ -46,14 +52,36 @@ end
 
 local function addBoard(lobby)
 	local part = lobby:FindFirstChild("EndlessBoard", true)
-	if not part then return end
+	if not part then
+		return
+	end
 	local gui = Kit.make("SurfaceGui", {
-		Name = "EndlessBoardGui", Adornee = part, Face = Enum.NormalId.Front, ResetOnSpawn = false,
-		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+		Name = "EndlessBoardGui",
+		Adornee = part,
+		Face = Enum.NormalId.Front,
+		ResetOnSpawn = false,
+		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
+		PixelsPerStud = 40,
+		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 	})
-	local title = Kit.label({ Text = "This week", FontFace = Kit.fontBold, TextSize = 44, Size = UDim2.new(1, 0, 0, 60), TextColor3 = Kit.colors.white, Parent = gui })
-	local list = Kit.make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 66), Size = UDim2.new(1, -40, 1, -76), Parent = gui },
-		{ Kit.make("UIListLayout", { Padding = UDim.new(0, 2) }) })
+	local title = Kit.label({
+		Text = "This week",
+		FontFace = Kit.fontBold,
+		TextSize = 44,
+		Size = UDim2.new(1, 0, 0, 60),
+		TextColor3 = Kit.colors.white,
+		Parent = gui,
+	})
+	local list = Kit.make(
+		"Frame",
+		{
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(20, 66),
+			Size = UDim2.new(1, -40, 1, -76),
+			Parent = gui,
+		},
+		{ Kit.make("UIListLayout", { Padding = UDim.new(0, 2) }) }
+	)
 	task.spawn(function()
 		while true do
 			if not Store.get("run") then
@@ -67,13 +95,23 @@ local function addBoard(lobby)
 						local entry = board.entries[i]
 						if entry then
 							Kit.label({
-								Text = `{i}.  {entry.name}   wave {entry.score}`, TextSize = 32, Size = UDim2.new(1, 0, 0, 38),
-								TextColor3 = Kit.colors.white, TextXAlignment = Enum.TextXAlignment.Left, Parent = list,
+								Text = `{i}.  {entry.name}   wave {entry.score}`,
+								TextSize = 32,
+								Size = UDim2.new(1, 0, 0, 38),
+								TextColor3 = Kit.colors.white,
+								TextXAlignment = Enum.TextXAlignment.Left,
+								Parent = list,
 							})
 						end
 					end
 					if #board.entries == 0 then
-						Kit.label({ Text = "Nobody yet. Be the first!", TextSize = 34, Size = UDim2.new(1, 0, 0, 60), TextColor3 = Kit.colors.white, Parent = list })
+						Kit.label({
+							Text = "Nobody yet. Be the first!",
+							TextSize = 34,
+							Size = UDim2.new(1, 0, 0, 60),
+							TextColor3 = Kit.colors.white,
+							Parent = list,
+						})
 					end
 				end
 			end

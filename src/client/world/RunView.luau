@@ -19,7 +19,9 @@ local function positions(ids)
 	local list = {}
 	for _, id in ids do
 		local position = MonsterView.position(id)
-		if position then table.insert(list, position) end
+		if position then
+			table.insert(list, position)
+		end
 	end
 	return list
 end
@@ -32,7 +34,9 @@ function handlers.attack(event, run)
 	local from = HeroView.position(event.tower)
 	local tower = run.towers[event.tower]
 	local targets = positions(event.targets)
-	if not from or not tower or #targets == 0 then return end
+	if not from or not tower or #targets == 0 then
+		return
+	end
 	HeroView.attack(event.tower, targets[1])
 	Effects.attack(tower.heroId, tower.level, from, targets)
 	Sound.play("hit")
@@ -41,7 +45,9 @@ end
 function handlers.special(event, run)
 	local from = HeroView.position(event.tower)
 	local tower = run.towers[event.tower]
-	if not from or not tower then return end
+	if not from or not tower then
+		return
+	end
 	local targets = positions(event.targets)
 	HeroView.attack(event.tower, targets[1])
 	local def = require(Shared.config.Heroes).defs[tower.heroId]
@@ -51,7 +57,9 @@ end
 
 function handlers.death(event)
 	local monster, position = MonsterView.remove(event.id)
-	if not monster then return end
+	if not monster then
+		return
+	end
 	Effects.death(position, monster.color, event.boss ~= nil)
 	Effects.coins(position, event.coins)
 	Sound.play("coin")
@@ -68,7 +76,9 @@ function handlers.place(event)
 	-- The new hero arrives with the state push right after this event.
 	task.delay(0.15, function()
 		local position = HeroView.position(event.tower)
-		if position then Effects.place(position) end
+		if position then
+			Effects.place(position)
+		end
 	end)
 	Sound.play("place")
 end
@@ -88,16 +98,23 @@ function handlers.cleared()
 end
 
 function handlers.over(event)
-	MonsterView.reset(Store.get("run") and Store.get("run").mapId, Store.get("run") and Store.get("run").origin)
+	MonsterView.reset(
+		Store.get("run") and Store.get("run").mapId,
+		Store.get("run") and Store.get("run").origin
+	)
 	Sound.play(if event.won then "win" else "lose")
 end
 
 function RunView.events(events)
 	local run = Store.get("run")
-	if not run then return end
+	if not run then
+		return
+	end
 	for _, event in events do
 		local handler = handlers[event.t]
-		if handler then handler(event, run) end
+		if handler then
+			handler(event, run)
+		end
 	end
 end
 
@@ -127,12 +144,18 @@ function RunView.start()
 	CameraRig.start()
 	Store.observe("run", onRun)
 	Api.snapshot.OnClientEvent:Connect(function(data)
-		if currentRun and typeof(data) == "buffer" then MonsterView.applySnapshot(data, currentRun) end
+		if currentRun and typeof(data) == "buffer" then
+			MonsterView.applySnapshot(data, currentRun)
+		end
 	end)
 	RunService.RenderStepped:Connect(function(dt)
 		local run = Store.get("run")
-		if not run then return end
-		if run.phase == "wave" then MonsterView.step(math.min(dt, 0.1), run.speed) end
+		if not run then
+			return
+		end
+		if run.phase == "wave" then
+			MonsterView.step(math.min(dt, 0.1), run.speed)
+		end
 		HeroView.step()
 	end)
 end

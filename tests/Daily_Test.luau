@@ -13,7 +13,9 @@ local function player()
 end
 local function dayWith(event, from)
 	for day = from or TODAY, (from or TODAY) + #Config.QUESTS do
-		if Daily.questFor(day).event == event then return day end
+		if Daily.questFor(day).event == event then
+			return day
+		end
 	end
 	error("no quest with event " .. event)
 end
@@ -42,7 +44,9 @@ return function(t)
 	end)
 	t.test("a missed day restarts the streak", function()
 		local data = player()
-		for i = 0, 3 do Daily.claim(data, TODAY + i) end
+		for i = 0, 3 do
+			Daily.claim(data, TODAY + i)
+		end
 		expect.equal(Daily.state(data, TODAY + 5).day, 1)
 		local _, result = Daily.claim(data, TODAY + 5)
 		expect.equal(result.stars, 10)
@@ -84,7 +88,9 @@ return function(t)
 		for _, quest in Config.QUESTS do
 			local data = player()
 			local day = dayWith(quest.event)
-			for _ = 1, quest.goal - 1 do Daily.raise(data, day, quest.event) end
+			for _ = 1, quest.goal - 1 do
+				Daily.raise(data, day, quest.event)
+			end
 			expect.falsy(Daily.claimQuest(data, day))
 			expect.equal(data.stars, 0)
 			Daily.raise(data, day, quest.event)

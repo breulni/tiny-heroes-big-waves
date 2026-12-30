@@ -340,7 +340,9 @@ function attacks.BeeKeeperBea(ctx)
 			local target = foot + HIT + V3(rand(-1, 1), rand(-0.5, 1), rand(-1, 1))
 			local phase, s = rand(0, 6), ctx.scale
 			emit(rand(0, 0.06), 0.34, "Ball", ctx.tint(C(255, 205, 30)), ctx.material, function(p, a)
-				local wobble = V3(math.sin(a * 18 + phase), math.cos(a * 23 + phase), 0) * 0.8 * math.sin(a * math.pi)
+				local wobble = V3(math.sin(a * 18 + phase), math.cos(a * 23 + phase), 0)
+					* 0.8
+					* math.sin(a * math.pi)
 				p.Size = V3(0.75, 0.75, 0.75) * s
 				p.CFrame = CFrame.new(ctx.from:Lerp(target, a) + wobble)
 				p.Transparency = 0
@@ -388,8 +390,18 @@ end
 function attacks.PiratePip(ctx)
 	local target = ctx.targets[1] + HIT
 	local d = 1.3 * ctx.scale
-	arc(ctx.from, target, 4, V3(d, d, d), "Ball", ctx.champion and C(255, 170, 40) or C(35, 35, 45),
-		ctx.champion and Neon or Smooth, 0.3, 0, 0)
+	arc(
+		ctx.from,
+		target,
+		4,
+		V3(d, d, d),
+		"Ball",
+		ctx.champion and C(255, 170, 40) or C(35, 35, 45),
+		ctx.champion and Neon or Smooth,
+		0.3,
+		0,
+		0
+	)
 	puff(ctx.from, C(220, 220, 225), 0.6, 2.5 * ctx.scale, 0.25, 0, 1, Smooth, 0.3)
 	explosion(target, ctx.radius or 4.5, 0.3)
 end
@@ -493,7 +505,8 @@ function specials.BigCatch(from, targets, radius)
 			emit(0.1, 0.8, "Block", rope, Neon, function(p, a)
 				local drag = math.clamp((a - 0.35) / 0.65, 0, 1)
 				p.Size = V3(3.6, 0.2, 0.2)
-				p.CFrame = CFrame.new(target:Lerp(muzzle, drag * 0.4)) * CFrame.Angles(0, turn * math.pi / 2 + a * 2, 0)
+				p.CFrame = CFrame.new(target:Lerp(muzzle, drag * 0.4))
+					* CFrame.Angles(0, turn * math.pi / 2 + a * 2, 0)
 				p.Transparency = drag
 			end)
 		end
@@ -625,7 +638,17 @@ function Effects.death(position, color, isBoss)
 		ring(position, color, 2, 11, 0.5, 0.15)
 		debris(center, GOLD, 14, 0.9, 26, 0.8, 0.1, Neon)
 		for i = 1, count(6) do
-			puff(center + randomFlat() * rand(2, 5), color:Lerp(WHITE, 0.3), 2, 7, 0.45, i * 0.08, 3, Smooth, 0.2)
+			puff(
+				center + randomFlat() * rand(2, 5),
+				color:Lerp(WHITE, 0.3),
+				2,
+				7,
+				0.45,
+				i * 0.08,
+				3,
+				Smooth,
+				0.2
+			)
 		end
 		flash(center, WHITE, 14, 0.3, 0)
 	end

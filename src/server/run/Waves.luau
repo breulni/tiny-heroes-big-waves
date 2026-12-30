@@ -7,8 +7,12 @@ local Difficulties = require(Shared.config.Difficulties)
 local Waves = {}
 
 function Waves.kind(wave)
-	if wave % Balance.WAVES == 0 then return "final" end
-	if wave % Balance.MINI_BOSS_EVERY == 0 then return "mini" end
+	if wave % Balance.WAVES == 0 then
+		return "final"
+	end
+	if wave % Balance.MINI_BOSS_EVERY == 0 then
+		return "mini"
+	end
 	return "normal"
 end
 
@@ -26,8 +30,12 @@ function Waves.build(mapId, wave)
 	local names = map.monsters
 	local kind = Waves.kind(wave)
 	local count = math.min(8 + math.floor(wave * 0.8), 28)
-	if kind == "mini" then count = math.floor(count * 0.6) end
-	if kind == "final" then count = math.floor(count * 0.5) end
+	if kind == "mini" then
+		count = math.floor(count * 0.6)
+	end
+	if kind == "final" then
+		count = math.floor(count * 0.5)
+	end
 
 	local list = {}
 	local spread = 21
@@ -43,19 +51,25 @@ function Waves.build(mapId, wave)
 		elseif heavy or lateHeavy then
 			monster = names.tank
 		end
-		table.insert(list, { monster = monster, path = (i - 1) % #map.paths + 1, at = (i - 1) * spread / count })
+		table.insert(
+			list,
+			{ monster = monster, path = (i - 1) % #map.paths + 1, at = (i - 1) * spread / count }
+		)
 	end
 	if kind ~= "normal" then
 		table.insert(list, {
 			monster = if kind == "final" then names.final else names.mini,
-			path = wave % #map.paths + 1, at = if kind == "final" then 4 else 8,
+			path = wave % #map.paths + 1,
+			at = if kind == "final" then 4 else 8,
 		})
 		-- Late endless waves bring more than one mini boss.
 		if kind == "mini" and wave > Balance.WAVES then
 			table.insert(list, { monster = names.mini, path = 1, at = 14 })
 		end
 	end
-	table.sort(list, function(a, b) return a.at < b.at end)
+	table.sort(list, function(a, b)
+		return a.at < b.at
+	end)
 	return list
 end
 

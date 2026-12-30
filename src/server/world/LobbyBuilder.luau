@@ -54,7 +54,13 @@ end
 
 local function star(parent, cf, size, color)
 	for _, turn in { 0, 45 } do
-		Props.part(parent, Vector3.new(size, size, size * 0.25), cf * CFrame.Angles(0, 0, rad(turn)), color, NEON)
+		Props.part(
+			parent,
+			Vector3.new(size, size, size * 0.25),
+			cf * CFrame.Angles(0, 0, rad(turn)),
+			color,
+			NEON
+		)
 	end
 end
 
@@ -77,8 +83,22 @@ local function island(model)
 	for i = 1, segments do
 		local angle = i / segments * math.pi * 2
 		local radius = RADIUS - 2
-		local wall = solid(block(model, CFrame.lookAt(Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius), Vector3.zero),
-			0, 12, 0, 2 * radius * math.tan(math.pi / segments) + 1, 24, 1, STONE))
+		local wall = solid(
+			block(
+				model,
+				CFrame.lookAt(
+					Vector3.new(math.sin(angle) * radius, 0, math.cos(angle) * radius),
+					Vector3.zero
+				),
+				0,
+				12,
+				0,
+				2 * radius * math.tan(math.pi / segments) + 1,
+				24,
+				1,
+				STONE
+			)
+		)
 		wall.Name = "Wall"
 		wall.Transparency = 1
 		wall.CanQuery = false
@@ -95,8 +115,18 @@ local function portal(model)
 	end
 	for i = 0, 8 do
 		local angle = rad(i * 22.5)
-		block(model, cf * CFrame.new(math.cos(angle) * 9, 12 + math.sin(angle) * 8, 0) * CFrame.Angles(0, 0, angle), 0, 0, 0,
-			3.4, 3.9, 3.6, if i % 2 == 0 then STONE else TRIM, Enum.Material.Cobblestone)
+		block(
+			model,
+			cf * CFrame.new(math.cos(angle) * 9, 12 + math.sin(angle) * 8, 0) * CFrame.Angles(0, 0, angle),
+			0,
+			0,
+			0,
+			3.4,
+			3.9,
+			3.6,
+			if i % 2 == 0 then STONE else TRIM,
+			Enum.Material.Cobblestone
+		)
 	end
 	local surface = block(model, cf, 0, 9, -0.3, 15, 17, 0.6, rgb(120, 110, 255), NEON)
 	surface.Name = "PlayPortal"
@@ -130,8 +160,12 @@ local function fountain(model)
 	light.Parent = shrine
 	for i = 0, 5 do
 		local angle = rad(i * 60 + 30)
-		star(model, cf * CFrame.new(math.cos(angle) * 6.4, 7.6 + (i % 2) * 2.2, math.sin(angle) * 6.4), 1.2,
-			if i % 2 == 0 then rgb(255, 240, 150) else rgb(170, 220, 255))
+		star(
+			model,
+			cf * CFrame.new(math.cos(angle) * 6.4, 7.6 + (i % 2) * 2.2, math.sin(angle) * 6.4),
+			1.2,
+			if i % 2 == 0 then rgb(255, 240, 150) else rgb(170, 220, 255)
+		)
 	end
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
@@ -160,8 +194,13 @@ local function stall(model)
 	end
 	block(model, cf, 0, 3, 3.2, 12, 6, 0.5, rgb(188, 132, 88), Enum.Material.WoodPlanks)
 	for i = 0, 6 do
-		Props.part(model, Vector3.new(2, 0.5, 7.4), cf * CFrame.new(-6 + i * 2, 9.3, 0) * CFrame.Angles(rad(-12), 0, 0),
-			if i % 2 == 0 then rgb(232, 72, 86) else rgb(255, 248, 236), Enum.Material.Fabric)
+		Props.part(
+			model,
+			Vector3.new(2, 0.5, 7.4),
+			cf * CFrame.new(-6 + i * 2, 9.3, 0) * CFrame.Angles(rad(-12), 0, 0),
+			if i % 2 == 0 then rgb(232, 72, 86) else rgb(255, 248, 236),
+			Enum.Material.Fabric
+		)
 	end
 	local title = block(model, cf, 0, 11.6, -3.2, 8, 2.6, 0.5, TRIM)
 	sign(title, "SHOP", rgb(255, 255, 255))
@@ -201,8 +240,13 @@ local function pedestals(model)
 		local x, z = math.sin(angle) * 36, -4 - math.cos(angle) * 36
 		drum(model, flat, x, 0.3, z, 6.4, 0.6, TRIM, Enum.Material.Slate)
 		-- a block, so that a hero can be put on top with CFrame * (0, Size.Y / 2, 0), facing the plaza
-		local stand = Props.part(folder, Vector3.new(3.8, 1.8, 3.8), CFrame.lookAt(Vector3.new(x, 1.3, z), Vector3.new(0, 1.3, -4)),
-			STONE, Enum.Material.Slate)
+		local stand = Props.part(
+			folder,
+			Vector3.new(3.8, 1.8, 3.8),
+			CFrame.lookAt(Vector3.new(x, 1.3, z), Vector3.new(0, 1.3, -4)),
+			STONE,
+			Enum.Material.Slate
+		)
 		stand.Name = heroId
 		drum(model, flat, x, 0.75, z, 5.6, 0.3, GOLD, Enum.Material.Metal)
 	end
@@ -210,10 +254,22 @@ end
 
 local function scenery(model)
 	local rng = Random.new(77)
-	for i, spot in {
-		{ -24, 50 }, { -40, 36 }, { -50, 22 }, { 24, 50 }, { 40, 36 }, { 50, 22 }, { -54, -18 }, { -44, -34 },
-		{ 54, -18 }, { 44, -34 }, { -24, -50 }, { 24, -50 },
-	} do
+	for i, spot in
+		{
+			{ -24, 50 },
+			{ -40, 36 },
+			{ -50, 22 },
+			{ 24, 50 },
+			{ 40, 36 },
+			{ 50, 22 },
+			{ -54, -18 },
+			{ -44, -34 },
+			{ 54, -18 },
+			{ 44, -34 },
+			{ -24, -50 },
+			{ 24, -50 },
+		}
+	do
 		Props.tree(model, Props.at(spot[1], spot[2], i * 47), LEAVES[i % 3 + 1], rng:NextNumber(0.9, 1.35))
 	end
 	for _, lamp in { { -9, 24 }, { 9, 24 }, { -9, -34 }, { 9, -34 }, { -30, 18 }, { 30, 18 } } do
@@ -231,7 +287,20 @@ local function scenery(model)
 			Props.flower(model, Props.at(x, z, i * 31), PETALS[rng:NextInteger(1, #PETALS)])
 		end
 	end
-	for i, spot in { { -33, 46 }, { 33, 46 }, { -56, 10 }, { 56, 12 }, { -56, -12 }, { 56, -8 }, { -34, -46 }, { 34, -46 }, { -16, -52 }, { 16, -52 } } do
+	for i, spot in
+		{
+			{ -33, 46 },
+			{ 33, 46 },
+			{ -56, 10 },
+			{ 56, 12 },
+			{ -56, -12 },
+			{ 56, -8 },
+			{ -34, -46 },
+			{ 34, -46 },
+			{ -16, -52 },
+			{ 16, -52 },
+		}
+	do
 		Props.bush(model, Props.at(spot[1], spot[2], i * 53), LEAVES[i % 2 + 1], 1.1)
 	end
 	-- little islets and clouds give the float its height
@@ -243,9 +312,26 @@ local function scenery(model)
 		ball(model, cf, 0, -11, 0, islet[4] * 0.22, rgb(98, 82, 104), Enum.Material.Slate)
 		Props.tree(model, cf, LEAVES[1], islet[4] / 16)
 	end
-	for _, cloud in { { -110, -34, 30 }, { 90, -44, 60 }, { -40, -60, -110 }, { 120, -20, -100 }, { -130, 30, -130 }, { 20, -50, 120 } } do
+	for _, cloud in
+		{
+			{ -110, -34, 30 },
+			{ 90, -44, 60 },
+			{ -40, -60, -110 },
+			{ 120, -20, -100 },
+			{ -130, 30, -130 },
+			{ 20, -50, 120 },
+		}
+	do
 		for i, puff in { { 0, 0, 22 }, { 13, -2, 16 }, { -13, -3, 15 } } do
-			local part = ball(model, flat, cloud[1] + puff[1], cloud[2] + puff[2], cloud[3] + i, puff[3], rgb(255, 255, 255))
+			local part = ball(
+				model,
+				flat,
+				cloud[1] + puff[1],
+				cloud[2] + puff[2],
+				cloud[3] + i,
+				puff[3],
+				rgb(255, 255, 255)
+			)
 			part.CastShadow = false
 		end
 	end

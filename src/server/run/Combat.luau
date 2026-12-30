@@ -29,7 +29,9 @@ function Combat.inRange(sim, tower, range)
 	end
 	table.sort(found, function(a, b)
 		local ra, rb = a.path.length - a.dist, b.path.length - b.dist
-		if ra ~= rb then return ra < rb end
+		if ra ~= rb then
+			return ra < rb
+		end
 		return a.id < b.id
 	end)
 	return found
@@ -46,14 +48,18 @@ local function near(sim, tower, x, z, radius, skip)
 		end
 	end
 	table.sort(found, function(a, b)
-		if a.distance ~= b.distance then return a.distance < b.distance end
+		if a.distance ~= b.distance then
+			return a.distance < b.distance
+		end
 		return a.monster.id < b.monster.id
 	end)
 	return found
 end
 
 function Combat.damage(sim, tower, monster, amount, stats)
-	if monster.hp <= 0 then return end
+	if monster.hp <= 0 then
+		return
+	end
 	if monster.armor > 0 then
 		amount *= 1 - monster.armor * (1 - (stats.pierce or 0))
 		amount *= stats.armorBonus or 1
@@ -62,29 +68,47 @@ function Combat.damage(sim, tower, monster, amount, stats)
 	monster.hp -= dealt
 	tower.damage += dealt
 	local owner = sim.players[tower.owner]
-	if owner then owner.damage += dealt end
-	if monster.hp <= 0 then sim:_kill(monster, tower) end
+	if owner then
+		owner.damage += dealt
+	end
+	if monster.hp <= 0 then
+		sim:_kill(monster, tower)
+	end
 end
 
 function Combat.hold(sim, monster, seconds, strong)
 	local now = sim.time
-	if monster.boss then seconds *= BOSS_CONTROL end
+	if monster.boss then
+		seconds *= BOSS_CONTROL
+	end
 	if not strong and seconds < SHORT_HOLD then
-		if now < monster.shortHoldImmuneUntil then return end
+		if now < monster.shortHoldImmuneUntil then
+			return
+		end
 		monster.heldUntil = math.max(monster.heldUntil, now + seconds)
 		monster.shortHoldImmuneUntil = now + SHORT_HOLD_IMMUNITY
 		return
 	end
-	if now < (if strong then monster.strongHoldImmuneUntil else monster.holdImmuneUntil) then return end
+	if now < (if strong then monster.strongHoldImmuneUntil else monster.holdImmuneUntil) then
+		return
+	end
 	monster.heldUntil = math.max(monster.heldUntil, now + seconds)
-	if strong then monster.strongHoldImmuneUntil = monster.heldUntil + STRONG_HOLD_IMMUNITY end
+	if strong then
+		monster.strongHoldImmuneUntil = monster.heldUntil + STRONG_HOLD_IMMUNITY
+	end
 	monster.holdImmuneUntil = monster.heldUntil + HOLD_IMMUNITY
 end
 
 function Combat.pull(sim, monster, studs, strong)
-	if sim.time < (if strong then monster.strongPullImmuneUntil else monster.pullImmuneUntil) then return end
-	if strong then monster.strongPullImmuneUntil = sim.time + STRONG_PULL_IMMUNITY end
-	if monster.boss then studs *= BOSS_CONTROL end
+	if sim.time < (if strong then monster.strongPullImmuneUntil else monster.pullImmuneUntil) then
+		return
+	end
+	if strong then
+		monster.strongPullImmuneUntil = sim.time + STRONG_PULL_IMMUNITY
+	end
+	if monster.boss then
+		studs *= BOSS_CONTROL
+	end
 	studs = math.min(studs, PULL_LIMIT - monster.pulled, monster.dist)
 	monster.pulled += studs
 	monster.dist -= studs
@@ -93,7 +117,9 @@ function Combat.pull(sim, monster, studs, strong)
 end
 
 function Combat.slow(sim, monster, share, seconds)
-	if monster.boss then share *= 0.6 end
+	if monster.boss then
+		share *= 0.6
+	end
 	if sim.time >= monster.slowUntil or share >= monster.slow then
 		monster.slow = share
 		monster.slowUntil = sim.time + seconds
@@ -110,12 +136,24 @@ end
 
 local function hit(sim, tower, monster, stats, factor)
 	-- Status first, so a monster that dies from the hit does not need special handling.
-	if stats.pull then Combat.pull(sim, monster, stats.pull) end
-	if stats.slow then Combat.slow(sim, monster, stats.slow, stats.slowTime) end
-	if stats.root then Combat.hold(sim, monster, stats.root) end
-	if stats.stun then Combat.hold(sim, monster, stats.stun) end
-	if stats.strongHold then Combat.hold(sim, monster, stats.strongHold, true) end
-	if stats.burn then Combat.burn(sim, tower, monster, stats.burn, stats.burnTime) end
+	if stats.pull then
+		Combat.pull(sim, monster, stats.pull)
+	end
+	if stats.slow then
+		Combat.slow(sim, monster, stats.slow, stats.slowTime)
+	end
+	if stats.root then
+		Combat.hold(sim, monster, stats.root)
+	end
+	if stats.stun then
+		Combat.hold(sim, monster, stats.stun)
+	end
+	if stats.strongHold then
+		Combat.hold(sim, monster, stats.strongHold, true)
+	end
+	if stats.burn then
+		Combat.burn(sim, tower, monster, stats.burn, stats.burnTime)
+	end
 	Combat.damage(sim, tower, monster, stats.damage * factor, stats)
 end
 
@@ -144,7 +182,9 @@ function shapes.chain(sim, tower, stats, candidates)
 	local seen, targets = { [current.id] = true }, { { current, 1 } }
 	while #targets < stats.targets do
 		local nextUp = near(sim, tower, current.x, current.z, stats.chainRange, seen)[1]
-		if not nextUp then break end
+		if not nextUp then
+			break
+		end
 		current = nextUp.monster
 		seen[current.id] = true
 		factor *= stats.falloff
@@ -171,7 +211,9 @@ end
 
 local function ids(targets)
 	local list = {}
-	for i, target in targets do list[i] = target[1].id end
+	for i, target in targets do
+		list[i] = target[1].id
+	end
 	return list
 end
 
@@ -179,10 +221,14 @@ end
 function Combat.attack(sim, tower)
 	local stats = tower.stats
 	local candidates = Combat.inRange(sim, tower, stats.range)
-	if #candidates == 0 then return nil end
+	if #candidates == 0 then
+		return nil
+	end
 	local targets = shapes[tower.def.shape](sim, tower, stats, candidates)
 	local hitIds = ids(targets)
-	for _, target in targets do hit(sim, tower, target[1], stats, target[2]) end
+	for _, target in targets do
+		hit(sim, tower, target[1], stats, target[2])
+	end
 	return hitIds
 end
 
@@ -191,23 +237,33 @@ local specials = {}
 
 local function forAll(sim, tower, candidates, extra, factor, limit)
 	local stats = table.clone(tower.stats)
-	for key, value in extra do stats[key] = value end
+	for key, value in extra do
+		stats[key] = value
+	end
 	local targets = {}
-	for i = 1, math.min(limit or math.huge, #candidates) do targets[i] = { candidates[i], 1 } end
+	for i = 1, math.min(limit or math.huge, #candidates) do
+		targets[i] = { candidates[i], 1 }
+	end
 	local hitIds = ids(targets)
-	for _, target in targets do hit(sim, tower, target[1], stats, factor) end
+	for _, target in targets do
+		hit(sim, tower, target[1], stats, factor)
+	end
 	return hitIds
 end
 
 function specials.GiantLoaf(sim, tower, candidates)
 	local primary = candidates[1]
 	local crowd = {}
-	for i, entry in near(sim, tower, primary.x, primary.z, tower.stats.splash * 1.6) do crowd[i] = entry.monster end
+	for i, entry in near(sim, tower, primary.x, primary.z, tower.stats.splash * 1.6) do
+		crowd[i] = entry.monster
+	end
 	return forAll(sim, tower, crowd, { stun = 0.8 }, 5)
 end
 
 function specials.BigCatch(sim, tower, candidates)
-	for _, monster in candidates do Combat.pull(sim, monster, 14, true) end
+	for _, monster in candidates do
+		Combat.pull(sim, monster, 14, true)
+	end
 	return forAll(sim, tower, candidates, { slow = 0.5, slowTime = 3 }, 4)
 end
 
@@ -229,10 +285,14 @@ function specials.Broadside(sim, tower, candidates)
 	for shot = 1, 5 do
 		local alive = {}
 		for _, monster in candidates do
-			if monster.hp > 0 then table.insert(alive, monster) end
+			if monster.hp > 0 then
+				table.insert(alive, monster)
+			end
 		end
 		local primary = alive[(shot - 1) % 3 + 1] or alive[1]
-		if not primary then break end
+		if not primary then
+			break
+		end
 		table.insert(all, primary.id)
 		for _, entry in near(sim, tower, primary.x, primary.z, tower.stats.splash) do
 			hit(sim, tower, entry.monster, tower.stats, 0.8)
@@ -251,7 +311,9 @@ end
 
 function Combat.special(sim, tower)
 	local candidates = Combat.inRange(sim, tower, tower.stats.range * 1.2)
-	if #candidates == 0 then return nil end
+	if #candidates == 0 then
+		return nil
+	end
 	return specials[tower.def.special.id](sim, tower, candidates)
 end
 

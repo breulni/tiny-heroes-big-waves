@@ -31,7 +31,8 @@ local function newModel(kind)
 				biggest, color = part.Size.Magnitude, part.Color
 			end
 		end
-		templates[kind] = { model = model, color = color, height = (model:GetAttribute("Height") or 4) * scale }
+		templates[kind] =
+			{ model = model, color = color, height = (model:GetAttribute("Height") or 4) * scale }
 	end
 	local template = templates[kind]
 	return template.model:Clone(), template.color, template.height
@@ -62,11 +63,17 @@ local function healthBar(model, height, boss)
 end
 
 function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
-	for _, monster in monsters do monster.model:Destroy() end
+	for _, monster in monsters do
+		monster.model:Destroy()
+	end
 	monsters, lastPositions, paths = {}, {}, {}
-	if not mapId then return end
+	if not mapId then
+		return
+	end
 	origin = arenaOrigin :: Vector3
-	for i, points in Maps.defs[mapId].paths do paths[i] = PathMath.compile(points) end
+	for i, points in Maps.defs[mapId].paths do
+		paths[i] = PathMath.compile(points)
+	end
 	if not folder then
 		folder = Instance.new("Folder")
 		folder.Name = "Monsters"
@@ -75,15 +82,30 @@ function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
 end
 
 function MonsterView.spawn(event)
-	if monsters[event.id] or not paths[event.path] then return end
+	if monsters[event.id] or not paths[event.path] then
+		return
+	end
 	local def = Monsters[event.kind]
 	local model, color, height = newModel(event.kind)
 	local gui, fill = healthBar(model, height, def.boss)
 	local monster = {
-		id = event.id, def = def, model = model, color = color, height = height, path = paths[event.path],
-		dist = event.dist or 0, server = event.dist or 0, hp = 1, flags = 0, seen = os.clock(),
-		gui = gui, fill = fill, phase = (event.id % 7) * 0.9, look = nil,
-		wingL = model:FindFirstChild("WingL"), wingR = model:FindFirstChild("WingR"),
+		id = event.id,
+		def = def,
+		model = model,
+		color = color,
+		height = height,
+		path = paths[event.path],
+		dist = event.dist or 0,
+		server = event.dist or 0,
+		hp = 1,
+		flags = 0,
+		seen = os.clock(),
+		gui = gui,
+		fill = fill,
+		phase = (event.id % 7) * 0.9,
+		look = nil,
+		wingL = model:FindFirstChild("WingL"),
+		wingR = model:FindFirstChild("WingR"),
 	}
 	monsters[event.id] = monster
 	MonsterView._place(monster, 0)
@@ -92,23 +114,31 @@ end
 
 function MonsterView.position(id: number): Vector3?
 	local monster = monsters[id]
-	if monster then return monster.model:GetPivot().Position end
+	if monster then
+		return monster.model:GetPivot().Position
+	end
 	return lastPositions[id]
 end
 
 function MonsterView.remove(id: number)
 	local monster = monsters[id]
-	if not monster then return nil end
+	if not monster then
+		return nil
+	end
 	monsters[id] = nil
 	local position = monster.model:GetPivot().Position
 	lastPositions[id] = position
-	task.delay(1, function() lastPositions[id] = nil end)
+	task.delay(1, function()
+		lastPositions[id] = nil
+	end)
 	monster.model:Destroy()
 	return monster, position
 end
 
 function MonsterView.applySnapshot(data: buffer, runId: number)
-	if buffer.len(data) < 3 or buffer.readu16(data, 0) ~= runId % 65536 then return end
+	if buffer.len(data) < 3 or buffer.readu16(data, 0) ~= runId % 65536 then
+		return
+	end
 	local now = os.clock()
 	lastSnapshotAt = now
 	for i = 1, buffer.readu8(data, 2) do
@@ -164,7 +194,11 @@ function MonsterView.step(dt: number, speed: number)
 			monster.dist += moved
 		end
 		local gap = monster.server - monster.dist
-		if math.abs(gap) > SNAP_DISTANCE then monster.dist = monster.server else monster.dist += gap * math.min(1, dt * 7) end
+		if math.abs(gap) > SNAP_DISTANCE then
+			monster.dist = monster.server
+		else
+			monster.dist += gap * math.min(1, dt * 7)
+		end
 		MonsterView._place(monster, clock)
 	end
 end

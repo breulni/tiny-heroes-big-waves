@@ -14,22 +14,36 @@ local nodeMeta
 nodeMeta = {
 	__index = function(self, key)
 		local children = rawget(self, "_children")
-		if children[key] then return children[key] end
-		if key == "Parent" then return rawget(self, "_parent") end
-		if key == "Name" then return rawget(self, "_name") end
+		if children[key] then
+			return children[key]
+		end
+		if key == "Parent" then
+			return rawget(self, "_parent")
+		end
+		if key == "Name" then
+			return rawget(self, "_name")
+		end
 		if key == "WaitForChild" or key == "FindFirstChild" then
-			return function(_, name) return children[name] end
+			return function(_, name)
+				return children[name]
+			end
 		end
 		if key == "GetChildren" then
 			return function()
 				local list = {}
-				for _, child in children do table.insert(list, child) end
-				table.sort(list, function(a, b) return a.Name < b.Name end)
+				for _, child in children do
+					table.insert(list, child)
+				end
+				table.sort(list, function(a, b)
+					return a.Name < b.Name
+				end)
 				return list
 			end
 		end
 		if key == "IsA" then
-			return function(_, class) return class == "ModuleScript" and rawget(self, "_path") ~= nil end
+			return function(_, class)
+				return class == "ModuleScript" and rawget(self, "_path") ~= nil
+			end
 		end
 		error(`{rawget(self, "_name")} has no child {key}`, 2)
 	end,
@@ -37,7 +51,9 @@ nodeMeta = {
 
 local function node(name, parent, path)
 	local self = setmetatable({ _name = name, _parent = parent, _path = path, _children = {} }, nodeMeta)
-	if parent then rawget(parent, "_children")[name] = self end
+	if parent then
+		rawget(parent, "_children")[name] = self
+	end
 	return self
 end
 
@@ -64,10 +80,20 @@ local function load(target)
 	assert(path, "not a module: " .. tostring(rawget(target, "_name")))
 	if cache[path] == nil then
 		local env = {
-			script = target, game = gameShim, require = load, task = task,
-			Color3 = roblox.Color3, Vector3 = roblox.Vector3, CFrame = roblox.CFrame, Enum = roblox.Enum,
-			UDim2 = roblox.UDim2, UDim = roblox.UDim, Vector2 = roblox.Vector2,
-			warn = function(...) print("[warn]", ...) end,
+			script = target,
+			game = gameShim,
+			require = load,
+			task = task,
+			Color3 = roblox.Color3,
+			Vector3 = roblox.Vector3,
+			CFrame = roblox.CFrame,
+			Enum = roblox.Enum,
+			UDim2 = roblox.UDim2,
+			UDim = roblox.UDim,
+			Vector2 = roblox.Vector2,
+			warn = function(...)
+				print("[warn]", ...)
+			end,
 		}
 		local fn = luau.load(luau.compile(fs.readFile(path)), { debugName = path, environment = env })
 		cache[path] = { fn() }
@@ -87,7 +113,9 @@ function Loader.new(root)
 		GetService = function(_, name)
 			return services[name] or error("service not available in unit tests: " .. name, 2)
 		end,
-		ReplicatedStorage = replicated, ServerScriptService = server, ServerStorage = storage,
+		ReplicatedStorage = replicated,
+		ServerScriptService = server,
+		ServerStorage = storage,
 	}
 	return { require = load, tests = tests, Shared = replicated.Shared, Server = server.Server }
 end

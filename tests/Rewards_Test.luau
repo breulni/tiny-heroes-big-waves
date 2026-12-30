@@ -8,7 +8,9 @@ local BattlePass = require(Shared.config.BattlePass)
 
 local function dayWith(event)
 	for day = 20000, 20010 do
-		if Daily.questFor(day).event == event then return day end
+		if Daily.questFor(day).event == event then
+			return day
+		end
 	end
 	error("no quest with event " .. event)
 end
@@ -40,7 +42,9 @@ return function(t)
 
 	t.test("a cleared wave gives xp, a wave stat and quest progress", function()
 		local data = player()
-		for _ = 1, 3 do Rewards.waveCleared(data, WAVE_DAY) end
+		for _ = 1, 3 do
+			Rewards.waveCleared(data, WAVE_DAY)
+		end
 		expect.equal(data.stats.waves, 3)
 		expect.equal(data.pass.xp, 3 * BattlePass.XP_PER_WAVE)
 		expect.equal(data.quest.progress, 3)

@@ -36,13 +36,25 @@ function hero.build(k, form, p)
 		k:ball(1.05 * size, breech + v(0, 0.05, 0.3 * size), barrel, { parent = swing })
 	end
 	for _, s in { -1, 1 } do
-		k:cyl(0.95 * size, 0.24, v(breech.X + 0.6 * size * s, 0.48 * size, -1), colors.wood, { rot = v(0, 0, 90) })
+		k:cyl(
+			0.95 * size,
+			0.24,
+			v(breech.X + 0.6 * size * s, 0.48 * size, -1),
+			colors.wood,
+			{ rot = v(0, 0, 90) }
+		)
 	end
 	local mouth = mid + v(0, 0, -0.95 * size)
 	k:muzzle(mouth + v(0, 0, -0.3))
 
 	if form >= 2 then
-		k:tube(1.3 * size, 0.22 * size, mouth + v(0, 0, 0.22 * size), form == 4 and c(255, 120, 30) or p.accent, { parent = swing, material = form == 4 and neon or nil })
+		k:tube(
+			1.3 * size,
+			0.22 * size,
+			mouth + v(0, 0, 0.22 * size),
+			form == 4 and c(255, 120, 30) or p.accent,
+			{ parent = swing, material = form == 4 and neon or nil }
+		)
 	end
 	if form == 2 or form == 3 then
 		k:cyl(1.78, 0.3, v(0, 0.85, 0), p.secondary)
@@ -63,7 +75,13 @@ function hero.build(k, form, p)
 	if form == 4 then
 		-- second barrel on top and a treasure glow
 		k:tube(0.55 * size, 1.4 * size, mid + v(0, 0.66 * size, 0.1), colors.iron, { parent = swing })
-		k:tube(0.68 * size, 0.22 * size, mid + v(0, 0.66 * size, -0.7 * size + 0.1), c(255, 120, 30), { parent = swing, material = neon })
+		k:tube(
+			0.68 * size,
+			0.22 * size,
+			mid + v(0, 0.66 * size, -0.7 * size + 0.1),
+			c(255, 120, 30),
+			{ parent = swing, material = neon }
+		)
 		k:crown(v(0, 4.6, 0), 1.45, c(90, 255, 200))
 		k:cape(p.primary, p.accent)
 		k:aura(c(255, 190, 45))

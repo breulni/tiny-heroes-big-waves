@@ -16,7 +16,9 @@ end
 
 -- Cost to reach nextLevel (2, 3 or 4 = Champion)
 function HeroStats.upgradeCost(heroId, traitId, nextLevel)
-	local factor = if nextLevel == Heroes.CHAMPION then Balance.EVOLVE_COST else Balance.UPGRADE_COST[nextLevel]
+	local factor = if nextLevel == Heroes.CHAMPION
+		then Balance.EVOLVE_COST
+		else Balance.UPGRADE_COST[nextLevel]
 	return factor and round(HeroStats.placeCost(heroId, traitId) * factor)
 end
 

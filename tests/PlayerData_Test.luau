@@ -18,7 +18,9 @@ end
 local function player(extra, stars)
 	local data = PlayerData.template()
 	data.stars = stars or data.stars
-	for _, id in extra or {} do data.heroes[id] = { copies = 0, champion = false } end
+	for _, id in extra or {} do
+		data.heroes[id] = { copies = 0, champion = false }
+	end
 	return data
 end
 
@@ -29,7 +31,9 @@ return function(t)
 		local data = PlayerData.template()
 		expect.equal(data.stars, Rarities.SUMMON_COST)
 		expect.deepEqual(data.team, STARTERS)
-		for i, id in STARTERS do expect.equal(data.heroes[id].champion, i == 1) end
+		for i, id in STARTERS do
+			expect.equal(data.heroes[id].champion, i == 1)
+		end
 		expect.equal(data.heroes.PiratePip, nil)
 		data.team[1] = "x"
 		data.heroes[STARTERS[2]].copies = 9
@@ -56,7 +60,8 @@ return function(t)
 	end)
 	t.test("the sixth team member needs the slot", function()
 		local data = player({ "PiratePip", "GardenerGwen" })
-		local six = { "BakerBram", "FisherFinn", "BeeKeeperBea", "BlacksmithBerta", "PiratePip", "GardenerGwen" }
+		local six =
+			{ "BakerBram", "FisherFinn", "BeeKeeperBea", "BlacksmithBerta", "PiratePip", "GardenerGwen" }
 		expect.falsy(PlayerData.setTeam(data, six))
 		expect.truthy(PlayerData.setTeam(data, six, { teamSlot = true }))
 		data.extraTeamSlot = true
@@ -70,16 +75,29 @@ return function(t)
 		local data = player()
 		local before = table.clone(data.team)
 		local bad = {
-			{}, { "BakerBram", "BakerBram" }, { "PiratePip" }, { "BakerBram", "Nobody" }, { 1 }, { true }, { {} },
-			{ [2] = "BakerBram" }, { [1] = "BakerBram", [3] = "FisherFinn" }, { "BakerBram", nil, "FisherFinn" },
-			{ a = "BakerBram" }, { "BakerBram", a = "FisherFinn" }, { [0] = "BakerBram" }, { [1.5] = "BakerBram" },
+			{},
+			{ "BakerBram", "BakerBram" },
+			{ "PiratePip" },
+			{ "BakerBram", "Nobody" },
+			{ 1 },
+			{ true },
+			{ {} },
+			{ [2] = "BakerBram" },
+			{ [1] = "BakerBram", [3] = "FisherFinn" },
+			{ "BakerBram", nil, "FisherFinn" },
+			{ a = "BakerBram" },
+			{ "BakerBram", a = "FisherFinn" },
+			{ [0] = "BakerBram" },
+			{ [1.5] = "BakerBram" },
 			{ "BakerBram", "FisherFinn", "BeeKeeperBea", "BlacksmithBerta", "BakerBram", "FisherFinn" },
 		}
 		for _, team in bad do
 			expect.falsy(PlayerData.setTeam(data, team))
 			expect.deepEqual(data.team, before)
 		end
-		for _, team in { "BakerBram", 5, true } do expect.falsy(PlayerData.setTeam(data, team)) end
+		for _, team in { "BakerBram", 5, true } do
+			expect.falsy(PlayerData.setTeam(data, team))
+		end
 		expect.falsy(PlayerData.setTeam(data, nil))
 		expect.deepEqual(data.team, before)
 	end)
@@ -106,7 +124,9 @@ return function(t)
 	end)
 	t.test("champion unlock refuses unowned and unknown heroes", function()
 		local data = player(nil, 1000)
-		for _, bad in { "PiratePip", "Nobody", 1, true, {} } do expect.falsy(PlayerData.unlockChampion(data, bad)) end
+		for _, bad in { "PiratePip", "Nobody", 1, true, {} } do
+			expect.falsy(PlayerData.unlockChampion(data, bad))
+		end
 		expect.falsy(PlayerData.unlockChampion(data, nil))
 		expect.equal(data.stars, 1000)
 	end)
@@ -129,11 +149,17 @@ return function(t)
 	t.test("a reroll of an unowned hero costs nothing and the rng edges stay in range", function()
 		local data = player(nil, 1000)
 		data.rerollTokens = 2
-		for _, bad in { "PiratePip", "Nobody", 1, {} } do expect.falsy(PlayerData.rerollTrait(data, bad, seeded(1))) end
+		for _, bad in { "PiratePip", "Nobody", 1, {} } do
+			expect.falsy(PlayerData.rerollTrait(data, bad, seeded(1)))
+		end
 		expect.equal(data.rerollTokens, 2)
 		expect.equal(data.stars, 1000)
-		local _, first = PlayerData.rerollTrait(data, "BakerBram", function() return 0 end)
-		local _, last = PlayerData.rerollTrait(data, "BakerBram", function() return 0.999999999 end)
+		local _, first = PlayerData.rerollTrait(data, "BakerBram", function()
+			return 0
+		end)
+		local _, last = PlayerData.rerollTrait(data, "BakerBram", function()
+			return 0.999999999
+		end)
 		expect.equal(first.trait, Traits.ORDER[1])
 		expect.equal(last.trait, Traits.ORDER[#Traits.ORDER])
 	end)
@@ -151,13 +177,21 @@ return function(t)
 		local data = player()
 		data.skins.BramChocolate, data.skins.CrystalRuby = true, true
 		expect.truthy(PlayerData.equipSkin(data, "BakerBram", "BramChocolate"))
-		for _, case in {
-			{ "BakerBram", "BramGalaxy" }, -- not owned
-			{ "FisherFinn", "BramChocolate" }, -- other hero
-			{ "BakerBram", "CrystalRuby" }, -- crystal
-			{ "BakerBram", "Nope" }, { "BakerBram", 1 }, { "BakerBram", {} }, { "BakerBram", true }, { "BakerBram", false },
-			{ "PiratePip", "PipGhost" }, { "Nobody", "BramChocolate" }, { 5, "BramChocolate" },
-		} do
+		for _, case in
+			{
+				{ "BakerBram", "BramGalaxy" }, -- not owned
+				{ "FisherFinn", "BramChocolate" }, -- other hero
+				{ "BakerBram", "CrystalRuby" }, -- crystal
+				{ "BakerBram", "Nope" },
+				{ "BakerBram", 1 },
+				{ "BakerBram", {} },
+				{ "BakerBram", true },
+				{ "BakerBram", false },
+				{ "PiratePip", "PipGhost" },
+				{ "Nobody", "BramChocolate" },
+				{ 5, "BramChocolate" },
+			}
+		do
 			expect.falsy(PlayerData.equipSkin(data, case[1], case[2]))
 		end
 		expect.equal(data.heroes.BakerBram.skin, "BramChocolate")
@@ -182,7 +216,13 @@ return function(t)
 		data.heroes.BakerBram.trait, data.heroes.BakerBram.skin = "Strong", "BramChocolate"
 		PlayerData.setTeam(data, { "BakerBram" })
 		local loadout = PlayerData.loadout(data)
-		expect.deepEqual(loadout, { team = { "BakerBram" }, heroes = { BakerBram = { champion = true, trait = "Strong", skin = "BramChocolate" } } })
+		expect.deepEqual(
+			loadout,
+			{
+				team = { "BakerBram" },
+				heroes = { BakerBram = { champion = true, trait = "Strong", skin = "BramChocolate" } },
+			}
+		)
 		loadout.team[2] = "PiratePip"
 		loadout.heroes.BakerBram.champion = false
 		expect.equal(#data.team, 1)
@@ -199,7 +239,9 @@ return function(t)
 		PlayerData.sanitize(data)
 		expect.deepEqual(data.team, STARTERS)
 		data.team = table.clone(Heroes.ORDER)
-		for _, id in Heroes.ORDER do data.heroes[id] = data.heroes[id] or { copies = 0, champion = false } end
+		for _, id in Heroes.ORDER do
+			data.heroes[id] = data.heroes[id] or { copies = 0, champion = false }
+		end
 		PlayerData.sanitize(data)
 		expect.equal(#data.team, 6)
 	end)
@@ -212,6 +254,9 @@ return function(t)
 		data.pass.season = BattlePass.SEASON - 1
 		data.pass.claimedFree["1"] = true
 		PlayerData.sanitize(data)
-		expect.deepEqual(data.pass, { season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} })
+		expect.deepEqual(
+			data.pass,
+			{ season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
+		)
 	end)
 end

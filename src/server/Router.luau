@@ -26,16 +26,24 @@ local function allowed(list, player, rate, burst)
 	end
 	bucket.tokens = math.min(burst, bucket.tokens + (now - bucket.at) * rate)
 	bucket.at = now
-	if bucket.tokens < 1 then return false end
+	if bucket.tokens < 1 then
+		return false
+	end
 	bucket.tokens -= 1
 	return true
 end
 
 function Router.handle(player: Player, action: any, payload: any)
-	if not allowed(buckets, player, RATE, BURST) then return false, "Slow down a little." end
+	if not allowed(buckets, player, RATE, BURST) then
+		return false, "Slow down a little."
+	end
 	local handler = type(action) == "string" and handlers[action]
-	if not handler then return false, "Unknown action." end
-	if payload ~= nil and type(payload) ~= "table" then return false, "Bad request." end
+	if not handler then
+		return false, "Unknown action."
+	end
+	if payload ~= nil and type(payload) ~= "table" then
+		return false, "Bad request."
+	end
 	if heavy[action] and not allowed(heavyBuckets, player, HEAVY_RATE, HEAVY_BURST) then
 		return false, "One moment, try again in a few seconds."
 	end

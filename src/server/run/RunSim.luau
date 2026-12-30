@@ -16,26 +16,53 @@ RunSim.__index = RunSim
 
 local ENDLESS_MAX_STARS = 150
 
-export type Loadout = { team: { string }, heroes: { [string]: { champion: boolean?, trait: string?, skin: string? } } }
+export type Loadout = {
+	team: { string },
+	heroes: { [string]: { champion: boolean?, trait: string?, skin: string? } },
+}
 
 function RunSim.new(mapId: string, difficultyId: string, mode: string)
 	local map = assert(Maps.get(mapId), "unknown map")
 	assert(Difficulties.defs[difficultyId], "unknown difficulty")
 	assert(mode == "story" or mode == "endless", "unknown mode")
 	local self = setmetatable({
-		mapId = mapId, difficultyId = difficultyId, mode = mode,
+		mapId = mapId,
+		difficultyId = difficultyId,
+		mode = mode,
 		totalWaves = if mode == "story" then Balance.WAVES else nil,
-		time = 0, speed = 1, phase = "prep", wave = 1, prepLeft = Balance.FIRST_PREP_TIME,
-		coins = 0, lives = Balance.LIVES, maxLives = Balance.LIVES,
-		players = {}, paidPlayers = 0, waveCoinFactor = 1,
-		towers = {}, slots = {}, monsters = {}, queue = {}, queueIndex = 1, waveTime = 0,
-		nextTowerId = 1, nextMonsterId = 1, coinRemainder = 0,
-		cleared = 0, bossKills = 0, kills = 0,
+		time = 0,
+		speed = 1,
+		phase = "prep",
+		wave = 1,
+		prepLeft = Balance.FIRST_PREP_TIME,
+		coins = 0,
+		lives = Balance.LIVES,
+		maxLives = Balance.LIVES,
+		players = {},
+		paidPlayers = 0,
+		waveCoinFactor = 1,
+		towers = {},
+		slots = {},
+		monsters = {},
+		queue = {},
+		queueIndex = 1,
+		waveTime = 0,
+		nextTowerId = 1,
+		nextMonsterId = 1,
+		coinRemainder = 0,
+		cleared = 0,
+		bossKills = 0,
+		kills = 0,
 		-- dirty: structure changed, send everything. light: only coins or lives changed.
-		events = {}, dirty = true, light = false,
-		map = map, paths = {},
+		events = {},
+		dirty = true,
+		light = false,
+		map = map,
+		paths = {},
 	}, RunSim)
-	for i, points in map.paths do self.paths[i] = PathMath.compile(points) end
+	for i, points in map.paths do
+		self.paths[i] = PathMath.compile(points)
+	end
 	return self
 end
 
@@ -54,7 +81,9 @@ end
 function RunSim:playerCount()
 	local count = 0
 	for _, player in self.players do
-		if player.present then count += 1 end
+		if player.present then
+			count += 1
+		end
 	end
 	return count
 end
@@ -65,21 +94,37 @@ end
 
 function RunSim:addPlayer(userId: number, name: string, loadout: Loadout)
 	local existing = self.players[userId]
-	if existing and existing.present then return false, "Already in this run." end
-	if self:isOver() then return false, "This run is over." end
-	if self:playerCount() >= Balance.MAX_PLAYERS_PER_RUN then return false, "This run is full." end
+	if existing and existing.present then
+		return false, "Already in this run."
+	end
+	if self:isOver() then
+		return false, "This run is over."
+	end
+	if self:playerCount() >= Balance.MAX_PLAYERS_PER_RUN then
+		return false, "This run is full."
+	end
 	if existing then
 		existing.present = true
 		existing.loadout = loadout
 	else
 		self.players[userId] = {
-			userId = userId, name = name, loadout = loadout, present = true,
-			wavesPresent = 0, damage = 0, kills = 0, placed = 0, specials = 0, evolved = 0,
+			userId = userId,
+			name = name,
+			loadout = loadout,
+			present = true,
+			wavesPresent = 0,
+			damage = 0,
+			kills = 0,
+			placed = 0,
+			specials = 0,
+			evolved = 0,
 		}
 	end
 	-- Before the first wave everyone brings start coins right away. Later joiners bring them when the next
 	-- wave starts, because then the monsters are stronger for them too.
-	if self:_beforeFirstWave() then self:_payStartCoins() end
+	if self:_beforeFirstWave() then
+		self:_payStartCoins()
+	end
 	self.dirty = true
 	return true
 end
@@ -144,25 +189,47 @@ end
 
 function RunSim:place(userId, heroId, slotIndex)
 	local player = self:_present(userId)
-	if not player then return false, "You are not in this run." end
-	if self:isOver() then return false, "The run is over." end
+	if not player then
+		return false, "You are not in this run."
+	end
+	if self:isOver() then
+		return false, "The run is over."
+	end
 	local def = Heroes.get(heroId)
 	if not def or not table.find(player.loadout.team, heroId) or not player.loadout.heroes[heroId] then
 		return false, "That hero is not in your team."
 	end
 	local slot = type(slotIndex) == "number" and self.map.slots[slotIndex] or nil
-	if not slot then return false, "You can't place a hero there." end
-	if self.slots[slotIndex] then return false, "That spot is taken." end
+	if not slot then
+		return false, "You can't place a hero there."
+	end
+	if self.slots[slotIndex] then
+		return false, "That spot is taken."
+	end
 	local owned = player.loadout.heroes[heroId]
 	local cost = HeroStats.placeCost(heroId, owned.trait)
-	if self.coins < cost then return false, "Not enough coins." end
+	if self.coins < cost then
+		return false, "Not enough coins."
+	end
 
 	self.coins -= cost
 	local tower = {
-		id = self.nextTowerId, heroId = heroId, def = def, slot = slotIndex, x = slot[1], z = slot[2],
-		owner = userId, ownerName = player.name, level = 1, spent = cost,
-		trait = owned.trait, skin = owned.skin, champion = owned.champion == true,
-		stats = HeroStats.form(heroId, 1, owned.trait), timer = 0.3, damage = 0,
+		id = self.nextTowerId,
+		heroId = heroId,
+		def = def,
+		slot = slotIndex,
+		x = slot[1],
+		z = slot[2],
+		owner = userId,
+		ownerName = player.name,
+		level = 1,
+		spent = cost,
+		trait = owned.trait,
+		skin = owned.skin,
+		champion = owned.champion == true,
+		stats = HeroStats.form(heroId, 1, owned.trait),
+		timer = 0.3,
+		damage = 0,
 		-- Half a cooldown at first, so selling and placing again is never faster.
 		specialAt = self.time + HeroStats.specialCooldown(heroId, owned.trait) / 2,
 	}
@@ -177,27 +244,41 @@ end
 
 function RunSim:_controlled(userId, towerId)
 	local tower = type(towerId) == "number" and self.towers[towerId] or nil
-	if not tower then return nil, "That hero is gone." end
-	if self:isOver() then return nil, "The run is over." end
-	if not self:canControl(userId, tower) then return nil, "That is not your hero." end
+	if not tower then
+		return nil, "That hero is gone."
+	end
+	if self:isOver() then
+		return nil, "The run is over."
+	end
+	if not self:canControl(userId, tower) then
+		return nil, "That is not your hero."
+	end
 	return tower
 end
 
 function RunSim:upgrade(userId, towerId)
 	local tower, message = self:_controlled(userId, towerId)
-	if not tower then return false, message end
+	if not tower then
+		return false, message
+	end
 	local nextLevel = tower.level + 1
-	if nextLevel > Heroes.CHAMPION then return false, "Already fully evolved." end
+	if nextLevel > Heroes.CHAMPION then
+		return false, "Already fully evolved."
+	end
 	if nextLevel == Heroes.CHAMPION and not tower.champion then
 		return false, "Unlock this Champion in the Team screen first."
 	end
 	local cost = HeroStats.upgradeCost(tower.heroId, tower.trait, nextLevel)
-	if self.coins < cost then return false, "Not enough coins." end
+	if self.coins < cost then
+		return false, "Not enough coins."
+	end
 	self.coins -= cost
 	tower.level = nextLevel
 	tower.spent += cost
 	tower.stats = HeroStats.form(tower.heroId, nextLevel, tower.trait)
-	if nextLevel == Heroes.CHAMPION then self.players[userId].evolved += 1 end
+	if nextLevel == Heroes.CHAMPION then
+		self.players[userId].evolved += 1
+	end
 	self.dirty = true
 	self:_event({ t = "upgrade", tower = tower.id, level = nextLevel })
 	return true
@@ -205,7 +286,9 @@ end
 
 function RunSim:sell(userId, towerId)
 	local tower, message = self:_controlled(userId, towerId)
-	if not tower then return false, message end
+	if not tower then
+		return false, message
+	end
 	self.towers[tower.id] = nil
 	self.slots[tower.slot] = nil
 	self.coins += math.floor(tower.spent * Balance.SELL_REFUND)
@@ -216,10 +299,16 @@ end
 
 function RunSim:special(userId, towerId)
 	local tower, message = self:_controlled(userId, towerId)
-	if not tower then return false, message end
-	if self.time < tower.specialAt then return false, "Not ready yet." end
+	if not tower then
+		return false, message
+	end
+	if self.time < tower.specialAt then
+		return false, "Not ready yet."
+	end
 	local targets = Combat.special(self, tower)
-	if not targets then return false, "No monsters in range." end
+	if not targets then
+		return false, "No monsters in range."
+	end
 	tower.specialAt = self.time + HeroStats.specialCooldown(tower.heroId, tower.trait)
 	self.players[userId].specials += 1
 	self.dirty = true
@@ -228,10 +317,14 @@ function RunSim:special(userId, towerId)
 end
 
 function RunSim:startWave()
-	if self.phase ~= "prep" then return false, "The wave is already running." end
+	if self.phase ~= "prep" then
+		return false, "The wave is already running."
+	end
 	self:_payStartCoins()
 	self.waveCoinFactor = self:_coinFactor()
-	for _, player in self.players do player.startedWave = player.present end
+	for _, player in self.players do
+		player.startedWave = player.present
+	end
 	self.phase = "wave"
 	self.prepLeft = nil
 	self.queue = Waves.build(self.mapId, self.wave)
@@ -243,7 +336,9 @@ function RunSim:startWave()
 end
 
 function RunSim:setSpeed(speed)
-	if not table.find(Balance.SPEEDS, speed) then return false, "Unknown speed." end
+	if not table.find(Balance.SPEEDS, speed) then
+		return false, "Unknown speed."
+	end
 	self.speed = speed
 	self.dirty = true
 	return true
@@ -259,10 +354,28 @@ function RunSim:_spawn(entry)
 	local def = Monsters[entry.monster]
 	local hp = Waves.baseHp(self.mapId, self.difficultyId, self.wave, self:playerCount()) * def.hp
 	local monster = {
-		id = self.nextMonsterId, kind = entry.monster, def = def, pathIndex = entry.path, path = self.paths[entry.path],
-		dist = 0, hp = hp, maxHp = hp, armor = def.armor, flying = def.flying == true, boss = def.boss,
-		slow = 0, slowUntil = 0, heldUntil = 0, holdImmuneUntil = 0, pullImmuneUntil = 0, burn = 0, burnUntil = 0,
-		pulled = 0, shortHoldImmuneUntil = 0, strongHoldImmuneUntil = 0, strongPullImmuneUntil = 0,
+		id = self.nextMonsterId,
+		kind = entry.monster,
+		def = def,
+		pathIndex = entry.path,
+		path = self.paths[entry.path],
+		dist = 0,
+		hp = hp,
+		maxHp = hp,
+		armor = def.armor,
+		flying = def.flying == true,
+		boss = def.boss,
+		slow = 0,
+		slowUntil = 0,
+		heldUntil = 0,
+		holdImmuneUntil = 0,
+		pullImmuneUntil = 0,
+		burn = 0,
+		burnUntil = 0,
+		pulled = 0,
+		shortHoldImmuneUntil = 0,
+		strongHoldImmuneUntil = 0,
+		strongPullImmuneUntil = 0,
 		-- Fixed at spawn together with the health, so the reward always matches the strength.
 		coinFactor = self:_coinFactor(),
 	}
@@ -275,9 +388,13 @@ end
 function RunSim:_kill(monster, tower)
 	monster.gone = true
 	self.kills += 1
-	if monster.boss then self.bossKills += 1 end
+	if monster.boss then
+		self.bossKills += 1
+	end
 	local owner = self.players[tower.owner]
-	if owner then owner.kills += 1 end
+	if owner then
+		owner.kills += 1
+	end
 	local coins = self:_earn(
 		(Balance.BOUNTY_BASE + Balance.BOUNTY_PER_WAVE * self.wave) * monster.def.bounty * monster.coinFactor
 	)
@@ -341,19 +458,25 @@ end
 function RunSim:_removeGone()
 	local alive = {}
 	for _, monster in self.monsters do
-		if not monster.gone then table.insert(alive, monster) end
+		if not monster.gone then
+			table.insert(alive, monster)
+		end
 	end
 	self.monsters = alive
 end
 
 -- dt is real time; the run's speed setting is applied here.
 function RunSim:step(dt)
-	if self:isOver() then return end
+	if self:isOver() then
+		return
+	end
 	dt *= self.speed
 	self.time += dt
 	if self.phase == "prep" then
 		self.prepLeft -= dt
-		if self.prepLeft <= 0 then self:startWave() end
+		if self.prepLeft <= 0 then
+			self:startWave()
+		end
 		return
 	end
 
@@ -385,7 +508,9 @@ function RunSim:step(dt)
 		end
 	end
 	self:_removeGone()
-	if self.queueIndex > #self.queue and #self.monsters == 0 then self:_waveCleared() end
+	if self.queueIndex > #self.queue and #self.monsters == 0 then
+		self:_waveCleared()
+	end
 end
 
 -- Rewards -------------------------------------------------------------------------------------
@@ -395,22 +520,35 @@ function RunSim:reward(userId)
 	local player = self.players[userId]
 	local none = { stars = 0, luckyTickets = 0, wavesPresent = 0, share = 0 }
 	-- Endless has no finish line, so its reward also counts when leaving halfway.
-	if not player or (self.mode == "story" and not self:isOver()) then return none end
+	if not player or (self.mode == "story" and not self:isOver()) then
+		return none
+	end
 	local present = player.wavesPresent
 	if self.mode == "endless" then
-		return { stars = math.min(math.floor(present * 1.5), ENDLESS_MAX_STARS), luckyTickets = 0, wavesPresent = present, share = 1 }
+		return {
+			stars = math.min(math.floor(present * 1.5), ENDLESS_MAX_STARS),
+			luckyTickets = 0,
+			wavesPresent = present,
+			share = 1,
+		}
 	end
 	local difficulty = Difficulties.defs[self.difficultyId]
 	if self.phase == "won" then
-		local share = if present == 0 then 0 else math.min(1, (present + Balance.FULL_REWARD_JOIN_WAVE - 1) / self.totalWaves)
+		local share = if present == 0
+			then 0
+			else math.min(1, (present + Balance.FULL_REWARD_JOIN_WAVE - 1) / self.totalWaves)
 		return {
-			stars = math.floor(difficulty.stars * share), luckyTickets = if share >= 0.5 then difficulty.luckyTickets else 0,
-			wavesPresent = present, share = share,
+			stars = math.floor(difficulty.stars * share),
+			luckyTickets = if share >= 0.5 then difficulty.luckyTickets else 0,
+			wavesPresent = present,
+			share = share,
 		}
 	end
 	return {
 		stars = math.floor(difficulty.stars * Balance.LOSS_STAR_SHARE * present / self.totalWaves),
-		luckyTickets = 0, wavesPresent = present, share = present / self.totalWaves,
+		luckyTickets = 0,
+		wavesPresent = present,
+		share = present / self.totalWaves,
 	}
 end
 

@@ -24,7 +24,9 @@ local function payStars(data, flags, sim, userId)
 		player.counted = true
 		data.stats.runs += 1
 	end
-	if sim.mode == "endless" then data.stats.bestEndless = math.max(data.stats.bestEndless, player.wavesPresent) end
+	if sim.mode == "endless" then
+		data.stats.bestEndless = math.max(data.stats.bestEndless, player.wavesPresent)
+	end
 	return stars, reward
 end
 
@@ -35,7 +37,9 @@ end
 
 local function copyWins(wins)
 	local copy = {}
-	for mapId, won in wins do copy[mapId] = table.clone(won) end
+	for mapId, won in wins do
+		copy[mapId] = table.clone(won)
+	end
 	return copy
 end
 
@@ -58,8 +62,15 @@ function Rewards.finish(data, flags, sim, userId, today)
 	end
 	local unlocked = Progress.newlyUnlocked(winsBefore, data.wins)
 	return {
-		won = won, wave = sim.cleared, totalWaves = sim.totalWaves, mode = sim.mode, mapId = sim.mapId,
-		difficultyId = sim.difficultyId, stars = stars, luckyTickets = reward.luckyTickets, newBest = data.stats.bestEndless > bestBefore,
+		won = won,
+		wave = sim.cleared,
+		totalWaves = sim.totalWaves,
+		mode = sim.mode,
+		mapId = sim.mapId,
+		difficultyId = sim.difficultyId,
+		stars = stars,
+		luckyTickets = reward.luckyTickets,
+		newBest = data.stats.bestEndless > bestBefore,
 		unlocked = if #unlocked > 0 then table.concat(unlocked, ", ") else nil,
 		stats = { kills = player.kills, damage = math.floor(player.damage), placed = player.placed },
 	}

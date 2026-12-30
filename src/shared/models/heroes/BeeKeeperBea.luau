@@ -14,7 +14,12 @@ local function bee(k, pos, color, winged, parent)
 	k:egg(v(0.75, 0.65, 0.85), pos, color, opts)
 	k:cyl(0.68, 0.2, pos + v(0, 0, 0.04), DARK, { parent = parent, rot = v(90, 0, 0) })
 	if winged then
-		k:egg(v(0.8, 0.1, 0.36), pos + v(0, 0.32, 0.05), PartKit.colors.white, { parent = parent, transparency = 0.2 })
+		k:egg(
+			v(0.8, 0.1, 0.36),
+			pos + v(0, 0.32, 0.05),
+			PartKit.colors.white,
+			{ parent = parent, transparency = 0.2 }
+		)
 	end
 end
 
@@ -48,7 +53,12 @@ function hero.build(k, form, p)
 	if form >= 3 then
 		-- honey dipper
 		k:rod(v(1.08, 0.5, -0.4), v(1.45, 3, -0.6), 0.2, colors.wood, inSwing)
-		k:egg(v(0.75, 1, 0.75), v(1.5, 3.3, -0.62), form == 4 and c(255, 190, 30) or HONEY, { parent = swing, material = form == 4 and neon or nil })
+		k:egg(
+			v(0.75, 1, 0.75),
+			v(1.5, 3.3, -0.62),
+			form == 4 and c(255, 190, 30) or HONEY,
+			{ parent = swing, material = form == 4 and neon or nil }
+		)
 		k:muzzle(v(1.5, 3.3, -0.9))
 	end
 	if form == 3 then
@@ -58,8 +68,18 @@ function hero.build(k, form, p)
 	if form == 4 then
 		-- queen wings
 		for _, s in { -1, 1 } do
-			k:egg(v(2.3, 1.3, 0.14), v(1.75 * s, 2.55, 1.1), c(200, 240, 255), { rot = v(0, 0, 30 * s), material = neon, transparency = 0.35 })
-			k:egg(v(1.6, 0.85, 0.14), v(1.6 * s, 1.35, 1.1), c(200, 240, 255), { rot = v(0, 0, -20 * s), material = neon, transparency = 0.35 })
+			k:egg(
+				v(2.3, 1.3, 0.14),
+				v(1.75 * s, 2.55, 1.1),
+				c(200, 240, 255),
+				{ rot = v(0, 0, 30 * s), material = neon, transparency = 0.35 }
+			)
+			k:egg(
+				v(1.6, 0.85, 0.14),
+				v(1.6 * s, 1.35, 1.1),
+				c(200, 240, 255),
+				{ rot = v(0, 0, -20 * s), material = neon, transparency = 0.35 }
+			)
 		end
 		k:crown(v(0, 4.38, 0), 1.4, c(255, 80, 160))
 		k:aura(c(255, 200, 30))

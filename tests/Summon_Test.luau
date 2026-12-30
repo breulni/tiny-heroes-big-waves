@@ -14,7 +14,9 @@ local function seeded(seed)
 	end
 end
 local function always(value)
-	return function() return value end
+	return function()
+		return value
+	end
 end
 local function player(stars, tickets)
 	local data = PlayerData.template()
@@ -36,7 +38,9 @@ local function shares(samples, lucky, pity, seed)
 		counts[result.rarity] += 1
 		heroes[result.heroId] = (heroes[result.heroId] or 0) + 1
 	end
-	for rarity, count in counts do counts[rarity] = count / samples end
+	for rarity, count in counts do
+		counts[rarity] = count / samples
+	end
 	return counts, heroes
 end
 
@@ -92,8 +96,14 @@ return function(t)
 	end)
 	t.test("odds boundaries sit exactly at 70, 92 and 99 percent", function()
 		local cases = {
-			{ 0, "common" }, { 0.699, "common" }, { 0.701, "rare" }, { 0.919, "rare" },
-			{ 0.921, "epic" }, { 0.989, "epic" }, { 0.991, "legendary" }, { 0.999999999, "legendary" },
+			{ 0, "common" },
+			{ 0.699, "common" },
+			{ 0.701, "rare" },
+			{ 0.919, "rare" },
+			{ 0.921, "epic" },
+			{ 0.989, "epic" },
+			{ 0.991, "legendary" },
+			{ 0.999999999, "legendary" },
 		}
 		for _, case in cases do
 			local ok, result = Summon.roll(player(), false, always(case[1]))

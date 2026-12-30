@@ -16,7 +16,9 @@ local GUARANTEED = { epic = true, legendary = true }
 local function pick(odds, allowed, rng)
 	local total = 0
 	for _, rarity in Rarities.ORDER do
-		if not allowed or allowed[rarity] then total += odds[rarity] end
+		if not allowed or allowed[rarity] then
+			total += odds[rarity]
+		end
 	end
 	local roll = rng() * total
 	local last
@@ -24,7 +26,9 @@ local function pick(odds, allowed, rng)
 		if not allowed or allowed[rarity] then
 			last = rarity
 			roll -= odds[rarity]
-			if roll < 0 then return rarity end
+			if roll < 0 then
+				return rarity
+			end
 		end
 	end
 	return last
@@ -32,13 +36,20 @@ end
 
 -- rng() returns a number in [0, 1)
 function Summon.roll(data, lucky, rng)
-	if data.stars < Rarities.SUMMON_COST then return false, "Not enough stars." end
-	if lucky and data.luckyTickets < 1 then return false, "You need a Lucky Ticket." end
+	if data.stars < Rarities.SUMMON_COST then
+		return false, "Not enough stars."
+	end
+	if lucky and data.luckyTickets < 1 then
+		return false, "You need a Lucky Ticket."
+	end
 	data.stars -= Rarities.SUMMON_COST
-	if lucky then data.luckyTickets -= 1 end
+	if lucky then
+		data.luckyTickets -= 1
+	end
 
 	local pity = data.pity >= Rarities.PITY
-	local rarity = pick(if lucky then Rarities.LUCKY_ODDS else Rarities.ODDS, if pity then GUARANTEED else nil, rng)
+	local rarity =
+		pick(if lucky then Rarities.LUCKY_ODDS else Rarities.ODDS, if pity then GUARANTEED else nil, rng)
 	local pool = byRarity[rarity]
 	local heroId = pool[math.min(math.floor(rng() * #pool) + 1, #pool)]
 	data.summons += 1

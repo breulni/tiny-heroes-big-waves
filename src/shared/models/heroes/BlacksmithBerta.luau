@@ -24,13 +24,23 @@ function hero.build(k, form, p)
 	local size = ({ 1, 1.15, 1.32, 1.6 })[form]
 	local head = v(1.85 + (size - 1) * 1.2, 3.15 + (size - 1) * 0.8, -0.3)
 	k:rod(v(1.05, 0.7, -0.4), head, 0.26 * size, colors.wood, inSwing)
-	k:box(v(1.55, 1.05, 1.05) * size, head, form == 4 and colors.iron or colors.steel, { parent = swing, rot = v(0, 0, -22) })
+	k:box(
+		v(1.55, 1.05, 1.05) * size,
+		head,
+		form == 4 and colors.iron or colors.steel,
+		{ parent = swing, rot = v(0, 0, -22) }
+	)
 	k:muzzle(head + v(0, 0, -0.6 * size))
 
 	if form >= 2 then
 		k:ball(1.1, v(0, 4.2, 0.45), p.accent)
 		k:box(v(1.75, 0.2, 0.2), v(0, 3.38, -0.92), colors.iron, { rot = v(20, 0, 0) })
-		k:box(v(0.28, 1.15, 1.15) * size, head, form == 4 and c(255, 140, 20) or colors.gold, { parent = swing, rot = v(0, 0, -22), material = form == 4 and neon or nil })
+		k:box(
+			v(0.28, 1.15, 1.15) * size,
+			head,
+			form == 4 and c(255, 140, 20) or colors.gold,
+			{ parent = swing, rot = v(0, 0, -22), material = form == 4 and neon or nil }
+		)
 	end
 	if form >= 3 then
 		for _, s in { -1, 1 } do
@@ -45,7 +55,12 @@ function hero.build(k, form, p)
 		-- glowing striking faces and horned pauldrons
 		for _, s in { -1, 1 } do
 			local side = CFrame.Angles(0, 0, math.rad(-22)).RightVector * (0.8 * size * s)
-			k:box(v(0.16, 0.8, 0.8) * size, head + side, c(255, 110, 20), { parent = swing, rot = v(0, 0, -22), material = neon })
+			k:box(
+				v(0.16, 0.8, 0.8) * size,
+				head + side,
+				c(255, 110, 20),
+				{ parent = swing, rot = v(0, 0, -22), material = neon }
+			)
 			k:diamond(0.55, 0.25, v(1.45 * s, 2.2, 0), colors.gold)
 		end
 		k:crown(v(0, 4.25, -0.1), 1.6, c(255, 110, 20))

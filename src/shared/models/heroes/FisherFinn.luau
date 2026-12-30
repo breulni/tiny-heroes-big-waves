@@ -21,10 +21,22 @@ function hero.build(k, form, p)
 	local hand = v(1.08, 1.15, -0.4)
 	local tip = v(2.1 + reach * 0.5, 3.8 + reach, -1.4)
 	local bob = v(tip.X, 2.05, -1.55)
-	k:rod(hand + v(-0.15, -0.5, 0.2), tip, form == 4 and 0.28 or 0.18, form == 4 and colors.gold or colors.wood, inSwing)
+	k:rod(
+		hand + v(-0.15, -0.5, 0.2),
+		tip,
+		form == 4 and 0.28 or 0.18,
+		form == 4 and colors.gold or colors.wood,
+		inSwing
+	)
 	k:rod(tip, bob, 0.07, colors.white, inSwing)
 	k:ball(0.45 + form * 0.07, bob, p.accent, inSwing)
-	k:diamond(0.34, 0.12, bob + v(0, -0.45, 0), form == 4 and c(90, 240, 255) or colors.steel, { parent = swing, material = form == 4 and neon or nil })
+	k:diamond(
+		0.34,
+		0.12,
+		bob + v(0, -0.45, 0),
+		form == 4 and c(90, 240, 255) or colors.steel,
+		{ parent = swing, material = form == 4 and neon or nil }
+	)
 	k:muzzle(tip)
 
 	if form >= 2 then

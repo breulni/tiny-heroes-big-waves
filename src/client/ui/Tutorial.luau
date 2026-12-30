@@ -21,7 +21,9 @@ local function spot(name)
 	elseif name == "map" then
 		return Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -214), false
 	elseif name == "start" then
-		if touch then return Vector2.new(1, 1), UDim2.new(1, -12, 1, -262), true end
+		if touch then
+			return Vector2.new(1, 1), UDim2.new(1, -12, 1, -262), true
+		end
 		return Vector2.new(1, 1), UDim2.new(1, -12, 1, -160), false
 	end
 	return Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 120), false
@@ -42,17 +44,27 @@ end
 local function update()
 	local profile, run, selection = Store.get("profile"), Store.get("run"), Store.get("selection")
 	gui.Enabled = false
-	if not profile or profile.stats.runs ~= 0 or not run or Store.get("result") then return end
+	if not profile or profile.stats.runs ~= 0 or not run or Store.get("result") then
+		return
+	end
 
 	local placed, affordable = false, false
 	for _, tower in run.towers do
-		if tower.owner ~= localId then continue end
+		if tower.owner ~= localId then
+			continue
+		end
 		placed = true
-		if tower.level > 1 then upgraded = true end
+		if tower.level > 1 then
+			upgraded = true
+		end
 		local cost = TowerPanel.upgradeCost(tower.heroId, tower.trait, tower.level)
-		if tower.level < 3 and cost and run.coins >= cost then affordable = true end
+		if tower.level < 3 and cost and run.coins >= cost then
+			affordable = true
+		end
 	end
-	if selection and selection.kind == "tower" then return end
+	if selection and selection.kind == "tower" then
+		return
+	end
 
 	if selection and selection.kind == "place" then
 		show("2. Tap a glowing spot", "map")
@@ -70,18 +82,42 @@ function Tutorial.start()
 	local root
 	root, gui = Kit.screen("Tutorial", 3)
 	gui.Enabled = false
-	holder = Kit.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(300, 86), Parent = root })
-	local mover = Kit.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = holder })
+	holder =
+		Kit.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(300, 86), Parent = root })
+	local mover =
+		Kit.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = holder })
 	label = Kit.label({
-		Text = "", FontFace = Kit.fontBold, TextSize = 24, BackgroundTransparency = 0, BackgroundColor3 = Kit.colors.gold,
-		Size = UDim2.fromOffset(300, 48), Parent = mover,
+		Text = "",
+		FontFace = Kit.fontBold,
+		TextSize = 24,
+		BackgroundTransparency = 0,
+		BackgroundColor3 = Kit.colors.gold,
+		Size = UDim2.fromOffset(300, 48),
+		Parent = mover,
 	})
 	Kit.corner(14).Parent = label
-	Kit.make("UIStroke", { Color = Kit.colors.ink, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = label })
-	arrow = Kit.title({ Text = "▼", TextColor3 = Kit.colors.gold, TextSize = 34, Size = UDim2.fromOffset(300, 34), Parent = mover })
+	Kit.make(
+		"UIStroke",
+		{
+			Color = Kit.colors.ink,
+			Thickness = 3,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			Parent = label,
+		}
+	)
+	arrow = Kit.title({
+		Text = "▼",
+		TextColor3 = Kit.colors.gold,
+		TextSize = 34,
+		Size = UDim2.fromOffset(300, 34),
+		Parent = mover,
+	})
 	if not GuiService.ReducedMotionEnabled then
-		TweenService:Create(mover, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-			{ Position = UDim2.fromOffset(0, -8) }):Play()
+		TweenService:Create(
+			mover,
+			TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Position = UDim2.fromOffset(0, -8) }
+		):Play()
 	end
 
 	for _, key in { "profile", "run", "selection", "result" } do

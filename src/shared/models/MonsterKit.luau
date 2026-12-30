@@ -20,7 +20,10 @@ end
 function MonsterKit.new(name, def)
 	local model = Instance.new("Model")
 	model.Name = name
-	local self = setmetatable({ model = model, k = def.size, boss = def.boss ~= nil, top = 0, parent = model }, MonsterKit)
+	local self = setmetatable(
+		{ model = model, k = def.size, boss = def.boss ~= nil, top = 0, parent = model },
+		MonsterKit
+	)
 	local root = self:raw("Part", V3(1, 1, 1), CFrame.identity, MonsterKit.BLACK)
 	root.Name = "Root"
 	root.Transparency = 1
@@ -52,7 +55,9 @@ function MonsterKit:add(class, size, pos, color, rot, material)
 	local cf = CFrame.new(pos * k) * angles(rot)
 	local p = self:raw(class, size * k, cf, color, material)
 	local half = p.Size / 2
-	local up = math.abs(cf.RightVector.Y) * half.X + math.abs(cf.UpVector.Y) * half.Y + math.abs(cf.LookVector.Y) * half.Z
+	local up = math.abs(cf.RightVector.Y) * half.X
+		+ math.abs(cf.UpVector.Y) * half.Y
+		+ math.abs(cf.LookVector.Y) * half.Z
 	self.top = math.max(self.top, cf.Y + up)
 	return p
 end
@@ -98,14 +103,23 @@ function MonsterKit:eyes(o)
 	for _, side in { -1, 1 } do
 		local x = side * o.dx
 		self:blob(V3(r * 2, r * 2.2, r * 1.1), V3(x, o.y, o.z), o.white or MonsterKit.WHITE, nil, o.material)
-		self:blob(V3(r * 1.15, r * 1.3, r * 0.6), V3(x - side * r * 0.22, o.y - r * 0.15, o.z - r * 0.48), o.pupil or MonsterKit.BLACK)
+		self:blob(
+			V3(r * 1.15, r * 1.3, r * 0.6),
+			V3(x - side * r * 0.22, o.y - r * 0.15, o.z - r * 0.48),
+			o.pupil or MonsterKit.BLACK
+		)
 	end
 end
 
 -- Angry eyebrows: inner ends dip.
 function MonsterKit:brows(o)
 	for _, side in { -1, 1 } do
-		self:block(V3(o.width, o.height, o.height), V3(side * o.dx, o.y, o.z), o.color, V3(0, 0, side * (o.tilt or 22)))
+		self:block(
+			V3(o.width, o.height, o.height),
+			V3(side * o.dx, o.y, o.z),
+			o.color,
+			V3(0, 0, side * (o.tilt or 22))
+		)
 	end
 end
 

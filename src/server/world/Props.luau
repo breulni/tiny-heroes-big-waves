@@ -6,7 +6,9 @@ local rad = math.rad
 
 function Props.part(parent, size, cf, color, material, shape)
 	local part = Instance.new("Part")
-	if shape then part.Shape = shape end
+	if shape then
+		part.Shape = shape
+	end
 	part.Size = size
 	part.CFrame = cf
 	part.Color = color
@@ -31,12 +33,25 @@ end
 
 -- upright cylinder, centre at (x, y, z)
 function Props.drum(parent, base, x, y, z, diameter, height, color, material)
-	return part(parent, Vector3.new(height, diameter, diameter), base * CFrame.new(x, y, z) * CFrame.Angles(0, 0, rad(90)),
-		color, material, Enum.PartType.Cylinder)
+	return part(
+		parent,
+		Vector3.new(height, diameter, diameter),
+		base * CFrame.new(x, y, z) * CFrame.Angles(0, 0, rad(90)),
+		color,
+		material,
+		Enum.PartType.Cylinder
+	)
 end
 
 function Props.ball(parent, base, x, y, z, diameter, color, material)
-	return part(parent, Vector3.new(diameter, diameter, diameter), base * CFrame.new(x, y, z), color, material, Enum.PartType.Ball)
+	return part(
+		parent,
+		Vector3.new(diameter, diameter, diameter),
+		base * CFrame.new(x, y, z),
+		color,
+		material,
+		Enum.PartType.Ball
+	)
 end
 
 -- two wedges meeting in a ridge that runs along local X
@@ -44,7 +59,9 @@ function Props.roof(parent, base, y, width, height, depth, color, material)
 	for _, side in { -1, 1 } do
 		local wedge = Instance.new("WedgePart")
 		wedge.Size = Vector3.new(width, height, depth / 2)
-		wedge.CFrame = base * CFrame.new(0, y + height / 2, side * depth / 4) * CFrame.Angles(0, if side > 0 then rad(180) else 0, 0)
+		wedge.CFrame = base
+			* CFrame.new(0, y + height / 2, side * depth / 4)
+			* CFrame.Angles(0, if side > 0 then rad(180) else 0, 0)
 		wedge.Color = color
 		wedge.Material = material or Enum.Material.SmoothPlastic
 		wedge.Anchored = true
@@ -66,7 +83,8 @@ function Props.cottage(parent, cf, wall, roofColor)
 	roof(parent, cf, 5.6, 10.4, 3.8, 8.8, roofColor)
 	block(parent, cf, 0, 1.7, 3.55, 2.2, 3.4, 0.3, rgb(120, 76, 48), Enum.Material.WoodPlanks)
 	for _, x in { -2.9, 2.9 } do
-		block(parent, cf, x, 3.2, 3.55, 1.9, 1.9, 0.3, rgb(255, 224, 140), Enum.Material.Neon).Transparency = 0.15
+		block(parent, cf, x, 3.2, 3.55, 1.9, 1.9, 0.3, rgb(255, 224, 140), Enum.Material.Neon).Transparency =
+			0.15
 		if x < 0 then
 			block(parent, cf, x, 1.95, 3.75, 2.3, 0.45, 0.6, rgb(225, 80, 90))
 		end
@@ -111,8 +129,13 @@ function Props.bush(parent, cf, leaf, size)
 end
 
 function Props.rock(parent, cf, color, size, material)
-	part(parent, Vector3.new(2.4, 1.6, 2) * size, cf * CFrame.new(0, 0.5 * size, 0) * CFrame.Angles(rad(12), rad(20), rad(9)),
-		color, material or Enum.Material.Slate)
+	part(
+		parent,
+		Vector3.new(2.4, 1.6, 2) * size,
+		cf * CFrame.new(0, 0.5 * size, 0) * CFrame.Angles(rad(12), rad(20), rad(9)),
+		color,
+		material or Enum.Material.Slate
+	)
 end
 
 function Props.crate(parent, cf, size)

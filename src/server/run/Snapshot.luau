@@ -15,9 +15,15 @@ function Snapshot.encode(runId: number, monsters, now: number): buffer
 		buffer.writeu16(data, offset + 2, math.clamp(math.floor(monster.dist * 100 + 0.5), 0, 65535))
 		buffer.writeu8(data, offset + 4, math.clamp(math.ceil(monster.hp / monster.maxHp * 255), 0, 255))
 		local flags = 0
-		if now < monster.slowUntil then flags += 1 end
-		if now < monster.heldUntil then flags += 2 end
-		if now < monster.burnUntil then flags += 4 end
+		if now < monster.slowUntil then
+			flags += 1
+		end
+		if now < monster.heldUntil then
+			flags += 2
+		end
+		if now < monster.burnUntil then
+			flags += 4
+		end
 		buffer.writeu8(data, offset + 5, flags)
 	end
 	return data

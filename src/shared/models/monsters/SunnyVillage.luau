@@ -72,7 +72,13 @@ function monsters.KingMossback(k)
 	-- crown
 	k:cylinder(0.38, 1.3, V3(0, 2.92, -0.35), gold, nil, Enum.Material.Metal)
 	for _, x in { -0.45, 0, 0.45 } do
-		k:block(V3(0.3, 0.3, 0.18), V3(x, 3.17, -0.75 + math.abs(x) * 0.35), gold, V3(0, 0, 45), Enum.Material.Metal)
+		k:block(
+			V3(0.3, 0.3, 0.18),
+			V3(x, 3.17, -0.75 + math.abs(x) * 0.35),
+			gold,
+			V3(0, 0, 45),
+			Enum.Material.Metal
+		)
 	end
 	k:blob(V3(0.28, 0.28, 0.18), V3(0, 2.92, -1.0), C(240, 40, 70), nil, Enum.Material.Neon)
 	-- growth on the shell

@@ -35,13 +35,19 @@ RunHost.onReturnToLobby = function(_player) end
 local function present(run)
 	local list = {}
 	for userId, player in run.members do
-		if player.Parent == Players then table.insert(list, player) else run.members[userId] = nil end
+		if player.Parent == Players then
+			table.insert(list, player)
+		else
+			run.members[userId] = nil
+		end
 	end
 	return list
 end
 
 local function broadcast(run, channel, data)
-	for _, player in present(run) do Net.push(player, channel, data) end
+	for _, player in present(run) do
+		Net.push(player, channel, data)
+	end
 end
 
 local function fullState(run)
@@ -49,19 +55,43 @@ local function fullState(run)
 	local towers, list = {}, {}
 	for id, tower in sim.towers do
 		towers[tostring(id)] = {
-			id = id, heroId = tower.heroId, slot = tower.slot, owner = tower.owner, ownerName = tower.ownerName,
-			level = tower.level, spent = tower.spent, trait = tower.trait, skin = tower.skin,
+			id = id,
+			heroId = tower.heroId,
+			slot = tower.slot,
+			owner = tower.owner,
+			ownerName = tower.ownerName,
+			level = tower.level,
+			spent = tower.spent,
+			trait = tower.trait,
+			skin = tower.skin,
 			readyIn = math.max(0, (tower.specialAt - sim.time) / sim.speed),
 		}
 	end
 	for userId, player in sim.players do
-		if player.present then table.insert(list, { userId = userId, name = player.name }) end
+		if player.present then
+			table.insert(list, { userId = userId, name = player.name })
+		end
 	end
-	table.sort(list, function(a, b) return a.userId < b.userId end)
+	table.sort(list, function(a, b)
+		return a.userId < b.userId
+	end)
 	return {
-		runId = run.id, mapId = sim.mapId, difficultyId = sim.difficultyId, mode = sim.mode, origin = run.origin,
-		leader = run.party.leader, phase = sim.phase, wave = sim.wave, totalWaves = sim.totalWaves, prepLeft = sim.prepLeft,
-		coins = sim.coins, lives = sim.lives, maxLives = sim.maxLives, speed = sim.speed, players = list, towers = towers,
+		runId = run.id,
+		mapId = sim.mapId,
+		difficultyId = sim.difficultyId,
+		mode = sim.mode,
+		origin = run.origin,
+		leader = run.party.leader,
+		phase = sim.phase,
+		wave = sim.wave,
+		totalWaves = sim.totalWaves,
+		prepLeft = sim.prepLeft,
+		coins = sim.coins,
+		lives = sim.lives,
+		maxLives = sim.maxLives,
+		speed = sim.speed,
+		players = list,
+		towers = towers,
 	}
 end
 
@@ -93,7 +123,9 @@ local function paintCrystal(run)
 	local data = leader and Profiles.get(leader)
 	local skin = data and Skins.defs[data.crystalSkin]
 	local gem = run.arena:FindFirstChild("Gem", true)
-	if skin and gem then gem.Color = skin.color end
+	if skin and gem then
+		gem.Color = skin.color
+	end
 end
 
 local function buildArena(mapId, origin)
@@ -109,9 +141,13 @@ end
 
 local function enter(run, player: Player)
 	local data = Profiles.get(player)
-	if not data then return false, "Your save is still loading." end
+	if not data then
+		return false, "Your save is still loading."
+	end
 	local ok, message = run.sim:addPlayer(player.UserId, player.DisplayName, PlayerData.loadout(data))
-	if not ok then return false, message end
+	if not ok then
+		return false, message
+	end
 	run.members[player.UserId] = player
 	runByUser[player.UserId] = run
 	run.arena:AddPersistentPlayer(player)
@@ -120,13 +156,26 @@ local function enter(run, player: Player)
 	-- Someone who joins mid wave first needs to know every monster that is already walking.
 	local catchUp = {}
 	for _, monster in run.sim.monsters do
-		table.insert(catchUp, { t = "spawn", id = monster.id, kind = monster.kind, path = monster.pathIndex, dist = monster.dist })
+		table.insert(
+			catchUp,
+			{
+				t = "spawn",
+				id = monster.id,
+				kind = monster.kind,
+				path = monster.pathIndex,
+				dist = monster.dist,
+			}
+		)
 	end
-	if #catchUp > 0 then Net.push(player, "events", catchUp) end
+	if #catchUp > 0 then
+		Net.push(player, "events", catchUp)
+	end
 	local target = spawnCFrame(run)
 	task.spawn(function()
 		pcall(player.RequestStreamAroundAsync, player, target.Position, 3)
-		if runByUser[player.UserId] == run then teleport(player, target) end
+		if runByUser[player.UserId] == run then
+			teleport(player, target)
+		end
 	end)
 	Analytics.onboarding(player, "StartedRun")
 	return true
@@ -142,11 +191,21 @@ end
 
 function RunHost.start(party)
 	local arenaIndex = 1
-	while usedArenas[arenaIndex] do arenaIndex += 1 end
+	while usedArenas[arenaIndex] do
+		arenaIndex += 1
+	end
 	local origin = Vector3.new((arenaIndex - 1) * Maps.ARENA_SPACING, 0, ARENA_ROW_Z)
 	local run = {
-		id = nextRunId, party = party, arenaIndex = arenaIndex, origin = origin,
-		arena = buildArena(party.mapId, origin), sim = newSim(party), members = {}, accumulator = 0, tick = 0, lastPush = 0,
+		id = nextRunId,
+		party = party,
+		arenaIndex = arenaIndex,
+		origin = origin,
+		arena = buildArena(party.mapId, origin),
+		sim = newSim(party),
+		members = {},
+		accumulator = 0,
+		tick = 0,
+		lastPush = 0,
 		week = Leaderboard.week(),
 	}
 	usedArenas[arenaIndex] = true -- only now, so a failed build never blocks an arena
@@ -156,7 +215,9 @@ function RunHost.start(party)
 	paintCrystal(run)
 	for _, member in table.clone(party.members) do
 		local player = Players:GetPlayerByUserId(member.userId)
-		if player then enter(run, player) end
+		if player then
+			enter(run, player)
+		end
 	end
 	RunHost.onPartyChanged(party)
 	return run
@@ -164,12 +225,16 @@ end
 
 function RunHost.join(party, player: Player)
 	local run = party.runId and runs[party.runId]
-	if not run then return false, "That run is gone." end
+	if not run then
+		return false, "That run is gone."
+	end
 	return enter(run, player)
 end
 
 local function destroy(run)
-	if runs[run.id] ~= run then return end -- two players disconnecting together both end up here
+	if runs[run.id] ~= run then
+		return
+	end -- two players disconnecting together both end up here
 	runs[run.id] = nil
 	usedArenas[run.arenaIndex] = nil
 	run.arena:Destroy()
@@ -178,19 +243,30 @@ end
 -- Takes a player out of the run, for leaving as well as disconnecting.
 function RunHost.leave(player: Player, disconnected: boolean?)
 	local run = runByUser[player.UserId]
-	if not run then return end
+	if not run then
+		return
+	end
 	runByUser[player.UserId] = nil
 	run.members[player.UserId] = nil
 	-- Raises for a player who already disconnected, and Roblox forgets those by itself.
-	if not disconnected then run.arena:RemovePersistentPlayer(player) end
+	if not disconnected then
+		run.arena:RemovePersistentPlayer(player)
+	end
 	local simPlayer = run.sim.players[player.UserId]
 	local data, flags = Profiles.get(player)
 	if data and simPlayer and not run.finished and simPlayer.wavesPresent > 0 then
 		local stars = Rewards.leave(data, flags, run.sim, player.UserId)
 		Analytics.stars(player, stars, data.stars, "Run")
-		if run.sim.mode == "endless" then Leaderboard.submit(player.UserId, simPlayer.wavesPresent, run.week) end
+		if run.sim.mode == "endless" then
+			Leaderboard.submit(player.UserId, simPlayer.wavesPresent, run.week)
+		end
 		Profiles.changed(player)
-		Analytics.event(player, "RunLeft", run.sim.wave, { run.sim.mapId, run.sim.difficultyId, tostring(run.sim:playerCount()) })
+		Analytics.event(
+			player,
+			"RunLeft",
+			run.sim.wave,
+			{ run.sim.mapId, run.sim.difficultyId, tostring(run.sim:playerCount()) }
+		)
 	end
 	run.sim:removePlayer(player.UserId)
 	if not disconnected then
@@ -198,11 +274,15 @@ function RunHost.leave(player: Player, disconnected: boolean?)
 		Net.push(player, "run", nil)
 		RunHost.onReturnToLobby(player)
 	end
-	if #present(run) == 0 then destroy(run) end
+	if #present(run) == 0 then
+		destroy(run)
+	end
 end
 
 function RunHost.again(run)
-	if not run.sim:isOver() then return false, "The run is still going." end
+	if not run.sim:isOver() then
+		return false, "The run is still going."
+	end
 	if run.sim.mode == "endless" and run.party.mapId ~= Leaderboard.map() then
 		return false, "A new week, a new map! Start again from the lobby."
 	end
@@ -216,7 +296,9 @@ function RunHost.again(run)
 	run.finished = false
 	run.party.state, run.party.wave, run.party.runId = "running", 1, id
 	paintCrystal(run)
-	for _, player in present(run) do enter(run, player) end
+	for _, player in present(run) do
+		enter(run, player)
+	end
 	RunHost.onPartyChanged(run.party)
 	return true
 end
@@ -230,13 +312,17 @@ local function finish(run)
 		local data, flags = Profiles.get(player)
 		if data and sim.players[player.UserId] then
 			local result = Rewards.finish(data, flags, sim, player.UserId, today)
-			if sim.mode == "endless" then Leaderboard.submit(player.UserId, sim.players[player.UserId].wavesPresent, run.week) end
+			if sim.mode == "endless" then
+				Leaderboard.submit(player.UserId, sim.players[player.UserId].wavesPresent, run.week)
+			end
 			Profiles.changed(player)
 			Net.push(player, "result", result)
 			Analytics.stars(player, result.stars, data.stars, "Run")
 			Analytics.onboarding(player, "FinishedRun")
 			Analytics.event(player, if result.won then "RunWon" else "RunLost", sim.wave, {
-				sim.mapId, sim.difficultyId, tostring(sim:playerCount()),
+				sim.mapId,
+				sim.difficultyId,
+				tostring(sim:playerCount()),
 			})
 		end
 	end
@@ -255,9 +341,16 @@ local function handleEvents(run, events)
 				if data and credited then
 					if event.t == "cleared" then
 						Rewards.waveCleared(data, today)
-						if event.wave == 1 then Analytics.onboarding(player, "ClearedWave1") end
+						if event.wave == 1 then
+							Analytics.onboarding(player, "ClearedWave1")
+						end
 						if event.wave % 5 == 0 then
-							Analytics.event(player, "WaveCleared", event.wave, { run.sim.mapId, run.sim.difficultyId, tostring(run.sim:playerCount()) })
+							Analytics.event(
+								player,
+								"WaveCleared",
+								event.wave,
+								{ run.sim.mapId, run.sim.difficultyId, tostring(run.sim:playerCount()) }
+							)
 						end
 					else
 						data.stats.bosses += 1
@@ -276,7 +369,9 @@ end
 
 function RunHost.step(dt: number)
 	-- Studio only: playtests set this attribute on the server to get through a full run quickly.
-	if RunService:IsStudio() then dt *= workspace:GetAttribute("TestSpeed") or 1 end
+	if RunService:IsStudio() then
+		dt *= workspace:GetAttribute("TestSpeed") or 1
+	end
 	for _, run in table.clone(runs) do
 		if #present(run) == 0 then
 			destroy(run)
@@ -290,7 +385,9 @@ function RunHost.step(dt: number)
 			run.sim:step(Balance.TICK)
 			if run.tick % SNAPSHOT_EVERY == 0 and #run.sim.monsters > 0 then
 				local packet = Snapshot.encode(run.id, run.sim.monsters, run.sim.time)
-				for _, player in present(run) do Net.snapshot:FireClient(player, packet) end
+				for _, player in present(run) do
+					Net.snapshot:FireClient(player, packet)
+				end
 			end
 		end
 		local events = run.sim:drainEvents()
@@ -298,15 +395,21 @@ function RunHost.step(dt: number)
 			handleEvents(run, events)
 			broadcast(run, "events", events)
 		end
-		if (run.sim.dirty or run.sim.light) and os.clock() - run.lastPush >= STATE_EVERY then pushState(run) end
-		if run.sim:isOver() and not run.finished then finish(run) end
+		if (run.sim.dirty or run.sim.light) and os.clock() - run.lastPush >= STATE_EVERY then
+			pushState(run)
+		end
+		if run.sim:isOver() and not run.finished then
+			finish(run)
+		end
 	end
 end
 
 -- Player intentions, already rate limited and type checked by the router.
 function RunHost.action(player: Player, name: string, payload)
 	local run = runByUser[player.UserId]
-	if not run then return false, "You are not in a run." end
+	if not run then
+		return false, "You are not in a run."
+	end
 	local sim, userId = run.sim, player.UserId
 	local isLeader = run.party.leader == userId
 	local ok, result
@@ -321,7 +424,9 @@ function RunHost.action(player: Player, name: string, payload)
 	elseif not isLeader then
 		return false, "Only the party leader can do that."
 	elseif name == "startWave" then
-		if sim:isOver() then return false, "The run is over." end
+		if sim:isOver() then
+			return false, "The run is over."
+		end
 		ok, result = sim:startWave()
 	elseif name == "setSpeed" then
 		ok, result = sim:setSpeed(payload.speed)
@@ -341,9 +446,13 @@ function RunHost.action(player: Player, name: string, payload)
 				changed = Daily.raise(data, today, "special")
 			elseif name == "upgrade" then
 				Analytics.onboarding(player, "UpgradedHero")
-				if sim.towers[payload.towerId].level == 4 then changed = Daily.raise(data, today, "evolve") end
+				if sim.towers[payload.towerId].level == 4 then
+					changed = Daily.raise(data, today, "evolve")
+				end
 			end
-			if changed then Profiles.changed(player) end
+			if changed then
+				Profiles.changed(player)
+			end
 		end
 	end
 	return ok, result
@@ -352,10 +461,14 @@ end
 -- A respawned character goes back to its arena instead of the lobby.
 function RunHost.onCharacter(player: Player, character: Model)
 	local run = runByUser[player.UserId]
-	if not run then return end
+	if not run then
+		return
+	end
 	character:WaitForChild("HumanoidRootPart", 5)
 	task.wait()
-	if runByUser[player.UserId] == run then teleport(player, spawnCFrame(run)) end
+	if runByUser[player.UserId] == run then
+		teleport(player, spawnCFrame(run))
+	end
 end
 
 function RunHost.startLoop()
@@ -364,7 +477,9 @@ end
 
 function RunHost.count()
 	local count = 0
-	for _ in runs do count += 1 end
+	for _ in runs do
+		count += 1
+	end
 	return count
 end
 

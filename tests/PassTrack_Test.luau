@@ -52,7 +52,9 @@ return function(t)
 		local data = player(MAX_XP)
 		expect.falsy(PassTrack.claim(data, 1, true))
 		expect.equal(next(data.skins), nil)
-		for _, bad in { "true", 1, {} } do PassTrack.claim(data, 1, bad) end
+		for _, bad in { "true", 1, {} } do
+			PassTrack.claim(data, 1, bad)
+		end
 		expect.equal(next(data.skins), nil)
 		expect.equal(next(data.pass.claimedPremium), nil)
 	end)
@@ -81,7 +83,9 @@ return function(t)
 		local data = player(MAX_XP, true)
 		local bad = { "1", "", 1.5, 0, -1, 21, 1e300, math.huge, -math.huge, 0 / 0, {}, true, false }
 		for _, tier in bad do
-			for _, premium in { false, true } do expect.falsy(PassTrack.claim(data, tier, premium)) end
+			for _, premium in { false, true } do
+				expect.falsy(PassTrack.claim(data, tier, premium))
+			end
 		end
 		expect.falsy(PassTrack.claim(data, nil, false))
 		expect.equal(data.stars, 0)

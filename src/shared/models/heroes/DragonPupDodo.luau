@@ -12,7 +12,12 @@ local function face(k, head, size, color, eyeColor, parent)
 	local colors = PartKit.colors
 	for _, s in { -1, 1 } do
 		k:egg(v(0.42, 0.6, 0.24) * size, head + v(0.5 * s, 0.22, -1.05) * size, eyeColor, { parent = parent })
-		k:egg(v(0.17, 0.2, 0.09) * size, head + v(0.5 * s - 0.07, 0.38, -1.17) * size, colors.white, { parent = parent })
+		k:egg(
+			v(0.17, 0.2, 0.09) * size,
+			head + v(0.5 * s - 0.07, 0.38, -1.17) * size,
+			colors.white,
+			{ parent = parent }
+		)
 		k:ball(0.16 * size, head + v(0.25 * s, -0.22, -1.7) * size, color, { parent = parent })
 	end
 end
@@ -52,12 +57,28 @@ local function pup(k, form, p)
 	k:diamond(0.55, 0.25, head + v(0, 1.2, 0.35), p.accent, { parent = swing, rot = v(0, 90, 0) })
 	if form == 3 then
 		for _, s in { -1, 1 } do
-			k:egg(v(1.6, 1.1, 0.18), v(2.1 * s, 2.55, 0.85), shade(p.accent, 0.25), { rot = v(0, -20 * s, 40 * s) })
-			k:diamond(0.4, 0.2, head + v(1.12 * s, -0.1, 0.1), p.accent, { parent = swing, rot = v(0, 90, 0) })
+			k:egg(
+				v(1.6, 1.1, 0.18),
+				v(2.1 * s, 2.55, 0.85),
+				shade(p.accent, 0.25),
+				{ rot = v(0, -20 * s, 40 * s) }
+			)
+			k:diamond(
+				0.4,
+				0.2,
+				head + v(1.12 * s, -0.1, 0.1),
+				p.accent,
+				{ parent = swing, rot = v(0, 90, 0) }
+			)
 		end
 		k:diamond(0.7, 0.25, v(0, 2.05, 1.05), p.accent, { rot = v(0, 90, 0) })
 		k:diamond(0.55, 0.25, v(0, 1.25, 1.2), p.accent, { rot = v(0, 90, 0) })
-		k:egg(v(0.7, 0.45, 0.4), head + v(0, -0.78, -1.3), c(255, 190, 40), { parent = swing, material = Enum.Material.Neon })
+		k:egg(
+			v(0.7, 0.45, 0.4),
+			head + v(0, -0.78, -1.3),
+			c(255, 190, 40),
+			{ parent = swing, material = Enum.Material.Neon }
+		)
 	end
 end
 

@@ -56,12 +56,19 @@ function hero.build(k, form, p)
 		-- lightning wings and a storm ring around the orb
 		for _, s in { -1, 1 } do
 			local bolt = { rot = v(0, 0, 0), material = neon }
-			local a, b, d, e = v(0.8 * s, 2.2, 0.9), v(1.9 * s, 3.9, 0.9), v(1.75 * s, 2.7, 0.9), v(2.8 * s, 4.4, 0.9)
+			local a, b, d, e =
+				v(0.8 * s, 2.2, 0.9), v(1.9 * s, 3.9, 0.9), v(1.75 * s, 2.7, 0.9), v(2.8 * s, 4.4, 0.9)
 			k:rod(a, b, 0.34, p.accent, bolt)
 			k:rod(b, d, 0.28, p.accent, bolt)
 			k:rod(d, e, 0.22, p.accent, bolt)
 		end
-		k:cyl(2.3, 0.1, orb, colors.white, { parent = swing, rot = v(20, 0, 25), material = neon, transparency = 0.45 })
+		k:cyl(
+			2.3,
+			0.1,
+			orb,
+			colors.white,
+			{ parent = swing, rot = v(20, 0, 25), material = neon, transparency = 0.45 }
+		)
 		k:crown(v(0, 4.2, -0.05), 1.7, p.accent)
 		k:aura(p.accent)
 	end

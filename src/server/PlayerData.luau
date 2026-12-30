@@ -11,51 +11,75 @@ local PlayerData = {}
 
 function PlayerData.template()
 	local heroes = {}
-	for _, heroId in Heroes.STARTERS do heroes[heroId] = { copies = 0, champion = false } end
+	for _, heroId in Heroes.STARTERS do
+		heroes[heroId] = { copies = 0, champion = false }
+	end
 	-- The first hero can evolve right away, so every new player sees an evolution in the first run.
 	heroes[Heroes.STARTERS[1]].champion = true
 	return {
 		version = 1,
-		stars = Balance.STARTING_STARS, luckyTickets = 0, rerollTokens = 0,
-		pity = 0, summons = 0,
-		heroes = heroes, team = table.clone(Heroes.STARTERS), extraTeamSlot = false,
+		stars = Balance.STARTING_STARS,
+		luckyTickets = 0,
+		rerollTokens = 0,
+		pity = 0,
+		summons = 0,
+		heroes = heroes,
+		team = table.clone(Heroes.STARTERS),
+		extraTeamSlot = false,
 		wins = {},
 		daily = { lastDay = 0, streak = 0 },
 		quest = { day = 0, progress = 0, claimed = false },
 		pass = { season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} },
-		skins = {}, crystalSkin = "",
+		skins = {},
+		crystalSkin = "",
 		stats = { runs = 0, wins = 0, kills = 0, bosses = 0, bestEndless = 0, waves = 0 },
 		receipts = {},
 	}
 end
 
 function PlayerData.teamSlots(data, flags)
-	return if data.extraTeamSlot or (flags and flags.teamSlot) then Balance.MAX_TEAM_SIZE else Balance.TEAM_SIZE
+	return if data.extraTeamSlot or (flags and flags.teamSlot)
+		then Balance.MAX_TEAM_SIZE
+		else Balance.TEAM_SIZE
 end
 
 -- Repairs anything an older version or a config change could leave behind.
 function PlayerData.sanitize(data)
 	for _, heroId in Heroes.STARTERS do
-		if not data.heroes[heroId] then data.heroes[heroId] = { copies = 0, champion = false } end
+		if not data.heroes[heroId] then
+			data.heroes[heroId] = { copies = 0, champion = false }
+		end
 	end
 	local team = {}
 	for _, heroId in data.team do
-		if Heroes.get(heroId) and data.heroes[heroId] and not table.find(team, heroId) and #team < Balance.MAX_TEAM_SIZE then
+		if
+			Heroes.get(heroId)
+			and data.heroes[heroId]
+			and not table.find(team, heroId)
+			and #team < Balance.MAX_TEAM_SIZE
+		then
 			table.insert(team, heroId)
 		end
 	end
-	if #team == 0 then team = table.clone(Heroes.STARTERS) end
+	if #team == 0 then
+		team = table.clone(Heroes.STARTERS)
+	end
 	data.team = team
 	if data.pass.season ~= BattlePass.SEASON then
-		data.pass = { season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
+		data.pass =
+			{ season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
 	end
 	return data
 end
 
 function PlayerData.setTeam(data, team, flags)
-	if type(team) ~= "table" then return false, "That team is not valid." end
+	if type(team) ~= "table" then
+		return false, "That team is not valid."
+	end
 	local clean, count = {}, 0
-	for _ in team do count += 1 end
+	for _ in team do
+		count += 1
+	end
 	if count < 1 or count > PlayerData.teamSlots(data, flags) or count ~= #team then
 		return false, "That team is not valid."
 	end
@@ -72,11 +96,19 @@ end
 function PlayerData.unlockChampion(data, heroId)
 	local def = Heroes.get(heroId)
 	local owned = def and data.heroes[heroId]
-	if not owned then return false, "You don't have this hero yet." end
-	if owned.champion then return false, "Already unlocked." end
+	if not owned then
+		return false, "You don't have this hero yet."
+	end
+	if owned.champion then
+		return false, "Already unlocked."
+	end
 	local price = Rarities.defs[def.rarity]
-	if owned.copies < price.copies then return false, "You need more copies from summons." end
-	if data.stars < price.stars then return false, "Not enough stars." end
+	if owned.copies < price.copies then
+		return false, "You need more copies from summons."
+	end
+	if data.stars < price.stars then
+		return false, "Not enough stars."
+	end
 	owned.copies -= price.copies
 	data.stars -= price.stars
 	owned.champion = true
@@ -85,7 +117,9 @@ end
 
 function PlayerData.rerollTrait(data, heroId, rng)
 	local owned = Heroes.get(heroId) and data.heroes[heroId]
-	if not owned then return false, "You don't have this hero yet." end
+	if not owned then
+		return false, "You don't have this hero yet."
+	end
 	if data.rerollTokens > 0 then
 		data.rerollTokens -= 1
 	elseif data.stars >= Traits.REROLL_STARS then
@@ -99,13 +133,17 @@ end
 
 function PlayerData.equipSkin(data, heroId, skinId)
 	local owned = Heroes.get(heroId) and data.heroes[heroId]
-	if not owned then return false, "You don't have this hero yet." end
+	if not owned then
+		return false, "You don't have this hero yet."
+	end
 	if skinId == nil then
 		owned.skin = nil
 		return true
 	end
 	local skin = type(skinId) == "string" and Skins.defs[skinId]
-	if not skin or skin.heroId ~= heroId or not data.skins[skinId] then return false, "You don't own that skin." end
+	if not skin or skin.heroId ~= heroId or not data.skins[skinId] then
+		return false, "You don't own that skin."
+	end
 	owned.skin = skinId
 	return true
 end
@@ -116,7 +154,9 @@ function PlayerData.equipCrystal(data, skinId)
 		return true
 	end
 	local skin = type(skinId) == "string" and Skins.defs[skinId]
-	if not skin or skin.kind ~= "crystal" or not data.skins[skinId] then return false, "You don't own that skin." end
+	if not skin or skin.kind ~= "crystal" or not data.skins[skinId] then
+		return false, "You don't own that skin."
+	end
 	data.crystalSkin = skinId
 	return true
 end

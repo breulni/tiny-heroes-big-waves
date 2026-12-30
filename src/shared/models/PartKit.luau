@@ -73,7 +73,14 @@ function PartKit:egg(size, pos, color, opts)
 end
 
 local function cylinder(self, diameter, length, cframe, color, opts)
-	return self:part("Part", Enum.PartType.Cylinder, Vector3.new(length, diameter, diameter), cframe, color, opts)
+	return self:part(
+		"Part",
+		Enum.PartType.Cylinder,
+		Vector3.new(length, diameter, diameter),
+		cframe,
+		color,
+		opts
+	)
 end
 
 -- standing cylinder (axis up)
@@ -131,13 +138,24 @@ function PartKit:chibi(opts)
 	end
 	self:ball(0.62, Vector3.new(-1.05, 1.15, -0.2), opts.hands or opts.skin or colors.skin)
 	local swing = self:swing(Vector3.new(0.8, 1.6, 0))
-	self:ball(0.62, Vector3.new(1.08, 1.15, -0.35), opts.hands or opts.skin or colors.skin, { parent = swing })
+	self:ball(
+		0.62,
+		Vector3.new(1.08, 1.15, -0.35),
+		opts.hands or opts.skin or colors.skin,
+		{ parent = swing }
+	)
 	return swing
 end
 
 -- Champion pieces. Together they cost 1 (aura), 5 (crown) and 2 (cape) parts.
 function PartKit:aura(color, diameter)
-	self:cyl(diameter or 3.6, 0.12, Vector3.new(0, 0.06, 0), color, { material = Enum.Material.Neon, transparency = 0.45 })
+	self:cyl(
+		diameter or 3.6,
+		0.12,
+		Vector3.new(0, 0.06, 0),
+		color,
+		{ material = Enum.Material.Neon, transparency = 0.45 }
+	)
 end
 
 function PartKit:crown(center, diameter, gem)
@@ -145,8 +163,20 @@ function PartKit:crown(center, diameter, gem)
 	local r = diameter / 2
 	self:cyl(diameter, 0.34, center, gold)
 	self:diamond(diameter * 0.34, 0.18, center + Vector3.new(0, 0.34, -r + 0.12), gold)
-	self:diamond(diameter * 0.3, 0.18, center + Vector3.new(-r + 0.14, 0.3, 0.1), gold, { rot = Vector3.new(0, 70, 0) })
-	self:diamond(diameter * 0.3, 0.18, center + Vector3.new(r - 0.14, 0.3, 0.1), gold, { rot = Vector3.new(0, -70, 0) })
+	self:diamond(
+		diameter * 0.3,
+		0.18,
+		center + Vector3.new(-r + 0.14, 0.3, 0.1),
+		gold,
+		{ rot = Vector3.new(0, 70, 0) }
+	)
+	self:diamond(
+		diameter * 0.3,
+		0.18,
+		center + Vector3.new(r - 0.14, 0.3, 0.1),
+		gold,
+		{ rot = Vector3.new(0, -70, 0) }
+	)
 	self:ball(0.34, center + Vector3.new(0, 0.05, -r - 0.02), gem, { material = Enum.Material.Neon })
 end
 

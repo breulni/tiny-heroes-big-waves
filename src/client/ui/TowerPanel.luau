@@ -26,7 +26,9 @@ end
 -- Price of going from `level` to the next one, nil when there is no next one.
 function TowerPanel.upgradeCost(heroId, traitId, level): number?
 	local factor = if level >= Heroes.MAX_LEVEL then Balance.EVOLVE_COST else Balance.UPGRADE_COST[level + 1]
-	if level >= Heroes.CHAMPION then return nil end
+	if level >= Heroes.CHAMPION then
+		return nil
+	end
 	return math.floor(TowerPanel.placeCost(heroId, traitId) * factor + 0.5)
 end
 
@@ -43,21 +45,31 @@ local iconKey
 local function selectedTower()
 	local run = Store.get("run")
 	local selection = Store.get("selection")
-	if not run or not selection or selection.kind ~= "tower" then return nil end
+	if not run or not selection or selection.kind ~= "tower" then
+		return nil
+	end
 	return run.towers[selection.towerId], run, selection
 end
 
 local function request(action)
 	local tower = selectedTower()
-	if not tower then return end
+	if not tower then
+		return
+	end
 	local ok, message = Api.request(action, { towerId = tower.id })
-	if not ok then Toast.show(tostring(message), Kit.colors.red) end
+	if not ok then
+		Toast.show(tostring(message), Kit.colors.red)
+	end
 end
 
 local function canControl(tower, run)
-	if tower.owner == localId then return true end
+	if tower.owner == localId then
+		return true
+	end
 	for _, player in run.players do
-		if player.userId == tower.owner then return false end
+		if player.userId == tower.owner then
+			return false
+		end
 	end
 	return true
 end
@@ -72,7 +84,9 @@ end
 
 local function updateSpecial()
 	local tower = selectedTower()
-	if not tower or not panel.Visible then return end
+	if not tower or not panel.Visible then
+		return
+	end
 	local left = math.max(0, (tower.readyAt or 0) - os.clock())
 	local name = Heroes.defs[tower.heroId].special.name
 	local total = TowerPanel.cooldownOf(tower)
@@ -86,7 +100,9 @@ local function refresh()
 	if not tower then
 		panel.Visible = false
 		-- The tower was sold or the run ended: drop the stale selection.
-		if selection then Store.set("selection", nil) end
+		if selection then
+			Store.set("selection", nil)
+		end
 		return
 	end
 	local def = Heroes.defs[tower.heroId]
@@ -98,22 +114,33 @@ local function refresh()
 	local key = `{tower.heroId}/{level}/{tower.skin}`
 	if key ~= iconKey then
 		iconKey = key
-		if parts.icon then parts.icon:Destroy() end
-		parts.icon = HeroIcon.create({ Size = UDim2.fromOffset(84, 84), Position = UDim2.fromOffset(8, 8), Parent = panel },
-			tower.heroId, level, tower.skin)
+		if parts.icon then
+			parts.icon:Destroy()
+		end
+		parts.icon = HeroIcon.create(
+			{ Size = UDim2.fromOffset(84, 84), Position = UDim2.fromOffset(8, 8), Parent = panel },
+			tower.heroId,
+			level,
+			tower.skin
+		)
 	end
 	parts.name.Text = def.formNames[level]
 	parts.owner.Text = if tower.owner == localId then "Yours" else tower.ownerName
 	for i, pip in parts.pips do
-		pip.BackgroundColor3 = if i > level then Kit.colors.paperDark
+		pip.BackgroundColor3 = if i > level
+			then Kit.colors.paperDark
 			elseif i == Heroes.CHAMPION then Kit.colors.purple
 			else Kit.colors.gold
 	end
 
 	local now, after = def.forms[level], def.forms[level + 1]
-	local damage, interval, range = traitValue(tower.trait, "damage"), traitValue(tower.trait, "interval"), traitValue(tower.trait, "range")
+	local damage, interval, range =
+		traitValue(tower.trait, "damage"),
+		traitValue(tower.trait, "interval"),
+		traitValue(tower.trait, "range")
 	parts.damage.Text = statLine("Damage", now.damage * damage, after and after.damage * damage, "%.0f")
-	parts.speed.Text = statLine("Speed", 1 / (now.interval * interval), after and 1 / (after.interval * interval), "%.1f/s")
+	parts.speed.Text =
+		statLine("Speed", 1 / (now.interval * interval), after and 1 / (after.interval * interval), "%.1f/s")
 	parts.range.Text = statLine("Range", now.range * range, after and after.range * range, "%.0f")
 
 	local cost = TowerPanel.upgradeCost(tower.heroId, tower.trait, level)
@@ -124,7 +151,10 @@ local function refresh()
 			text, color = "Unlock Champion in Team", Kit.colors.gray
 		else
 			text = if evolve then `EVOLVE  {cost}` else `Upgrade  {cost}`
-			color = if run.coins < cost then Kit.colors.gray elseif evolve then Kit.colors.purple else Kit.colors.green
+			color = if run.coins < cost
+				then Kit.colors.gray
+				elseif evolve then Kit.colors.purple
+				else Kit.colors.green
 			enabled = mine
 		end
 	end
@@ -143,14 +173,24 @@ end
 local function build()
 	root = Kit.screen("TowerPanel", 2)
 	panel = Kit.make("Frame", {
-		Name = "Panel", Position = UDim2.fromOffset(12, 72), Size = UDim2.fromOffset(236, 414),
-		BackgroundColor3 = Kit.colors.paper, Active = true, Visible = false, Parent = root,
+		Name = "Panel",
+		Position = UDim2.fromOffset(12, 72),
+		Size = UDim2.fromOffset(236, 414),
+		BackgroundColor3 = Kit.colors.paper,
+		Active = true,
+		Visible = false,
+		Parent = root,
 	}, { Kit.corner(18), Kit.stroke(nil, 4) })
 
 	local function text(name, y, x, width, height, size)
 		parts[name] = Kit.label({
-			Text = "", Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(width, height), TextSize = size,
-			TextXAlignment = Enum.TextXAlignment.Left, RichText = true, Parent = panel,
+			Text = "",
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(width, height),
+			TextSize = size,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			RichText = true,
+			Parent = panel,
 		})
 	end
 	-- The close button takes the top right corner, the name sits beneath it.
@@ -158,8 +198,13 @@ local function build()
 	text("name", 62, 100, 130, 42, 19)
 	parts.name.FontFace = Kit.fontBold
 	Kit.button({
-		Name = "Close", Text = "X", Color = Kit.colors.red, Size = UDim2.fromOffset(60, 56),
-		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 4), Parent = panel,
+		Name = "Close",
+		Text = "X",
+		Color = Kit.colors.red,
+		Size = UDim2.fromOffset(60, 56),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -4, 0, 4),
+		Parent = panel,
 	}, function()
 		Store.set("selection", nil)
 	end)
@@ -167,7 +212,9 @@ local function build()
 	parts.pips = {}
 	for i = 1, Heroes.CHAMPION do
 		parts.pips[i] = Kit.make("Frame", {
-			Position = UDim2.fromOffset(14 + (i - 1) * 54, 108), Size = UDim2.fromOffset(46, 12), Parent = panel,
+			Position = UDim2.fromOffset(14 + (i - 1) * 54, 108),
+			Size = UDim2.fromOffset(46, 12),
+			Parent = panel,
 		}, { Kit.corner(6), Kit.stroke(nil, 2) })
 	end
 	text("damage", 128, 14, 214, 24, 18)
@@ -175,21 +222,41 @@ local function build()
 	text("range", 180, 14, 214, 24, 18)
 
 	parts.upgrade = Kit.button({
-		Name = "Upgrade", Color = Kit.colors.green, Position = UDim2.fromOffset(10, 210), Size = UDim2.fromOffset(216, 62),
+		Name = "Upgrade",
+		Color = Kit.colors.green,
+		Position = UDim2.fromOffset(10, 210),
+		Size = UDim2.fromOffset(216, 62),
 		Parent = panel,
 	}, function()
 		request("upgrade")
 	end)
 	parts.special = Kit.button({
-		Name = "Special", Text = "", Color = Kit.colors.ink, Position = UDim2.fromOffset(10, 280),
-		Size = UDim2.fromOffset(216, 62), Parent = panel,
+		Name = "Special",
+		Text = "",
+		Color = Kit.colors.ink,
+		Position = UDim2.fromOffset(10, 280),
+		Size = UDim2.fromOffset(216, 62),
+		Parent = panel,
 	}, function()
 		request("special")
 	end)
-	parts.fill = Kit.make("Frame", { Size = UDim2.fromScale(0, 1), Parent = parts.special }, { Kit.corner(16) })
-	parts.specialLabel = Kit.title({ Text = "", TextSize = 21, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = parts.special })
+	parts.fill = Kit.make(
+		"Frame",
+		{ Size = UDim2.fromScale(0, 1), Parent = parts.special },
+		{ Kit.corner(16) }
+	)
+	parts.specialLabel = Kit.title({
+		Text = "",
+		TextSize = 21,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 2,
+		Parent = parts.special,
+	})
 	parts.sell = Kit.button({
-		Name = "Sell", Color = Kit.colors.red, Position = UDim2.fromOffset(10, 350), Size = UDim2.fromOffset(216, 56),
+		Name = "Sell",
+		Color = Kit.colors.red,
+		Position = UDim2.fromOffset(10, 350),
+		Size = UDim2.fromOffset(216, 56),
 		Parent = panel,
 	}, function()
 		request("sell")

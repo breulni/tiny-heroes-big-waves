@@ -13,8 +13,14 @@
 local Heroes = {}
 
 Heroes.ORDER = {
-	"BakerBram", "FisherFinn", "BeeKeeperBea", "BlacksmithBerta",
-	"GardenerGwen", "PiratePip", "WizardWisp", "DragonPupDodo",
+	"BakerBram",
+	"FisherFinn",
+	"BeeKeeperBea",
+	"BlacksmithBerta",
+	"GardenerGwen",
+	"PiratePip",
+	"WizardWisp",
+	"DragonPupDodo",
 }
 Heroes.STARTERS = { "BakerBram", "FisherFinn", "BeeKeeperBea", "BlacksmithBerta" }
 Heroes.MAX_LEVEL = 3
@@ -22,7 +28,11 @@ Heroes.CHAMPION = 4
 
 Heroes.defs = {
 	BakerBram = {
-		name = "Baker Bram", rarity = "common", cost = 150, shape = "splash", hitsAir = false,
+		name = "Baker Bram",
+		rarity = "common",
+		cost = 150,
+		shape = "splash",
+		hitsAir = false,
 		blurb = "Lobs heavy loaves. Slow, but hits a whole crowd.",
 		formNames = { "Dough Boy", "Village Baker", "Master Baker", "Titan of Toast" },
 		forms = {
@@ -31,10 +41,19 @@ Heroes.defs = {
 			{ damage = 160, interval = 1.8, range = 24, splash = 8.5 },
 			{ damage = 330, interval = 1.7, range = 26, splash = 10, stun = 0.25 },
 		},
-		special = { id = "GiantLoaf", name = "Giant Loaf", cooldown = 35, text = "Drops a giant loaf on the front of the wave." },
+		special = {
+			id = "GiantLoaf",
+			name = "Giant Loaf",
+			cooldown = 35,
+			text = "Drops a giant loaf on the front of the wave.",
+		},
 	},
 	FisherFinn = {
-		name = "Fisher Finn", rarity = "common", cost = 100, shape = "single", hitsAir = true,
+		name = "Fisher Finn",
+		rarity = "common",
+		cost = 100,
+		shape = "single",
+		hitsAir = true,
 		blurb = "Hooks monsters, drags them back and slows them.",
 		formNames = { "Little Angler", "Harbor Hook", "Deep Sea Finn", "Tide Champion" },
 		forms = {
@@ -43,10 +62,19 @@ Heroes.defs = {
 			{ damage = 72, interval = 1.3, range = 24, targets = 2, pull = 4, slow = 0.35, slowTime = 2 },
 			{ damage = 130, interval = 1.2, range = 26, targets = 3, pull = 4.5, slow = 0.4, slowTime = 2.2 },
 		},
-		special = { id = "BigCatch", name = "Big Catch", cooldown = 40, text = "Nets every monster in range and pulls them back." },
+		special = {
+			id = "BigCatch",
+			name = "Big Catch",
+			cooldown = 40,
+			text = "Nets every monster in range and pulls them back.",
+		},
 	},
 	BeeKeeperBea = {
-		name = "Bee Keeper Bea", rarity = "common", cost = 125, shape = "pulse", hitsAir = true,
+		name = "Bee Keeper Bea",
+		rarity = "common",
+		cost = 125,
+		shape = "pulse",
+		hitsAir = true,
 		blurb = "Sends out bees that sting many monsters at once.",
 		formNames = { "Buzz Helper", "Hive Keeper", "Swarm Mistress", "Queen of Bees" },
 		forms = {
@@ -55,10 +83,19 @@ Heroes.defs = {
 			{ damage = 39, interval = 0.7, range = 20, targets = 5 },
 			{ damage = 71, interval = 0.65, range = 22, targets = 7, slow = 0.15, slowTime = 0.8 },
 		},
-		special = { id = "QueensSwarm", name = "Queen's Swarm", cooldown = 35, text = "A huge swarm stings everything in range for 5 seconds." },
+		special = {
+			id = "QueensSwarm",
+			name = "Queen's Swarm",
+			cooldown = 35,
+			text = "A huge swarm stings everything in range for 5 seconds.",
+		},
 	},
 	BlacksmithBerta = {
-		name = "Blacksmith Berta", rarity = "common", cost = 150, shape = "single", hitsAir = false,
+		name = "Blacksmith Berta",
+		rarity = "common",
+		cost = 150,
+		shape = "single",
+		hitsAir = false,
 		blurb = "Quick hammer blows. Cracks armor like an egg.",
 		formNames = { "Apprentice", "Hammer Hand", "Forge Master", "Iron Giant" },
 		forms = {
@@ -67,10 +104,19 @@ Heroes.defs = {
 			{ damage = 102, interval = 0.5, range = 14, targets = 1, pierce = 1, armorBonus = 1.5 },
 			{ damage = 175, interval = 0.45, range = 16, targets = 2, pierce = 1, armorBonus = 1.6 },
 		},
-		special = { id = "AnvilDrop", name = "Anvil Drop", cooldown = 35, text = "Drops an anvil: huge damage and a long stun." },
+		special = {
+			id = "AnvilDrop",
+			name = "Anvil Drop",
+			cooldown = 35,
+			text = "Drops an anvil: huge damage and a long stun.",
+		},
 	},
 	GardenerGwen = {
-		name = "Gardener Gwen", rarity = "rare", cost = 200, shape = "pulse", hitsAir = false,
+		name = "Gardener Gwen",
+		rarity = "rare",
+		cost = 200,
+		shape = "pulse",
+		hitsAir = false,
 		blurb = "Roots burst from the path and hold monsters still.",
 		formNames = { "Sprout", "Green Thumb", "Thorn Tender", "Heart of the Forest" },
 		forms = {
@@ -79,10 +125,19 @@ Heroes.defs = {
 			{ damage = 130, interval = 2.4, range = 20, targets = 5, root = 0.9 },
 			{ damage = 221, interval = 2.3, range = 22, targets = 7, root = 1.0, burn = 59, burnTime = 3 },
 		},
-		special = { id = "BrambleWall", name = "Bramble Wall", cooldown = 40, text = "Roots every ground monster in range for 3 seconds." },
+		special = {
+			id = "BrambleWall",
+			name = "Bramble Wall",
+			cooldown = 40,
+			text = "Roots every ground monster in range for 3 seconds.",
+		},
 	},
 	PiratePip = {
-		name = "Pirate Pip", rarity = "rare", cost = 250, shape = "splash", hitsAir = true,
+		name = "Pirate Pip",
+		rarity = "rare",
+		cost = 250,
+		shape = "splash",
+		hitsAir = true,
 		blurb = "A cannon with enormous reach and a long reload.",
 		formNames = { "Deckhand", "Gunner", "Captain Pip", "Terror of the Tides" },
 		forms = {
@@ -91,22 +146,48 @@ Heroes.defs = {
 			{ damage = 448, interval = 3.2, range = 44, splash = 5 },
 			{ damage = 864, interval = 3.0, range = 48, splash = 6.5 },
 		},
-		special = { id = "Broadside", name = "Broadside", cooldown = 40, text = "Fires five cannonballs at the front of the wave." },
+		special = {
+			id = "Broadside",
+			name = "Broadside",
+			cooldown = 40,
+			text = "Fires five cannonballs at the front of the wave.",
+		},
 	},
 	WizardWisp = {
-		name = "Wizard Wisp", rarity = "epic", cost = 325, shape = "chain", hitsAir = true,
+		name = "Wizard Wisp",
+		rarity = "epic",
+		cost = 325,
+		shape = "chain",
+		hitsAir = true,
 		blurb = "Lightning that jumps from monster to monster.",
 		formNames = { "Spark", "Storm Student", "Thunder Sage", "Living Storm" },
 		forms = {
 			{ damage = 60, interval = 1.5, range = 22, targets = 4, chainRange = 11, falloff = 0.85 },
 			{ damage = 129, interval = 1.4, range = 24, targets = 5, chainRange = 12, falloff = 0.85 },
 			{ damage = 270, interval = 1.3, range = 26, targets = 6, chainRange = 13, falloff = 0.88 },
-			{ damage = 471, interval = 1.2, range = 28, targets = 8, chainRange = 14, falloff = 0.9, stun = 0.15 },
+			{
+				damage = 471,
+				interval = 1.2,
+				range = 28,
+				targets = 8,
+				chainRange = 14,
+				falloff = 0.9,
+				stun = 0.15,
+			},
 		},
-		special = { id = "Thunderstorm", name = "Thunderstorm", cooldown = 40, text = "Lightning strikes twelve monsters at once." },
+		special = {
+			id = "Thunderstorm",
+			name = "Thunderstorm",
+			cooldown = 40,
+			text = "Lightning strikes twelve monsters at once.",
+		},
 	},
 	DragonPupDodo = {
-		name = "Dragon Pup Dodo", rarity = "legendary", cost = 450, shape = "cone", hitsAir = true,
+		name = "Dragon Pup Dodo",
+		rarity = "legendary",
+		cost = 450,
+		shape = "cone",
+		hitsAir = true,
 		blurb = "A tiny dragon with a big fire. Grows into a real one.",
 		formNames = { "Hatchling", "Ember Pup", "Young Drake", "Sky Dragon" },
 		forms = {
@@ -115,7 +196,12 @@ Heroes.defs = {
 			{ damage = 203, interval = 0.5, range = 22, cone = 32, burn = 81, burnTime = 2.5 },
 			{ damage = 344, interval = 0.45, range = 26, cone = 38, burn = 149, burnTime = 3 },
 		},
-		special = { id = "Inferno", name = "Inferno", cooldown = 40, text = "Breathes fire over everything in range." },
+		special = {
+			id = "Inferno",
+			name = "Inferno",
+			cooldown = 40,
+			text = "Breathes fire over everything in range.",
+		},
 	},
 }
 

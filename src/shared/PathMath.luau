@@ -8,7 +8,10 @@ function PathMath.compile(points)
 		local a, b = points[i], points[i + 1]
 		local dx, dz = b[1] - a[1], b[2] - a[2]
 		local length = math.sqrt(dx * dx + dz * dz)
-		table.insert(segments, { x = a[1], z = a[2], dx = dx / length, dz = dz / length, length = length, start = total })
+		table.insert(
+			segments,
+			{ x = a[1], z = a[2], dx = dx / length, dz = dz / length, length = length, start = total }
+		)
 		total += length
 	end
 	return { segments = segments, length = total }

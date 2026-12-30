@@ -33,7 +33,12 @@ function monsters.AshBat(k)
 	k:wedge(V3(0.14, 0.35, 0.22), V3(0.22, 1.45, -0.9), Kit.WHITE, V3(0, 0, 180))
 	for _, s in { -1, 1 } do
 		k:wing(s < 0 and "WingL" or "WingR", V3(s * 0.85, 2.0, 0.1), function()
-			k:wedge(V3(0.16, 1.4, 1.9), V3(s * 1.75, 2.35, 0.1), wing, CFrame.Angles(0, 0, s * 0.3) * CFrame.Angles(0, s * math.pi / 2, 0))
+			k:wedge(
+				V3(0.16, 1.4, 1.9),
+				V3(s * 1.75, 2.35, 0.1),
+				wing,
+				CFrame.Angles(0, 0, s * 0.3) * CFrame.Angles(0, s * math.pi / 2, 0)
+			)
 		end)
 	end
 end

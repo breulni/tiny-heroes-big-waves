@@ -8,7 +8,12 @@ function Scatter.run(ctx, area, spec)
 	local rng, layout = ctx.rng, ctx.layout
 	local placed = 0
 	for _ = 1, spec.count * 30 do
-		if placed >= spec.count or ctx.countParts(ctx.parent) + ctx.countParts(ctx.ground) >= ctx.budget - 12 then break end
+		if
+			placed >= spec.count
+			or ctx.countParts(ctx.parent) + ctx.countParts(ctx.ground) >= ctx.budget - 12
+		then
+			break
+		end
 		local x = rng:NextNumber(area[1], area[2])
 		local z = rng:NextNumber(area[3], area[4])
 		if layout:isFree(x, z, spec.radius, spec.height) then
@@ -30,11 +35,20 @@ function Scatter.landmark(ctx, x, z, radius, height, make)
 	make(x, z)
 end
 
-
 -- Flat colour variation in the ground. It lies below the path and pads, so it may run under them.
 function Scatter.patches(ctx, color, material, spots)
 	for i, spot in spots do
-		local part = Props.drum(ctx.ground, CFrame.identity, spot[1], -0.045 + i * 0.003, spot[2], spot[3], 0.1, color, material)
+		local part = Props.drum(
+			ctx.ground,
+			CFrame.identity,
+			spot[1],
+			-0.045 + i * 0.003,
+			spot[2],
+			spot[3],
+			0.1,
+			color,
+			material
+		)
 		part.CastShadow = false
 	end
 end

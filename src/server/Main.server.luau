@@ -40,7 +40,9 @@ RunHost.onPartyChanged = function()
 end
 RunHost.onReturnToLobby = function(player)
 	lobbyDirty = true
-	task.spawn(function() player:LoadCharacterAsync() end)
+	task.spawn(function()
+		player:LoadCharacterAsync()
+	end)
 end
 
 local function pushLobby()
@@ -60,10 +62,14 @@ end
 -- Run actions ---------------------------------------------------------------------------------
 
 for _, name in { "place", "upgrade", "sell", "special", "startWave", "setSpeed", "again" } do
-	Router.on(name, function(player, payload) return RunHost.action(player, name, payload) end)
+	Router.on(name, function(player, payload)
+		return RunHost.action(player, name, payload)
+	end)
 end
 Router.on("leaveRun", function(player)
-	if not RunHost.of(player.UserId) then return false, "You are not in a run." end
+	if not RunHost.of(player.UserId) then
+		return false, "You are not in a run."
+	end
 	leaveEverything(player)
 	return true
 end)
@@ -80,7 +86,9 @@ local function isFriend(player: Player, leaderId: number): boolean
 	end
 	if not known[leaderId] or os.clock() - known[leaderId].at > 60 then
 		local ok, friends = pcall(player.IsFriendsWithAsync, player, leaderId)
-		if not ok then return false end
+		if not ok then
+			return false
+		end
 		known[leaderId] = { friends = friends, at = os.clock() }
 	end
 	return known[leaderId].friends
@@ -88,11 +96,15 @@ end
 
 Router.on("createParty", function(player, payload)
 	local data = Profiles.get(player)
-	if not data then return false, "Your save is still loading." end
+	if not data then
+		return false, "Your save is still loading."
+	end
 	local mode = if payload.mode == "endless" then "endless" else "story"
 	local mapId, difficultyId = payload.mapId, payload.difficultyId
 	if mode == "endless" then
-		if not Progress.isEndlessUnlocked(data.wins) then return false, "Win Volcano Path to unlock Endless." end
+		if not Progress.isEndlessUnlocked(data.wins) then
+			return false, "Win Volcano Path to unlock Endless."
+		end
 		mapId, difficultyId = Leaderboard.map(), "Normal"
 	elseif not Maps.get(mapId) or type(difficultyId) ~= "string" or not Difficulties.defs[difficultyId] then
 		return false, "Unknown map."
@@ -100,21 +112,31 @@ Router.on("createParty", function(player, payload)
 		return false, "You have not unlocked this yet."
 	end
 	local party, message = parties:create(player.UserId, player.DisplayName, {
-		mapId = mapId, difficultyId = difficultyId, mode = mode,
+		mapId = mapId,
+		difficultyId = difficultyId,
+		mode = mode,
 		-- Solo runs stay open to friends only, so nobody unexpected spends your coins.
 		privacy = if payload.solo == true or payload.privacy == "friends" then "friends" else "open",
 	})
-	if not party then return false, message end
-	if payload.solo == true then RunHost.start(party) end
+	if not party then
+		return false, message
+	end
+	if payload.solo == true then
+		RunHost.start(party)
+	end
 	lobbyDirty = true
 	return true
 end, true)
 Router.on("joinParty", function(player, payload)
-	if not Profiles.get(player) then return false, "Your save is still loading." end
+	if not Profiles.get(player) then
+		return false, "Your save is still loading."
+	end
 	local party, message = parties:join(player.UserId, player.DisplayName, payload.partyId, function(leaderId)
 		return isFriend(player, leaderId)
 	end)
-	if not party then return false, message end
+	if not party then
+		return false, message
+	end
 	lobbyDirty = true
 	if not player.Parent then
 		parties:leave(player.UserId)
@@ -130,14 +152,20 @@ Router.on("joinParty", function(player, payload)
 	return true
 end, true)
 Router.on("leaveParty", function(player)
-	if not parties:of(player.UserId) then return false, "You are not in a party." end
+	if not parties:of(player.UserId) then
+		return false, "You are not in a party."
+	end
 	leaveEverything(player)
 	return true
 end)
 Router.on("startParty", function(player)
 	local party = parties:of(player.UserId)
-	if not party or party.state ~= "forming" then return false, "There is no party to start." end
-	if party.leader ~= player.UserId then return false, "Only the party leader can start." end
+	if not party or party.state ~= "forming" then
+		return false, "There is no party to start."
+	end
+	if party.leader ~= player.UserId then
+		return false, "Only the party leader can start."
+	end
 	RunHost.start(party)
 	return true
 end, true)
@@ -148,7 +176,9 @@ end, true)
 local function withData(action, handler)
 	Router.on(action, function(player, payload)
 		local data, flags = Profiles.get(player)
-		if not data then return false, "Your save is still loading." end
+		if not data then
+			return false, "Your save is still loading."
+		end
 		local before = data.stars
 		local ok, result = handler(data, payload, flags, player)
 		if ok then
@@ -163,30 +193,55 @@ withData("summon", function(data, payload, _, player)
 	local ok, result = Summon.roll(data, payload.lucky == true, rng)
 	if ok then
 		Analytics.onboarding(player, "Summoned")
-		Analytics.event(player, "Summon", 1, { result.rarity, result.heroId, if result.pity then "pity" else "normal" })
+		Analytics.event(
+			player,
+			"Summon",
+			1,
+			{ result.rarity, result.heroId, if result.pity then "pity" else "normal" }
+		)
 	end
 	return ok, result
 end)
-withData("setTeam", function(data, payload, flags) return PlayerData.setTeam(data, payload.team, flags) end)
-withData("unlockChampion", function(data, payload) return PlayerData.unlockChampion(data, payload.heroId) end)
-withData("rerollTrait", function(data, payload) return PlayerData.rerollTrait(data, payload.heroId, rng) end)
-withData("equipSkin", function(data, payload) return PlayerData.equipSkin(data, payload.heroId, payload.skinId) end)
-withData("equipCrystal", function(data, payload) return PlayerData.equipCrystal(data, payload.skinId) end)
-withData("claimDaily", function(data) return Daily.claim(data, Profiles.today()) end)
+withData("setTeam", function(data, payload, flags)
+	return PlayerData.setTeam(data, payload.team, flags)
+end)
+withData("unlockChampion", function(data, payload)
+	return PlayerData.unlockChampion(data, payload.heroId)
+end)
+withData("rerollTrait", function(data, payload)
+	return PlayerData.rerollTrait(data, payload.heroId, rng)
+end)
+withData("equipSkin", function(data, payload)
+	return PlayerData.equipSkin(data, payload.heroId, payload.skinId)
+end)
+withData("equipCrystal", function(data, payload)
+	return PlayerData.equipCrystal(data, payload.skinId)
+end)
+withData("claimDaily", function(data)
+	return Daily.claim(data, Profiles.today())
+end)
 withData("claimQuest", function(data)
 	local ok, result = Daily.claimQuest(data, Profiles.today())
-	if ok then PassTrack.addXp(data, BattlePass.XP_QUEST) end
+	if ok then
+		PassTrack.addXp(data, BattlePass.XP_QUEST)
+	end
 	return ok, result
 end)
-withData("claimPass", function(data, payload) return PassTrack.claim(data, payload.tier, payload.premium) end)
-withData("buyWithStars", function(data, payload, flags) return Purchases.buyWithStars(data, flags, payload.itemKey) end)
+withData("claimPass", function(data, payload)
+	return PassTrack.claim(data, payload.tier, payload.premium)
+end)
+withData("buyWithStars", function(data, payload, flags)
+	return Purchases.buyWithStars(data, flags, payload.itemKey)
+end)
 Router.on("buy", Shop.buy)
 Router.on("endlessBoard", function(player)
 	local week, entries = Leaderboard.top()
 	local data = Profiles.get(player)
 	local mine
 	for _, entry in entries do
-		if entry.userId == player.UserId then mine = { rank = entry.rank, score = entry.score } end
+		if entry.userId == player.UserId then
+			mine = { rank = entry.rank, score = entry.score }
+		end
 	end
 	return true, { week = week, entries = entries, mine = mine, best = data and data.stats.bestEndless or 0 }
 end)
@@ -194,8 +249,12 @@ end)
 -- Players -------------------------------------------------------------------------------------
 
 local function onPlayer(player: Player)
-	player.CharacterAdded:Connect(function(character) RunHost.onCharacter(player, character) end)
-	if not Profiles.load(player) then return end
+	player.CharacterAdded:Connect(function(character)
+		RunHost.onCharacter(player, character)
+	end)
+	if not Profiles.load(player) then
+		return
+	end
 	Profiles.changed(player)
 	lobbyDirty = true
 	Analytics.onboarding(player, "Joined")
@@ -205,11 +264,15 @@ end
 Shop.start()
 Router.start()
 Players.PlayerAdded:Connect(onPlayer)
-for _, player in Players:GetPlayers() do task.spawn(onPlayer, player) end
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayer, player)
+end
 Players.PlayerRemoving:Connect(function(player)
 	-- Whatever goes wrong while cleaning up, the save must always be released.
 	local ok, err = pcall(leaveEverything, player, true)
-	if not ok then warn(err) end
+	if not ok then
+		warn(err)
+	end
 	Profiles.unload(player)
 	friendCache[player] = nil
 end)
@@ -231,7 +294,9 @@ task.spawn(function()
 		if Profiles.today() ~= day then
 			day = Profiles.today()
 			lobbyDirty = true
-			for _, player in Players:GetPlayers() do Profiles.changed(player) end
+			for _, player in Players:GetPlayers() do
+				Profiles.changed(player)
+			end
 		end
 	end
 end)

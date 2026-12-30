@@ -18,6 +18,8 @@ return {
 	request = request,
 	snapshot = snapshot,
 	push = function(player: Player, channel: string, data: any)
-		if player.Parent then push:FireClient(player, channel, data) end
+		if player.Parent then
+			push:FireClient(player, channel, data)
+		end
 	end,
 }

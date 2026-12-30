@@ -33,10 +33,18 @@ local function send(action, payload, success)
 end
 
 local function owned(key, def, profile)
-	if def.grant and def.grant.skin then return profile.skins[def.grant.skin] == true end
-	if key == "DoubleStars" then return profile.flags.doubleStars == true end
-	if key == "TeamSlot" then return (profile.teamSlots or 5) >= 6 end
-	if key == "PremiumPass" then return profile.pass.premium == true end
+	if def.grant and def.grant.skin then
+		return profile.skins[def.grant.skin] == true
+	end
+	if key == "DoubleStars" then
+		return profile.flags.doubleStars == true
+	end
+	if key == "TeamSlot" then
+		return (profile.teamSlots or 5) >= 6
+	end
+	if key == "PremiumPass" then
+		return profile.pass.premium == true
+	end
 	return false
 end
 
@@ -46,24 +54,37 @@ end
 
 local function card(parent, order, size)
 	return Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paperDark, LayoutOrder = order, Size = size, Parent = parent,
+		BackgroundColor3 = Kit.colors.paperDark,
+		LayoutOrder = order,
+		Size = size,
+		Parent = parent,
 	}, { Kit.corner(16), Kit.stroke(nil, 2) })
 end
 
 local function note(parent, order, text, height, textSize)
 	return Kit.label({
-		Text = text, LayoutOrder = order, Size = UDim2.new(1, 0, 0, height or 30), TextSize = textSize or 20, Parent = parent,
+		Text = text,
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, height or 30),
+		TextSize = textSize or 20,
+		Parent = parent,
 	})
 end
 
 local function row(parent, order, height, cell)
 	local frame = Kit.make("Frame", {
-		BackgroundTransparency = 1, LayoutOrder = order, Size = UDim2.new(1, 0, 0, height), Parent = parent,
+		BackgroundTransparency = 1,
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, height),
+		Parent = parent,
 	})
 	if cell then
 		Kit.make("UIGridLayout", {
-			CellSize = cell, CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = frame,
+			CellSize = cell,
+			CellPadding = UDim2.fromOffset(10, 10),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			Parent = frame,
 		})
 		frame.AutomaticSize = Enum.AutomaticSize.Y
 		frame.Size = UDim2.fromScale(1, 0)
@@ -80,7 +101,9 @@ local function robuxButton(parent, key, def, props)
 	local button = Kit.button(props, function()
 		send("buy", { productKey = key })
 	end)
-	if not forSale then Kit.setButton(button, nil, Kit.colors.gray, false) end
+	if not forSale then
+		Kit.setButton(button, nil, Kit.colors.gray, false)
+	end
 end
 
 local function starButton(parent, key, def, props)
@@ -113,16 +136,27 @@ local function priceRow(parent, key, def, profile)
 	local at = UDim2.new(0, 10, 1, -66)
 	if owned(key, def, profile) then
 		local plate = Kit.label({
-			Text = "Owned", FontFace = Kit.fontBold, TextSize = 24, TextColor3 = Kit.colors.white,
-			BackgroundTransparency = 0, BackgroundColor3 = Kit.colors.gray, Position = at,
-			Size = UDim2.new(1, -20, 0, 56), Parent = parent,
+			Text = "Owned",
+			FontFace = Kit.fontBold,
+			TextSize = 24,
+			TextColor3 = Kit.colors.white,
+			BackgroundTransparency = 0,
+			BackgroundColor3 = Kit.colors.gray,
+			Position = at,
+			Size = UDim2.new(1, -20, 0, 56),
+			Parent = parent,
 		})
 		Kit.corner(16).Parent = plate
 	elseif def.starPrice and hidden(def, profile) then
 		starButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 56) })
 	elseif def.starPrice then
 		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(0.5, -15, 0, 56) })
-		starButton(parent, key, def, { Position = UDim2.new(0.5, 5, 1, -66), Size = UDim2.new(0.5, -15, 0, 56) })
+		starButton(
+			parent,
+			key,
+			def,
+			{ Position = UDim2.new(0.5, 5, 1, -66), Size = UDim2.new(0.5, -15, 0, 56) }
+		)
 	else
 		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 56) })
 	end
@@ -132,7 +166,12 @@ local function oddsText(odds)
 	local parts = {}
 	for _, id in Rarities.ORDER do
 		local def = Rarities.defs[id]
-		table.insert(parts, `<font color="#{def.color:Lerp(Kit.colors.ink, 0.35):ToHex()}">{def.name} {math.floor(odds[id] * 10 + 0.5) / 10}%</font>`)
+		table.insert(
+			parts,
+			`<font color="#{def.color:Lerp(Kit.colors.ink, 0.35):ToHex()}">{def.name} {math.floor(
+				odds[id] * 10 + 0.5
+			) / 10}%</font>`
+		)
 	end
 	return table.concat(parts, "   ")
 end
@@ -143,21 +182,52 @@ local function renderStars(profile)
 	else
 		local bundles = row(scroll, 1, 190)
 		Kit.make("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = bundles,
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 12),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			Parent = bundles,
 		})
 		for i, key in BUNDLES do
 			local def = Products.defs[key]
 			local frame = card(bundles, i, UDim2.fromOffset(310, 186))
-			Kit.label({ Text = def.name, FontFace = Kit.fontBold, TextSize = 24, Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 30), Parent = frame })
-			Kit.label({ Text = `★ {def.grant.stars}`, FontFace = Kit.fontBold, TextSize = 40, TextColor3 = Kit.colors.orange, Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 0, 56), Parent = frame })
+			Kit.label({
+				Text = def.name,
+				FontFace = Kit.fontBold,
+				TextSize = 24,
+				Position = UDim2.fromOffset(0, 8),
+				Size = UDim2.new(1, 0, 0, 30),
+				Parent = frame,
+			})
+			Kit.label({
+				Text = `★ {def.grant.stars}`,
+				FontFace = Kit.fontBold,
+				TextSize = 40,
+				TextColor3 = Kit.colors.orange,
+				Position = UDim2.fromOffset(0, 48),
+				Size = UDim2.new(1, 0, 0, 56),
+				Parent = frame,
+			})
 			priceRow(frame, key, def, profile)
 		end
 	end
 	note(scroll, 2, `Summon odds ({Rarities.SUMMON_COST} stars per summon)`, 28, 22)
 	note(scroll, 3, oddsText(Rarities.current(Rarities.ODDS, profile.pity)), 30, 22).RichText = true
-	note(scroll, 4, "Lucky Ticket odds: " .. oddsText(Rarities.current(Rarities.LUCKY_ODDS, profile.pity)), 28, 18).RichText = true
-	note(scroll, 5, `After {Rarities.PITY} summons without Epic or better, the next one is guaranteed Epic or better.`, 28, 18)
+	note(
+		scroll,
+		4,
+		"Lucky Ticket odds: " .. oddsText(Rarities.current(Rarities.LUCKY_ODDS, profile.pity)),
+		28,
+		18
+	).RichText =
+		true
+	note(
+		scroll,
+		5,
+		`After {Rarities.PITY} summons without Epic or better, the next one is guaranteed Epic or better.`,
+		28,
+		18
+	)
 	note(scroll, 6, "Everything here can also be earned by playing.", 30, 20)
 end
 
@@ -166,19 +236,39 @@ local function renderUpgrades(profile)
 	for i, key in UPGRADES do
 		local def = Products.defs[key]
 		-- Where Robux may not lead to random items, only the star price stays.
-		if hidden(def, profile) and not def.starPrice then continue end
+		if hidden(def, profile) and not def.starPrice then
+			continue
+		end
 		local frame = card(grid, i)
-		Kit.label({ Text = def.name, FontFace = Kit.fontBold, TextSize = 24, Position = UDim2.fromOffset(10, 6), Size = UDim2.new(1, -20, 0, 30), Parent = frame })
+		Kit.label({
+			Text = def.name,
+			FontFace = Kit.fontBold,
+			TextSize = 24,
+			Position = UDim2.fromOffset(10, 6),
+			Size = UDim2.new(1, -20, 0, 30),
+			Parent = frame,
+		})
 		local text = def.text
-		if key == "Reroll" then text ..= ` (you have {profile.rerollTokens or 0})` end
-		Kit.label({ Text = text, TextSize = 18, Position = UDim2.fromOffset(10, 38), Size = UDim2.new(1, -20, 0, 50), Parent = frame })
+		if key == "Reroll" then
+			text ..= ` (you have {profile.rerollTokens or 0})`
+		end
+		Kit.label({
+			Text = text,
+			TextSize = 18,
+			Position = UDim2.fromOffset(10, 38),
+			Size = UDim2.new(1, -20, 0, 50),
+			Parent = frame,
+		})
 		priceRow(frame, key, def, profile)
 	end
 end
 
 local function heroArt(parent, skin)
 	local props = {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 40), Size = UDim2.fromOffset(110, 110), Parent = parent,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 40),
+		Size = UDim2.fromOffset(110, 110),
+		Parent = parent,
 	}
 	local ok = pcall(function()
 		require(script.Parent.HeroIcon).create(props, skin.heroId, 1, skin.id)
@@ -191,8 +281,12 @@ end
 
 local function crystalArt(parent, color)
 	Kit.make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 95), Size = UDim2.fromOffset(70, 70),
-		Rotation = 45, BackgroundColor3 = color, Parent = parent,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 95),
+		Size = UDim2.fromOffset(70, 70),
+		Rotation = 45,
+		BackgroundColor3 = color,
+		Parent = parent,
 	}, { Kit.corner(10), Kit.stroke(nil, 4) })
 end
 
@@ -205,8 +299,11 @@ local function equipButton(parent, skinId, skin, profile)
 		equipped = hero and hero.skin == skinId
 	end
 	local button = Kit.button({
-		Text = if equipped then "Unequip" else "Equip", Color = if equipped then Kit.colors.purple else Kit.colors.blue,
-		Position = UDim2.new(0, 10, 1, -66), Size = UDim2.new(1, -20, 0, 56), Parent = parent,
+		Text = if equipped then "Unequip" else "Equip",
+		Color = if equipped then Kit.colors.purple else Kit.colors.blue,
+		Position = UDim2.new(0, 10, 1, -66),
+		Size = UDim2.new(1, -20, 0, 56),
+		Parent = parent,
 	}, function()
 		local value = if equipped then nil else skinId
 		if skin.kind == "crystal" then
@@ -215,7 +312,9 @@ local function equipButton(parent, skinId, skin, profile)
 			send("equipSkin", { heroId = skin.heroId, skinId = value })
 		end
 	end)
-	if skin.kind == "hero" and not hero then Kit.setButton(button, "Hero locked", Kit.colors.gray, false) end
+	if skin.kind == "hero" and not hero then
+		Kit.setButton(button, "Hero locked", Kit.colors.gray, false)
+	end
 end
 
 local function renderSkins(profile)
@@ -224,24 +323,53 @@ local function renderSkins(profile)
 		local skin = Skins.defs[skinId]
 		local has = profile.skins[skinId] == true
 		local frame = card(grid, i)
-		Kit.label({ Text = skin.name, FontFace = Kit.fontBold, TextSize = 20, Position = UDim2.fromOffset(4, 6), Size = UDim2.new(1, -8, 0, 30), Parent = frame })
+		Kit.label({
+			Text = skin.name,
+			FontFace = Kit.fontBold,
+			TextSize = 20,
+			Position = UDim2.fromOffset(4, 6),
+			Size = UDim2.new(1, -8, 0, 30),
+			Parent = frame,
+		})
 		if skin.kind == "crystal" then
 			crystalArt(frame, skin.color)
 		else
 			heroArt(frame, { id = skinId, heroId = skin.heroId, palette = skin.palette })
 		end
 		if has then
-			Kit.label({ Text = "Owned", TextSize = 18, Position = UDim2.new(0, 0, 1, -96), Size = UDim2.new(1, 0, 0, 24), Parent = frame })
+			Kit.label({
+				Text = "Owned",
+				TextSize = 18,
+				Position = UDim2.new(0, 0, 1, -96),
+				Size = UDim2.new(1, 0, 0, 24),
+				Parent = frame,
+			})
 			equipButton(frame, skinId, skin, profile)
 		elseif skin.source == "shop" then
 			local key = "Skin_" .. skinId
 			local def = Products.defs[key]
-			robuxButton(frame, key, def, { Position = UDim2.new(0, 10, 1, -130), Size = UDim2.new(1, -20, 0, 56) })
+			robuxButton(
+				frame,
+				key,
+				def,
+				{ Position = UDim2.new(0, 10, 1, -130), Size = UDim2.new(1, -20, 0, 56) }
+			)
 			if def.starPrice then
-				starButton(frame, key, def, { Position = UDim2.new(0, 10, 1, -66), Size = UDim2.new(1, -20, 0, 56) })
+				starButton(
+					frame,
+					key,
+					def,
+					{ Position = UDim2.new(0, 10, 1, -66), Size = UDim2.new(1, -20, 0, 56) }
+				)
 			end
 		else
-			Kit.label({ Text = "Battle Pass reward", TextSize = 20, Position = UDim2.new(0, 10, 1, -66), Size = UDim2.new(1, -20, 0, 56), Parent = frame })
+			Kit.label({
+				Text = "Battle Pass reward",
+				TextSize = 20,
+				Position = UDim2.new(0, 10, 1, -66),
+				Size = UDim2.new(1, -20, 0, 56),
+				Parent = frame,
+			})
 		end
 	end
 end
@@ -268,7 +396,9 @@ end
 
 local function update()
 	local open = Store.get("screen") == "Shop" and Store.get("run") == nil
-	if open == gui.Enabled then return end
+	if open == gui.Enabled then
+		return
+	end
 	if open then
 		render()
 		Kit.popIn(panel)
@@ -279,16 +409,34 @@ end
 function ShopScreen.start()
 	root, gui = Kit.screen("Shop", 10)
 	gui.Enabled = false
-	Kit.make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Kit.colors.ink, BackgroundTransparency = 0.45, Active = true, Parent = root })
+	Kit.make(
+		"Frame",
+		{
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Kit.colors.ink,
+			BackgroundTransparency = 0.45,
+			Active = true,
+			Parent = root,
+		}
+	)
 	local content
 	content, panel = Kit.panel(root, "Shop", Vector2.new(1040, 600), close)
 	starsLabel = Kit.label({
-		FontFace = Kit.fontBold, TextSize = 28, TextColor3 = Kit.colors.orange, TextXAlignment = Enum.TextXAlignment.Right,
-		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -90, 0, 12), Size = UDim2.fromOffset(240, 44), Parent = panel,
+		FontFace = Kit.fontBold,
+		TextSize = 28,
+		TextColor3 = Kit.colors.orange,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -90, 0, 12),
+		Size = UDim2.fromOffset(240, 44),
+		Parent = panel,
 	})
 	for i, name in TABS do
 		tabButtons[name] = Kit.button({
-			Text = name, Position = UDim2.fromOffset((i - 1) * 200, 0), Size = UDim2.fromOffset(188, 56), Parent = content,
+			Text = name,
+			Position = UDim2.fromOffset((i - 1) * 200, 0),
+			Size = UDim2.fromOffset(188, 56),
+			Parent = content,
 		}, function()
 			Sound.play("click")
 			tab = name
@@ -296,18 +444,37 @@ function ShopScreen.start()
 			render()
 		end)
 	end
-	scroll = Kit.scroll({ Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 1, -94), Parent = content })
-	Kit.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll })
-	Kit.make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 14), Parent = scroll })
+	scroll =
+		Kit.scroll({ Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 1, -94), Parent = content })
+	Kit.make(
+		"UIListLayout",
+		{ Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll }
+	)
+	Kit.make(
+		"UIPadding",
+		{
+			PaddingTop = UDim.new(0, 4),
+			PaddingBottom = UDim.new(0, 4),
+			PaddingLeft = UDim.new(0, 4),
+			PaddingRight = UDim.new(0, 14),
+			Parent = scroll,
+		}
+	)
 	Kit.label({
-		Text = "Private servers: use the Servers tab on the game page", TextSize = 18, AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 24), Parent = content,
+		Text = "Private servers: use the Servers tab on the game page",
+		TextSize = 18,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 24),
+		Parent = content,
 	})
 
 	Store.observe("screen", update)
 	Store.observe("run", update)
 	Store.observe("profile", function()
-		if gui.Enabled then render() end
+		if gui.Enabled then
+			render()
+		end
 	end)
 end
 

@@ -12,13 +12,19 @@ local function player(stars)
 end
 local function flags(extra)
 	local list = { doubleStars = false, teamSlot = false }
-	for key, value in extra or {} do list[key] = value end
+	for key, value in extra or {} do
+		list[key] = value
+	end
 	return list
 end
 local function ownedIn(data, key)
 	local product = Products.defs[key]
-	if product.flag == "teamSlot" then return data.extraTeamSlot end
-	if product.grant.premiumPass then return data.pass.premium end
+	if product.flag == "teamSlot" then
+		return data.extraTeamSlot
+	end
+	if product.grant.premiumPass then
+		return data.pass.premium
+	end
 	return data.skins[product.grant.skin] == true
 end
 
@@ -26,7 +32,9 @@ return function(t)
 	local expect = t.expect
 
 	t.test("get only knows real keys", function()
-		for _, bad in { "nope", "", "stars1", 1, true, {} } do expect.equal(Purchases.get(bad), nil) end
+		for _, bad in { "nope", "", "stars1", 1, true, {} } do
+			expect.equal(Purchases.get(bad), nil)
+		end
 		expect.equal(Purchases.get(nil), nil)
 		expect.equal(Purchases.get("Stars1"), Products.defs.Stars1)
 	end)
@@ -40,7 +48,9 @@ return function(t)
 				expect.equal(data.rerollTokens, grant.rerollTokens or 0)
 				expect.equal(data.pass.premium, grant.premiumPass == true)
 				expect.equal(data.skins[grant.skin or "none"], grant.skin and true)
-				if grant.premiumPass or grant.skin then expect.truthy(Purchases.isOwned(data, flags(), key)) end
+				if grant.premiumPass or grant.skin then
+					expect.truthy(Purchases.isOwned(data, flags(), key))
+				end
 			end
 		end
 		expect.equal(Products.defs.Stars1.grant.stars, 250)
@@ -63,7 +73,9 @@ return function(t)
 	end)
 	t.test("the receipt list is capped and keeps the newest", function()
 		local data = player()
-		for i = 1, 250 do Purchases.grantReceipt(data, "r" .. i, "Reroll") end
+		for i = 1, 250 do
+			Purchases.grantReceipt(data, "r" .. i, "Reroll")
+		end
 		expect.equal(data.rerollTokens, 250)
 		expect.equal(#data.receipts, 100)
 		expect.equal(data.receipts[1], "r151")
@@ -122,8 +134,24 @@ return function(t)
 	end)
 	t.test("unknown keys, Robux only items and wrong types buy nothing", function()
 		local data = player(1e6)
-		local bad = { "Stars1", "Stars2", "Stars3", "Reroll", "DoubleStars", "Skin_BramGalaxy", "Skin_", "nope", "", 1, 0 / 0, true, {} }
-		for _, key in bad do expect.falsy(Purchases.buyWithStars(data, flags(), key)) end
+		local bad = {
+			"Stars1",
+			"Stars2",
+			"Stars3",
+			"Reroll",
+			"DoubleStars",
+			"Skin_BramGalaxy",
+			"Skin_",
+			"nope",
+			"",
+			1,
+			0 / 0,
+			true,
+			{},
+		}
+		for _, key in bad do
+			expect.falsy(Purchases.buyWithStars(data, flags(), key))
+		end
 		expect.falsy(Purchases.buyWithStars(data, flags(), nil))
 		expect.equal(data.stars, 1e6)
 		expect.equal(data.rerollTokens, 0)

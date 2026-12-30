@@ -22,7 +22,9 @@ function Store.observe(key, fn)
 	task.spawn(fn, values[key])
 	return function()
 		local index = table.find(listeners[key], fn)
-		if index then table.remove(listeners[key], index) end
+		if index then
+			table.remove(listeners[key], index)
+		end
 	end
 end
 

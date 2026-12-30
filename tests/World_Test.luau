@@ -6,16 +6,26 @@ local Layout = require(game:GetService("ServerScriptService").Server.world.Layou
 return function(t)
 	local expect = t.expect
 	t.test("every map and the lobby have lighting", function()
-		for _, id in Maps.ORDER do expect.truthy(MapLighting[id]) end
+		for _, id in Maps.ORDER do
+			expect.truthy(MapLighting[id])
+		end
 		expect.truthy(MapLighting.Lobby)
 	end)
 	t.test("decoration is refused on the path and near slots", function()
 		for _, map in Maps.defs do
 			local layout = Layout.new(map)
-			for _, slot in map.slots do expect.falsy(layout:isFree(slot[1] + 4, slot[2], 1)) end
+			for _, slot in map.slots do
+				expect.falsy(layout:isFree(slot[1] + 4, slot[2], 1))
+			end
 			for _, path in map.paths do
 				for i = 1, #path - 1 do
-					expect.falsy(layout:isFree((path[i][1] + path[i + 1][1]) / 2, (path[i][2] + path[i + 1][2]) / 2, 0.5))
+					expect.falsy(
+						layout:isFree(
+							(path[i][1] + path[i + 1][1]) / 2,
+							(path[i][2] + path[i + 1][2]) / 2,
+							0.5
+						)
+					)
 				end
 			end
 		end

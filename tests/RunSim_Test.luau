@@ -9,7 +9,9 @@ local PathMath = require(Shared.PathMath)
 local TEAM = { "BakerBram", "FisherFinn", "BeeKeeperBea", "BlacksmithBerta" }
 local function loadout(extra)
 	local heroes, team = {}, table.clone(TEAM)
-	for _, id in TEAM do heroes[id] = { champion = id == "BakerBram" } end
+	for _, id in TEAM do
+		heroes[id] = { champion = id == "BakerBram" }
+	end
 	for _, id in extra or {} do
 		heroes[id] = { champion = true }
 		table.insert(team, id)
@@ -18,16 +20,22 @@ local function loadout(extra)
 end
 local function newRun(players, difficulty, mode, map)
 	local sim = RunSim.new(map or "SunnyVillage", difficulty or "Normal", mode or "story")
-	for i = 1, players or 1 do sim:addPlayer(i, "P" .. i, loadout()) end
+	for i = 1, players or 1 do
+		sim:addPlayer(i, "P" .. i, loadout())
+	end
 	return sim
 end
 local function run(sim, seconds)
-	for _ = 1, seconds / Balance.TICK do sim:step(Balance.TICK) end
+	for _ = 1, seconds / Balance.TICK do
+		sim:step(Balance.TICK)
+	end
 end
 local function eventsOf(sim, kind)
 	local list = {}
 	for _, event in sim:drainEvents() do
-		if event.t == kind then table.insert(list, event) end
+		if event.t == kind then
+			table.insert(list, event)
+		end
 	end
 	return list
 end
@@ -39,7 +47,9 @@ local function monster(sim, kind, dist, hp)
 	sim:_spawn({ monster = kind, path = 1, at = 0 })
 	local m = sim.monsters[#sim.monsters]
 	m.dist = dist or 0
-	if hp then m.hp, m.maxHp = hp, hp end
+	if hp then
+		m.hp, m.maxHp = hp, hp
+	end
 	sim:_locate(m)
 	return m
 end
@@ -65,9 +75,13 @@ return function(t)
 	end)
 	t.test("placing refuses everything a cheater could send", function()
 		local sim = newRun()
-		for _, slot in { 0, -1, 1.5, 999, "1", {}, 0 / 0, math.huge } do expect.falsy(sim:place(1, "BakerBram", slot)) end
+		for _, slot in { 0, -1, 1.5, 999, "1", {}, 0 / 0, math.huge } do
+			expect.falsy(sim:place(1, "BakerBram", slot))
+		end
 		expect.falsy(sim:place(1, "BakerBram", nil))
-		for _, hero in { "DragonPupDodo", "nope", 5, {} } do expect.falsy(sim:place(1, hero, 1)) end
+		for _, hero in { "DragonPupDodo", "nope", 5, {} } do
+			expect.falsy(sim:place(1, hero, 1))
+		end
 		expect.falsy(sim:place(1, nil, 1))
 		expect.falsy(sim:place(99, "BakerBram", 1))
 		expect.equal(sim.coins, 350)
@@ -98,7 +112,9 @@ return function(t)
 		sim:upgrade(1, finn)
 		expect.falsy(sim:upgrade(1, finn))
 		expect.equal(sim.towers[finn].level, 3)
-		for _, bad in { "1", 1.5, -1, {} } do expect.falsy(sim:upgrade(1, bad)) end
+		for _, bad in { "1", 1.5, -1, {} } do
+			expect.falsy(sim:upgrade(1, bad))
+		end
 	end)
 	t.test("selling refunds half and frees the slot, once", function()
 		local sim = newRun()
@@ -149,10 +165,16 @@ return function(t)
 		expect.equal(Waves.kind(15), "mini")
 		expect.equal(Waves.kind(20), "final")
 		expect.equal(Waves.kind(7), "normal")
-		expect.near(Waves.baseHp("SunnyVillage", "Normal", 2, 1) / Waves.baseHp("SunnyVillage", "Normal", 1, 1), 1.18, 1e-9)
+		expect.near(
+			Waves.baseHp("SunnyVillage", "Normal", 2, 1) / Waves.baseHp("SunnyVillage", "Normal", 1, 1),
+			1.18,
+			1e-9
+		)
 		local finals = 0
 		for _, entry in Waves.build("SunnyVillage", 20) do
-			if entry.monster == "KingMossback" then finals += 1 end
+			if entry.monster == "KingMossback" then
+				finals += 1
+			end
 		end
 		expect.equal(finals, 1)
 	end)
@@ -161,15 +183,20 @@ return function(t)
 			for wave = 1, 100 do
 				local list = Waves.build(map, wave)
 				expect.truthy(#list > 0 and #list <= 32)
-				for i = 2, #list do expect.truthy(list[i].at >= list[i - 1].at) end
+				for i = 2, #list do
+					expect.truthy(list[i].at >= list[i - 1].at)
+				end
 			end
 		end
 		local seen = {}
-		for _, entry in Waves.build("FrozenHarbor", 1) do seen[entry.path] = true end
+		for _, entry in Waves.build("FrozenHarbor", 1) do
+			seen[entry.path] = true
+		end
 		expect.truthy(seen[1] and seen[2])
 	end)
 	t.test("monster health and coins scale with players", function()
-		local solo, duo = Waves.baseHp("SunnyVillage", "Normal", 3, 1), Waves.baseHp("SunnyVillage", "Normal", 3, 2)
+		local solo, duo =
+			Waves.baseHp("SunnyVillage", "Normal", 3, 1), Waves.baseHp("SunnyVillage", "Normal", 3, 2)
 		expect.near(duo / solo, 1 + Balance.COOP_HP_PER_PLAYER, 1e-9)
 		expect.equal(newRun(2).coins, 350 + math.floor(350 * Balance.COOP_COIN_PER_PLAYER))
 	end)
@@ -187,7 +214,9 @@ return function(t)
 	t.test("start coins of friends who leave before wave 1 go away, even when spent", function()
 		local sim = newRun(4)
 		expect.equal(sim.coins, 350 + 3 * 227)
-		for id = 2, 4 do sim:removePlayer(id) end
+		for id = 2, 4 do
+			sim:removePlayer(id)
+		end
 		expect.equal(sim.coins, 350)
 		sim = newRun(2)
 		sim.coins = 0 -- everything spent
@@ -209,7 +238,9 @@ return function(t)
 	t.test("bounties match the head count at spawn, not at the kill", function()
 		local sim = newRun(1)
 		local m = monster(sim, "Blobbin", 5)
-		for id = 2, 4 do sim:addPlayer(id, "P" .. id, loadout()) end
+		for id = 2, 4 do
+			sim:addPlayer(id, "P" .. id, loadout())
+		end
 		local solo = newRun(1)
 		local n = monster(solo, "Blobbin", 5)
 		expect.equal(m.coinFactor, n.coinFactor)
@@ -296,14 +327,24 @@ return function(t)
 		sim.players[1].loadout = loadout({ "GardenerGwen" })
 		sim.coins = 1e6
 		for slot = 1, #sim.map.slots do
-			local _, id = sim:place(1, ({ "FisherFinn", "GardenerGwen", "BlacksmithBerta", "BakerBram" })[slot % 4 + 1], slot)
-			for _ = 1, 3 do sim:upgrade(1, id) end
+			local _, id = sim:place(
+				1,
+				({ "FisherFinn", "GardenerGwen", "BlacksmithBerta", "BakerBram" })[slot % 4 + 1],
+				slot
+			)
+			for _ = 1, 3 do
+				sim:upgrade(1, id)
+			end
 		end
 		local m = monster(sim, "Blobbin", 0, 1e12)
 		for _ = 1, 600 do
-			for id in sim.towers do sim:special(1, id) end
+			for id in sim.towers do
+				sim:special(1, id)
+			end
 			run(sim, 1)
-			if m.gone then break end
+			if m.gone then
+				break
+			end
 		end
 		expect.truthy(m.gone)
 	end)
@@ -315,7 +356,9 @@ return function(t)
 			local _, tower = sim:place(1, id, 2)
 			for _ = 1, 4 do
 				sim.time += 100
-				for d = 14, 30, 2 do monster(sim, "Blobbin", d) end
+				for d = 14, 30, 2 do
+					monster(sim, "Blobbin", d)
+				end
 				expect.truthy(sim:special(1, tower))
 				run(sim, 1)
 				sim:upgrade(1, tower)
@@ -359,7 +402,9 @@ return function(t)
 	end)
 	t.test("speed only accepts the listed values", function()
 		local sim = newRun()
-		for _, bad in { 0, -1, 100, "1.25", {} } do expect.falsy(sim:setSpeed(bad)) end
+		for _, bad in { 0, -1, 100, "1.25", {} } do
+			expect.falsy(sim:setSpeed(bad))
+		end
 		expect.truthy(sim:setSpeed(1.25))
 	end)
 	t.test("path positions start, turn and end where the map says", function()

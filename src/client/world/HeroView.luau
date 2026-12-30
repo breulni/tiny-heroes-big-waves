@@ -40,17 +40,35 @@ local function showRing(position: Vector3?, radius: number?)
 	ring.Parent = folder
 end
 
-local function billboard(name: string, position: Vector3, size: UDim2, onClick: () -> ()): (BillboardGui, TextButton)
+local function billboard(
+	name: string,
+	position: Vector3,
+	size: UDim2,
+	onClick: () -> ()
+): (BillboardGui, TextButton)
 	local anchor = Instance.new("Attachment")
 	anchor.Name = name
 	anchor.WorldPosition = position
 	anchor.Parent = workspace.Terrain
 	local board = Kit.make("BillboardGui", {
-		Name = name, Adornee = anchor, Size = size, AlwaysOnTop = true, Active = true, ResetOnSpawn = false, Parent = gui,
+		Name = name,
+		Adornee = anchor,
+		Size = size,
+		AlwaysOnTop = true,
+		Active = true,
+		ResetOnSpawn = false,
+		Parent = gui,
 	})
-	board.Destroying:Connect(function() anchor:Destroy() end)
+	board.Destroying:Connect(function()
+		anchor:Destroy()
+	end)
 	local button = Kit.make("TextButton", {
-		Name = "Button", Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), AutoButtonColor = false, Parent = board,
+		Name = "Button",
+		Text = "",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		AutoButtonColor = false,
+		Parent = board,
 	})
 	button.Activated:Connect(onClick)
 	return board, button
@@ -58,10 +76,14 @@ end
 
 local function place(index)
 	local selection = Store.get("selection")
-	if not selection or selection.kind ~= "place" then return end
+	if not selection or selection.kind ~= "place" then
+		return
+	end
 	local ok, result = Api.request("place", { heroId = selection.heroId, slot = index })
 	if ok then
-		if Store.get("selection") == selection then Store.set("selection", nil) end
+		if Store.get("selection") == selection then
+			Store.set("selection", nil)
+		end
 	else
 		Toast.show(tostring(result), Kit.colors.red)
 		Sound.play("error")
@@ -70,7 +92,9 @@ end
 
 local function placingRange()
 	local selection = Store.get("selection")
-	if not selection or selection.kind ~= "place" then return nil end
+	if not selection or selection.kind ~= "place" then
+		return nil
+	end
 	local profile = Store.get("profile")
 	local owned = profile and profile.heroes[selection.heroId]
 	return HeroStats.form(selection.heroId, 1, owned and owned.trait).range
@@ -82,30 +106,64 @@ function HeroView.start()
 	folder.Parent = workspace
 	gui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	ring = Kit.make("Part", {
-		Name = "RangeRing", Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false,
-		CastShadow = false, Material = Enum.Material.Neon, Color = Color3.fromRGB(120, 200, 255), Transparency = 0.8,
+		Name = "RangeRing",
+		Shape = Enum.PartType.Cylinder,
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		CastShadow = false,
+		Material = Enum.Material.Neon,
+		Color = Color3.fromRGB(120, 200, 255),
+		Transparency = 0.8,
 	})
 	Store.observe("selection", HeroView.refreshSelection)
 end
 
 function HeroView.reset(mapId: string?, arenaOrigin: Vector3?)
-	for id in towers do HeroView._remove(id) end
-	for _, board in slotButtons do board:Destroy() end
+	for id in towers do
+		HeroView._remove(id)
+	end
+	for _, board in slotButtons do
+		board:Destroy()
+	end
 	slotButtons = {}
 	showRing(nil)
-	if not mapId then return end
+	if not mapId then
+		return
+	end
 	origin, slots = arenaOrigin :: Vector3, Maps.defs[mapId].slots
 	for index in slots do
 		local position = slotPosition(index)
-		local board, button = billboard("Slot" .. index, position + Vector3.new(0, 1, 0), UDim2.fromScale(8, 8), function() place(index) end)
+		local board, button = billboard(
+			"Slot" .. index,
+			position + Vector3.new(0, 1, 0),
+			UDim2.fromScale(8, 8),
+			function()
+				place(index)
+			end
+		)
 		local dot = Kit.make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.72, 0.72),
-			BackgroundColor3 = Kit.colors.gold, BackgroundTransparency = 0.15, Parent = button,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.72, 0.72),
+			BackgroundColor3 = Kit.colors.gold,
+			BackgroundTransparency = 0.15,
+			Parent = button,
 		}, { Kit.corner(100), Kit.stroke(Kit.colors.white, 2) })
-		Kit.label({ Text = "+", TextScaled = true, FontFace = Kit.fontBold, TextColor3 = Kit.colors.white, Size = UDim2.fromScale(1, 1), Parent = dot })
+		Kit.label({
+			Text = "+",
+			TextScaled = true,
+			FontFace = Kit.fontBold,
+			TextColor3 = Kit.colors.white,
+			Size = UDim2.fromScale(1, 1),
+			Parent = dot,
+		})
 		button.MouseEnter:Connect(function()
 			local range = placingRange()
-			if range then showRing(position, range) end
+			if range then
+				showRing(position, range)
+			end
 		end)
 		board.Enabled = false
 		slotButtons[index] = board
@@ -116,9 +174,15 @@ function HeroView.refreshSelection()
 	local run, selection = Store.get("run"), Store.get("selection")
 	placing = run ~= nil and selection ~= nil and selection.kind == "place"
 	local taken = {}
-	for _, tower in run and run.towers or {} do taken[tower.slot] = true end
-	for index, board in slotButtons do board.Enabled = placing and not taken[index] end
-	for _, view in towers do view.board.Enabled = not placing end
+	for _, tower in run and run.towers or {} do
+		taken[tower.slot] = true
+	end
+	for index, board in slotButtons do
+		board.Enabled = placing and not taken[index]
+	end
+	for _, view in towers do
+		view.board.Enabled = not placing
+	end
 	local tower = run and selection and selection.kind == "tower" and run.towers[selection.towerId]
 	if tower then
 		showRing(slotPosition(tower.slot), HeroStats.form(tower.heroId, tower.level, tower.trait).range)
@@ -141,7 +205,9 @@ end
 
 local function buildModel(view, tower)
 	local cframe = if view.model then view.cframe else facing(tower.slot)
-	if view.model then view.model:Destroy() end
+	if view.model then
+		view.model:Destroy()
+	end
 	local model = HeroModels.build(tower.heroId, tower.level, tower.skin)
 	model:ScaleTo(SCALE[tower.level])
 	model:PivotTo(cframe)
@@ -157,7 +223,9 @@ end
 -- Makes the scene match the server's list of towers.
 function HeroView.sync(run)
 	for id in towers do
-		if not run.towers[id] then HeroView._remove(id) end
+		if not run.towers[id] then
+			HeroView._remove(id)
+		end
 	end
 	for id, tower in run.towers do
 		local view = towers[id]
@@ -186,12 +254,16 @@ end
 -- Turns the hero to its target and starts the swing.
 function HeroView.attack(id, target: Vector3?)
 	local view = towers[id]
-	if not view then return end
+	if not view then
+		return
+	end
 	view.swingAt = os.clock()
 	if target then
 		local from = view.cframe.Position
 		local flat = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
-		if flat.Magnitude > 0.5 then view.cframe = CFrame.lookAlong(from, flat) end
+		if flat.Magnitude > 0.5 then
+			view.cframe = CFrame.lookAlong(from, flat)
+		end
 	end
 end
 
@@ -209,15 +281,23 @@ function HeroView.step()
 		elseif view.active then
 			view.active = false
 			view.model:PivotTo(view.cframe)
-			if view.swing then view.swing:PivotTo(view.cframe * view.swingRest) end
+			if view.swing then
+				view.swing:PivotTo(view.cframe * view.swingRest)
+			end
 		end
 	end
 end
 
 function HeroView.celebrate(id, level)
 	local position, view = HeroView.position(id)
-	if not position then return end
-	if level == 4 then Effects.evolve(position, view.height) else Effects.levelUp(position) end
+	if not position then
+		return
+	end
+	if level == 4 then
+		Effects.evolve(position, view.height)
+	else
+		Effects.levelUp(position)
+	end
 end
 
 return HeroView

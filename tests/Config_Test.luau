@@ -15,7 +15,9 @@ return function(t)
 	t.test("odds add up to 100", function()
 		for _, odds in { Rarities.ODDS, Rarities.LUCKY_ODDS } do
 			local sum = 0
-			for _, v in odds do sum += v end
+			for _, v in odds do
+				sum += v
+			end
 			expect.equal(sum, 100)
 		end
 	end)
@@ -34,39 +36,55 @@ return function(t)
 			expect.equal(#def.formNames, 4)
 			expect.truthy(def.cost >= 100 and def.cost <= 450)
 			expect.truthy(Rarities.defs[def.rarity])
-			for form = 2, 4 do expect.truthy(def.forms[form].damage > def.forms[form - 1].damage) end
+			for form = 2, 4 do
+				expect.truthy(def.forms[form].damage > def.forms[form - 1].damage)
+			end
 		end
 	end)
 	t.test("every rarity has at least one hero", function()
 		local seen = {}
-		for _, def in Heroes.defs do seen[def.rarity] = true end
-		for _, rarity in Rarities.ORDER do expect.truthy(seen[rarity]) end
+		for _, def in Heroes.defs do
+			seen[def.rarity] = true
+		end
+		for _, rarity in Rarities.ORDER do
+			expect.truthy(seen[rarity])
+		end
 	end)
 	t.test("map monsters exist", function()
 		for _, map in Maps.defs do
-			for _, id in map.monsters do expect.truthy(Monsters[id]) end
+			for _, id in map.monsters do
+				expect.truthy(Monsters[id])
+			end
 		end
 	end)
 	t.test("slots stay off the path, apart from each other and inside the arena", function()
 		for mapId, map in Maps.defs do
 			for i, slot in map.slots do
-				if math.abs(slot[1]) > Maps.HALF_X - 4 or math.abs(slot[2]) > Maps.HALF_Z - 4 then error(`{mapId} slot {i} outside arena`) end
+				if math.abs(slot[1]) > Maps.HALF_X - 4 or math.abs(slot[2]) > Maps.HALF_Z - 4 then
+					error(`{mapId} slot {i} outside arena`)
+				end
 				for _, path in map.paths do
 					for s = 1, #path - 1 do
 						local d = distToSegment(slot, path[s], path[s + 1])
-						if d < Maps.PATH_WIDTH / 2 + 3 then error(`{mapId} slot {i} is {d} from the path`) end
+						if d < Maps.PATH_WIDTH / 2 + 3 then
+							error(`{mapId} slot {i} is {d} from the path`)
+						end
 					end
 				end
 				for j = i + 1, #map.slots do
 					local o = map.slots[j]
-					if math.sqrt((slot[1] - o[1]) ^ 2 + (slot[2] - o[2]) ^ 2) < 8 then error(`{mapId} slots {i} and {j} overlap`) end
+					if math.sqrt((slot[1] - o[1]) ^ 2 + (slot[2] - o[2]) ^ 2) < 8 then
+						error(`{mapId} slots {i} and {j} overlap`)
+					end
 				end
 			end
 		end
 	end)
 	t.test("every path ends at the crystal", function()
 		for _, map in Maps.defs do
-			for _, path in map.paths do expect.deepEqual(path[#path], map.crystal) end
+			for _, path in map.paths do
+				expect.deepEqual(path[#path], map.crystal)
+			end
 		end
 	end)
 end

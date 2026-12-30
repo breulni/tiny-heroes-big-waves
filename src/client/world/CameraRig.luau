@@ -29,16 +29,22 @@ local function measure(map)
 		bounds.far = math.min(bounds.far, point[2] - margin)
 		bounds.near = math.max(bounds.near, point[2] + margin)
 	end
-	for _, slot in map.slots do add(slot, 4) end
+	for _, slot in map.slots do
+		add(slot, 4)
+	end
 	for _, path in map.paths do
-		for _, point in path do add(point, 4) end
+		for _, point in path do
+			add(point, 4)
+		end
 	end
 	fitted.viewport = Vector2.zero
 end
 
 -- Finds the closest camera position that shows the whole playfield between the HUD bars.
 local function fit(viewport: Vector2)
-	if fitted.viewport == viewport then return end
+	if fitted.viewport == viewport then
+		return
+	end
 	fitted.viewport = viewport
 	fitted.centerX = (bounds.left + bounds.right) / 2
 	local vertical = math.tan(math.rad(FOV / 2))
@@ -55,7 +61,11 @@ local function fit(viewport: Vector2)
 		local low, high = bounds.near - 200, bounds.near + 200
 		for _ = 1, 20 do
 			local middle = (low + high) / 2
-			if project(bounds.near - middle, distance) < -1 + 2 * BOTTOM then low = middle else high = middle end
+			if project(bounds.near - middle, distance) < -1 + 2 * BOTTOM then
+				low = middle
+			else
+				high = middle
+			end
 		end
 		local top = project(bounds.far - high, distance)
 		local _, nearDepth = project(bounds.near - high, distance)
@@ -76,13 +86,16 @@ end
 
 local function update()
 	local camera = workspace.CurrentCamera
-	if not active or not overview or not camera then return end
+	if not active or not overview or not camera then
+		return
+	end
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = FOV
 	fit(camera.ViewportSize)
 	local distance = fitted.distance / zoom
 	local target = origin + Vector3.new(fitted.centerX + pan.X, 0, fitted.centerZ + pan.Y)
-	camera.CFrame = CFrame.lookAt(target + Vector3.new(0, math.sin(PITCH), math.cos(PITCH)) * distance, target)
+	camera.CFrame =
+		CFrame.lookAt(target + Vector3.new(0, math.sin(PITCH), math.cos(PITCH)) * distance, target)
 end
 
 local function setZoom(value)
@@ -130,28 +143,49 @@ function CameraRig.start()
 	RunService:BindToRenderStep("RunCamera", Enum.RenderPriority.Camera.Value + 1, update)
 	-- Raw pointer drags are not an action with a key, so they stay on UserInputService.
 	UserInputService.InputBegan:Connect(function(input, processed)
-		if processed or not CameraRig.isOverview() then return end
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if processed or not CameraRig.isOverview() then
+			return
+		end
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
 			dragging = input
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input, processed)
-		if not CameraRig.isOverview() then return end
+		if not CameraRig.isOverview() then
+			return
+		end
 		if input.UserInputType == Enum.UserInputType.MouseWheel and not processed then
 			setZoom(zoom * (1 + input.Position.Z * 0.15))
-		elseif dragging and zoom > 1 and (input == dragging or input.UserInputType == Enum.UserInputType.MouseMovement) then
+		elseif
+			dragging
+			and zoom > 1
+			and (input == dragging or input.UserInputType == Enum.UserInputType.MouseMovement)
+		then
 			local camera = workspace.CurrentCamera
-			local studsPerPixel = 2 * math.tan(math.rad(FOV / 2)) * fitted.distance / zoom / camera.ViewportSize.Y
+			local studsPerPixel = 2
+				* math.tan(math.rad(FOV / 2))
+				* fitted.distance
+				/ zoom
+				/ camera.ViewportSize.Y
 			pan -= Vector2.new(input.Delta.X, input.Delta.Y / math.sin(PITCH)) * studsPerPixel
 			clampPan()
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
-		if input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = nil end
+		if input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = nil
+		end
 	end)
 	UserInputService.TouchPinch:Connect(function(_, scale, _, state)
-		if not CameraRig.isOverview() then return end
-		if state == Enum.UserInputState.Begin then pinchStart = zoom end
+		if not CameraRig.isOverview() then
+			return
+		end
+		if state == Enum.UserInputState.Begin then
+			pinchStart = zoom
+		end
 		dragging = nil
 		setZoom(pinchStart * scale)
 	end)

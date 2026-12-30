@@ -50,10 +50,16 @@ end
 
 function Layout:isFree(x, z, radius, height)
 	local halfPath = Maps.PATH_WIDTH / 2
-	if self:pathDistance(x, z) < halfPath + radius + 0.5 then return false end
-	if self:slotDistance(x, z) < Layout.SLOT_CLEARANCE + radius then return false end
+	if self:pathDistance(x, z) < halfPath + radius + 0.5 then
+		return false
+	end
+	if self:slotDistance(x, z) < Layout.SLOT_CLEARANCE + radius then
+		return false
+	end
 	for _, spot in self.taken do
-		if (x - spot[1]) ^ 2 + (z - spot[2]) ^ 2 < (radius + spot[3]) ^ 2 then return false end
+		if (x - spot[1]) ^ 2 + (z - spot[2]) ^ 2 < (radius + spot[3]) ^ 2 then
+			return false
+		end
 	end
 	if height and height > 1 then
 		local tipX, tipZ = Layout.shadowTip(x, z, height)
@@ -62,8 +68,12 @@ function Layout:isFree(x, z, radius, height)
 		for i = 1, steps do
 			local px, pz = x + (tipX - x) * i / steps, z + (tipZ - z) * i / steps
 			-- the covered strip narrows towards the tip, so half the radius is enough here
-			if self:pathDistance(px, pz) < halfPath - 1 + radius * 0.6 then return false end
-			if self:slotDistance(px, pz) < 3 + radius * 0.6 then return false end
+			if self:pathDistance(px, pz) < halfPath - 1 + radius * 0.6 then
+				return false
+			end
+			if self:slotDistance(px, pz) < 3 + radius * 0.6 then
+				return false
+			end
 		end
 	end
 	return true

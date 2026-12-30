@@ -39,8 +39,18 @@ end
 
 local function strip(parent, x1, z1, x2, z2, width, top, color, material)
 	local sx, sz = math.abs(x2 - x1), math.abs(z2 - z1)
-	local part = block(parent, origin, (x1 + x2) / 2, top - 0.1, (z1 + z2) / 2,
-		if sx > 0 then sx else width, 0.2, if sz > 0 then sz else width, color, material)
+	local part = block(
+		parent,
+		origin,
+		(x1 + x2) / 2,
+		top - 0.1,
+		(z1 + z2) / 2,
+		if sx > 0 then sx else width,
+		0.2,
+		if sz > 0 then sz else width,
+		color,
+		material
+	)
 	part.CastShadow = false
 	return part
 end
@@ -58,7 +68,8 @@ local function buildPathLayer(parent, map, width, top, color, material)
 			local key = point[1] .. "," .. point[2]
 			if i > 1 and i < #path and not corners[key] then
 				corners[key] = true
-				block(parent, origin, point[1], top - 0.1, point[2], width, 0.2, width, color, material).CastShadow = false
+				block(parent, origin, point[1], top - 0.1, point[2], width, 0.2, width, color, material).CastShadow =
+					false
 			end
 			local nextPoint = path[i + 1]
 			if nextPoint then
@@ -69,8 +80,17 @@ local function buildPathLayer(parent, map, width, top, color, material)
 					-- the first run reaches back under the spawn gate, the last one forward under the crystal
 					local startTrim = if i == 1 then -4 else half
 					local endTrim = if i + 1 == #path then -half else half
-					strip(parent, point[1] + dx * startTrim, point[2] + dz * startTrim,
-						nextPoint[1] - dx * endTrim, nextPoint[2] - dz * endTrim, width, top, color, material)
+					strip(
+						parent,
+						point[1] + dx * startTrim,
+						point[2] + dz * startTrim,
+						nextPoint[1] - dx * endTrim,
+						nextPoint[2] - dz * endTrim,
+						width,
+						top,
+						color,
+						material
+					)
 				end
 			end
 		end
@@ -102,9 +122,15 @@ local function buildCrystal(model, map, style)
 	end
 	-- a cube balanced on one corner reads as a cut gem from every side
 	local side = 3.5
-	local gem = Props.part(crystal, Vector3.new(side, side, side),
-		base * CFrame.new(0, 2 + side * math.sqrt(3) / 2, 0) * CFrame.Angles(math.rad(35.264), 0, math.rad(45)),
-		rgb(70, 200, 255), Enum.Material.Neon)
+	local gem = Props.part(
+		crystal,
+		Vector3.new(side, side, side),
+		base
+			* CFrame.new(0, 2 + side * math.sqrt(3) / 2, 0)
+			* CFrame.Angles(math.rad(35.264), 0, math.rad(45)),
+		rgb(70, 200, 255),
+		Enum.Material.Neon
+	)
 	gem.Name = "Gem"
 	gem.Transparency = 0.1
 	local light = Instance.new("PointLight")
@@ -121,7 +147,10 @@ local function buildGate(model, path, index, style)
 	local start, nextPoint = path[1], path[2]
 	local dx, dz = sign(nextPoint[1] - start[1]), sign(nextPoint[2] - start[2])
 	-- local -Z points down the path
-	local base = CFrame.lookAt(Vector3.new(start[1] - dx * 2, 0, start[2] - dz * 2), Vector3.new(start[1] + dx * 8, 0, start[2] + dz * 8))
+	local base = CFrame.lookAt(
+		Vector3.new(start[1] - dx * 2, 0, start[2] - dz * 2),
+		Vector3.new(start[1] + dx * 8, 0, start[2] + dz * 8)
+	)
 	for _, side in { -1, 1 } do
 		local x = side * 5.6
 		block(gate, base, x, 0.6, 0, 3, 1.2, 3.4, style.gateStone, style.gateMaterial)
@@ -129,8 +158,12 @@ local function buildGate(model, path, index, style)
 		block(gate, base, x, 8.3, 0, 2.8, 0.7, 3, style.gateTrim)
 		ball(gate, base, x, 9.4, 0, 1.6, style.gateGlow, Enum.Material.Neon)
 		-- horns
-		Props.part(gate, Vector3.new(0.7, 2.6, 0.7), base * CFrame.new(side * 4.3, 9.6, 0) * CFrame.Angles(0, 0, math.rad(side * 35)),
-			style.gateTrim)
+		Props.part(
+			gate,
+			Vector3.new(0.7, 2.6, 0.7),
+			base * CFrame.new(side * 4.3, 9.6, 0) * CFrame.Angles(0, 0, math.rad(side * 35)),
+			style.gateTrim
+		)
 	end
 	block(gate, base, 0, 8.3, 0, 9, 1.1, 1.6, style.gateStone, style.gateMaterial)
 	ball(gate, base, 0, 9.4, -0.3, 2.2, style.gateTrim)
@@ -153,7 +186,9 @@ end
 function ArenaBuilder.countParts(model)
 	local count = 0
 	for _, instance in model:GetDescendants() do
-		if instance:IsA("BasePart") then count += 1 end
+		if instance:IsA("BasePart") then
+			count += 1
+		end
 	end
 	return count
 end

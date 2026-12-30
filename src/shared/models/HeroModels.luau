@@ -24,7 +24,9 @@ end
 
 local function top(part)
 	local cf, half = part.CFrame, part.Size / 2
-	local reach = math.abs(cf.RightVector.Y) * half.X + math.abs(cf.UpVector.Y) * half.Y + math.abs(cf.LookVector.Y) * half.Z
+	local reach = math.abs(cf.RightVector.Y) * half.X
+		+ math.abs(cf.UpVector.Y) * half.Y
+		+ math.abs(cf.LookVector.Y) * half.Z
 	return cf.Position.Y + reach
 end
 
