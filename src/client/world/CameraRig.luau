@@ -280,7 +280,11 @@ function CameraRig.start()
 			and (input == dragging or input.UserInputType == Enum.UserInputType.MouseMovement)
 		then
 			local camera = workspace.CurrentCamera
-			local studsPerPixel = 2 * math.tan(math.rad(FOV / 2)) * fitted.distance / zoom / camera.ViewportSize.Y
+			local studsPerPixel = 2
+				* math.tan(math.rad(FOV / 2))
+				* fitted.distance
+				/ zoom
+				/ camera.ViewportSize.Y
 			pan -= Vector2.new(input.Delta.X, input.Delta.Y / math.sin(PITCH)) * studsPerPixel
 			clampPan()
 		end

@@ -17,7 +17,10 @@ function Shake.add(strength: number, seconds: number?)
 	if #shakes >= 8 then
 		table.remove(shakes, 1)
 	end
-	table.insert(shakes, { strength = strength, start = os.clock(), time = seconds or 0.25 + strength * 0.35 })
+	table.insert(
+		shakes,
+		{ strength = strength, start = os.clock(), time = seconds or 0.25 + strength * 0.35 }
+	)
 end
 
 local function level()

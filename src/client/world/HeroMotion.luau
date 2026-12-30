@@ -81,7 +81,11 @@ local moves = {
 		time = 0.85,
 		release = 0.36,
 		pose = function(t)
-			return CF(0, swing(t, 0.36, 0.8, -0.1), swing(t, 0.36, 0.1, -0.35)) * ANG(swing(t, 0.36, 0.18, -0.3), 0, 0),
+			return CF(0, swing(t, 0.36, 0.8, -0.1), swing(t, 0.36, 0.1, -0.35)) * ANG(
+				swing(t, 0.36, 0.18, -0.3),
+				0,
+				0
+			),
 				ANG(swing(t, 0.36, 1.7, 0.15), 0, 0)
 		end,
 	},
@@ -111,7 +115,11 @@ local moves = {
 		time = 0.55,
 		release = 0.32,
 		pose = function(t)
-			return CF(0, swing(t, 0.32, 0.8, 0.1), swing(t, 0.32, 0.6, -0.9)) * ANG(swing(t, 0.32, 0.38, -0.2), 0, 0),
+			return CF(0, swing(t, 0.32, 0.8, 0.1), swing(t, 0.32, 0.6, -0.9)) * ANG(
+				swing(t, 0.32, 0.38, -0.2),
+				0,
+				0
+			),
 				CFrame.identity,
 				swing(t, 0.32, 0.9, -0.25)
 		end,
