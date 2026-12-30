@@ -4,12 +4,13 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
-local Portrait = require(script.Parent.Portrait)
+local ModelView = require(script.Parent.ModelView)
 
 local WavePreview = {}
 
 local WIDTH, ROW, GAP = 300, 58, 5
 local MAX = 4
+local VIEW = { yaw = 30, pitch = 12, zoom = 1.3, rise = -0.08 }
 local holder
 local shownKey
 
@@ -31,10 +32,7 @@ local function buildRow(index, entry)
 		ZIndex = 2,
 		Parent = plate,
 	}, { Kit.corner(4) })
-	local model = Portrait.monster(entry.monster)
-	if model then
-		Portrait.show(niche, model, 0.8, 30)
-	else
+	if not ModelView.monster({ Parent = niche }, entry.monster, VIEW) then
 		Icons.create("skull", 38, { Position = UDim2.fromOffset(11, 4), Parent = niche })
 	end
 	if boss then

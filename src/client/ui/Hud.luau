@@ -71,24 +71,31 @@ function Hud.start()
 
 	local keys = buildKeys()
 	local function updateKeys()
-		keys.Enabled = HudKit.keyboard() and Store.get("run") ~= nil and Store.get("possess") == nil
+		keys.Enabled = HudKit.keyboard() and gui.Enabled and Store.get("possess") == nil
+	end
+	-- The result screen has the whole screen for itself.
+	local function updateVisible()
+		gui.Enabled = Store.get("run") ~= nil and Store.get("result") == nil
+		updateKeys()
+		if not gui.Enabled then
+			Vignette.stop()
+		end
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateKeys)
 	Store.observe("possess", updateKeys)
+	Store.observe("result", updateVisible)
 
 	local lives, runId
 	Store.observe("run", function(run)
-		gui.Enabled = run ~= nil
-		updateKeys()
+		updateVisible()
 		if not run then
 			runId = nil
-			Vignette.stop()
 			if Store.get("selection") then
 				Store.set("selection", nil)
 			end
 			return
 		end
-		if run.runId == runId and run.lives < lives then
+		if gui.Enabled and run.runId == runId and run.lives < lives then
 			Vignette.flash(Color3.fromRGB(200, 24, 28))
 		end
 		lives, runId = run.lives, run.runId

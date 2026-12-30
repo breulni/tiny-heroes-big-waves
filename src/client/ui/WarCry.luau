@@ -175,7 +175,7 @@ function WarCry.start(root: Frame)
 	Store.observe("events", function(events)
 		local run = Store.get("run")
 		for _, event in run and events or {} do
-			if event.t == "overdrive" then
+			if event.t == "overdrive" and not Store.get("result") then
 				Vignette.burn((event.duration or Balance.OVERDRIVE_TIME) / (run.speed or 1))
 			end
 		end

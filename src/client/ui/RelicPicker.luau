@@ -156,8 +156,9 @@ local function showVotes(run, votes)
 	end
 end
 
-local function refresh(run)
-	local choice = run and run.relicChoice
+local function refresh()
+	local run = Store.get("run")
+	local choice = run and not Store.get("result") and run.relicChoice or nil
 	ui.gui.Enabled = choice ~= nil
 	if not choice then
 		if shownKey then
@@ -242,6 +243,7 @@ function RelicPicker.start()
 		Parent = area,
 	})
 	Store.observe("run", refresh)
+	Store.observe("result", refresh)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

@@ -78,7 +78,7 @@ local function updateSpecial()
 	if stunned > 0 then
 		ui.stunnedText.Text = string.format("Stunned %.0f", stunned)
 	end
-	local left = HudKit.left(tower.readyAt)
+	local left = math.max(HudKit.left(tower.readyAt), stunned)
 	local total = HeroStats.specialCooldown(tower.heroId, tower.trait) / (run.speed or 1)
 	ui.fill.Size = UDim2.fromScale(math.clamp(1 - left / total, 0, 1), 1)
 	ui.fill.BackgroundColor3 = if left <= 0 then Kit.colors.orange else Kit.colors.blue
@@ -125,7 +125,7 @@ end
 
 local function refresh()
 	local tower, run, selection = selectedTower()
-	if not tower then
+	if not tower or Store.get("result") then
 		panel.Visible = false
 		-- The tower was sold or the run ended: drop the stale selection.
 		if selection then
@@ -461,8 +461,10 @@ function TowerPanel.start()
 	ui.damage, ui.speed, ui.range = buildStat(1, "Damage"), buildStat(2, "Speed"), buildStat(3, "Range")
 	buildActions()
 	HudKit.anchors.upgrade, HudKit.anchors.become = ui.upgrade, ui.become
+	HudKit.anchors.panel = panel
 	Store.observe("run", refresh)
 	Store.observe("selection", refresh)
+	Store.observe("result", refresh)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

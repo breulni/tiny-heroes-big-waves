@@ -73,11 +73,15 @@ local function nextHint(profile, run): (string?, string?, any)
 			end
 		end
 	end
+	local open = selection and selection.kind == "tower" and selection.towerId
 	if runs == 0 and not done.upgrade then
 		for _, tower in towers do
+			if open and tower.id ~= open then
+				continue -- the open panel is about another hero
+			end
 			local cost = HeroStats.upgradeCost(tower.heroId, tower.trait, tower.level + 1)
 			if tower.level < 3 and cost and run.coins >= cost then
-				if selection and selection.kind == "tower" then
+				if open then
 					return "upgrade", "Upgrade", HudKit.anchors.upgrade
 				end
 				return "upgrade", "Tap your hero to upgrade", HeroView.position(tower.id)
@@ -85,7 +89,7 @@ local function nextHint(profile, run): (string?, string?, any)
 		end
 	end
 	if not done.become and run.wave > 2 and towers[1] then
-		if selection and selection.kind == "tower" then
+		if open then
 			return "become", "Become this hero", HudKit.anchors.become
 		end
 		return "become", "Tap a hero and BECOME it", HeroView.position(towers[1].id)
@@ -111,6 +115,14 @@ local function point(target)
 	arrow.Visible = x ~= nil
 	if not x then
 		holder.Position = UDim2.new(0.5, 0, 1, -200)
+		return
+	end
+	if typeof(target) == "Instance" and target:IsDescendantOf(HudKit.anchors.panel) then
+		-- Next to the hero panel, so it does not cover the other buttons in there.
+		local right = (target.AbsolutePosition.X + target.AbsoluteSize.X - corner.X) / scale
+		holder.Position = UDim2.fromOffset(right + 50 + WIDTH / 2, (top + bottom - HEIGHT) / 2)
+		arrow.Position = UDim2.new(0, -14, 0.5, 0)
+		arrow.Rotation = -90
 		return
 	end
 	local above = top > HEIGHT + 110
