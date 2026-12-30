@@ -1,51 +1,77 @@
--- Real squash and stretch for a part built model. Used for short pops only: it writes every part,
--- so idle and walking motion stays on the much cheaper PivotTo.
+-- Writes the parts of a hero for a pose: joints first, then every part in one bulk move for all heroes together.
+-- Squash and stretch changes sizes too, so it is only for short moments.
 local Squash = {}
 
 local UP = Vector3.yAxis
 
--- Call while the model is in a neutral pose.
-function Squash.capture(model: Model)
+-- joints = { [name] = { rest = CFrame relative to the feet } }; call while the model is in its resting pose.
+function Squash.capture(model: Model, joints)
 	local root = model:GetPivot()
 	local list = {}
-	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") then
-			local offset = root:ToObjectSpace(part.CFrame)
-			local x, y, z =
-				math.abs(offset.RightVector:Dot(UP)),
-				math.abs(offset.UpVector:Dot(UP)),
-				math.abs(offset.LookVector:Dot(UP))
-			table.insert(list, {
-				part = part,
-				offset = offset,
-				position = offset.Position,
-				rotation = offset.Rotation,
-				size = part.Size,
-				-- the local axis that points up takes the height factor
-				axis = if x > y and x > z then 1 elseif y >= z then 2 else 3,
-			})
+	local function add(part: BasePart, joint)
+		local offset = root:ToObjectSpace(part.CFrame)
+		local size = part.Size
+		-- the local axis that points up takes the height factor
+		local x, y, z =
+			math.abs(offset.RightVector:Dot(UP)),
+			math.abs(offset.UpVector:Dot(UP)),
+			math.abs(offset.LookVector:Dot(UP))
+		local up = if x > y and x > z then Vector3.xAxis elseif y >= z then UP else Vector3.zAxis
+		local own = if joint then joint.rest:ToObjectSpace(offset) else offset
+		table.insert(list, {
+			part = part,
+			joint = joint,
+			offset = own,
+			position = own.Position,
+			rotation = own.Rotation,
+			high = size * up,
+			broad = size * (Vector3.one - up),
+		})
+	end
+	for _, item in model:GetChildren() do
+		local joint = joints[item.Name]
+		if joint then
+			for _, part in item:GetDescendants() do
+				if part:IsA("BasePart") then
+					add(part, joint)
+				end
+			end
+		elseif item:IsA("BasePart") and not item:GetAttribute("Ring") then
+			add(item, nil)
 		end
 	end
 	return list
 end
 
-function Squash.apply(list, root: CFrame, wide: number, tall: number)
-	local stretch = Vector3.new(wide, tall, wide)
-	for _, item in list do
-		local axis, size = item.axis, item.size
-		item.part.Size = Vector3.new(
-			size.X * (if axis == 1 then tall else wide),
-			size.Y * (if axis == 2 then tall else wide),
-			size.Z * (if axis == 3 then tall else wide)
-		)
-		item.part.CFrame = root * (item.rotation + item.position * stretch)
+-- Queues every part. Each joint already has its `turn`; the bulk move happens at the end of the frame.
+function Squash.write(list, joints, root: CFrame, parts: { BasePart }, frames: { CFrame })
+	for _, joint in joints do
+		joint.world = root * joint.rest * joint.turn
+	end
+	local n = #parts
+	for i, item in list do
+		parts[n + i] = item.part
+		frames[n + i] = (if item.joint then item.joint.world else root) * item.offset
 	end
 end
 
-function Squash.restore(list, root: CFrame)
+function Squash.stretch(list, joints, root: CFrame, wide: number, tall: number, parts, frames)
+	local factor = Vector3.new(wide, tall, wide)
+	for _, joint in joints do
+		joint.world = root * (joint.rest.Rotation + joint.rest.Position * factor) * joint.turn
+	end
+	local n = #parts
+	for i, item in list do
+		item.part.Size = item.broad * wide + item.high * tall
+		parts[n + i] = item.part
+		frames[n + i] = (if item.joint then item.joint.world else root)
+			* (item.rotation + item.position * factor)
+	end
+end
+
+function Squash.restore(list)
 	for _, item in list do
-		item.part.Size = item.size
-		item.part.CFrame = root * item.offset
+		item.part.Size = item.broad + item.high
 	end
 end
 

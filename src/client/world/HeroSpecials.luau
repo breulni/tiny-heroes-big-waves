@@ -3,6 +3,7 @@
 local Effects = require(script.Parent.Effects)
 local Bursts = require(script.Parent.Bursts)
 local Fx = require(script.Parent.Fx)
+local HeroMotion = require(script.Parent.HeroMotion)
 local ScreenFlash = require(script.Parent.ScreenFlash)
 local Shake = require(script.Parent.Shake)
 
@@ -313,7 +314,7 @@ end
 -- The dragon turns once around and sets the whole range on fire.
 function specials.Inferno(ctx)
 	local radius = ctx.reach or 24
-	local mouth = ctx.base + V3(0, 4, 0)
+	local mouth = ctx.base + V3(0, 9, 0) -- the dragon is in the air by then
 	local seconds, turned = 0.85, -1
 	Bursts.at("ring", ctx.base + LIFT, FIRE, radius)
 	Shake.add(0.7, 1.2)
@@ -363,6 +364,7 @@ function HeroSpecials.play(specialId: string, ctx): (number, number)
 	if not play or #ctx.targets == 0 then
 		return 0, 0
 	end
+	HeroMotion.special()
 	local color = CHARGE[specialId]
 	Bursts.at("glow", ctx.base + V3(0, 4, 0), color, 13)
 	Bursts.at("stars", ctx.base + V3(0, 5, 0), color, 2.4)

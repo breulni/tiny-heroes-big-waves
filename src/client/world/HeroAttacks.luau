@@ -3,10 +3,11 @@
 --
 -- ctx: from = muzzle, base = the hero's feet, targets = list of { foot, centre, height, boss }, form, champion,
 --      scale (grows with the form), wind = seconds until the arm releases, pace = 1 or less when attacks follow
---      each other faster than the move takes, radius = splash, reach = range.
+--      each other faster than the move takes, radius = splash, reach = range, finisher = last move of a combo.
 local Effects = require(script.Parent.Effects)
 local Bursts = require(script.Parent.Bursts)
 local Fx = require(script.Parent.Fx)
+local HeroMotion = require(script.Parent.HeroMotion)
 local Shake = require(script.Parent.Shake)
 
 local HeroAttacks = {}
@@ -135,8 +136,15 @@ function attacks.BlacksmithBerta(ctx)
 			Bursts.at("sparks", foot + V3(0, 1, 0), HOT, 1.1 * s, 12)
 			Bursts.at("glow", foot + V3(0, 1.4, 0), FIRE, 5.5 * s)
 			Bursts.at("dust", foot, nil, 0.9 * s, 4)
-			if index == 1 and ctx.form >= 3 then
-				Fx.cracks(foot, 3.4 * s, FIRE, 0.7, 0, 4)
+			if index == 1 and (ctx.finisher or ctx.form >= 3) then
+				Fx.cracks(
+					foot,
+					(if ctx.finisher then 5 else 3.4) * s,
+					FIRE,
+					if ctx.finisher then 1 else 0.7,
+					0,
+					4
+				)
 			end
 			if ctx.champion then
 				Shake.add(0.14, 0.18)
@@ -145,7 +153,14 @@ function attacks.BlacksmithBerta(ctx)
 		Fx.debris(foot, C(74, 64, 66), 2, 0.55 * s, 13, 0.45, ctx.wind + travel)
 	end
 	after(ctx.wind, function()
-		Bursts.at("sparks", ctx.base:Lerp(ctx.targets[1].foot, 0.25), HOT, 0.9 * s, 6)
+		-- where the hammer itself comes down
+		local spot = V3(ctx.from.X, ctx.base.Y, ctx.from.Z)
+		Bursts.at("sparks", spot + V3(0, 1, 0), HOT, 0.9 * s, 6)
+		if ctx.finisher then
+			Bursts.at("ring", spot + V3(0, 0.5, 0), HOT, 5 * s)
+			Bursts.at("dust", spot, nil, 1.5 * s, 7)
+			Fx.debris(spot, C(74, 64, 66), 4, 0.7 * s, 17, 0.55)
+		end
 	end)
 	return ctx.wind + travel, 0.03
 end
@@ -279,6 +294,12 @@ function HeroAttacks.play(heroId: string, ctx): (number, number)
 	local play = attacks[heroId]
 	if not play or #ctx.targets == 0 then
 		return 0, 0
+	end
+	-- the last blow of a combo looks heavier; what it does was decided by the server
+	local actor = HeroMotion.actor
+	ctx.finisher = actor ~= nil and actor.finisher == true
+	if ctx.finisher then
+		ctx.scale *= 1.2
 	end
 	return play(ctx)
 end

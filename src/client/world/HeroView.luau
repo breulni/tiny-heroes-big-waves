@@ -9,6 +9,7 @@ local Effects = require(script.Parent.Effects)
 local GroundRing = require(script.Parent.GroundRing)
 local HeroMoments = require(script.Parent.HeroMoments)
 local HeroMotion = require(script.Parent.HeroMotion)
+local HeroMoves = require(script.Parent.HeroMoves)
 local Possess = require(script.Parent.Possess)
 local SlotView = require(script.Parent.SlotView)
 local Sound = require(script.Parent.Sound)
@@ -16,13 +17,14 @@ local Squash = require(script.Parent.Squash)
 
 local HeroView = {}
 
-local REST_AFTER = 4 -- seconds without attacking before a hero turns back to the camera
-local POPS = { place = 0.55, upgrade = 0.55, evolve = 1.5, possess = 0.45 }
-local LANDS = { place = 0.165, evolve = 1.02 } -- seconds into the pop at which it touches the ground
+local REST_AFTER = 4 -- seconds without attacking before a hero looks around, or turns back to the camera
+local WATCH = 1.5 -- times its range: how far a hero looks for monsters
+local CROWD = 14 -- with more heroes than this, resting ones move every other frame and extras are left out
+local FAR = 190 -- studs from the camera at which the extras are too small to see
+local VICTORY_AFTER = 1.5 -- seconds, together with the light around the crystal
 -- Models are drawn larger than built, so they read well on a phone.
 local SCALE = { 1.84, 1.72, 1.6, 1.38 }
 local DRIVEN_SCALE = 1.14
-local SHORTEST_MOVE = 0.16
 local STRIDE = 0.42 -- radians of run cycle per stud
 local CRYSTAL = Color3.fromRGB(80, 200, 255)
 
@@ -34,6 +36,10 @@ local burningUntil = 0 -- overdrive, on os.clock
 local lastTowers = nil -- a full state brings a new list; the small updates in between repeat the old one
 local lastStep = 0
 local frame = 0
+local phase = nil -- of the run
+local heroCount = 0
+local monsterSpots, monstersAt = {}, 0
+local moved, frames = {}, {} -- every part of every hero that moves this frame
 
 function HeroView.start()
 	folder = Instance.new("Folder")
@@ -51,6 +57,7 @@ end
 function HeroView._remove(id)
 	local view = towers[id]
 	towers[id] = nil
+	HeroMoments.forget(view)
 	view.model:Destroy()
 	view.board:Destroy()
 	if view.halo then
@@ -62,7 +69,7 @@ function HeroView.reset(mapId: string?, arenaOrigin: Vector3?)
 	for id in towers do
 		HeroView._remove(id)
 	end
-	synced, burningUntil, lastTowers = false, 0, nil
+	synced, burningUntil, lastTowers, phase = false, 0, nil, nil
 	SlotView.reset(mapId, arenaOrigin)
 end
 
@@ -112,11 +119,32 @@ local function ribbons(orbit)
 	end
 end
 
-local JOINTS = { "ArmR", "WingL", "WingR", "Orbit" }
+-- The weapon of a hero that a player became draws a line through the air.
+local function weaponTrail(view, color)
+	local arm = view.joints.ArmR
+	local mesh = arm and arm.model:FindFirstChildWhichIsA("BasePart")
+	if not mesh or view.pole == 0 then
+		return
+	end
+	local up = math.sign(view.pole)
+	local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
+	top.Position = Vector3.new(0, mesh.Size.Y * 0.48 * up, 0)
+	bottom.Position = Vector3.new(0, mesh.Size.Y * 0.3 * up, 0)
+	local trail = Instance.new("Trail")
+	trail.Attachment0, trail.Attachment1 = top, bottom
+	trail.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.5), color)
+	trail.Transparency = NumberSequence.new(0.45, 1)
+	trail.Lifetime = 0.16
+	trail.LightEmission, trail.LightInfluence = 1, 0
+	top.Parent, bottom.Parent, trail.Parent = mesh, mesh, mesh
+end
+
+local JOINTS = { "ArmR", "ArmL", "LegL", "LegR", "WingL", "WingR", "Orbit" }
 
 local function buildModel(view, tower, pop: string?)
 	local cframe = if view.model then view.cframe else facing(tower.slot)
 	if view.model then
+		HeroMoments.forget(view)
 		view.model:Destroy()
 	end
 	local model = HeroModels.build(tower.heroId, tower.level, tower.skin)
@@ -127,26 +155,39 @@ local function buildModel(view, tower, pop: string?)
 	view.model, view.cframe, view.shown = model, cframe, cframe
 	view.level, view.skin, view.driver = tower.level, tower.skin, tower.driver
 	view.height = (model:GetAttribute("Height") or 5) * scale
-	view.joints = {}
+	view.joints, view.meshes = {}, {}
+	view.side, view.extraTurn, view.pole = 1, 0, 0
+	view.winged = model:FindFirstChild("WingL") ~= nil
 	for _, name in JOINTS do
 		local joint = model:FindFirstChild(name)
 		if joint then
 			if name == "ArmR" then
-				joint.WorldPivot = cframe * HeroMotion.grip(joint, cframe, view.height)
+				HeroMotion.grip(view, joint, cframe)
 			end
-			view.joints[name] = { model = joint, rest = cframe:ToObjectSpace(joint:GetPivot()) }
+			view.joints[name] = {
+				model = joint,
+				rest = cframe:ToObjectSpace(joint:GetPivot()),
+				turn = CFrame.identity,
+			}
+		end
+	end
+	for _, item in model:GetDescendants() do
+		if item:IsA("MeshPart") then
+			table.insert(view.meshes, item)
 		end
 	end
 	-- the rings of the form stay flat on the ground while the body leans; a walking hero has its own ring of light
 	view.rings = {}
 	for _, item in model:GetChildren() do
 		if item:IsA("Part") and item.Shape == Enum.PartType.Cylinder then
+			item:SetAttribute("Ring", true)
 			item.Transparency = if tower.driver then 1 else item.Transparency
 			table.insert(view.rings, { part = item, rest = cframe:ToObjectSpace(item.CFrame) })
 			-- a champion stands on dark stone with a ring of light, not on a glowing plate
 			if item.Material == Enum.Material.Neon then
 				local light = GroundRing.create("Light", item.Color, 1.6)
 				GroundRing.place(light, item.Position + Vector3.new(0, 0.16, 0), item.Size.Y * 0.5)
+				light:SetAttribute("Ring", true)
 				light.Parent = if tower.driver then nil else model
 				table.insert(view.rings, { part = light, rest = cframe:ToObjectSpace(light.CFrame) })
 				item.Material, item.Color = Enum.Material.Slate, Color3.fromRGB(26, 22, 28)
@@ -157,13 +198,22 @@ local function buildModel(view, tower, pop: string?)
 	if orbit and not Effects.isSlow() then
 		ribbons(orbit.model)
 	end
-	local arm = view.joints.ArmR
-	view.hanging = arm ~= nil and HeroMotion.hangs(arm.model, cframe, view.height)
+	view.color = HeroModels.COLORS[tower.heroId]
+	if tower.driver then
+		weaponTrail(view, view.color)
+	end
 	local muzzle = model.PrimaryPart and model.PrimaryPart:FindFirstChild("Muzzle")
-	view.muzzle = if muzzle then CFrame.new(muzzle.Position) else CFrame.new(0, view.height * 0.6, -2)
+	view.muzzle = if muzzle then muzzle.Position else Vector3.new(0, view.height * 0.6, -2)
 	view.flames, view.burning = nil, nil
-	view.pop, view.popAt = pop, os.clock()
-	view.squash = if pop then Squash.capture(model) else nil
+	view.rig, view.stretched, view.root = Squash.capture(model, view.joints), false, Vector3.zero
+	view.move, view.cue = nil, nil -- the grip may be different now
+	view.popAt, view.turnRate, view.ringsAt = Effects.clock(), 18, nil
+	if pop then
+		HeroMotion.start(view, HeroMoves.moments[pop], nil, true)
+		if pop == "place" then
+			HeroMoments.meteor(view, view.color, HeroMoves.LANDS.place)
+		end
+	end
 	view.board.Size = UDim2.fromScale(7.5, view.height + 1.5)
 	view.board.StudsOffsetWorldSpace = Vector3.new(0, view.height / 2, 0)
 end
@@ -193,17 +243,39 @@ end
 
 local function popFor(view, tower)
 	if view.driver ~= tower.driver then
-		return "possess"
+		return if tower.driver then "possess" else "release"
 	elseif view.level == tower.level then
 		return nil
 	end
 	return if tower.level == 4 then "evolve" else "upgrade"
 end
 
+-- The run goes from fighting to resting, or ends: every hero answers in its own way, one after the other.
+local function onPhase(new)
+	local old = phase
+	phase = new
+	if old == nil or old == new then
+		return
+	end
+	for _, view in towers do
+		local turn = (view.slot * 0.37) % 1
+		view.mood = nil
+		if new == "prep" and not view.driver then
+			HeroMotion.later(view, HeroMoves.flourishes[view.heroId], 0.25 + turn * 0.7)
+		elseif new == "won" then
+			HeroMotion.later(view, HeroMoves.moments.victory, VICTORY_AFTER + turn * 0.5)
+			view.moodAt, view.nextMood = Effects.clock() + VICTORY_AFTER + turn * 0.5 + 1, 1
+		elseif new == "lost" then
+			view.moodAt, view.nextMood = Effects.clock() + 0.3 + turn, -1
+		end
+	end
+end
+
 -- Makes the scene match the server's list of towers.
 function HeroView.sync(run)
 	local full = run.towers ~= lastTowers
 	lastTowers = run.towers
+	heroCount = 0
 	for id in towers do
 		if not run.towers[id] then
 			HeroView._remove(id)
@@ -215,13 +287,12 @@ function HeroView.sync(run)
 			view = {
 				heroId = tower.heroId,
 				slot = tower.slot,
-				swingAt = -100,
-				moveTime = 1,
 				stunUntil = 0,
 				phase = tower.slot * 1.7,
-				stride = 0,
-				running = 0,
+				lookAt = 0,
+				restlessAt = Effects.clock() + 5 + tower.slot % 7,
 			}
+			HeroMotion.attach(view)
 			local at = SlotView.position(tower.slot)
 			local board, _, anchor = Boards.create("Tower" .. id, at, UDim2.fromScale(7, 6), function()
 				toggleSelection(id)
@@ -232,6 +303,7 @@ function HeroView.sync(run)
 		elseif view.level ~= tower.level or view.skin ~= tower.skin or view.driver ~= tower.driver then
 			buildModel(view, tower, popFor(view, tower))
 		end
+		heroCount += 1
 		setHalo(view, tower.driver ~= nil)
 		if full and (tower.stunnedLeft or 0) > 0.2 then
 			HeroView.stun(id, tower.stunnedLeft)
@@ -241,6 +313,7 @@ function HeroView.sync(run)
 		burningUntil = math.max(burningUntil, os.clock() + run.overdriveLeft)
 	end
 	synced = true
+	onPhase(run.phase)
 	HeroView.refreshSelection()
 end
 
@@ -256,27 +329,37 @@ function HeroView.each(action: (any, number) -> ())
 	end
 end
 
--- Turns the hero to its target and starts the attack move, faster when attacks follow each other quickly.
+local function turnTo(view, target: Vector3): number
+	local from = view.cframe.Position
+	local flat = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
+	if flat.Magnitude > 0.5 then
+		view.cframe = CFrame.lookAlong(from, flat)
+	end
+	return flat.Magnitude
+end
+
+-- Turns the hero to its target and starts the next move of its combo, faster when attacks follow each other
+-- quickly. Without a target it is the STRIKE of a player.
 -- Returns the weapon tip, the seconds until the release and the pace (1 = unhurried).
 function HeroView.attack(id, target: Vector3?): (Vector3?, number, number)
 	local view = towers[id]
 	if not view then
 		return nil, 0, 1
 	end
-	local now = Effects.clock()
-	local move = HeroMotion.get(view.heroId)
-	local gap = now - view.swingAt
-	view.moveTime = math.clamp(gap * 0.95, SHORTEST_MOVE, move.time)
-	view.swingAt = now
-	if target and not Possess.frame(id) then
-		local from = view.cframe.Position
-		local flat = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
-		if flat.Magnitude > 0.5 then
-			view.cframe = CFrame.lookAlong(from, flat)
-		end
+	HeroMotion.actor = view
+	view.turnRate = 18
+	if not target then
+		view.room = 1
+		return (view.cframe * CFrame.new(view.muzzle)).Position, HeroMotion.strike(view), 1
 	end
-	local tip = (view.cframe * view.muzzle).Position
-	return tip, view.moveTime * move.release, view.moveTime / move.time
+	if Possess.frame(id) then
+		view.room = 0.3 -- walking around, only a player's own blow lunges
+	else
+		view.room = math.clamp((turnTo(view, target) - 4) / 8, 0.15, 1)
+	end
+	local wind, pace = HeroMotion.attack(view)
+	local tip = if view.move then HeroMotion.muzzle(view, wind) else view.muzzle
+	return view.cframe * tip, wind, pace
 end
 
 -- The boss slammed the ground: chains, and no moving until they break.
@@ -296,65 +379,26 @@ function HeroView.overdrive(seconds: number)
 	burningUntil = os.clock() + seconds
 	for _, view in towers do
 		HeroMoments.overdrive(view.cframe.Position, view.height)
-	end
-end
-
-local function backOut(a)
-	local b = a - 1
-	return 1 + b * b * (2.7 * b + 1.7)
-end
-
--- returns width, height, lift and spin of a pop at progress a
-local function popShape(kind, a)
-	if kind == "evolve" then
-		if a < 0.55 then
-			local rise = a / 0.55
-			local size = 0.55 + 0.7 * backOut(rise)
-			return size * 0.96, size * 1.06, math.sin(rise * math.pi / 2) * 6, rise * rise * math.pi * 2
-		elseif a < 0.68 then
-			local fall = (a - 0.55) / 0.13
-			return 1.06, 1.2, 6 * (1 - fall * fall), 0
-		end
-		local land = (a - 0.68) / 0.32
-		local wobble = math.cos(land * math.pi * 3) * (1 - land) ^ 2
-		return 1 + 0.14 * wobble, 1 - 0.14 * wobble, 0, 0
-	elseif kind == "possess" then
-		local size = 0.86 + 0.14 * backOut(a)
-		return size, size, 0, 0
-	end
-	if a < 0.3 then
-		local fall = a / 0.3
-		local height = if kind == "place" then 12 * (1 - fall * fall) else 1.8 * math.sin(fall * math.pi)
-		return 0.97, 1.05, height, 0
-	end
-	local land = (a - 0.3) / 0.7
-	local wobble = math.cos(land * math.pi * 3) * (1 - land) ^ 2
-	return 1 + 0.13 * wobble, 1 - 0.13 * wobble, 0, 0
-end
-
-local function moveJoints(view, root, arm, wings, clock)
-	for name, joint in view.joints do
-		local turn
-		if name == "ArmR" then
-			turn = arm
-		elseif name == "Orbit" then
-			turn = CFrame.Angles(0, clock * 1.8, 0)
-		else
-			turn = CFrame.Angles(0, 0, (if name == "WingL" then -1 else 1) * wings)
-		end
-		joint.model:PivotTo(root * joint.rest * turn)
+		HeroMotion.later(view, HeroMoves.moments.possess, 0)
 	end
 end
 
 -- A hero that a player walks around as: follow the live position and run.
 local function follow(view, live: CFrame, moving: boolean, dt)
-	local before = view.cframe.Position
-	view.cframe = live
-	view.shown = live
+	local before = view.cframe
+	view.cframe, view.shown = live, live
 	view.away = true
 	view.anchor.WorldPosition = live.Position
 	view.running += ((if moving then 1 else 0) - view.running) * math.min(1, dt * 10)
-	local stride = view.stride + (live.Position - before).Magnitude * STRIDE
+	-- how fast it turns, for leaning into the curve
+	local turned = before.LookVector:Cross(live.LookVector).Y / math.max(dt, 0.001)
+	view.turning += (turned - view.turning) * math.min(1, dt * 9)
+	if moving and not view.moving then
+		HeroMoments.touch(live.Position, false)
+		view.dashUntil = Effects.clock() + 0.24
+	end
+	view.moving = moving
+	local stride = view.stride + (live.Position - before.Position).Magnitude * STRIDE
 	-- one step is pi radians
 	if moving and math.floor(stride / math.pi) ~= math.floor(view.stride / math.pi) then
 		HeroMoments.step(live.Position)
@@ -367,37 +411,89 @@ local function follow(view, live: CFrame, moving: boolean, dt)
 	end
 end
 
-local function pose(view, now, clock, dt)
-	view.shown = view.shown:Lerp(view.cframe, math.min(1, dt * 18))
-	local idle = clock * 1.7 + view.phase
-	local breathe = math.sin(idle)
-	local body = CFrame.new(0, 0.05 + 0.05 * breathe, 0) * CFrame.Angles(0.012 * breathe, 0, 0)
-	local arm = CFrame.Angles(math.sin(idle - 0.8) * 0.045, 0, 0)
-	local wings = math.sin(clock * 3 + view.phase) * 0.16
-	local t = (clock - view.swingAt) / view.moveTime
-	if view.stunUntil > now then
-		body, arm, wings = HeroMotion.stunned(clock)
-	elseif t <= 1 then
-		local moveBody, moveArm, moveWings = HeroMotion.get(view.heroId).pose(t, view.hanging)
-		body *= moveBody
-		arm = moveArm
-		wings = moveWings or wings
-	elseif clock - view.swingAt > REST_AFTER and not view.driver then
-		view.cframe = facing(view.slot)
+-- Everything that belongs to a certain moment of the current move: light, dust, after images.
+local function accents(view, clock, fancy)
+	local move = view.move
+	if move then
+		local pace = view.moveTime / move.time
+		local t = (clock - view.moveAt) / pace
+		local arcs = move.arcs
+		while arcs[view.arcAt] and t >= arcs[view.arcAt].at do
+			HeroMoments.arc(view, arcs[view.arcAt], view.color, pace)
+			view.arcAt += 1
+		end
+		if move.touch and not view.touched and t >= move.touch then
+			view.touched = true
+			if fancy then
+				HeroMoments.touch(view.shown.Position, move.big == true)
+			end
+		end
+		if not fancy then
+			return
+		end
+		if move.orbit and not view.orbited then
+			view.orbited = true
+			HeroMoments.orbit(view, view.color, view.moveTime * 0.6)
+		end
+		local ghosts = move.ghosts
+		if ghosts and t >= ghosts[1] and t <= ghosts[2] and t >= view.ghostAt then
+			view.ghostAt = t + (ghosts[2] - ghosts[1]) / 3
+			HeroMoments.ghost(view, view.color)
+		end
+		local skid = move.skid
+		if skid and t >= skid[1] and t <= skid[2] and t >= view.ghostAt then
+			view.ghostAt = t + 0.06
+			HeroMoments.skid(view.shown * Vector3.new(view.root.X, 0, view.root.Z))
+		end
+	elseif view.dashUntil and clock < view.dashUntil and clock >= view.ghostAt then
+		view.ghostAt = clock + 0.07
+		HeroMoments.ghost(view, CRYSTAL)
 	end
-	if view.running > 0.02 then
-		local runBody, runArm, runWings = HeroMotion.run(view.stride, view.running)
-		body = runBody * body
-		if t > 1 then
-			arm, wings = runArm, runWings
+end
+
+local function pose(view, clock, now, dt, fancy)
+	if view.shown ~= view.cframe then
+		local shown = view.shown:Lerp(view.cframe, math.min(1, dt * view.turnRate))
+		if
+			shown.LookVector:Dot(view.cframe.LookVector) > 0.99995
+			and (shown.Position - view.cframe.Position).Magnitude < 0.02
+		then
+			shown = view.cframe
+		end
+		view.shown = shown
+	end
+	if view.ringsAt ~= view.shown then
+		view.ringsAt = view.shown
+		for _, ring in view.rings do
+			table.insert(moved, ring.part)
+			table.insert(frames, view.shown * ring.rest)
 		end
 	end
-	local root = view.shown * body
-	view.model:PivotTo(root)
-	for _, ring in view.rings do
-		ring.part.CFrame = view.shown * ring.rest
+	if view.nextMood and clock >= view.moodAt then
+		view.mood, view.nextMood = view.nextMood, nil
 	end
-	moveJoints(view, root, arm, wings, clock)
+	HeroMotion.sample(view, clock, now, dt)
+	local channels = view.pose
+	for name, joint in view.joints do
+		joint.turn = if name == "Orbit"
+			then CFrame.Angles(0, clock * 1.8, 0)
+			else HeroMotion.joint(view, name, channels)
+	end
+	local body = HeroMotion.body(view, channels)
+	view.root = body.Position
+	local root = view.shown * body
+	local wide, tall = HeroMotion.stretch(channels)
+	if fancy and (math.abs(tall - 1) > 0.004 or math.abs(wide - 1) > 0.004) then
+		view.stretched = true
+		Squash.stretch(view.rig, view.joints, root, wide, tall, moved, frames)
+	else
+		if view.stretched then
+			view.stretched = false
+			Squash.restore(view.rig)
+		end
+		Squash.write(view.rig, view.joints, root, moved, frames)
+	end
+	accents(view, clock, fancy)
 end
 
 local function burn(view, on)
@@ -412,13 +508,47 @@ local function burn(view, on)
 	end
 end
 
--- after a pop wrote the parts one by one, the sub models' pivots need putting back
-local function settle(view)
-	Squash.restore(view.squash, view.cframe)
-	view.squash, view.shown = nil, view.cframe
-	view.model.WorldPivot = view.cframe
-	for _, joint in view.joints do
-		joint.model.WorldPivot = view.cframe * joint.rest
+-- Four times a second is enough to know where the monsters are.
+local function spotMonsters(now)
+	if now - monstersAt < 0.25 then
+		return
+	end
+	monstersAt = now
+	table.clear(monsterSpots)
+	local monsters = workspace:FindFirstChild("Monsters")
+	for _, model in monsters and monsters:GetChildren() or {} do
+		local part = model:IsA("Model") and model.PrimaryPart
+		if part then
+			table.insert(monsterSpots, part.Position)
+		end
+	end
+end
+
+-- A hero without work follows the nearest monster with its eyes, or turns back to the camera and gets restless.
+local function lookAround(view, clock)
+	if clock < view.lookAt or clock - view.attackAt < REST_AFTER or HeroMotion.playing(view) then
+		return
+	end
+	view.lookAt = clock + 0.4
+	local here = view.cframe.Position
+	local nearest, best = nil, HeroStats.form(view.heroId, view.level).range * WATCH
+	for _, spot in monsterSpots do
+		local distance = (spot - here).Magnitude
+		if distance < best then
+			nearest, best = spot, distance
+		end
+	end
+	view.turnRate = 6
+	if nearest then
+		turnTo(view, nearest)
+		return
+	end
+	view.cframe = facing(view.slot)
+	if clock > view.restlessAt and heroCount <= CROWD and not view.mood then
+		if view.restlessAt > 0 and not view.cue then
+			HeroMotion.start(view, HeroMoves.flourishes[view.heroId])
+		end
+		view.restlessAt = clock + 9 + math.random() * 12
 	end
 end
 
@@ -430,50 +560,56 @@ function HeroView.step()
 	Effects.frame(dt)
 	local slow = Effects.isSlow()
 	local burning = now < burningUntil
+	local resting = if slow then 3 elseif heroCount > CROWD then 2 else 1
+	local camera = workspace.CurrentCamera.CFrame.Position
+	spotMonsters(now)
+	table.clear(moved)
+	table.clear(frames)
 	for id, view in towers do
 		local live, moving = Possess.frame(id)
 		if live then
 			follow(view, live, moving == true, dt)
-		elseif view.away then
-			-- let go: back to its slot
-			view.running, view.away = 0, false
-			view.cframe = facing(view.slot)
-			view.anchor.WorldPosition = view.cframe.Position
+		else
+			if view.away then
+				-- let go: back to its slot
+				view.running, view.away, view.moving, view.lean, view.turning = 0, false, false, 0, 0
+				view.cframe = facing(view.slot)
+				view.anchor.WorldPosition = view.cframe.Position
+			end
+			lookAround(view, clock)
 		end
 		if view.burning ~= burning then
 			view.burning = burning
 			burn(view, burning)
 		end
-		if view.squash then
-			local a = (now - view.popAt) / POPS[view.pop]
-			if a < 1 then
-				local wide, tall, lift, spin = popShape(view.pop, a)
-				local root = view.cframe * CFrame.new(0, lift, 0) * CFrame.Angles(0, spin, 0)
-				Squash.apply(view.squash, root, wide, tall)
-				continue
-			end
-			settle(view)
+		-- heroes at rest are not worth every frame when there are many, or when the phone is slow
+		local busy = view.move ~= nil or live ~= nil or view.cheer ~= 0
+		if busy or (frame + id) % resting == 0 then
+			local near = (camera - view.cframe.Position).Magnitude < FAR
+			local fancy = view.busyUntil > clock
+				or (not slow and near and (live ~= nil or heroCount <= CROWD))
+			pose(view, clock, now, if busy then dt else dt * resting, fancy)
 		end
-		-- on a slow phone, resting heroes are animated every other frame
-		if not slow or live or clock - view.swingAt < 1 or (frame + id) % 2 == 0 then
-			pose(view, now, clock, if slow and not live then dt * 2 else dt)
-		end
+	end
+	if #moved > 0 then
+		workspace:BulkMoveTo(moved, frames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end
 
--- The show that belongs to placing, an upgrade or the evolution.
+-- The show that belongs to placing, an upgrade or the evolution, timed to the landing of the model.
 function HeroView.celebrate(id, level: number)
-	local position, view = HeroView.position(id)
-	if not position then
+	local view = towers[id]
+	if not view then
 		return
 	end
-	local color = HeroModels.COLORS[view.heroId]
-	if level == 4 then
-		HeroMoments.evolve(position, color, view.height, LANDS.evolve)
-	elseif level == 1 then
-		HeroMoments.place(position, color, LANDS.place)
+	local kind = if level == 4 then "evolve" elseif level == 1 then "place" else "upgrade"
+	local land = math.max(0, view.popAt + HeroMoves.LANDS[kind] - Effects.clock())
+	if kind == "evolve" then
+		HeroMoments.evolve(view, view.color, land)
+	elseif kind == "place" then
+		HeroMoments.place(view, view.color, land)
 	else
-		HeroMoments.levelUp(position, color, view.height)
+		HeroMoments.levelUp(view, view.color, land)
 	end
 end
 
