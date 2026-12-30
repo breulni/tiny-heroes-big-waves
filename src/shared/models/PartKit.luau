@@ -156,6 +156,55 @@ function PartKit:chibi(opts)
 	return swing
 end
 
+-- Heroic body: broad armoured shoulders, a smaller head and a determined look. Replaces the toy-like chibi body.
+-- opts: body, trim, boots, hands, skin, material. The right arm lives in the returned Swing.
+function PartKit:warrior(opts)
+	local colors = PartKit.colors
+	local v = Vector3.new
+	local cloth = { material = opts.material or Enum.Material.Metal }
+	local metal = { material = Enum.Material.Metal }
+	local skin = opts.skin or colors.skin
+	local legs = PartKit.shade(opts.boots, 0.12)
+	for _, s in { -1, 1 } do
+		self:box(v(0.76, 0.5, 1.1), v(0.44 * s, 0.25, -0.14), opts.boots)
+		self:box(v(0.6, 1.1, 0.68), v(0.42 * s, 0.98, 0), legs)
+		self:box(v(0.66, 0.42, 0.24), v(0.43 * s, 0.95, -0.38), opts.trim, metal)
+	end
+	self:box(v(1.35, 0.7, 0.88), v(0, 1.78, 0), PartKit.shade(opts.body, -0.25), cloth)
+	self:box(v(1.95, 1.02, 1.14), v(0, 2.52, -0.02), opts.body, cloth)
+	self:cyl(0.62, 0.4, v(0, 3.1, 0), skin)
+	self:egg(v(1.3, 1.42, 1.3), v(0, 3.74, -0.04), skin)
+	for _, s in { -1, 1 } do
+		self:box(v(0.3, 0.13, 0.08), v(0.27 * s, 3.72, -0.67), colors.eye)
+		self:box(
+			v(0.44, 0.12, 0.14),
+			v(0.28 * s, 3.88, -0.65),
+			opts.brow or colors.eye,
+			{ rot = v(0, 0, 16 * s) }
+		)
+	end
+	local swing = self:swing(v(1.2, 2.75, 0))
+	for _, s in { -1, 1 } do
+		local arm = if s == 1 then swing else self.model
+		self:rod(v(1.2 * s, 2.7, 0), v(1.38 * s, 1.95, -0.12), 0.5, opts.body, { parent = arm })
+		self:rod(
+			v(1.38 * s, 2, -0.1),
+			v(1.3 * s, 1.5, -0.55),
+			0.62,
+			opts.trim,
+			{ parent = arm, material = metal.material }
+		)
+		self:ball(0.56, v(1.28 * s, 1.42, -0.62), opts.hands or skin, { parent = arm })
+		self:egg(
+			v(1.05, 0.78, 1.15),
+			v(1.22 * s, 2.95, 0),
+			opts.trim,
+			{ parent = arm, material = metal.material, rot = v(0, 0, -18 * s) }
+		)
+	end
+	return swing
+end
+
 -- Champion pieces. Together they cost 1 (aura), 5 (crown) and 2 (cape) parts.
 function PartKit:aura(color, diameter)
 	self:cyl(
