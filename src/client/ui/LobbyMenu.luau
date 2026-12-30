@@ -13,10 +13,13 @@ local Icons = require(script.Parent.Icons)
 local Invite = require(script.Parent.Invite)
 local Kit = require(script.Parent.Kit)
 local MapArt = require(script.Parent.MapArt)
+local ModelView = require(script.Parent.ModelView)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
 
 local LobbyMenu = {}
+
+local WARM_AFTER = 4 -- the lobby itself loads first
 
 -- `later` buttons only appear once the first run is finished, so a new player sees one clear choice.
 local BUTTONS = {
@@ -247,6 +250,12 @@ function LobbyMenu.start()
 	local purse = ScreenUtil.purse(root, UDim2.fromOffset(18, 12), true)
 	purse.AnchorPoint = Vector2.zero
 	purse.UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+	Scene.gradient({
+		Name = "PurseBack",
+		Position = UDim2.fromOffset(0, 8),
+		Size = UDim2.fromOffset(420, 56),
+		Parent = root,
+	}, { Kit.colors.ink }, { 0.15, 0.4, 1 }, 0)
 
 	local buttons, dots = {}, {}
 	for _, entry in BUTTONS do
@@ -287,11 +296,10 @@ function LobbyMenu.start()
 		Parent = dock,
 	})
 	Kit.pulse(playHolder, 1.035)
-	Kit.button({
+	ScreenUtil.fireButton({
 		Name = "Play",
 		Text = "PLAY",
-		Color = Kit.colors.orange,
-		TextSize = 76,
+		TextSize = 84,
 		Size = UDim2.fromScale(1, 1),
 		Parent = playHolder,
 	}, play)
@@ -351,6 +359,19 @@ function LobbyMenu.start()
 		if run and Store.get("screen") then
 			ScreenUtil.close()
 		end
+	end)
+	task.delay(WARM_AFTER, function()
+		local keys = {}
+		for _, heroId in Heroes.ORDER do
+			table.insert(keys, `hero/{heroId}/1`)
+		end
+		for _, mapId in Maps.ORDER do
+			table.insert(keys, `monster/{Maps.defs[mapId].monsters.final}`)
+		end
+		for _, key in MapArt.props() do
+			table.insert(keys, key)
+		end
+		ModelView.warm(keys)
 	end)
 	task.spawn(function()
 		canInvite = Invite.allowed()

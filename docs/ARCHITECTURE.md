@@ -79,7 +79,7 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | startWave | | (leader only) |
 | setSpeed | speed | (leader only) |
 | leaveRun | | |
-| again | | (leader only, on the result screen) |
+| again | mapId (optional) | leader only, on the result screen; takes the whole team to that map |
 | createParty | mapId, difficultyId, mode, privacy, solo = bool (solo starts at once) | |
 | joinParty | partyId | |
 | leaveParty / startParty | | |

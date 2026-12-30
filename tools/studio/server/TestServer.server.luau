@@ -266,7 +266,10 @@ local function scenarios()
 	check("both see the result", report(a).results == 1 and report(c).results == 1)
 	check("win unlocked frozen harbor", (Profiles.get(a).wins.SunnyVillage or {}).Normal == true)
 	check("play again only for the leader", not request(a, "again"))
-	check("play again", request(c, "again"))
+	check("a locked map is refused", not request(c, "again", { mapId = "VolcanoPath" }))
+	check("a nonsense map is refused", not request(c, "again", { mapId = 7 }))
+	check("the team goes on to the next map", request(c, "again", { mapId = "FrozenHarbor" }))
+	check("next map for both", run.sim.mapId == "FrozenHarbor" and RunHost.of(a.UserId) == run, run.sim.mapId)
 	check(
 		"fresh run",
 		run.sim.wave == 1 and run.sim.coins == 577 and next(run.sim.towers) == nil,

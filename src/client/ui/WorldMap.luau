@@ -17,27 +17,39 @@ local rgb = Color3.fromRGB
 local HORIZON = 0.31
 -- Where each place stands, as share of the map. Order = Maps.ORDER.
 local PLACES = {
-	SunnyVillage = Vector2.new(0.14, 0.73),
-	FrozenHarbor = Vector2.new(0.38, 0.5),
-	VolcanoPath = Vector2.new(0.62, 0.8),
-	ShatteredCrown = Vector2.new(0.85, 0.5),
+	SunnyVillage = Vector2.new(0.165, 0.76),
+	FrozenHarbor = Vector2.new(0.4, 0.54),
+	VolcanoPath = Vector2.new(0.635, 0.82),
+	ShatteredCrown = Vector2.new(0.82, 0.55),
 }
-local RIFT = Vector2.new(0.61, 0.25)
+local RIFT = Vector2.new(0.6, 0.27)
 local ROAD_START = Vector2.new(-0.06, 0.96)
 local ART = 150
 
 local function drawLand(root: Frame, bleed: GuiObject)
-	Scene.gradient({ Name = "Sky", Parent = bleed }, {
-		rgb(8, 9, 22),
-		rgb(20, 20, 48),
-		rgb(78, 44, 74),
-		rgb(150, 74, 58),
-		rgb(20, 18, 30),
-	})
+	bleed.BackgroundColor3 = rgb(12, 12, 18)
 	local land = ScreenUtil.box({ Name = "Land", Size = UDim2.fromScale(1, 1), Parent = root })
+	Scene.gradient({
+		Name = "Sky",
+		Position = UDim2.fromOffset(-250, -150),
+		Size = UDim2.new(1, 500, HORIZON + 0.06, 150),
+		Parent = land,
+	}, { rgb(7, 8, 20), rgb(14, 16, 40), rgb(36, 28, 66), rgb(104, 50, 76), rgb(196, 92, 60) })
+	local random = Random.new(3)
+	for _ = 1, 34 do
+		local size = random:NextInteger(2, 4)
+		Kit.make("Frame", {
+			Name = "Star",
+			Position = UDim2.fromScale(random:NextNumber(0, 1), random:NextNumber(-0.06, 0.2)),
+			Size = UDim2.fromOffset(size, size),
+			BackgroundColor3 = rgb(206, 214, 255),
+			BackgroundTransparency = random:NextNumber(0.2, 0.75),
+			Parent = land,
+		})
+	end
 	Scene.image("glow", {
 		Position = UDim2.fromScale(0.3, 0.1),
-		Size = UDim2.fromOffset(460, 460),
+		Size = UDim2.fromOffset(520, 520),
 		ImageColor3 = rgb(150, 170, 230),
 		ImageTransparency = 0.45,
 		Parent = land,
@@ -46,57 +58,90 @@ local function drawLand(root: Frame, bleed: GuiObject)
 		Name = "Moon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.3, 0.1),
-		Size = UDim2.fromOffset(64, 64),
-		BackgroundColor3 = rgb(226, 230, 246),
+		Size = UDim2.fromOffset(66, 66),
+		BackgroundColor3 = Kit.colors.white,
 		Parent = land,
-	}, { Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
-	Scene.image("smoke", {
-		Position = UDim2.fromScale(0.32, 0.135),
-		Size = UDim2.fromOffset(330, 60),
-		ImageColor3 = rgb(44, 40, 70),
-		ImageTransparency = 0.15,
+	}, {
+		Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0) }),
+		Kit.make("UIGradient", {
+			Rotation = 40,
+			Color = ColorSequence.new(rgb(244, 246, 255), rgb(140, 150, 196)),
+		}),
+	})
+	for i, cloud in { { 0.36, 0.15, 420, 90 }, { 0.72, 0.1, 520, 110 }, { 0.08, 0.17, 380, 80 } } do
+		local image = Scene.image("smoke", {
+			Position = UDim2.fromScale(cloud[1], cloud[2]),
+			Size = UDim2.fromOffset(cloud[3], cloud[4]),
+			ImageColor3 = rgb(58, 44, 84),
+			ImageTransparency = 0.45,
+			Parent = land,
+		})
+		Scene.loop(image, 14 + i * 3, { Position = UDim2.fromScale(cloud[1] + 0.06, cloud[2]) }, true)
+	end
+
+	-- Every ridge is a big peak with shoulders of other sizes against it, so no two look alike.
+	local function ridge(
+		count: number,
+		foot: number,
+		low: number,
+		high: number,
+		light,
+		dark,
+		base,
+		snow: boolean?
+	)
+		for i = 0, count do
+			local x = (i + random:NextNumber(-0.3, 0.3)) / count
+			local height = random:NextNumber(low, high)
+			local width = height * random:NextNumber(1.5, 2.1)
+			local shoulder = if random:NextNumber(0, 1) > 0.5 then 1 else -1
+			Scene.peak(
+				land,
+				x + shoulder * width * 0.0003,
+				foot,
+				width * 0.8,
+				height * 0.62,
+				light:Lerp(base, 0.35),
+				dark:Lerp(base, 0.35),
+				base
+			)
+			Scene.peak(land, x, foot, width, height, light, dark, base)
+			if snow and height > (low + high) / 2 then
+				-- The same shape, only the top: a cap that follows both slopes.
+				Scene.peak(
+					land,
+					x,
+					foot - height * 0.74 / 620,
+					width * 0.26,
+					height * 0.26,
+					rgb(206, 196, 226),
+					rgb(122, 108, 160),
+					light
+				)
+			end
+		end
+	end
+	ridge(9, HORIZON + 0.05, 90, 190, rgb(116, 78, 116), rgb(66, 48, 88), rgb(92, 54, 84), true)
+	Scene.image("glow", {
+		Position = UDim2.fromScale(0.62, HORIZON + 0.03),
+		Size = UDim2.fromOffset(1500, 260),
+		ImageColor3 = rgb(255, 120, 64),
+		ImageTransparency = 0.68,
 		Parent = land,
 	})
-
-	local far = { rgb(86, 74, 116), rgb(52, 46, 84), rgb(70, 52, 84) }
-	for _, peak in
-		{
-			{ 0.02, 210, 110 },
-			{ 0.17, 260, 150 },
-			{ 0.33, 220, 104 },
-			{ 0.48, 300, 164 },
-			{ 0.66, 240, 118 },
-			{ 0.8, 300, 170 },
-			{ 0.97, 280, 130 },
-		}
-	do
-		Scene.peak(land, peak[1], HORIZON + 0.02, peak[2], peak[3], far[1], far[2], far[3])
-	end
-	local near = { rgb(52, 48, 76), rgb(27, 26, 46), rgb(20, 20, 34) }
-	for _, peak in
-		{
-			{ 0.08, 230, 86 },
-			{ 0.26, 270, 74 },
-			{ 0.42, 220, 82 },
-			{ 0.57, 260, 70 },
-			{ 0.74, 250, 92 },
-			{ 0.92, 260, 80 },
-		}
-	do
-		Scene.peak(land, peak[1], HORIZON + 0.05, peak[2], peak[3], near[1], near[2], near[3])
-	end
+	ridge(12, HORIZON + 0.07, 46, 104, rgb(58, 46, 74), rgb(30, 27, 48), rgb(24, 22, 38))
 	Scene.gradient({
 		Name = "Ground",
-		Position = UDim2.new(0, -250, HORIZON + 0.045, 0),
+		Position = UDim2.new(0, -250, HORIZON + 0.06, 0),
 		Size = UDim2.new(1, 500, 1 - HORIZON, 150),
 		Parent = land,
-	}, { rgb(20, 20, 34), rgb(32, 30, 44), rgb(24, 22, 32), rgb(12, 12, 18) })
+	}, { rgb(24, 22, 38), rgb(44, 38, 52), rgb(30, 27, 38), rgb(12, 12, 18) })
 	for i, x in { 0.1, 0.5, 0.86 } do
 		local haze = Scene.image("smoke", {
 			Position = UDim2.fromScale(x, HORIZON + 0.05),
 			Size = UDim2.fromOffset(760, 120),
-			ImageColor3 = rgb(96, 82, 128),
-			ImageTransparency = 0.62,
+			ImageColor3 = rgb(120, 84, 116),
+			ImageTransparency = 0.5,
 			Parent = land,
 		})
 		Scene.loop(haze, 9 + i * 2, { Position = UDim2.fromScale(x + 0.05, HORIZON + 0.045) }, true)
@@ -181,7 +226,6 @@ local function plate(node: Frame, name: string, color: Color3): UIStroke
 	ScreenUtil.line({
 		Text = name,
 		TextSize = 25,
-		TextWrapped = false,
 		Position = UDim2.fromOffset(8, 2),
 		Size = UDim2.new(1, -16, 1, -4),
 		Parent = ribbon,
@@ -260,7 +304,6 @@ local function drawPlace(node: Frame, mapId: string, wins, current: boolean): UI
 			Text = need,
 			TextSize = 20,
 			TextColor3 = Kit.colors.muted,
-			TextWrapped = false,
 			Position = UDim2.fromOffset(-20, ART + 42),
 			Size = UDim2.fromOffset(252, 26),
 			ZIndex = 5,

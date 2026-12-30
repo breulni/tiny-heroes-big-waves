@@ -99,6 +99,37 @@ function Scene.vignette(parent: Instance, strength: number, zindex: number?)
 	}, ink, { 1, edge })
 end
 
+-- Fine beams of light around a point, uneven like the real thing, turning very slowly.
+function Scene.beams(parent: Instance, position: UDim2, color: Color3, size: number, zindex: number?): Frame
+	local holder = Kit.make("Frame", {
+		Name = "Beams",
+		BackgroundTransparency = 1,
+		AnchorPoint = CENTRE,
+		Position = position,
+		Size = UDim2.fromOffset(size, size),
+		ZIndex = zindex or 0,
+		Parent = parent,
+	})
+	local random = Random.new(5)
+	for i = 1, 22 do
+		local angle = (i + random:NextNumber(-0.35, 0.35)) / 22 * math.pi * 2
+		local length = random:NextNumber(0.3, 0.5)
+		local beam = Scene.gradient({
+			AnchorPoint = CENTRE,
+			Position = UDim2.fromScale(
+				0.5 + math.cos(angle) * length / 2,
+				0.5 + math.sin(angle) * length / 2
+			),
+			Size = UDim2.new(length, 0, 0, random:NextNumber(5, 30)),
+			Rotation = math.deg(angle),
+			Parent = holder,
+		}, { color }, { random:NextNumber(0.45, 0.75), 0.8, 1 }, 0)
+		beam.Name = "Beam"
+	end
+	Scene.loop(holder, 60, { Rotation = 360 })
+	return holder
+end
+
 -- Thin gold line that fades out at both ends.
 function Scene.rule(props: Kit.Props, color: Color3?): Frame
 	props.Size = props.Size or UDim2.new(1, 0, 0, 2)
