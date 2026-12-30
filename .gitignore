@@ -1,0 +1,22 @@
+# Roblox build-bestanden
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Packages en tools
+Packages/
+ServerPackages/
+.rokit/
+
+# Geheimen, nooit committen
+.env
+*.key
+*.pem
+secrets/
+
+# Editor en OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

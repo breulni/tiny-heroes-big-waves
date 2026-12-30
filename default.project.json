@@ -1,0 +1,11 @@
+{
+  "name": "TinyHeroesBigWaves",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "ServerStorage": { "UnitTest": { "$path": "tests" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Client": { "$path": "src/client" } } },
+    "Workspace": { "$properties": { "StreamingEnabled": true } }
+  }
+}
