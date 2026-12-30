@@ -541,7 +541,7 @@ local function fall(ground, parts, height, duration, linger)
 	end
 end
 
-function specials.GiantLoaf(from, targets, radius)
+function specials.GiantLoaf(from, targets)
 	local ground = targets[1] or from
 	local crust, score = C(215, 140, 55), C(250, 215, 140)
 	fall(ground, {
@@ -551,7 +551,7 @@ function specials.GiantLoaf(from, targets, radius)
 		{ V3(0, 5.7, 0), V3(0.8, 0.3, 4), score },
 		{ V3(2.6, 5.7, 0), V3(0.8, 0.3, 4), score },
 	}, 35, 0.45, 0.7)
-	local r = radius or 12
+	local r = 14
 	ring(ground, C(255, 215, 140), 3, r, 0.5, 0.45)
 	ring(ground, WHITE, 2, r * 0.6, 0.35, 0.5)
 	debris(ground + HIT, score, 16, 1, 22, 0.7, 0.45)
@@ -619,7 +619,7 @@ function specials.QueensSwarm(from, _targets, radius)
 	end
 end
 
-function specials.AnvilDrop(from, targets, radius)
+function specials.AnvilDrop(from, targets)
 	local ground = targets[1] or from
 	local iron, dark = C(105, 110, 130), C(70, 72, 90)
 	fall(ground, {
@@ -627,7 +627,7 @@ function specials.AnvilDrop(from, targets, radius)
 		{ V3(0, 2.2, 0), V3(3, 2, 2.4), iron },
 		{ V3(0, 4.2, 0), V3(8, 2, 3.6), iron },
 	}, 40, 0.35, 0.8)
-	ring(ground, C(255, 200, 80), 2, radius or 10, 0.4, 0.35)
+	ring(ground, C(255, 200, 80), 2, 10, 0.4, 0.35)
 	ring(ground, WHITE, 1, 6, 0.25, 0.35)
 	flash(ground + HIT, C(255, 230, 150), 10, 0.2, 0.35)
 	debris(ground + HIT, C(255, 180, 40), 14, 0.6, 26, 0.5, 0.35, Neon)
@@ -650,7 +650,7 @@ function specials.BrambleWall(from, targets, radius)
 	end
 end
 
-function specials.Broadside(from, targets, radius)
+function specials.Broadside(from, targets)
 	if #targets == 0 then
 		return
 	end
@@ -660,7 +660,7 @@ function specials.Broadside(from, targets, radius)
 		local delay = (i - 1) * 0.13
 		arc(muzzle, target, 9, V3(2, 2, 2), "Ball", C(35, 35, 45), Smooth, 0.4, delay, 0)
 		puff(muzzle, C(225, 225, 230), 1, 4, 0.3, delay, 1.5, Smooth, 0.35)
-		explosion(target, radius or 6, delay + 0.4)
+		explosion(target, 7, delay + 0.4)
 	end
 end
 

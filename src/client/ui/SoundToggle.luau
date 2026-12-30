@@ -33,7 +33,7 @@ function SoundToggle.start()
 	end)
 	draw()
 	Store.observe("run", function(run)
-		button.Position = if run then UDim2.fromOffset(128, 84) else UDim2.fromOffset(312, 72)
+		button.Position = if run then UDim2.fromOffset(12, 178) else UDim2.fromOffset(312, 72)
 	end)
 end
 

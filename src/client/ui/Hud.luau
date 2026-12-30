@@ -122,6 +122,8 @@ local function refreshSelection()
 	-- On the very first run the tutorial says the same thing, with a step number.
 	local tutorial = profile and profile.stats.runs == 0
 	ui.hint.Visible = placing ~= nil and placing ~= false and not tutorial
+	-- They hang over the lowest spots of the map, so they make room while the player picks one.
+	ui.specials.Visible = not placing
 end
 
 local function refreshCards()
@@ -305,7 +307,7 @@ local function refreshSpecials()
 				Name = group.heroId,
 				Text = "",
 				Color = Kit.colors.paper,
-				Size = UDim2.fromOffset(86, 86),
+				Size = UDim2.fromOffset(80, 80),
 				LayoutOrder = index,
 				Parent = ui.specials,
 			}, function()
@@ -561,8 +563,8 @@ local function buildTop()
 	local purse = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.paper,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(112, 36),
-		Size = UDim2.fromOffset(200, 56),
+		Position = UDim2.fromOffset(92, 36),
+		Size = UDim2.fromOffset(160, 56),
 		Parent = root,
 	}, {
 		Kit.corner(28),
@@ -646,12 +648,12 @@ local function buildBottom()
 		})
 	end
 	ui.bar = row("HeroBar", 8, 128, CARD_GAP)
-	ui.specials = row("Specials", 146, 86, 8)
+	ui.specials = row("Specials", 144, 80, 8)
 	ui.hint = Kit.title({
 		Text = "Tap a glowing spot",
 		TextSize = 26,
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -240),
+		Position = UDim2.new(0.5, 0, 1, -146),
 		Size = UDim2.fromOffset(360, 34),
 		Visible = false,
 		Parent = root,

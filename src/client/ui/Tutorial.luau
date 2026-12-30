@@ -19,7 +19,7 @@ local function spot(name)
 	if name == "bar" then
 		return Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -150), false
 	elseif name == "map" then
-		return Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -244), false
+		return Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -112), false
 	elseif name == "start" then
 		if touch then
 			return Vector2.new(1, 1), UDim2.new(1, -12, 1, -262), true

@@ -17,7 +17,8 @@ local dragging: InputObject? = nil
 local pinchStart = 1
 
 -- Free space the HUD needs, as share of the screen: sides, top bar, hero bar.
-local SIDE, TOP, BOTTOM = 0.03, 0.13, 0.2
+local HUD_SHIFT = 5 -- studs
+local SIDE, TOP, BOTTOM = 0.03, 0.13, 0.27
 local bounds = { left = -70, right = 70, far = -40, near = 40 }
 local fitted = { viewport = Vector2.zero, distance = 150, centerX = 0, centerZ = 0 }
 
@@ -46,7 +47,8 @@ local function fit(viewport: Vector2)
 		return
 	end
 	fitted.viewport = viewport
-	fitted.centerX = (bounds.left + bounds.right) / 2
+	-- A little to the right, because the HUD buttons sit on the left.
+	fitted.centerX = (bounds.left + bounds.right) / 2 - HUD_SHIFT
 	local vertical = math.tan(math.rad(FOV / 2))
 	local horizontal = vertical * viewport.X / math.max(viewport.Y, 1)
 	local sin, cos = math.sin(PITCH), math.cos(PITCH)
@@ -69,7 +71,7 @@ local function fit(viewport: Vector2)
 		end
 		local top = project(bounds.far - high, distance)
 		local _, nearDepth = project(bounds.near - high, distance)
-		if top <= 1 - 2 * TOP and halfWidth / nearDepth / horizontal <= 1 - 2 * SIDE then
+		if top <= 1 - 2 * TOP and (halfWidth + HUD_SHIFT) / nearDepth / horizontal <= 1 - 2 * SIDE then
 			fitted.distance, fitted.centerZ = distance, high
 			return
 		end
