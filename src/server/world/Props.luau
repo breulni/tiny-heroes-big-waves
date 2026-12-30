@@ -74,11 +74,81 @@ end
 
 local block, drum, ball, roof = Props.block, Props.drum, Props.ball, Props.roof
 
+function Props.wedge(parent, size, cf, color, material, className)
+	local wedge = Instance.new(className or "WedgePart")
+	wedge.Size = size
+	wedge.CFrame = cf
+	wedge.Color = color
+	wedge.Material = material or Enum.Material.SmoothPlastic
+	wedge.Anchored = true
+	wedge.CanCollide = false
+	wedge.CanTouch = false
+	wedge.CanQuery = false
+	wedge.CastShadow = size.X * size.Y * size.Z > 60
+	wedge.Parent = parent
+	return wedge
+end
+
+-- A group the client animates (see client/world/Ambience). Atomic, so all its parts stream in together.
+function Props.motion(parent, kind, speed, amplitude, axis)
+	local model = Instance.new("Model")
+	model.Name = "Motion"
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	model:SetAttribute("Motion", kind)
+	model:SetAttribute("Speed", speed)
+	model:SetAttribute("Amplitude", amplitude or 0)
+	model:SetAttribute("Axis", axis or Vector3.yAxis)
+	model:AddTag("AmbientMotion")
+	model.Parent = parent
+	return model
+end
+
+function Props.glow(parent, color, range, brightness)
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = range
+	light.Brightness = brightness
+	light.Shadows = false
+	light.Parent = parent
+end
+
+function Props.emitter(parent, properties)
+	local emitter = Instance.new("ParticleEmitter")
+	for key, value in properties do
+		emitter[key] = value
+	end
+	emitter.Parent = parent
+	return emitter
+end
+
+function Props.smoke(source, color, size, rate)
+	Props.emitter(source, {
+		Texture = "rbxasset://textures/particles/smoke_main.dds",
+		Color = ColorSequence.new(color),
+		Size = NumberSequence.new(size, size * 2.6),
+		Transparency = NumberSequence.new(0.45, 1),
+		Lifetime = NumberRange.new(3, 4.5),
+		Rate = rate,
+		Speed = NumberRange.new(2, 3.5),
+		SpreadAngle = Vector2.new(12, 12),
+	})
+end
+
+-- An invisible sheet high above the arena that lets flakes or embers drift through the view.
+function Props.weather(parent, height, direction, properties)
+	local sheet = Props.part(parent, Vector3.new(170, 1, 110), CFrame.new(0, height, 0), Color3.new(1, 1, 1))
+	sheet.Name = "Weather"
+	sheet.Transparency = 1
+	sheet.CastShadow = false
+	local emitter = Props.emitter(sheet, properties)
+	emitter.EmissionDirection = direction
+end
+
 function Props.at(x, z, yaw, y)
 	return CFrame.new(x, y or 0, z) * CFrame.Angles(0, rad(yaw or 0), 0)
 end
 
-function Props.cottage(parent, cf, wall, roofColor)
+function Props.cottage(parent, cf, wall, roofColor, smoking)
 	block(parent, cf, 0, 2.8, 0, 9, 5.6, 7, wall)
 	roof(parent, cf, 5.6, 10.4, 3.8, 8.8, roofColor)
 	block(parent, cf, 0, 1.7, 3.55, 2.2, 3.4, 0.3, rgb(120, 76, 48), Enum.Material.WoodPlanks)
@@ -89,7 +159,12 @@ function Props.cottage(parent, cf, wall, roofColor)
 			block(parent, cf, x, 1.95, 3.75, 2.3, 0.45, 0.6, rgb(225, 80, 90))
 		end
 	end
-	block(parent, cf, 2.8, 8.4, -1.4, 1.3, 3, 1.3, rgb(150, 90, 80), Enum.Material.Brick)
+	local chimney = block(parent, cf, 2.8, 8.4, -1.4, 1.3, 3, 1.3, rgb(150, 90, 80), Enum.Material.Brick)
+	if smoking then
+		Props.smoke(chimney, rgb(240, 240, 250), 1.2, 0.8)
+	end
+	block(parent, cf, 0, 9.45, 0, 10.8, 0.4, 0.6, roofColor:Lerp(rgb(0, 0, 0), 0.25)).CastShadow = false
+	block(parent, cf, 0, 0.2, 4.2, 3.2, 0.4, 1.2, rgb(190, 184, 176), Enum.Material.Slate)
 end
 
 function Props.tree(parent, cf, leaf, size)
@@ -151,6 +226,57 @@ end
 function Props.lamp(parent, cf, glow)
 	drum(parent, cf, 0, 2.4, 0, 0.45, 4.8, rgb(60, 56, 70), Enum.Material.Metal)
 	ball(parent, cf, 0, 5.2, 0, 1.4, glow, Enum.Material.Neon)
+end
+
+local TOP_SHADES = { 0, 0.45, 0.15, 0.65 }
+local BOTTOM_SHADES = { -0.3, 0, -0.4, -0.15 }
+
+local function shade(color, amount)
+	if amount >= 0 then
+		return color:Lerp(Color3.new(1, 1, 1), amount)
+	end
+	return color:Lerp(Color3.new(0, 0, 0), -amount)
+end
+
+-- An eight faced cut crystal around base; four corner wedges make each pyramid. Returns the facets.
+-- GemShade lets the client repaint the others when the crystal skin paints the first.
+function Props.gem(parent, base, width, up, down, color, material)
+	local half = width / 2
+	local facets = {}
+	for i = 1, 4 do
+		local turn = base * CFrame.Angles(0, rad(90 * i), 0)
+		for _, side in { { up, TOP_SHADES[i] }, { -down, BOTTOM_SHADES[i] } } do
+			local height, amount = side[1], side[2]
+			local flip = height < 0
+			local cf = turn
+				* CFrame.new(-half / 2, height / 2, if flip then -half / 2 else half / 2)
+				* CFrame.Angles(if flip then math.pi else 0, 0, 0)
+			local facet = Props.wedge(
+				parent,
+				Vector3.new(half, math.abs(height), half),
+				cf,
+				shade(color, amount),
+				material,
+				"CornerWedgePart"
+			)
+			facet.CastShadow = false
+			facet:SetAttribute("GemShade", amount)
+			table.insert(facets, facet)
+		end
+	end
+	return facets
+end
+
+function Props.tuft(parent, x, z, yaw, size, color)
+	for i, lean in { -0.3, 0.3 } do
+		local blade = Props.wedge(
+			parent,
+			Vector3.new(0.3, 1.5 * size, 0.8 * size),
+			Props.at(x + lean * size, z + (i - 1) * 0.3, yaw + i * 75) * CFrame.new(0, 0.7 * size, 0),
+			color
+		)
+		blade.CastShadow = false
+	end
 end
 
 return Props
