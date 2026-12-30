@@ -1,0 +1,133 @@
+-- Low poly scenery built from parts. Every prop stands on the ground at (x, z) and is turned by yaw degrees.
+local Props = {}
+
+local rgb = Color3.fromRGB
+local rad = math.rad
+
+function Props.part(parent, size, cf, color, material, shape)
+	local part = Instance.new("Part")
+	if shape then part.Shape = shape end
+	part.Size = size
+	part.CFrame = cf
+	part.Color = color
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	-- tiny parts cost shadow time and add nothing to the look
+	part.CastShadow = size.X * size.Y * size.Z > 12
+	part.Parent = parent
+	return part
+end
+
+local part = Props.part
+
+function Props.block(parent, base, x, y, z, sx, sy, sz, color, material)
+	return part(parent, Vector3.new(sx, sy, sz), base * CFrame.new(x, y, z), color, material)
+end
+
+-- upright cylinder, centre at (x, y, z)
+function Props.drum(parent, base, x, y, z, diameter, height, color, material)
+	return part(parent, Vector3.new(height, diameter, diameter), base * CFrame.new(x, y, z) * CFrame.Angles(0, 0, rad(90)),
+		color, material, Enum.PartType.Cylinder)
+end
+
+function Props.ball(parent, base, x, y, z, diameter, color, material)
+	return part(parent, Vector3.new(diameter, diameter, diameter), base * CFrame.new(x, y, z), color, material, Enum.PartType.Ball)
+end
+
+-- two wedges meeting in a ridge that runs along local X
+function Props.roof(parent, base, y, width, height, depth, color, material)
+	for _, side in { -1, 1 } do
+		local wedge = Instance.new("WedgePart")
+		wedge.Size = Vector3.new(width, height, depth / 2)
+		wedge.CFrame = base * CFrame.new(0, y + height / 2, side * depth / 4) * CFrame.Angles(0, if side > 0 then rad(180) else 0, 0)
+		wedge.Color = color
+		wedge.Material = material or Enum.Material.SmoothPlastic
+		wedge.Anchored = true
+		wedge.CanCollide = false
+		wedge.CanTouch = false
+		wedge.CanQuery = false
+		wedge.Parent = parent
+	end
+end
+
+local block, drum, ball, roof = Props.block, Props.drum, Props.ball, Props.roof
+
+function Props.at(x, z, yaw, y)
+	return CFrame.new(x, y or 0, z) * CFrame.Angles(0, rad(yaw or 0), 0)
+end
+
+function Props.cottage(parent, cf, wall, roofColor)
+	block(parent, cf, 0, 2.8, 0, 9, 5.6, 7, wall)
+	roof(parent, cf, 5.6, 10.4, 3.8, 8.8, roofColor)
+	block(parent, cf, 0, 1.7, 3.55, 2.2, 3.4, 0.3, rgb(120, 76, 48), Enum.Material.WoodPlanks)
+	for _, x in { -2.9, 2.9 } do
+		block(parent, cf, x, 3.2, 3.55, 1.9, 1.9, 0.3, rgb(255, 224, 140), Enum.Material.Neon).Transparency = 0.15
+		if x < 0 then
+			block(parent, cf, x, 1.95, 3.75, 2.3, 0.45, 0.6, rgb(225, 80, 90))
+		end
+	end
+	block(parent, cf, 2.8, 8.4, -1.4, 1.3, 3, 1.3, rgb(150, 90, 80), Enum.Material.Brick)
+end
+
+function Props.tree(parent, cf, leaf, size)
+	local s = size or 1
+	drum(parent, cf, 0, 1.6 * s, 0, 1.3 * s, 3.2 * s, rgb(128, 86, 52), Enum.Material.Wood)
+	ball(parent, cf, 0, 4.4 * s, 0, 4.6 * s, leaf)
+	ball(parent, cf, 1.1 * s, 5.8 * s, 0.4 * s, 2.8 * s, leaf:Lerp(rgb(255, 255, 190), 0.18))
+end
+
+function Props.pine(parent, cf, leaf, snow, size)
+	local s = size or 1
+	drum(parent, cf, 0, 0.9 * s, 0, 1.1 * s, 1.8 * s, rgb(110, 76, 56), Enum.Material.Wood)
+	drum(parent, cf, 0, 2.4 * s, 0, 4.8 * s, 1.4 * s, leaf)
+	drum(parent, cf, 0, 3.8 * s, 0, 3.5 * s, 1.4 * s, leaf)
+	drum(parent, cf, 0, 5.2 * s, 0, 2.2 * s, 1.4 * s, leaf)
+	ball(parent, cf, 0, 6.2 * s, 0, 1.6 * s, snow)
+end
+
+-- runs along local X
+function Props.fence(parent, cf, length, color)
+	local posts = math.max(2, math.floor(length / 7) + 1)
+	for i = 0, posts - 1 do
+		block(parent, cf, -length / 2 + i * length / (posts - 1), 1.1, 0, 0.6, 2.2, 0.6, color)
+	end
+	block(parent, cf, 0, 1.55, 0, length, 0.35, 0.25, color)
+	block(parent, cf, 0, 0.8, 0, length, 0.35, 0.25, color)
+end
+
+function Props.flower(parent, cf, petals)
+	ball(parent, cf, 0, 0.35, 0, 0.9, petals)
+	ball(parent, cf, 0.75, 0.2, 0.5, 0.6, rgb(255, 240, 150))
+end
+
+function Props.bush(parent, cf, leaf, size)
+	ball(parent, cf, 0, 0.6, 0, 2.4 * size, leaf)
+	ball(parent, cf, 1.2 * size, 0.4, 0.3, 1.7 * size, leaf:Lerp(rgb(255, 255, 180), 0.15))
+end
+
+function Props.rock(parent, cf, color, size, material)
+	part(parent, Vector3.new(2.4, 1.6, 2) * size, cf * CFrame.new(0, 0.5 * size, 0) * CFrame.Angles(rad(12), rad(20), rad(9)),
+		color, material or Enum.Material.Slate)
+end
+
+function Props.crate(parent, cf, size)
+	block(parent, cf, 0, size / 2, 0, size, size, size, rgb(176, 122, 72), Enum.Material.WoodPlanks)
+	block(parent, cf, 0, size + 0.1, 0, size * 1.08, 0.25, size * 1.08, rgb(120, 82, 52), Enum.Material.Wood)
+end
+
+function Props.barrel(parent, cf)
+	drum(parent, cf, 0, 1.3, 0, 2, 2.6, rgb(160, 100, 62), Enum.Material.WoodPlanks)
+	drum(parent, cf, 0, 1.3, 0, 2.15, 0.35, rgb(70, 72, 82), Enum.Material.Metal)
+end
+
+function Props.lamp(parent, cf, glow)
+	drum(parent, cf, 0, 2.4, 0, 0.45, 4.8, rgb(60, 56, 70), Enum.Material.Metal)
+	ball(parent, cf, 0, 5.2, 0, 1.4, glow, Enum.Material.Neon)
+end
+
+return Props
