@@ -24,7 +24,7 @@ local lobbyFrames = 0
 
 -- Free space the HUD needs, as share of the screen: sides, top bar, hero bar.
 local HUD_SHIFT = 5 -- studs
-local SIDE, TOP, BOTTOM = 0.03, 0.13, 0.27
+local SIDE, TOP, BOTTOM = 0.03, 0.13, 0.33
 local bounds = { left = -70, right = 70, far = -40, near = 40 }
 local fitted = { viewport = Vector2.zero, distance = 150, centerX = 0, centerZ = 0 }
 
