@@ -210,7 +210,7 @@ local function scenarios()
 	check("rejoin pays no coins", run.sim.coins - coins < 100, run.sim.coins - coins)
 	check(
 		"new leader has the button",
-		request(c, "setSpeed", { speed = 1.25 }) and not request(a, "setSpeed", { speed = 1 })
+		request(c, "setSpeed", { speed = 1.5 }) and not request(a, "setSpeed", { speed = 1 })
 	)
 
 	-- Finish the run fast and check that both get the same result once, then play again
@@ -308,6 +308,7 @@ local function stress()
 			SunnyVillage = { Normal = true, Hard = true },
 			FrozenHarbor = { Normal = true, Hard = true },
 			VolcanoPath = { Normal = true, Hard = true },
+			ShatteredCrown = { Normal = true, Hard = true },
 		}
 	end
 	local random = Random.new(7)

@@ -9,6 +9,11 @@ return {
 	MINI_BOSS_EVERY = 5,
 	HP_GROWTH = 1.18,
 	BASE_HP = 45,
+	-- Extra health in ordinary waves, reached at PRESSURE_FULL_WAVE. Without it nothing threatens the crystal
+	-- until the final boss, which keeps its own health.
+	PRESSURE = 1.8,
+	PRESSURE_FROM_WAVE = 2,
+	PRESSURE_FULL_WAVE = 8,
 
 	-- Share of a solo run's value that every extra player adds.
 	COOP_HP_PER_PLAYER = 0.75,
@@ -23,9 +28,14 @@ return {
 	WAVE_BONUS_BASE = 40,
 	WAVE_BONUS_PER_WAVE = 6,
 
-	FIRST_PREP_TIME = 45,
-	PREP_TIME = 12,
-	SPEEDS = { 1, 1.25 },
+	FIRST_PREP_TIME = 30,
+	PREP_TIME = 6,
+	WAVE_SPREAD = 12, -- seconds over which a wave walks in
+	-- Overdrive: the whole team attacks this much faster for a while, charged by kills (bosses count five times).
+	OVERDRIVE_PER_KILL = 1 / 40,
+	OVERDRIVE_TIME = 6,
+	OVERDRIVE_RATE = 2,
+	SPEEDS = { 1, 1.5, 2 },
 
 	TEAM_SIZE = 5,
 	MAX_TEAM_SIZE = 6,

@@ -3,7 +3,7 @@ local Monsters = require(script.Parent.Parent.config.Monsters)
 local MonsterKit = require(script.Parent.MonsterKit)
 
 local builders = {}
-for _, theme in { "SunnyVillage", "FrozenHarbor", "VolcanoPath" } do
+for _, theme in { "SunnyVillage", "FrozenHarbor", "VolcanoPath", "ShatteredCrown" } do
 	for id, builder in require(script.Parent.monsters[theme]) do
 		builders[id] = builder
 	end

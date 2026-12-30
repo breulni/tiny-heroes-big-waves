@@ -26,7 +26,7 @@ local function onPush(channel, data)
 		local run = Store.get("run")
 		if run then
 			run = table.clone(run)
-			run.coins, run.lives = data.coins, data.lives
+			run.coins, run.lives, run.energy = data.coins, data.lives, data.energy
 			Store.set("run", run)
 		end
 	elseif channel == "events" then

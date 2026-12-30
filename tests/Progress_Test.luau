@@ -18,7 +18,7 @@ return function(t)
 		return list
 	end
 
-	t.test("a new player only has Sunny Village Normal", function()
+	t.test("a new player only has Duskfall Village Normal", function()
 		expect.deepEqual(openList({}), { "SunnyVillage/Normal" })
 		expect.deepEqual(openList(nil), { "SunnyVillage/Normal" })
 		expect.falsy(Progress.isEndlessUnlocked({}))
@@ -41,7 +41,7 @@ return function(t)
 		expect.truthy(Progress.isUnlocked(wins, "SunnyVillage", "Nightmare"))
 	end)
 
-	t.test("endless opens after Volcano Path on any difficulty, not after other maps", function()
+	t.test("endless opens after Dragonfire Pass on any difficulty, not after other maps", function()
 		expect.falsy(
 			Progress.isEndlessUnlocked({ FrozenHarbor = { Normal = true, Hard = true, Nightmare = true } })
 		)
@@ -82,15 +82,15 @@ return function(t)
 	end)
 
 	t.test("requirement says what to win, only while locked", function()
-		expect.equal(Progress.requirement({}, "FrozenHarbor", "Normal"), "Win Sunny Village on Normal")
-		expect.equal(Progress.requirement({}, "SunnyVillage", "Nightmare"), "Win Sunny Village on Hard")
+		expect.equal(Progress.requirement({}, "FrozenHarbor", "Normal"), "Win Duskfall Village on Normal")
+		expect.equal(Progress.requirement({}, "SunnyVillage", "Nightmare"), "Win Duskfall Village on Hard")
 		expect.equal(Progress.requirement({}, "SunnyVillage", "Normal"), nil)
 		expect.equal(
 			Progress.requirement({ SunnyVillage = { Normal = true } }, "FrozenHarbor", "Normal"),
 			nil
 		)
 		expect.equal(Progress.requirement({}, "Moon", "Normal"), nil)
-		expect.equal(Progress.endlessRequirement(), "Win Volcano Path on Normal")
+		expect.equal(Progress.endlessRequirement(), "Win Dragonfire Pass on Normal")
 	end)
 
 	t.test("furthest map follows the wins", function()
@@ -104,12 +104,12 @@ return function(t)
 
 	t.test("newly unlocked lists readable names once", function()
 		local first = { SunnyVillage = { Normal = true } }
-		expect.deepEqual(Progress.newlyUnlocked({}, first), { "Sunny Village Hard", "Frozen Harbor" })
+		expect.deepEqual(Progress.newlyUnlocked({}, first), { "Duskfall Village Hard", "Frostbreak Harbor" })
 		expect.deepEqual(Progress.newlyUnlocked(first, first), {})
 		expect.deepEqual(Progress.newlyUnlocked(nil, nil), {})
 		expect.deepEqual(
 			Progress.newlyUnlocked({}, { VolcanoPath = { Normal = true } }),
-			{ "Volcano Path Hard", "Endless" }
+			{ "Dragonfire Pass Hard", "The Shattered Crown", "Endless" }
 		)
 	end)
 end

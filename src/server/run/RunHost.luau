@@ -91,6 +91,8 @@ local function fullState(run)
 		lives = sim.lives,
 		maxLives = sim.maxLives,
 		speed = sim.speed,
+		energy = sim.energy, -- 0..1, at 1 the overdrive action is ready
+		overdriveLeft = math.max(0, (sim.overdriveUntil - sim.time) / sim.speed),
 		players = list,
 		towers = towers,
 	}
@@ -101,7 +103,7 @@ local function pushState(run)
 	if sim.dirty then
 		broadcast(run, "run", fullState(run))
 	elseif sim.light then
-		broadcast(run, "runDelta", { coins = sim.coins, lives = sim.lives })
+		broadcast(run, "runDelta", { coins = sim.coins, lives = sim.lives, energy = sim.energy })
 	end
 	sim.dirty, sim.light = false, false
 	run.lastPush = os.clock()
@@ -419,6 +421,8 @@ function RunHost.action(player: Player, name: string, payload)
 		ok, result = sim:sell(userId, payload.towerId)
 	elseif name == "special" then
 		ok, result = sim:special(userId, payload.towerId)
+	elseif name == "overdrive" then
+		ok, result = sim:overdrive(userId)
 	elseif not isLeader then
 		return false, "Only the party leader can do that."
 	elseif name == "startWave" then

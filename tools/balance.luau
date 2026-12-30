@@ -1,6 +1,6 @@
 -- Balance bot: plays full runs with a sensible (not perfect) strategy.
 -- lune run tools/balance matrix [shard/shards]                       table of power per map, difficulty and team
--- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode>
+-- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode> <hp factor>
 -- "Power" is the highest monster health factor the bot still survives: 1 = just enough, 1.3 = 30% spare.
 local process = require("@lune/process")
 local env = require("./loader").new(".")
@@ -168,6 +168,7 @@ if a[1] == "run" then
 		champions = a[7] == "1",
 		speed = tonumber(a[8] or "1"),
 		mode = a[9],
+		hp = tonumber(a[10] or "1"),
 	}
 	local sim, real, log = run(o)
 	print(table.concat(log, "\n"))

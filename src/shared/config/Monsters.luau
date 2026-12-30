@@ -2,11 +2,11 @@
 -- armor = share of damage removed, leak = lives lost at the crystal, bounty = coin multiplier.
 return {
 	-- Sunny Village
-	Blobbin = { name = "Blobbin", hp = 1, speed = 6.5, armor = 0, leak = 1, bounty = 1, size = 1 },
-	Scamper = { name = "Scamper", hp = 0.6, speed = 10, armor = 0, leak = 1, bounty = 0.9, size = 0.8 },
-	Stumpling = { name = "Stumpling", hp = 2.4, speed = 5.4, armor = 0, leak = 1, bounty = 1.8, size = 1.3 },
+	Blobbin = { name = "Rotling", hp = 1, speed = 6.5, armor = 0, leak = 1, bounty = 1, size = 1 },
+	Scamper = { name = "Nightstalker", hp = 0.6, speed = 10, armor = 0, leak = 1, bounty = 0.9, size = 0.8 },
+	Stumpling = { name = "Barkbrute", hp = 2.4, speed = 5.4, armor = 0, leak = 1, bounty = 1.8, size = 1.3 },
 	Grumblestump = {
-		name = "Grumblestump",
+		name = "Grovebreaker",
 		hp = 6.5,
 		speed = 5.2,
 		armor = 0,
@@ -16,7 +16,7 @@ return {
 		boss = "mini",
 	},
 	KingMossback = {
-		name = "Old King Mossback",
+		name = "Mossback the Devourer",
 		hp = 13,
 		speed = 3.9,
 		armor = 0.1,
@@ -26,9 +26,9 @@ return {
 		boss = "final",
 	},
 	-- Frozen Harbor
-	SnowLump = { name = "Snow Lump", hp = 1.1, speed = 6.5, armor = 0, leak = 1, bounty = 1, size = 1 },
+	SnowLump = { name = "Frost Ghoul", hp = 1.1, speed = 6.5, armor = 0, leak = 1, bounty = 1, size = 1 },
 	SkaterCrab = {
-		name = "Skater Crab",
+		name = "Razor Crab",
 		hp = 0.65,
 		speed = 12,
 		armor = 0,
@@ -38,7 +38,7 @@ return {
 	},
 	IceBrute = { name = "Ice Brute", hp = 2.4, speed = 5, armor = 0.15, leak = 1, bounty = 1.8, size = 1.4 },
 	WalrusWarden = {
-		name = "Walrus Warden",
+		name = "Tusk Warden",
 		hp = 6,
 		speed = 5.4,
 		armor = 0.1,
@@ -48,7 +48,7 @@ return {
 		boss = "mini",
 	},
 	FrozenAdmiral = {
-		name = "The Frozen Admiral",
+		name = "The Drowned Admiral",
 		hp = 12,
 		speed = 4,
 		armor = 0.15,
@@ -58,7 +58,7 @@ return {
 		boss = "final",
 	},
 	-- Volcano Path
-	CinderBug = { name = "Cinder Bug", hp = 1, speed = 7, armor = 0, leak = 1, bounty = 1, size = 0.9 },
+	CinderBug = { name = "Cinder Fiend", hp = 1, speed = 7, armor = 0, leak = 1, bounty = 1, size = 0.9 },
 	MagmaShell = {
 		name = "Magma Shell",
 		hp = 1.7,
@@ -69,7 +69,7 @@ return {
 		size = 1.2,
 	},
 	AshBat = {
-		name = "Ash Bat",
+		name = "Ash Wraith",
 		hp = 0.75,
 		speed = 8,
 		armor = 0,
@@ -79,7 +79,7 @@ return {
 		flying = true,
 	},
 	LavaGolem = {
-		name = "Lava Golem",
+		name = "Magma Colossus",
 		hp = 5,
 		speed = 4.8,
 		armor = 0.35,
@@ -89,13 +89,45 @@ return {
 		boss = "mini",
 	},
 	QueenIgnara = {
-		name = "Volcano Queen Ignara",
+		name = "Ignara, Queen of Ash",
 		hp = 10,
 		speed = 3.7,
 		armor = 0.25,
 		leak = 999,
 		bounty = 20,
 		size = 4,
+		boss = "final",
+	},
+	-- The Shattered Crown
+	Husk = { name = "Husk", hp = 1, speed = 6.8, armor = 0, leak = 1, bounty = 1, size = 1 },
+	Gravehound = { name = "Gravehound", hp = 0.6, speed = 11, armor = 0, leak = 1, bounty = 0.9, size = 0.9 },
+	FallenKnight = {
+		name = "Fallen Knight",
+		hp = 2,
+		speed = 5,
+		armor = 0.3,
+		leak = 1,
+		bounty = 1.8,
+		size = 1.4,
+	},
+	Siegebreaker = {
+		name = "Siegebreaker",
+		hp = 6,
+		speed = 5,
+		armor = 0.2,
+		leak = 5,
+		bounty = 9,
+		size = 2.6,
+		boss = "mini",
+	},
+	CrownlessTyrant = {
+		name = "The Crownless Tyrant",
+		hp = 12,
+		speed = 3.8,
+		armor = 0.2,
+		leak = 999,
+		bounty = 20,
+		size = 4.4,
 		boss = "final",
 	},
 }

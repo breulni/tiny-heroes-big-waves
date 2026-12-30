@@ -60,7 +60,7 @@ local function act(sim, random)
 			"nonsense slot accepted"
 		)
 		assert(not sim:upgrade(user, nonsense), "nonsense tower accepted")
-		assert(not sim:setSpeed(nonsense), "nonsense speed accepted")
+		assert(nonsense == 1.5 or not sim:setSpeed(nonsense), "nonsense speed accepted")
 	end
 end
 

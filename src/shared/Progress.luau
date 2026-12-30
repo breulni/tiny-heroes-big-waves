@@ -5,7 +5,8 @@ local Difficulties = require(script.Parent.config.Difficulties)
 
 local Progress = {}
 
-local ENDLESS_MAP = Maps.ORDER[#Maps.ORDER]
+-- A fixed map, so adding maps later never takes Endless away from someone.
+local ENDLESS_MAP = "VolcanoPath"
 
 local function won(wins, mapId, difficultyId): boolean
 	if type(wins) ~= "table" then
@@ -67,6 +68,8 @@ function Progress.requirement(wins, mapId, difficultyId): string?
 	end
 	return `Win {Maps.defs[needMap].name} on {Difficulties.defs[needDifficulty].name}`
 end
+
+Progress.ENDLESS_MAP = ENDLESS_MAP
 
 function Progress.endlessRequirement(): string
 	return `Win {Maps.defs[ENDLESS_MAP].name} on {Difficulties.defs[Difficulties.ORDER[1]].name}`

@@ -53,6 +53,8 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string)
 		cleared = 0,
 		bossKills = 0,
 		kills = 0,
+		energy = 0,
+		overdriveUntil = 0,
 		-- dirty: structure changed, send everything. light: only coins or lives changed.
 		events = {},
 		dirty = true,
@@ -316,6 +318,33 @@ function RunSim:special(userId, towerId)
 	return true
 end
 
+-- Team power-up: every hero attacks faster for a few seconds. Kills charge it, anyone may fire it.
+function RunSim:overdrive(userId)
+	local player = self.players[userId]
+	if not player or not player.present then
+		return false, "You are not in this run."
+	end
+	if self.phase ~= "wave" then
+		return false, "Wait for the wave."
+	end
+	if self.energy < 1 then
+		return false, "Not charged yet."
+	end
+	self.energy = 0
+	self.overdriveUntil = self.time + Balance.OVERDRIVE_TIME
+	self.dirty = true
+	self:_event({ t = "overdrive", duration = Balance.OVERDRIVE_TIME })
+	return true
+end
+
+function RunSim:_charge(kind)
+	if self.time < self.overdriveUntil then
+		return
+	end
+	self.energy = math.min(1, self.energy + Balance.OVERDRIVE_PER_KILL * (if kind then 5 else 1))
+	self.light = true
+end
+
 function RunSim:startWave()
 	if self.phase ~= "prep" then
 		return false, "The wave is already running."
@@ -388,6 +417,7 @@ end
 function RunSim:_kill(monster, tower)
 	monster.gone = true
 	self.kills += 1
+	self:_charge(monster.boss)
 	if monster.boss then
 		self.bossKills += 1
 	end
@@ -417,6 +447,16 @@ function RunSim:_finish(phase)
 	self:_event({ t = "over", won = phase == "won" })
 end
 
+-- opensIn 2: warning that a new gate will break, 0: it opens with the coming wave.
+function RunSim:_announceGates()
+	for index, wave in self.map.opensAt or {} do
+		local opensIn = wave - self.wave
+		if opensIn == 0 or opensIn == 2 then
+			self:_event({ t = "gate", path = index, opensIn = opensIn })
+		end
+	end
+end
+
 function RunSim:_waveCleared()
 	self.cleared = self.wave
 	for _, player in self.players do
@@ -435,6 +475,7 @@ function RunSim:_waveCleared()
 	self.wave += 1
 	self.phase = "prep"
 	self.prepLeft = Balance.PREP_TIME
+	self:_announceGates()
 	self.dirty = true
 end
 
@@ -491,11 +532,12 @@ function RunSim:step(dt)
 		self:_finish("lost")
 		return
 	end
+	local towerDt = if self.time < self.overdriveUntil then dt * Balance.OVERDRIVE_RATE else dt
 	-- Fixed order (id) keeps the simulation deterministic.
 	for id = 1, self.nextTowerId - 1 do
 		local tower = self.towers[id]
 		if tower then
-			tower.timer -= dt
+			tower.timer -= towerDt
 			if tower.timer <= 0 then
 				local targets = Combat.attack(self, tower)
 				if targets then

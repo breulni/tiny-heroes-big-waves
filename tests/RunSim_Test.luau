@@ -2,6 +2,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Server = game:GetService("ServerScriptService").Server
 local RunSim = require(Server.run.RunSim)
 local Waves = require(Server.run.Waves)
+local Maps = require(Shared.config.Maps)
 local Balance = require(Shared.config.Balance)
 local HeroStats = require(Shared.HeroStats)
 local PathMath = require(Shared.PathMath)
@@ -179,7 +180,7 @@ return function(t)
 		expect.equal(finals, 1)
 	end)
 	t.test("every wave up to 100 builds on every map and uses every path", function()
-		for _, map in { "SunnyVillage", "FrozenHarbor", "VolcanoPath" } do
+		for _, map in Maps.ORDER do
 			for wave = 1, 100 do
 				local list = Waves.build(map, wave)
 				expect.truthy(#list > 0 and #list <= 32)
@@ -405,7 +406,7 @@ return function(t)
 		for _, bad in { 0, -1, 100, "1.25", {} } do
 			expect.falsy(sim:setSpeed(bad))
 		end
-		expect.truthy(sim:setSpeed(1.25))
+		expect.truthy(sim:setSpeed(1.5))
 	end)
 	t.test("path positions start, turn and end where the map says", function()
 		local path = PathMath.compile({ { 0, 0 }, { 10, 0 }, { 10, 5 } })
@@ -418,5 +419,83 @@ return function(t)
 		expect.near(z, 5)
 		x, z = PathMath.at(path, -5)
 		expect.near(x, 0)
+	end)
+	t.test("overdrive needs a full charge, a wave and a player in the run", function()
+		local sim = newRun()
+		sim.energy = 1
+		expect.falsy(sim:overdrive(1), "not in prep")
+		monster(sim, "Blobbin", 0, 1e9)
+		sim.energy = 0.99
+		expect.falsy(sim:overdrive(1))
+		sim.energy = 1
+		expect.falsy(sim:overdrive(9), "stranger")
+		expect.truthy(sim:overdrive(1))
+		expect.equal(sim.energy, 0)
+		expect.falsy(sim:overdrive(1), "only once per charge")
+		expect.equal(#eventsOf(sim, "overdrive"), 1)
+		sim.energy = 1
+		sim:removePlayer(1)
+		expect.falsy(sim:overdrive(1), "left the run")
+	end)
+	t.test("overdrive doubles attacks and ends by itself", function()
+		local function attacks(boosted)
+			local sim = newRun()
+			sim:place(1, "BakerBram", 1)
+			local m = monster(sim, "Blobbin", 12, 1e9)
+			m.def = table.clone(m.def)
+			m.def.speed = 0
+			if boosted then
+				sim.energy = 1
+				sim:overdrive(1)
+			end
+			run(sim, Balance.OVERDRIVE_TIME)
+			local during = #eventsOf(sim, "attack")
+			run(sim, Balance.OVERDRIVE_TIME)
+			return during, #eventsOf(sim, "attack")
+		end
+		local plain = attacks(false)
+		local during, after = attacks(true)
+		expect.truthy(plain > 0)
+		expect.truthy(math.abs(during - plain * Balance.OVERDRIVE_RATE) <= 1, `{during} against {plain}`)
+		expect.truthy(math.abs(after - plain) <= 1)
+	end)
+	t.test("kills charge overdrive up to full, but not while it runs", function()
+		local sim = newRun()
+		sim:_charge(nil)
+		expect.near(sim.energy, Balance.OVERDRIVE_PER_KILL)
+		for _ = 1, 200 do
+			sim:_charge("mini")
+		end
+		expect.equal(sim.energy, 1)
+		monster(sim, "Blobbin", 0, 1e9)
+		sim:overdrive(1)
+		sim:_charge("final")
+		expect.equal(sim.energy, 0)
+	end)
+	t.test("extra gates open on their wave and are announced two waves ahead", function()
+		for _, mapId in { "VolcanoPath", "ShatteredCrown" } do
+			local map = Maps.defs[mapId]
+			local sim = newRun(1, "Normal", "story", mapId)
+			for index, opens in map.opensAt do
+				for _, spawn in Waves.build(mapId, opens - 1) do
+					expect.truthy(spawn.path ~= index, "gate still closed")
+				end
+				local seen = false
+				for _, spawn in Waves.build(mapId, opens) do
+					seen = seen or spawn.path == index
+				end
+				expect.truthy(seen, "gate open")
+				for _, case in { { opens - 2, 1 }, { opens - 1, 0 }, { opens, 1 }, { opens + 1, 0 } } do
+					sim.wave = case[1]
+					sim:drainEvents()
+					sim:_announceGates()
+					local count = 0
+					for _, event in eventsOf(sim, "gate") do
+						count += if event.path == index then 1 else 0
+					end
+					expect.equal(count, case[2])
+				end
+			end
+		end
 	end)
 end

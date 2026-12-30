@@ -2,7 +2,7 @@
 -- Paths run from spawn to crystal. Monsters follow the lines exactly.
 local Maps = {}
 
-Maps.ORDER = { "SunnyVillage", "FrozenHarbor", "VolcanoPath" }
+Maps.ORDER = { "SunnyVillage", "FrozenHarbor", "VolcanoPath", "ShatteredCrown" }
 Maps.HALF_X = 78
 Maps.HALF_Z = 48
 Maps.PATH_WIDTH = 8
@@ -11,9 +11,9 @@ Maps.ARENA_SPACING = 1200
 
 Maps.defs = {
 	SunnyVillage = {
-		name = "Sunny Village",
+		name = "Duskfall Village",
 		index = 1,
-		blurb = "One winding path. A gentle place to learn.",
+		blurb = "One winding road through a burning village.",
 		hpScale = 1,
 		paths = {
 			{
@@ -71,9 +71,9 @@ Maps.defs = {
 		crystal = { 66, 15 },
 	},
 	FrozenHarbor = {
-		name = "Frozen Harbor",
+		name = "Frostbreak Harbor",
 		index = 2,
-		blurb = "Two paths meet on the ice. Watch out for skaters.",
+		blurb = "Two roads meet on the ice. Razor crabs move fast.",
 		hpScale = 0.92,
 		paths = {
 			{
@@ -143,42 +143,47 @@ Maps.defs = {
 		crystal = { 68, 10 },
 	},
 	VolcanoPath = {
-		name = "Volcano Path",
+		name = "Dragonfire Pass",
 		index = 3,
-		blurb = "A short path, thick armor and wings of ash.",
+		blurb = "Heavy armor and wings of ash. A second gate breaks open halfway.",
 		hpScale = 1,
 		paths = {
 			{ { -65, -20 }, { -20, -20 }, { -20, 20 }, { 25, 20 }, { 25, -6 }, { 62, -6 } },
+			{ { 4, -42 }, { 4, -6 }, { 25, -6 }, { 62, -6 } },
 		},
+		-- Path index -> first wave it is used. Until then its gate is shut.
+		opensAt = { [2] = 10 },
 		slots = {
-			{ -56, -11 },
-			{ -44, -11 },
-			{ -32, -11 },
-			{ -56, -29 },
-			{ -44, -29 },
-			{ -32, -29 },
-			{ -20, -29 },
-			{ -11, -22 },
-			{ -29, 1 },
-			{ -29, 13 },
-			{ -29, 25 },
-			{ -11, -10 },
-			{ -11, 2 },
-			{ -1, 11 },
-			{ 11, 11 },
-			{ -16, 29 },
-			{ -4, 29 },
-			{ 8, 29 },
-			{ 20, 29 },
-			{ 16, 0 },
-			{ 16, -12 },
-			{ 28, -15 },
-			{ 34, 14 },
-			{ 34, 3 },
-			{ 46, 3 },
-			{ 40, -15 },
-			{ 52, -15 },
-			{ 58, 3 },
+			{ -48, -28 },
+			{ -38, -28 },
+			{ -38, -12 },
+			{ -28, -28 },
+			{ -28, -6 },
+			{ -28, 4 },
+			{ -28, 14 },
+			{ -14, -26 },
+			{ -12, -14 },
+			{ -12, 0 },
+			{ -8, 28 },
+			{ -4, -30 },
+			{ -4, -20 },
+			{ -4, -8 },
+			{ -4, 12 },
+			{ 6, 2 },
+			{ 6, 12 },
+			{ 10, 28 },
+			{ 12, -26 },
+			{ 12, -16 },
+			{ 16, 2 },
+			{ 16, 12 },
+			{ 20, 28 },
+			{ 22, -14 },
+			{ 34, 2 },
+			{ 34, 12 },
+			{ 40, -14 },
+			{ 44, 2 },
+			{ 50, -14 },
+			{ 54, 2 },
 		},
 		monsters = {
 			basic = "CinderBug",
@@ -189,7 +194,81 @@ Maps.defs = {
 		},
 		crystal = { 62, -6 },
 	},
+	ShatteredCrown = {
+		name = "The Shattered Crown",
+		index = 4,
+		blurb = "Three gates, one crystal. Hold every side.",
+		hpScale = 0.9,
+		paths = {
+			{ { -70, -28 }, { -42, -28 }, { -42, 24 }, { -18, 24 }, { -18, 8 }, { 0, 8 } },
+			{ { 70, 28 }, { 42, 28 }, { 42, -22 }, { 18, -22 }, { 18, 8 }, { 0, 8 } },
+			{ { 4, -42 }, { 4, -32 }, { -26, -32 }, { -26, -10 }, { 0, -10 }, { 0, 8 } },
+		},
+		opensAt = { [2] = 4, [3] = 9 },
+		slots = {
+			{ -60, -20 },
+			{ -50, -16 },
+			{ -50, 6 },
+			{ -50, 16 },
+			{ -42, -36 },
+			{ -34, -30 },
+			{ -34, -20 },
+			{ -34, -10 },
+			{ -34, 0 },
+			{ -34, 12 },
+			{ -30, 32 },
+			{ -28, -40 },
+			{ -26, 6 },
+			{ -18, -18 },
+			{ -16, -40 },
+			{ -14, 0 },
+			{ -10, -24 },
+			{ -10, 26 },
+			{ -8, 16 },
+			{ 0, -18 },
+			{ 2, 18 },
+			{ 8, -10 },
+			{ 8, 0 },
+			{ 10, -20 },
+			{ 12, -30 },
+			{ 12, 16 },
+			{ 22, -30 },
+			{ 24, 14 },
+			{ 26, -8 },
+			{ 26, 4 },
+			{ 32, -30 },
+			{ 34, -14 },
+			{ 34, -2 },
+			{ 34, 10 },
+			{ 34, 20 },
+			{ 50, -10 },
+			{ 50, 10 },
+			{ 50, 20 },
+			{ 50, 36 },
+			{ 60, 20 },
+		},
+		monsters = {
+			basic = "Husk",
+			fast = "Gravehound",
+			tank = "FallenKnight",
+			mini = "Siegebreaker",
+			final = "CrownlessTyrant",
+		},
+		crystal = { 0, 8 },
+	},
 }
+
+-- Indexes of the paths monsters use in this wave.
+function Maps.openPaths(mapId, wave)
+	local map = Maps.defs[mapId]
+	local open = {}
+	for index in map.paths do
+		if wave >= (map.opensAt and map.opensAt[index] or 1) then
+			table.insert(open, index)
+		end
+	end
+	return open
+end
 
 function Maps.get(mapId)
 	return type(mapId) == "string" and Maps.defs[mapId] or nil

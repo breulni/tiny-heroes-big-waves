@@ -6,7 +6,9 @@ local Sound = require(script.Parent.Parent.world.Sound)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
 local Icons = require(script.Parent.Icons)
-local Maps = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("config").Maps)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Maps = require(Shared:WaitForChild("config").Maps)
+local Progress = require(Shared.Progress)
 
 local EndlessScreen = {}
 
@@ -70,9 +72,8 @@ local function render()
 		end
 	end
 	bestLabel.Text = text
-	local last = Maps.ORDER[#Maps.ORDER]
-	local unlocked = profile and profile.wins[last] and next(profile.wins[last]) ~= nil
-	lockLabel.Text = if unlocked then "" else `Unlocks after you win {Maps.defs[last].name}.`
+	local unlocked = profile and Progress.isEndlessUnlocked(profile.wins)
+	lockLabel.Text = if unlocked then "" else `{Progress.endlessRequirement()} to unlock.`
 
 	Kit.clear(list)
 	if not board then

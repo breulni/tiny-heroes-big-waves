@@ -61,7 +61,7 @@ end
 
 -- Run actions ---------------------------------------------------------------------------------
 
-for _, name in { "place", "upgrade", "sell", "special", "startWave", "setSpeed", "again" } do
+for _, name in { "place", "upgrade", "sell", "special", "overdrive", "startWave", "setSpeed", "again" } do
 	Router.on(name, function(player, payload)
 		return RunHost.action(player, name, payload)
 	end)
@@ -103,7 +103,7 @@ Router.on("createParty", function(player, payload)
 	local mapId, difficultyId = payload.mapId, payload.difficultyId
 	if mode == "endless" then
 		if not Progress.isEndlessUnlocked(data.wins) then
-			return false, "Win Volcano Path to unlock Endless."
+			return false, Progress.endlessRequirement() .. " to unlock Endless."
 		end
 		mapId, difficultyId = Leaderboard.map(), "Normal"
 	elseif not Maps.get(mapId) or type(difficultyId) ~= "string" or not Difficulties.defs[difficultyId] then

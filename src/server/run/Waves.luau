@@ -16,9 +16,20 @@ function Waves.kind(wave)
 	return "normal"
 end
 
+-- 1 in the first waves and for the final boss, growing to Balance.PRESSURE in between.
+local function pressure(wave)
+	if Waves.kind(wave) == "final" then
+		return 1
+	end
+	local span = Balance.PRESSURE_FULL_WAVE - Balance.PRESSURE_FROM_WAVE
+	local share = math.clamp((wave - Balance.PRESSURE_FROM_WAVE) / span, 0, 1)
+	return 1 + (Balance.PRESSURE - 1) * share
+end
+
 function Waves.baseHp(mapId, difficultyId, wave, playerCount)
 	return Balance.BASE_HP
 		* Balance.HP_GROWTH ^ (wave - 1)
+		* pressure(wave)
 		* Difficulties.defs[difficultyId].hp
 		* Maps.defs[mapId].hpScale
 		* (1 + Balance.COOP_HP_PER_PLAYER * (math.max(playerCount, 1) - 1))
@@ -37,8 +48,9 @@ function Waves.build(mapId, wave)
 		count = math.floor(count * 0.5)
 	end
 
+	local open = Maps.openPaths(mapId, wave)
 	local list = {}
-	local spread = 21
+	local spread = Balance.WAVE_SPREAD
 	for i = 1, count do
 		local monster = names.basic
 		-- Repeating patterns keep waves readable: a fast rush every third wave, tanks from wave 4.
@@ -53,13 +65,13 @@ function Waves.build(mapId, wave)
 		end
 		table.insert(
 			list,
-			{ monster = monster, path = (i - 1) % #map.paths + 1, at = (i - 1) * spread / count }
+			{ monster = monster, path = open[(i - 1) % #open + 1], at = (i - 1) * spread / count }
 		)
 	end
 	if kind ~= "normal" then
 		table.insert(list, {
 			monster = if kind == "final" then names.final else names.mini,
-			path = wave % #map.paths + 1,
+			path = open[wave % #open + 1],
 			at = if kind == "final" then 4 else 8,
 		})
 		-- Late endless waves bring more than one mini boss.

@@ -74,4 +74,17 @@ return {
 		grade(c(252, 246, 242), 0.14, 0.1, 0),
 		bloom(0.25, 2)
 	),
+	ShatteredCrown = preset(
+		{ ClockTime = 18.2, Brightness = 1.8, Ambient = c(96, 92, 140), OutdoorAmbient = c(116, 108, 160) },
+		{
+			Density = 0.22,
+			Offset = 0.15,
+			Color = c(120, 104, 170),
+			Decay = c(70, 48, 110),
+			Glare = 0,
+			Haze = 0.8,
+		},
+		grade(c(240, 236, 255), 0.12, 0.16, 0),
+		bloom(0.4, 1.9)
+	),
 }

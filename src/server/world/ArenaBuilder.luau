@@ -9,6 +9,7 @@ local themes = {
 	SunnyVillage = require(script.Parent.SunnyTheme),
 	FrozenHarbor = require(script.Parent.FrozenTheme),
 	VolcanoPath = require(script.Parent.VolcanoTheme),
+	ShatteredCrown = require(script.Parent.CrownTheme),
 }
 
 local ArenaBuilder = {}
