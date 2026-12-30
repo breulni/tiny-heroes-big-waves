@@ -39,11 +39,14 @@ function Parties:join(userId, name, partyId, isFriend)
 	end
 	local party, message = check()
 	if not party then return nil, message end
-	if party.privacy == "friends" and not isFriend(party.leader, userId) then
-		return nil, "This party is for friends of the leader."
+	while party.privacy == "friends" do
+		local leader = party.leader
+		if not isFriend(leader, userId) then return nil, "This party is for friends of the leader." end
+		party, message = check()
+		if not party then return nil, message end
+		-- The lead may have changed hands while we were asking.
+		if party.leader == leader then break end
 	end
-	party, message = check()
-	if not party then return nil, message end
 	table.insert(party.members, { userId = userId, name = name })
 	self.byUser[userId] = party.id
 	return party

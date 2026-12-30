@@ -118,6 +118,8 @@ local function priceRow(parent, key, def, profile)
 			Size = UDim2.new(1, -20, 0, 56), Parent = parent,
 		})
 		Kit.corner(16).Parent = plate
+	elseif def.starPrice and hidden(def, profile) then
+		starButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 56) })
 	elseif def.starPrice then
 		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(0.5, -15, 0, 56) })
 		starButton(parent, key, def, { Position = UDim2.new(0.5, 5, 1, -66), Size = UDim2.new(0.5, -15, 0, 56) })
@@ -130,7 +132,7 @@ local function oddsText(odds)
 	local parts = {}
 	for _, id in Rarities.ORDER do
 		local def = Rarities.defs[id]
-		table.insert(parts, `<font color="#{def.color:Lerp(Kit.colors.ink, 0.35):ToHex()}">{def.name} {odds[id]}%</font>`)
+		table.insert(parts, `<font color="#{def.color:Lerp(Kit.colors.ink, 0.35):ToHex()}">{def.name} {math.floor(odds[id] * 10 + 0.5) / 10}%</font>`)
 	end
 	return table.concat(parts, "   ")
 end
@@ -153,8 +155,8 @@ local function renderStars(profile)
 		end
 	end
 	note(scroll, 2, `Summon odds ({Rarities.SUMMON_COST} stars per summon)`, 28, 22)
-	note(scroll, 3, oddsText(Rarities.ODDS), 30, 22).RichText = true
-	note(scroll, 4, "Lucky Ticket odds: " .. oddsText(Rarities.LUCKY_ODDS), 28, 18).RichText = true
+	note(scroll, 3, oddsText(Rarities.current(Rarities.ODDS, profile.pity)), 30, 22).RichText = true
+	note(scroll, 4, "Lucky Ticket odds: " .. oddsText(Rarities.current(Rarities.LUCKY_ODDS, profile.pity)), 28, 18).RichText = true
 	note(scroll, 5, `After {Rarities.PITY} summons without Epic or better, the next one is guaranteed Epic or better.`, 28, 18)
 	note(scroll, 6, "Everything here can also be earned by playing.", 30, 20)
 end
@@ -163,7 +165,8 @@ local function renderUpgrades(profile)
 	local grid = row(scroll, 1, 0, UDim2.fromOffset(478, 160))
 	for i, key in UPGRADES do
 		local def = Products.defs[key]
-		if hidden(def, profile) then continue end
+		-- Where Robux may not lead to random items, only the star price stays.
+		if hidden(def, profile) and not def.starPrice then continue end
 		local frame = card(grid, i)
 		Kit.label({ Text = def.name, FontFace = Kit.fontBold, TextSize = 24, Position = UDim2.fromOffset(10, 6), Size = UDim2.new(1, -20, 0, 30), Parent = frame })
 		local text = def.text

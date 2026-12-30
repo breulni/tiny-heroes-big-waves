@@ -22,7 +22,8 @@ remotes.Push.OnClientEvent:Connect(function(name, data)
 end)
 remotes.Snapshot.OnClientEvent:Connect(function() seen.snapshots += 1 end)
 game:GetService("LogService").MessageOut:Connect(function(message, kind)
-	if kind == Enum.MessageType.MessageError then table.insert(seen.errors, message) end
+	-- Studio's own CoreGui logs errors for the fake test accounts.
+	if kind == Enum.MessageType.MessageError and not string.find(message, "CoreGui") then table.insert(seen.errors, message) end
 end)
 
 channel.OnClientInvoke = function(command, a, b)

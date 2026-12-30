@@ -179,7 +179,8 @@ function RunHost.leave(player: Player, disconnected: boolean?)
 	if not run then return end
 	runByUser[player.UserId] = nil
 	run.members[player.UserId] = nil
-	run.arena:RemovePersistentPlayer(player)
+	-- Raises for a player who already disconnected, and Roblox forgets those by itself.
+	if not disconnected then run.arena:RemovePersistentPlayer(player) end
 	local simPlayer = run.sim.players[player.UserId]
 	local data = Profiles.get(player)
 	if data and simPlayer and not run.finished and simPlayer.wavesPresent > 0 then

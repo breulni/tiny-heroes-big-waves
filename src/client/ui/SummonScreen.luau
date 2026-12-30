@@ -34,7 +34,8 @@ end
 
 local function renderOdds()
 	Kit.clear(odds)
-	local current = if showLucky then Rarities.LUCKY_ODDS else Rarities.ODDS
+	local pity = (Store.get("profile") or {}).pity
+	local current = Rarities.current(if showLucky then Rarities.LUCKY_ODDS else Rarities.ODDS, pity)
 	for i, lucky in { false, true } do
 		Kit.button({
 			Text = if lucky then "Lucky chances" else "Normal chances",
@@ -206,7 +207,7 @@ local function renderControls()
 	Kit.setButton(lucky, nil, nil, stars >= Rarities.SUMMON_COST and tickets >= 1)
 
 	Kit.label({
-		Text = `Lucky: {oddsLine(Rarities.LUCKY_ODDS)}\nTickets come from Hard and Nightmare wins.`, TextSize = 17,
+		Text = `Lucky: {oddsLine(Rarities.current(Rarities.LUCKY_ODDS, profile.pity))}\nTickets come from Hard and Nightmare wins.`, TextSize = 17,
 		Position = UDim2.fromOffset(0, 464), Size = UDim2.new(1, 0, 0, 52), Parent = controls,
 	})
 end

@@ -19,6 +19,13 @@ return function(t)
 			expect.equal(sum, 100)
 		end
 	end)
+	t.test("shown odds switch to the guarantee when pity is reached", function()
+		expect.equal(Rarities.current(Rarities.ODDS, 29), Rarities.ODDS)
+		local odds = Rarities.current(Rarities.ODDS, 30)
+		expect.near(odds.epic, 87.5)
+		expect.near(odds.legendary, 12.5)
+		expect.equal(odds.common + odds.rare, 0)
+	end)
 	t.test("every hero is complete and priced between 100 and 450", function()
 		expect.equal(#Heroes.ORDER, 8)
 		for _, id in Heroes.ORDER do

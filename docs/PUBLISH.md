@@ -3,15 +3,6 @@
 Voor de eigenaar. Jij publiceert zelf. Teksten in het Engels kun je zo plakken.
 Gecontroleerd op 30 december 2026. **[niet geverifieerd]** = niet in de officiële documentatie teruggevonden; kijk even wat je scherm zegt. Roblox verplaatst menu's vaak.
 
-## 0. Eerst oplossen (vóór de game openbaar gaat)
-
-De regels voor betaalde willekeurige items zijn streng (boete: game offline, account geschorst). In de code staan nu twee punten die je door Claude moet laten aanpassen:
-
-- [ ] **Premium Pass geeft sterren** (25 per niveau) maar is niet gemarkeerd als `randomItem`. Spelers in beperkte regio's kunnen hem dus met Robux kopen en de sterren voor summons gebruiken.
-- [ ] **Pity:** zodra de garantie actief is, moeten de getoonde percentages mee veranderen (common 0, rare 0, epic 87,5, legendary 12,5; bij Lucky: epic 84,6, legendary 15,4, afgerond). Nu staat er alleen een zin, de percentages blijven gelijk.
-
-En: publiceer pas als de eindtest in `LOG.md` als geslaagd staat.
-
 ## 1. Winkelteksten
 
 **Titel** (max. 50 tekens)

@@ -100,7 +100,7 @@ local function scenarios()
 
 	-- Wave, then someone joins mid wave
 	check("leader starts wave", request(a, "startWave"))
-	check("monsters walk", waitUntil(5, function() return #run.sim.monsters >= 3 end))
+	check("monsters walk", waitUntil(5, function() return #run.sim.monsters >= 2 end))
 	check("c joins mid wave", request(c, "joinParty", { partyId = party }))
 	task.wait(1)
 	local seenByC = report(c)

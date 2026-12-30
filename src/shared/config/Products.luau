@@ -3,7 +3,7 @@
 -- purchase is simulated through the same server code path.
 -- kind: "product" (developer product) or "pass" (game pass).
 -- grant: stars / rerollTokens / premiumPass / skin. Passes set a flag instead.
--- randomItem = true: hidden and refused for players where paid random items are restricted.
+-- randomItem = true: leads to stars, and stars buy random summons. Hidden and refused for players where paid random items are restricted.
 local Products = {
 	ORDER = { "Stars1", "Stars2", "Stars3", "Reroll", "DoubleStars", "TeamSlot", "PremiumPass" },
 	defs = {
@@ -13,7 +13,7 @@ local Products = {
 		Reroll = { name = "Trait Reroll", kind = "product", id = 0, robux = 49, grant = { rerollTokens = 1 }, randomItem = true, text = "1 reroll token, or use 25 stars" },
 		DoubleStars = { name = "2x Stars", kind = "pass", id = 0, robux = 299, flag = "doubleStars", randomItem = true, text = "Double stars from every run, forever" },
 		TeamSlot = { name = "Extra Team Slot", kind = "pass", id = 0, robux = 199, flag = "teamSlot", starPrice = 400, text = "Bring 6 heroes instead of 5" },
-		PremiumPass = { name = "Premium Pass", kind = "product", id = 0, robux = 499, grant = { premiumPass = true }, starPrice = 1500, text = "Unlocks the premium track this season" },
+		PremiumPass = { name = "Premium Pass", kind = "product", id = 0, robux = 499, grant = { premiumPass = true }, randomItem = true, starPrice = 1500, text = "Unlocks the premium track this season" },
 	},
 }
 

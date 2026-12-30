@@ -5,8 +5,9 @@ local Products = require(Shared.config.Products)
 local Purchases = {}
 
 local MAX_RECEIPTS = 100
--- Buying something twice (two devices, a slow prompt) should never be lost Robux.
-local ALREADY_OWNED_STARS = 100
+-- Buying something twice (two devices, a slow prompt) should never be lost Robux: it becomes stars,
+-- at the rate of the smallest star bundle.
+local STARS_PER_ROBUX = 2.5
 
 function Purchases.get(key)
 	return type(key) == "string" and Products.defs[key] or nil
@@ -26,7 +27,7 @@ function Purchases.grant(data, key)
 	local grant = Products.defs[key].grant
 	if not grant then return end
 	if (grant.premiumPass and data.pass.premium) or (grant.skin and data.skins[grant.skin]) then
-		data.stars += ALREADY_OWNED_STARS
+		data.stars += math.ceil(Products.defs[key].robux * STARS_PER_ROBUX)
 		return
 	end
 	if grant.stars then data.stars += grant.stars end

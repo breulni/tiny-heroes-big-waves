@@ -100,12 +100,14 @@ local function renderFooter(pass, stars)
 	end
 	local def = Products.defs.PremiumPass
 	local forSale = def.id ~= 0 or RunService:IsStudio()
+	local restricted = Store.get("profile").flags.randomItemsRestricted
 	local buy = Kit.button({
 		Text = if forSale then `Unlock premium\n{def.robux} Robux` else "Coming soon", Color = Kit.colors.green, TextSize = 20,
 		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -220, 0, 0), Size = UDim2.fromOffset(210, 60), Parent = footer,
 	}, function()
 		send("buy", { productKey = "PremiumPass" })
 	end)
+	buy.Visible = not restricted -- the star price below stays available
 	if not forSale then Kit.setButton(buy, nil, Kit.colors.gray, false) end
 
 	local text = `Unlock premium\n★ {def.starPrice} (you: {stars})`
