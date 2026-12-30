@@ -27,7 +27,17 @@ local attacks = {}
 function attacks.BakerBram(ctx)
 	local target, s = ctx.targets[1], ctx.scale
 	local flight = 0.32 * ctx.pace
-	Fx.shot(ctx.from, target.centre, 7 + s * 2, 1.5 * s, C(255, 120, 40), Mat.CrackedLava, FIRE, flight, ctx.wind)
+	Fx.shot(
+		ctx.from,
+		target.centre,
+		7 + s * 2,
+		1.5 * s,
+		C(255, 120, 40),
+		Mat.CrackedLava,
+		FIRE,
+		flight,
+		ctx.wind
+	)
 	after(ctx.wind, function()
 		Bursts.at("sparks", ctx.from, FIRE, 0.8 * s, 5)
 	end)
@@ -58,11 +68,18 @@ function attacks.FisherFinn(ctx)
 		Fx.chain(total, 0.34 * s, C(70, 80, 96), TEAL, ctx.wind, function(a)
 			return from, tip(a)
 		end)
-		Effects.emit(ctx.wind, total, "Wedge", if ctx.champion then TEAL else STEEL, if ctx.champion then Mat.Neon else Mat.Metal, function(p, a)
-			p.Size = V3(0.5, 1.1, 2.4) * s
-			p.CFrame = CFrame.lookAt(tip(a), to + (to - from).Unit) * CFrame.Angles(0, math.pi, 0)
-			p.Transparency = 0
-		end)
+		Effects.emit(
+			ctx.wind,
+			total,
+			"Wedge",
+			if ctx.champion then TEAL else STEEL,
+			if ctx.champion then Mat.Neon else Mat.Metal,
+			function(p, a)
+				p.Size = V3(0.5, 1.1, 2.4) * s
+				p.CFrame = CFrame.lookAt(tip(a), to + (to - from).Unit) * CFrame.Angles(0, math.pi, 0)
+				p.Transparency = 0
+			end
+		)
 		after(ctx.wind + out, function()
 			Bursts.at("splash", to, TEAL, 0.9 * s, nil, from - to)
 			Bursts.at("sparks", to, TEAL, 0.9 * s, 7, from - to)
@@ -109,7 +126,16 @@ function attacks.BlacksmithBerta(ctx)
 		local side = if way.Magnitude > 0.1 then way.Unit else V3(0, 0, -1)
 		for i = 1, if ctx.champion then 3 else 2 do
 			local spot = ctx.base:Lerp(foot, 0.25 + i * 0.22)
-			Fx.spike(spot, (0.9 + i * 0.3) * s, 0.9 * s, C(62, 54, 58), Mat.Slate, 0.12, ctx.wind + travel * i / 3, side)
+			Fx.spike(
+				spot,
+				(0.9 + i * 0.3) * s,
+				0.9 * s,
+				C(62, 54, 58),
+				Mat.Slate,
+				0.12,
+				ctx.wind + travel * i / 3,
+				side
+			)
 		end
 		after(ctx.wind + travel, function()
 			Bursts.at("ring", foot + V3(0, 0.5, 0), FIRE, 3.2 * s)
@@ -139,7 +165,14 @@ function attacks.GardenerGwen(ctx)
 		local delay = ctx.wind + (i - 1) * 0.04
 		for r = 1, if i <= 3 then 3 else 2 do
 			local offset = Fx.flat(r * 2.1 + i) * (1 + 0.35 * s)
-			Fx.root(target.foot + offset, Fx.rand(3, 4.4) * (0.75 + 0.3 * s), 0.55 * s, 0.45, delay + r * 0.02, tip)
+			Fx.root(
+				target.foot + offset,
+				Fx.rand(3, 4.4) * (0.75 + 0.3 * s),
+				0.55 * s,
+				0.45,
+				delay + r * 0.02,
+				tip
+			)
 		end
 		after(delay, function()
 			Bursts.at("dust", target.foot, C(86, 70, 50), 0.9 * s, 5)
@@ -166,7 +199,17 @@ function attacks.PiratePip(ctx)
 		Bursts.at("sparks", ctx.from, HOT, s, 6, way)
 		Fx.light(ctx.from, HOT, 16, 4, 0.16)
 	end)
-	Fx.shot(ctx.from, target.centre, 2.5, 1.35 * s, C(24, 24, 30), Mat.Metal, if ctx.champion then green else HOT, flight, ctx.wind)
+	Fx.shot(
+		ctx.from,
+		target.centre,
+		2.5,
+		1.35 * s,
+		C(24, 24, 30),
+		Mat.Metal,
+		if ctx.champion then green else HOT,
+		flight,
+		ctx.wind
+	)
 	after(ctx.wind + flight, function()
 		Fx.explosion(target.centre, (ctx.radius or 4.5) * 1.05, nil, true)
 		Fx.debris(target.foot, C(66, 58, 54), 5, 0.75 * s, 18, 0.6)

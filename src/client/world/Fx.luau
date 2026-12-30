@@ -31,7 +31,15 @@ local function arcPoint(from, to, height, a)
 end
 
 -- A straight bar of light or metal that thins out.
-function Fx.beam(from: Vector3, to: Vector3, thickness: number, color: Color3, duration: number, delay: number?, material: any?)
+function Fx.beam(
+	from: Vector3,
+	to: Vector3,
+	thickness: number,
+	color: Color3,
+	duration: number,
+	delay: number?,
+	material: any?
+)
 	local length = (to - from).Magnitude
 	if length < 0.05 then
 		return
@@ -64,7 +72,14 @@ function Fx.bolt(from: Vector3, to: Vector3, width: number, color: Color3, durat
 	end
 end
 
-function Fx.light(position: Vector3, color: Color3, range: number, brightness: number, duration: number, delay: number?)
+function Fx.light(
+	position: Vector3,
+	color: Color3,
+	range: number,
+	brightness: number,
+	duration: number,
+	delay: number?
+)
 	emit(delay or 0, duration, "Light", color, nil, function(p, a)
 		p.CFrame = CF(position)
 		local light = p.PointLight
@@ -75,7 +90,16 @@ function Fx.light(position: Vector3, color: Color3, range: number, brightness: n
 end
 
 -- Rock (or gold, or ice) thrown out under gravity.
-function Fx.debris(position: Vector3, color: Color3, n: number, size: number, speed: number, duration: number, delay: number?, material: any?)
+function Fx.debris(
+	position: Vector3,
+	color: Color3,
+	n: number,
+	size: number,
+	speed: number,
+	duration: number,
+	delay: number?,
+	material: any?
+)
 	for _ = 1, Effects.count(n) do
 		local velocity = Fx.randomFlat() * rand(speed * 0.3, speed) + V3(0, rand(speed * 0.8, speed * 1.6), 0)
 		local x, y, z = rand(-9, 9), rand(-9, 9), rand(-9, 9)
@@ -84,14 +108,25 @@ function Fx.debris(position: Vector3, color: Color3, n: number, size: number, sp
 			local t = a * duration
 			local offset = velocity * t + V3(0, -42 * t * t, 0)
 			p.Size = box * (1 - a * a * 0.8)
-			p.CFrame = CF(position + V3(offset.X, math.max(offset.Y, 0.3 - position.Y), offset.Z)) * ANG(x * t, y * t, z * t)
+			p.CFrame = CF(position + V3(offset.X, math.max(offset.Y, 0.3 - position.Y), offset.Z))
+				* ANG(x * t, y * t, z * t)
 			p.Transparency = 0
 		end)
 	end
 end
 
 -- A lobbed or straight shot with a burning trail. shape "Streak" is round, others are drawn with a streak behind it.
-function Fx.shot(from: Vector3, to: Vector3, height: number, size: number, color: Color3, material: any, glow: Color3, duration: number, delay: number?)
+function Fx.shot(
+	from: Vector3,
+	to: Vector3,
+	height: number,
+	size: number,
+	color: Color3,
+	material: any,
+	glow: Color3,
+	duration: number,
+	delay: number?
+)
 	local spin = rand(6, 11)
 	emit(delay or 0, duration, "Streak", color, material, function(p, a)
 		if a == 0 or p.Size.X ~= size then
@@ -108,7 +143,14 @@ end
 
 -- A soft picture on the ground that fades: burnt earth, wet stone, a glowing crack.
 local plateLayer = 0
-function Fx.scar(position: Vector3, radius: number, color: Color3, seconds: number, delay: number?, strength: number?)
+function Fx.scar(
+	position: Vector3,
+	radius: number,
+	color: Color3,
+	seconds: number,
+	delay: number?,
+	strength: number?
+)
 	local solid = 1 - (strength or 0.85)
 	local turn = ANG(0, math.random() * 6, 0)
 	plateLayer = (plateLayer + 1) % 12
@@ -140,7 +182,14 @@ function Fx.burnt(position: Vector3, radius: number, seconds: number, delay: num
 end
 
 -- Jagged glowing cracks running out from a hit.
-function Fx.cracks(position: Vector3, radius: number, color: Color3, seconds: number, delay: number?, n: number?)
+function Fx.cracks(
+	position: Vector3,
+	radius: number,
+	color: Color3,
+	seconds: number,
+	delay: number?,
+	n: number?
+)
 	local arms = Effects.count(n or 5)
 	local start = math.random() * 6
 	for i = 1, arms do
@@ -149,7 +198,8 @@ function Fx.cracks(position: Vector3, radius: number, color: Color3, seconds: nu
 		for piece = 1, 2 do
 			angle += rand(-0.5, 0.5)
 			local to = from + Fx.flat(angle) * radius * rand(0.4, 0.55)
-			local a0, a1, width = from, to, (if piece == 1 then 0.5 else 0.28) * math.clamp(radius / 6, 0.6, 1.6)
+			local a0, a1, width =
+				from, to, (if piece == 1 then 0.5 else 0.28) * math.clamp(radius / 6, 0.6, 1.6)
 			local length = (a1 - a0).Magnitude
 			local cf = CFrame.lookAt((a0 + a1) / 2, a1)
 			emit((delay or 0) + piece * 0.03, seconds, "Block", color, Neon, function(p, a)
@@ -164,8 +214,19 @@ function Fx.cracks(position: Vector3, radius: number, color: Color3, seconds: nu
 end
 
 -- A sharp spike that stabs out of the ground, stays and sinks back.
-function Fx.spike(position: Vector3, height: number, width: number, color: Color3, material: any, hold: number, delay: number?, lean: Vector3?)
-	local tilt = if lean then CFrame.lookAlong(Vector3.zero, lean) * ANG(-rand(0.25, 0.6), 0, 0) else ANG(rand(-0.4, 0.4), rand(0, 6), rand(-0.4, 0.4))
+function Fx.spike(
+	position: Vector3,
+	height: number,
+	width: number,
+	color: Color3,
+	material: any,
+	hold: number,
+	delay: number?,
+	lean: Vector3?
+)
+	local tilt = if lean
+		then CFrame.lookAlong(Vector3.zero, lean) * ANG(-rand(0.25, 0.6), 0, 0)
+		else ANG(rand(-0.4, 0.4), rand(0, 6), rand(-0.4, 0.4))
 	local base = CF(position) * tilt
 	local total = 0.09 + hold + 0.25
 	-- two wedges back to back make a blade
@@ -209,7 +270,16 @@ function Fx.root(position: Vector3, height: number, width: number, hold: number,
 end
 
 -- Tentacle that rises, curls over the target and slams down.
-function Fx.tentacle(base: Vector3, target: Vector3, height: number, width: number, color: Color3, glow: Color3, duration: number, delay: number?)
+function Fx.tentacle(
+	base: Vector3,
+	target: Vector3,
+	height: number,
+	width: number,
+	color: Color3,
+	glow: Color3,
+	duration: number,
+	delay: number?
+)
 	local pieces = if Effects.isSlow() then 4 else 7
 	local aim = V3(target.X - base.X, 0, target.Z - base.Z)
 	local yaw = if aim.Magnitude > 0.1 then CFrame.lookAlong(Vector3.zero, aim) else CFrame.identity
@@ -217,43 +287,85 @@ function Fx.tentacle(base: Vector3, target: Vector3, height: number, width: numb
 	for i = 1, pieces do
 		local thick = width * (1 - (i - 1) / pieces * 0.75)
 		local bright = i % 2 == 0
-		emit(delay or 0, duration, "Cylinder", if bright then glow else color, if bright then Neon else Enum.Material.Slate, function(p, a)
-			local rise = math.sin(math.min(a / 0.3, 1) * math.pi / 2) * math.min((1 - a) / 0.25, 1)
-			-- first leaning back, then whipping forward
-			local curl = if a < 0.4 then -0.16 * (a / 0.4) else -0.16 + math.min((a - 0.4) / 0.12, 1) * 0.5
-			local cf = CF(base - V3(0, height * (1 - rise), 0)) * yaw
-			for step = 1, i - 1 do
-				cf *= CF(0, length, 0) * ANG(-curl + math.sin(a * 14 + step) * 0.06, 0, math.sin(a * 9 + step * 0.8) * 0.12)
+		emit(
+			delay or 0,
+			duration,
+			"Cylinder",
+			if bright then glow else color,
+			if bright then Neon else Enum.Material.Slate,
+			function(p, a)
+				local rise = math.sin(math.min(a / 0.3, 1) * math.pi / 2) * math.min((1 - a) / 0.25, 1)
+				-- first leaning back, then whipping forward
+				local curl = if a < 0.4
+					then -0.16 * (a / 0.4)
+					else -0.16 + math.min((a - 0.4) / 0.12, 1) * 0.5
+				local cf = CF(base - V3(0, height * (1 - rise), 0)) * yaw
+				for step = 1, i - 1 do
+					cf *= CF(0, length, 0) * ANG(
+						-curl + math.sin(a * 14 + step) * 0.06,
+						0,
+						math.sin(a * 9 + step * 0.8) * 0.12
+					)
+				end
+				p.Size = V3(
+					length * (if bright then 0.35 else 1.25),
+					thick * (if bright then 1.08 else 1),
+					thick * (if bright then 1.08 else 1)
+				)
+				p.CFrame = cf * CF(0, length / 2, 0) * UPRIGHT
+				p.Transparency = 0
 			end
-			p.Size = V3(length * (if bright then 0.35 else 1.25), thick * (if bright then 1.08 else 1), thick * (if bright then 1.08 else 1))
-			p.CFrame = cf * CF(0, length / 2, 0) * UPRIGHT
-			p.Transparency = 0
-		end)
+		)
 	end
 end
 
 -- A chain between two moving points: getEnds(a) returns where it starts and ends.
-function Fx.chain(duration: number, thickness: number, color: Color3, glow: Color3, delay: number?, getEnds: (number) -> (Vector3, Vector3))
+function Fx.chain(
+	duration: number,
+	thickness: number,
+	color: Color3,
+	glow: Color3,
+	delay: number?,
+	getEnds: (number) -> (Vector3, Vector3)
+)
 	local links = if Effects.isSlow() then 1 else 5
 	for i = 1, links do
 		local bright = links > 1 and i % 2 == 0
-		emit(delay or 0, duration, "Block", if bright then glow else color, if bright then Neon else Enum.Material.Metal, function(p, a)
-			local from, to = getEnds(a)
-			local a0, a1 = from:Lerp(to, (i - 1) / links), from:Lerp(to, i / links)
-			local length = (a1 - a0).Magnitude
-			if length < 0.05 then
-				p.Transparency = 1
-				return
+		emit(
+			delay or 0,
+			duration,
+			"Block",
+			if bright then glow else color,
+			if bright then Neon else Enum.Material.Metal,
+			function(p, a)
+				local from, to = getEnds(a)
+				local a0, a1 = from:Lerp(to, (i - 1) / links), from:Lerp(to, i / links)
+				local length = (a1 - a0).Magnitude
+				if length < 0.05 then
+					p.Transparency = 1
+					return
+				end
+				p.Transparency = 0
+				p.Size = V3(
+					thickness * (if bright then 0.6 else 1),
+					thickness * (if bright then 1 else 0.5),
+					length
+				)
+				p.CFrame = CFrame.lookAt((a0 + a1) / 2, a1)
 			end
-			p.Transparency = 0
-			p.Size = V3(thickness * (if bright then 0.6 else 1), thickness * (if bright then 1 else 0.5), length)
-			p.CFrame = CFrame.lookAt((a0 + a1) / 2, a1)
-		end)
+		)
 	end
 end
 
 -- Column of light.
-function Fx.pillar(position: Vector3, color: Color3, height: number, width: number, duration: number, delay: number?)
+function Fx.pillar(
+	position: Vector3,
+	color: Color3,
+	height: number,
+	width: number,
+	duration: number,
+	delay: number?
+)
 	emit(delay or 0, duration, "Cylinder", color, Neon, function(p, a)
 		local h = height * math.min(a * 6, 1)
 		local w = width * (1 - a) ^ 1.5

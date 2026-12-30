@@ -175,7 +175,9 @@ function specials.AnvilDrop(ctx)
 				local drop = math.min(t / fall, 1)
 				local sink = math.max(0, (t - fall - stay + 0.3) / 0.3)
 				p.Size = piece[2] * size
-				p.CFrame = CF(ground + V3(0, 58 * (1 - drop * drop) - sink * 9, 0)) * turn * CF(piece[1] * size)
+				p.CFrame = CF(ground + V3(0, 58 * (1 - drop * drop) - sink * 9, 0))
+					* turn
+					* CF(piece[1] * size)
 				p.Transparency = 0
 			end)
 		end
@@ -212,7 +214,14 @@ function specials.BrambleWall(ctx)
 		local foot = target.foot * V3(1, 0, 1)
 		local size = math.clamp(target.height / 5, 0.9, 2.2)
 		for r = 1, 3 do
-			Fx.root(foot + Fx.flat(r * 2.1) * 1.8 * size, 6 * size, 0.8 * size, 2.5, 0.08 + i * 0.03, C(210, 60, 90))
+			Fx.root(
+				foot + Fx.flat(r * 2.1) * 1.8 * size,
+				6 * size,
+				0.8 * size,
+				2.5,
+				0.08 + i * 0.03,
+				C(210, 60, 90)
+			)
 		end
 		after(0.08 + i * 0.03, function()
 			Bursts.at("dust", foot, C(86, 70, 50), 1.6, 6)

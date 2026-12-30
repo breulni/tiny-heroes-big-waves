@@ -1,85 +1,106 @@
--- Connects the server's run state and events to the 3D views, effects and sound.
+-- Connects the server's run state and events to the 3D views, effects, camera and sound.
+-- Everything about blows and deaths goes through CombatEvents; the rest is handled here.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Maps = require(Shared.config.Maps)
+local Relics = require(Shared.config.Relics)
 local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
-local HeroView = require(script.Parent.HeroView)
-local MonsterView = require(script.Parent.MonsterView)
-local CameraRig = require(script.Parent.CameraRig)
-local Effects = require(script.Parent.Effects)
-local Sound = require(script.Parent.Sound)
 local Ambience = require(script.Parent.Ambience)
+local CameraRig = require(script.Parent.CameraRig)
+local CombatEvents = require(script.Parent.CombatEvents)
+local Effects = require(script.Parent.Effects)
+local Gates = require(script.Parent.Gates)
+local HeroMoments = require(script.Parent.HeroMoments)
+local HeroView = require(script.Parent.HeroView)
+local MonsterMoments = require(script.Parent.MonsterMoments)
+local MonsterView = require(script.Parent.MonsterView)
+local RunMoments = require(script.Parent.RunMoments)
+local ScreenFlash = require(script.Parent.ScreenFlash)
+local Shake = require(script.Parent.Shake)
+local Sound = require(script.Parent.Sound)
 
 local RunView = {}
+
+local SWOOP_TIME = 2.1
+local LAST_WAIT = 1.4 -- seconds that a finished run stays in view for the last blow
+
 local currentRun: number? = nil
+local bosses = {} -- [monsterId] = true while alive
 local handlers = {}
 
-local function positions(ids)
-	local list = {}
-	for _, id in ids do
-		local position = MonsterView.position(id)
-		if position then
-			table.insert(list, position)
+local function crystalOf(run)
+	local crystal = Maps.defs[run.mapId].crystal
+	return run.origin + Vector3.new(crystal[1], 0, crystal[2])
+end
+
+local function updateMood(run)
+	if run.phase == "wave" then
+		Sound.mood(if next(bosses) then "boss" else "battle")
+	elseif run.phase == "prep" then
+		Sound.mood("calm")
+	else
+		Sound.mood("silent")
+	end
+end
+
+-- Runs action(target) when the blow of this batch has landed on the monster.
+local function onImpact(id, action)
+	Effects.after(CombatEvents.wait(id), function()
+		local target = MonsterView.target(id)
+		if target then
+			action(target)
 		end
-	end
-	return list
+	end)
 end
 
-function handlers.spawn(event)
-	MonsterView.spawn(event)
-end
-
-function handlers.attack(event, run)
-	local from = HeroView.position(event.tower)
-	local tower = run.towers[event.tower]
-	local targets = positions(event.targets)
-	if not from or not tower or #targets == 0 then
+function handlers.spawn(event, run)
+	local monster = MonsterView.spawn(event)
+	local boss = monster and monster.def.boss
+	if not boss then
 		return
 	end
-	HeroView.attack(event.tower, targets[1])
-	Effects.attack(tower.heroId, tower.level, from, targets)
-	Sound.play("hit")
-end
-
-function handlers.special(event, run)
-	local from = HeroView.position(event.tower)
-	local tower = run.towers[event.tower]
-	if not from or not tower then
+	bosses[event.id] = true
+	updateMood(run)
+	-- Someone who joins halfway gets the boss without the entrance.
+	if (event.dist or 0) > 1 then
 		return
 	end
-	local targets = positions(event.targets)
-	HeroView.attack(event.tower, targets[1])
-	local def = require(Shared.config.Heroes).defs[tower.heroId]
-	Effects.special(def.special.id, from, targets, def.forms[tower.level].range)
-	Sound.play("special")
+	local final = boss == "final"
+	MonsterMoments.bossEntrance(monster.model:GetPivot().Position, monster.color, final)
+	MonsterView.act(event.id, "roar", 1.6)
+	Sound.play("boss")
+	-- At double speed only the final boss is worth the interruption.
+	if final or run.speed < 2 then
+		CameraRig.swoop(function()
+			local alive = MonsterView.get(event.id)
+			local at = alive and alive.model:GetPivot().Position
+			return at and CFrame.lookAlong(at, alive.look)
+		end, monster.height, SWOOP_TIME)
+	end
 end
 
-function handlers.death(event)
-	local monster, position = MonsterView.remove(event.id)
-	if not monster then
-		return
-	end
-	Effects.death(position, monster.color, event.boss ~= nil)
-	Effects.coins(position, event.coins)
-	Sound.play("coin")
+handlers.attack = CombatEvents.attack
+handlers.special = CombatEvents.special
+handlers.strike = CombatEvents.strike
+
+function handlers.death(event, run)
+	bosses[event.id] = nil
+	updateMood(run)
+	CombatEvents.death(event)
 end
 
 function handlers.leak(event, run)
+	bosses[event.id] = nil
 	MonsterView.remove(event.id)
-	local crystal = Maps.defs[run.mapId].crystal
-	Effects.leak(run.origin + Vector3.new(crystal[1], 3, crystal[2]))
+	RunMoments.leak(crystalOf(run))
 	Sound.play("leak")
 end
 
 function handlers.place(event)
 	-- The new hero arrives with the state push right after this event.
-	task.delay(0.15, function()
-		local position = HeroView.position(event.tower)
-		if position then
-			Effects.place(position)
-		end
-	end)
+	task.delay(0.15, HeroView.celebrate, event.tower, 1)
 	Sound.play("place")
 end
 
@@ -89,41 +110,212 @@ function handlers.upgrade(event)
 	Sound.play(if event.level == 4 then "evolve" else "upgrade")
 end
 
-function handlers.wave(event)
-	Sound.play(if event.kind == "normal" then "wave" else "boss")
+function handlers.wave(event, run)
+	if event.kind == "normal" then
+		Sound.play("wave")
+	end
+	Shake.add(0.2, 0.5)
+	Sound.mood(if next(bosses) then "boss" else "battle")
+	local map = Maps.defs[run.mapId]
+	for path in map.paths do
+		if not run.openPaths or table.find(run.openPaths, path) then
+			MonsterMoments.crawlOut(Gates.position(run, map, path), Color3.fromRGB(255, 110, 50))
+		end
+	end
 end
 
 function handlers.cleared()
 	Sound.play("reward")
+	Sound.mood("calm")
 end
 
-function handlers.over(event)
-	MonsterView.reset(
-		Store.get("run") and Store.get("run").mapId,
-		Store.get("run") and Store.get("run").origin
-	)
-	Sound.play(if event.won then "win" else "lose")
+function handlers.over(event, run)
+	Sound.mood("silent")
+	bosses = {}
+	-- the final blow first, then the curtain
+	Effects.after(if event.won then LAST_WAIT else 0, function()
+		RunMoments.over(crystalOf(run), event.won)
+		Sound.play(if event.won then "win" else "lose")
+	end)
+	task.delay(LAST_WAIT + 2, function()
+		local now = Store.get("run")
+		if now and now.runId == run.runId then
+			MonsterView.reset(run.mapId, run.origin)
+		end
+	end)
 end
+
+function handlers.overdrive(event, run)
+	Sound.play("overdrive")
+	Shake.add(0.7, 0.9)
+	ScreenFlash.show(Color3.fromRGB(255, 150, 60), 0.8, 0.5)
+	HeroView.overdrive(event.duration / run.speed)
+end
+
+function handlers.gate(event, run)
+	local map = Maps.defs[run.mapId]
+	if event.opensIn == 0 then
+		Gates.open(run, map, event.path)
+		Sound.play("gate_open")
+	else
+		Gates.warn(run, map, event.path)
+		Sound.play("gate_warn")
+	end
+end
+
+function handlers.relic(event, run)
+	local def = Relics.defs[event.id]
+	local heroes = {}
+	HeroView.each(function(view)
+		table.insert(heroes, view.cframe.Position)
+	end)
+	RunMoments.relic(crystalOf(run), def and def.color or Color3.new(1, 1, 1), heroes)
+	Sound.play("relic")
+end
+
+function handlers.early(_, run)
+	RunMoments.early(crystalOf(run))
+	Sound.play("early")
+end
+
+function handlers.lastStand(_, run)
+	RunMoments.lastStand(crystalOf(run))
+	Sound.play("lastStand")
+end
+
+function handlers.windup(event, run)
+	local seconds = event.time / run.speed
+	MonsterView.act(event.id, "windup", seconds)
+	MonsterMoments.windup(function()
+		local boss = MonsterView.get(event.id)
+		return boss and boss.model:GetPivot().Position
+	end, event.radius, seconds)
+	Sound.play("windup")
+end
+
+function handlers.slam(event, run)
+	local target = MonsterView.target(event.id)
+	if not target then
+		return
+	end
+	local spec = target.def.slam
+	MonsterView.act(event.id, "slam", 0.55)
+	MonsterMoments.slam(target.foot, spec and spec.radius or 17, target.color)
+	Sound.play("slam")
+	for _, id in event.towers do
+		HeroView.stun(id, event.duration / run.speed)
+	end
+	if #event.towers > 0 then
+		Sound.play("stun")
+	end
+end
+
+function handlers.summon(event)
+	local target = MonsterView.target(event.id)
+	if target then
+		MonsterView.act(event.id, "roar", 0.8)
+		MonsterMoments.summon(target.foot, target.color, target.size)
+		Sound.play("horde")
+	end
+end
+
+function handlers.enrage(event)
+	onImpact(event.id, function(target)
+		MonsterView.act(event.id, "roar", 0.9)
+		MonsterMoments.enrage(target.centre, target.height)
+		Sound.play("enrage")
+	end)
+end
+
+function handlers.revive(event)
+	onImpact(event.id, function(target)
+		MonsterView.act(event.id, "revive", 0.95)
+		MonsterMoments.revive(target.foot, target.height)
+		Sound.play("revive")
+	end)
+end
+
+function handlers.shieldBreak()
+	-- the bubble itself breaks when the snapshot says so, see MonsterStatus
+	Sound.play("shield")
+end
+
+function handlers.split(event)
+	onImpact(event.id, function(target)
+		MonsterMoments.split(target.centre, target.color, target.size)
+	end)
+end
+
+function handlers.zap(event)
+	local target = MonsterView.target(event.id)
+	if target then
+		MonsterMoments.zap(target.centre)
+		MonsterView.hit(event.id, 1)
+		Sound.play("zap")
+	end
+end
+
+function handlers.burst(event)
+	onImpact(event.id, function(target)
+		MonsterMoments.burst(target.foot, event.radius)
+		Sound.play("burst")
+	end)
+end
+
+function handlers.execute(event)
+	onImpact(event.id, function(target)
+		MonsterMoments.execute(target.centre, target.height)
+		Sound.play("execute")
+	end)
+end
+
+function handlers.possess(event)
+	local position, view = HeroView.position(event.tower)
+	if position then
+		HeroMoments.possess(position, view.height, event.user == Players.LocalPlayer.UserId)
+		Sound.play("possess")
+	end
+end
+
+function handlers.release(event)
+	local position = HeroView.position(event.tower)
+	if position then
+		HeroMoments.release(position)
+		Sound.play("release")
+	end
+end
+
+-- Blows first: they decide when the things they cause may be shown.
+local FIRST = { spawn = 1, attack = 2, special = 2, strike = 2, zap = 2 }
 
 function RunView.events(events)
 	local run = Store.get("run")
 	if not run then
 		return
 	end
-	for _, event in events do
-		local handler = handlers[event.t]
-		if handler then
-			handler(event, run)
+	for pass = 1, 3 do
+		for _, event in events do
+			local handler = handlers[event.t]
+			if handler and (FIRST[event.t] or 3) == pass then
+				handler(event, run)
+			end
 		end
 	end
+end
+
+local function resetViews(run)
+	bosses = {}
+	CombatEvents.reset()
+	Gates.reset()
+	HeroView.reset(run and run.mapId, run and run.origin)
+	MonsterView.reset(run and run.mapId, run and run.origin)
 end
 
 local function onRun(run)
 	if not run then
 		if currentRun then
 			currentRun = nil
-			HeroView.reset()
-			MonsterView.reset()
+			resetViews(nil)
 			CameraRig.exit()
 			Ambience.apply("Lobby")
 		end
@@ -131,11 +323,12 @@ local function onRun(run)
 	end
 	if run.runId ~= currentRun then
 		currentRun = run.runId
-		HeroView.reset(run.mapId, run.origin)
-		MonsterView.reset(run.mapId, run.origin)
+		resetViews(run)
 		CameraRig.enter(run.origin, run.mapId)
 		Ambience.apply(run.mapId)
+		updateMood(run)
 	end
+	Gates.sync(run)
 	HeroView.sync(run)
 end
 
@@ -153,8 +346,8 @@ function RunView.start()
 		if not run then
 			return
 		end
-		if run.phase == "wave" then
-			MonsterView.step(math.min(dt, 0.1), run.speed)
+		if run.phase ~= "prep" then
+			MonsterView.step(math.min(dt, 0.1), if run.phase == "wave" then run.speed else 0)
 		end
 		HeroView.step()
 	end)

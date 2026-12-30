@@ -359,7 +359,14 @@ local function amount(look, count)
 end
 
 -- A burst at a position. `direction` is where the particles head for, up by default.
-function Bursts.at(name: string, position: Vector3, color: Color3?, scale: number?, count: number?, direction: Vector3?)
+function Bursts.at(
+	name: string,
+	position: Vector3,
+	color: Color3?,
+	scale: number?,
+	count: number?,
+	direction: Vector3?
+)
 	local look = looks[name]
 	local n = spend(amount(look, count), look.count == 1)
 	if n <= 0 then
@@ -373,7 +380,15 @@ function Bursts.at(name: string, position: Vector3, color: Color3?, scale: numbe
 end
 
 -- Particles that cover the way from `from` to `to` in the given time.
-function Bursts.throw(name: string, from: Vector3, to: Vector3, seconds: number, color: Color3?, scale: number?, count: number?)
+function Bursts.throw(
+	name: string,
+	from: Vector3,
+	to: Vector3,
+	seconds: number,
+	color: Color3?,
+	scale: number?,
+	count: number?
+)
 	local look = looks[name]
 	local way = to - from
 	if way.Magnitude < 0.1 then
@@ -418,7 +433,13 @@ local loops = {
 }
 
 -- A steady emitter for something that burns, glows or rages. The caller switches Enabled and destroys the parent.
-function Bursts.loop(kind: string, parent: Instance, color: Color3?, scale: number, rate: number?): ParticleEmitter
+function Bursts.loop(
+	kind: string,
+	parent: Instance,
+	color: Color3?,
+	scale: number,
+	rate: number?
+): ParticleEmitter
 	local look = loops[kind]
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Texture = look.texture

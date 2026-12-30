@@ -1,0 +1,136 @@
+-- The free places while a hero is being placed, and the ring that shows a hero's reach.
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Maps = require(Shared.config.Maps)
+local HeroStats = require(Shared.HeroStats)
+local Store = require(script.Parent.Parent.Store)
+local Api = require(script.Parent.Parent.Api)
+local Kit = require(script.Parent.Parent.ui.Kit)
+local Toast = require(script.Parent.Parent.ui.Toast)
+local Boards = require(script.Parent.Boards)
+local Effects = require(script.Parent.Effects)
+local Sound = require(script.Parent.Sound)
+
+local SlotView = {}
+
+local origin = Vector3.zero
+local slots = {}
+local boards = {}
+local ring: Part? = nil
+
+function SlotView.position(index: number): Vector3
+	return origin + Vector3.new(slots[index][1], 0.3, slots[index][2])
+end
+
+function SlotView.ring(position: Vector3?, radius: number?)
+	if not ring then
+		ring = Kit.make("Part", {
+			Name = "RangeRing",
+			Shape = Enum.PartType.Cylinder,
+			Anchored = true,
+			CanCollide = false,
+			CanQuery = false,
+			CanTouch = false,
+			CastShadow = false,
+			Material = Enum.Material.Neon,
+			Color = Kit.colors.crystal,
+			Transparency = 0.82,
+		})
+	end
+	local disc = ring :: Part
+	if not position or not radius then
+		disc.Parent = nil
+		return
+	end
+	disc.Size = Vector3.new(0.15, radius * 2, radius * 2)
+	disc.CFrame = CFrame.new(position + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	disc.Parent = Effects.folder()
+end
+
+local sending = false
+local function place(index)
+	local selection = Store.get("selection")
+	if sending or not selection or selection.kind ~= "place" then
+		return
+	end
+	sending = true
+	local ok, result = Api.request("place", { heroId = selection.heroId, slot = index })
+	sending = false
+	if ok then
+		if Store.get("selection") == selection then
+			Store.set("selection", nil)
+		end
+	else
+		Toast.show(tostring(result), Kit.colors.red)
+		Sound.play("error")
+	end
+end
+
+local function placingRange()
+	local selection = Store.get("selection")
+	if not selection or selection.kind ~= "place" then
+		return nil
+	end
+	local profile = Store.get("profile")
+	local owned = profile and profile.heroes[selection.heroId]
+	return HeroStats.form(selection.heroId, 1, owned and owned.trait).range
+end
+
+local function addBoard(index)
+	local position = SlotView.position(index)
+	local at = position + Vector3.new(0, 1, 0)
+	local board, button = Boards.create("Slot" .. index, at, UDim2.fromScale(8, 8), function()
+		place(index)
+	end)
+	local dot = Kit.make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.66, 0.66),
+		BackgroundColor3 = Kit.colors.ink,
+		BackgroundTransparency = 0.25,
+		Parent = button,
+	}, {
+		Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0) }),
+		Kit.stroke(Kit.colors.gold, 3),
+	})
+	Kit.make("TextLabel", {
+		Text = "+",
+		TextScaled = true,
+		FontFace = Kit.fontBold,
+		TextColor3 = Kit.colors.gold,
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Parent = dot,
+	})
+	button.MouseEnter:Connect(function()
+		local range = placingRange()
+		if range then
+			SlotView.ring(position, range)
+		end
+	end)
+	board.Enabled = false
+	boards[index] = board
+end
+
+function SlotView.reset(mapId: string?, arenaOrigin: Vector3?)
+	for _, board in boards do
+		board:Destroy()
+	end
+	boards = {}
+	SlotView.ring(nil)
+	if not mapId then
+		return
+	end
+	origin, slots = arenaOrigin :: Vector3, Maps.defs[mapId].slots
+	for index in slots do
+		addBoard(index)
+	end
+end
+
+-- placing = the player holds a hero; taken = set of slot indices that are in use.
+function SlotView.show(placing: boolean, taken: { [number]: boolean })
+	for index, board in boards do
+		board.Enabled = placing and not taken[index]
+	end
+end
+
+return SlotView
