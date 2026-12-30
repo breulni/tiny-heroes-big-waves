@@ -42,6 +42,7 @@ Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken on
 
 - Monsterkrachten: schild, opstaan, splitsen, oproepen, grondklap die helden verlamt (rode cirkel: loop eruit), razernij.
 - **Last Stand** op Normal en Hard: één keer per run, bij 5 levens, gooit het kristal alles terug.
+- **Hulp voor wie vastzit:** wie nog nooit won, krijgt op map 1 Normal na elke nederlaag 12% zwakkere monsters, tot drie keer. De eerste poging blijft even zwaar.
 - Moeilijkheden: Normal, Hard, Nightmare. **Endless** wisselt per week van map en heeft een weekranglijst.
 - Co-op: munten en kristal gedeeld, 10% extra sterren per teamgenoot die minstens de helft meespeelt.
 

@@ -120,7 +120,7 @@ monster(
 	{ 6, 6, 5 },
 	6000,
 	{ "body", "right arm with club", "left leg", "right leg" },
-	"Hulking ancient tree troll, body of dark twisted trunk and roots, thick bark arms, moss on the shoulders, glowing green eyes and mouth, right hand holding a huge uprooted log, legs apart"
+	"Terrifying giant made of a dead charred black oak tree, hunched broad body of cracked dark bark with thick roots, long heavy arms with root claws, crown of jagged bare black branches like antlers, skull-like face with hollow glowing green eyes and a jagged glowing maw, dark grey and black wood, a little dark moss, right hand holding a massive stone maul, legs apart, dark fantasy boss"
 )
 monster(
 	"KingMossback",

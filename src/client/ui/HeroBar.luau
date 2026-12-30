@@ -195,7 +195,7 @@ function HeroBar.start(root: Frame)
 		}),
 	})
 	hint = Kit.title({
-		Text = "Tap a glowing spot",
+		Text = "Pick a glowing spot",
 		TextSize = 26,
 		TextColor3 = Kit.colors.gold,
 		AnchorPoint = Vector2.new(0.5, 1),

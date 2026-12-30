@@ -53,7 +53,7 @@ local function nextHint(profile, run): (string?, string?, any)
 	if runs == 0 then
 		if #towers == 0 then
 			if selection and selection.kind == "place" then
-				return "place", "Tap a glowing spot", nil
+				return "place", "Pick a glowing spot", nil
 			end
 			return "place", "Choose a hero", HudKit.anchors.bar
 		end
@@ -85,7 +85,7 @@ local function nextHint(profile, run): (string?, string?, any)
 				if open then
 					return "upgrade", "Upgrade", HudKit.anchors.upgrade
 				end
-				return "upgrade", "Tap your hero to upgrade", HeroView.position(tower.id)
+				return "upgrade", "Select your hero to upgrade", HeroView.position(tower.id)
 			end
 		end
 	end
@@ -93,7 +93,7 @@ local function nextHint(profile, run): (string?, string?, any)
 		if open then
 			return "become", "Become this hero", HudKit.anchors.become
 		end
-		return "become", "Tap a hero and BECOME it", HeroView.position(towers[1].id)
+		return "become", "Select a hero and BECOME it", HeroView.position(towers[1].id)
 	end
 	return nil
 end

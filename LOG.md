@@ -135,3 +135,41 @@ Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's do
 - De sessie "Meerdere repos in VS Code" voegde toe dat sessies uit de gedeelde map `Documents\Roblox` meetellen en altijd een game krijgen.
 - De testbeelden staan per game in een eigen rij, de game met het nieuwste beeld bovenaan.
 - Nieuw ontwerp voor het dashboard: robotjes voor de agents die nu werken, en per game een poster in eigen kleur met het drukste recente testbeeld. Sessies staan nu bij hun game.
+
+## 30 december 2026, fase 6: stoer, sneller, en word je held (Claude Code, Opus 5.6)
+**Aanleiding.** De eigenaar speelde en vond het "te kinderachtig" en "een kinderspel", de golven te lang, map 1 "heel easy", en wilde meer ingangen, nieuwe maps na winst en onderzoek naar wat populair is. Gekozen: stoere fantasy, zelfde beroepen maar stoerder.
+
+**Onderzoek, kort** (volledig in GAME.md)
+- "Fantasy tower defense" alleen is geen reden om te klikken. Spellen die doorbreken hebben één zin die blijft hangen. De onze: **Place your heroes. Then BECOME them.**
+- Een sessie duurt meestal zo'n 10 minuten, dus runs zijn nu korter: map 1 duurt ongeveer 5 tot 7 minuten in plaats van 12 tot 18. Dat wijkt bewust af van de oude regel in CLAUDE.md; GAME.md is aangepast.
+- Realistisch goed resultaat: 1.000 tot 5.000 spelers tegelijk. Stopregel: minder dan 8% komt de dag erna terug, of sessies korter dan 7 minuten, na twee verbeterrondes.
+
+**Gedaan**
+- Alle helden, monsters en decor zijn nieuwe 3D-modellen (99), gemaakt met de generator in Studio. `tools/models` maakt ze opnieuw uit een lijst met omschrijvingen.
+- Vier maps en de lobby in donkere fantasy. Frostbreak Harbor, Dragonfire Pass en The Shattered Crown krijgen tijdens de run extra ingangen.
+- Je kunt een geplaatste held worden: zelf lopen, slaan en de speciale aanval richten, op toetsenbord, touch en controller. De server beslist over positie, bereik en schade.
+- Relieken kiezen tussen golven, monsters met eigen krachten, War Cry, Last Stand, doelkeuze, NEXT MAP na winst voor het hele team.
+- Interface, effecten, camera en geluid opnieuw.
+- Heldenmodellen en monsters die voor de camera staan terwijl jij een held bent, worden glazig.
+
+**Keuzes**
+- Wie nog nooit won, krijgt op map 1 Normal na elke nederlaag 12% zwakkere monsters, tot drie keer. Een testspeler met slordige plaatsing verloor in golf 8; zonder hulp haakt zo iemand af. Een eerste poging blijft even zwaar, want de eigenaar vond map 1 te makkelijk.
+- Map 1 op Nightmare kreeg een eigen factor (0,85). Door de korte map kunnen helden daar minder groeien en was hij zwaarder dan de laatste map.
+- Drie monsters werden door Roblox afgekeurd en zijn milder omschreven: Scamper, WalrusWarden en MagmaShell.
+
+**Wat stuk ging en is opgelost**
+- Zwakke modellen (onder andere Bram, Finn en de eerste eindbaas) opnieuw gemaakt.
+- Studio-vensters lopen vol bij veel testrondes; het voorbeeldvenster wordt nu regelmatig opnieuw geopend.
+
+**Subagents** (elk in een eigen worktree)
+- Interface buiten het gevecht, lobby, gevechtsscherm, arena's 1 en 2, arena's 3 en 4, effecten en camera. Alles samengevoegd zonder conflicten van betekenis.
+- De effecten-agent mat 58 tot 60 beelden per seconde met 20 helden en 47 monsters op deze pc. De telefoonsimulatie draait op dezelfde pc en zegt dus niets over een echte telefoon.
+
+**Balans** (testspeler, `tools/matrix.sh`; 1,00 = net genoeg)
+| Map | Starters Normal | Sterk team Hard | Sterkste team Nightmare |
+|---|---|---|---|
+| Duskfall Village | 1,57 | 1,27 | 1,10 |
+| Frostbreak Harbor | 1,16 | 1,16 | 1,05 |
+| Dragonfire Pass | 1,21 | 1,30 | 1,27 |
+| The Shattered Crown | 1,21 (vol team) | 1,21 | 1,08, verloren in golf 15 |
+

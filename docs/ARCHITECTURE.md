@@ -100,6 +100,8 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 
 `Api.steer(x, z)` is an unreliable remote with only a direction. The server moves the hero, keeps it inside the arena and decides
 every hit; `client/world/Possess` predicts the own hero and corrects itself with the tail of the snapshot.
+`SeeThrough` makes models between the camera and the own hero glassy; `GroundRing` draws the ring under a driven hero, a
+champion and a boss slam; `Shake` is camera shake.
 
 ## 3D conventions
 - Maps are plain numbers in `config/Maps`: x, z in studs around the arena centre, ground surface at y = 0.

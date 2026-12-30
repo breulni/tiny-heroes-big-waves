@@ -165,7 +165,7 @@ local function renderFooter(profile)
 	}, function()
 		if not armed then
 			armed = true
-			button.Text = "Tap to confirm"
+			button.Text = "Press to confirm"
 			icon.Visible = false
 			task.delay(3, disarm)
 			return
