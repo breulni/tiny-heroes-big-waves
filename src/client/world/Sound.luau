@@ -1,12 +1,19 @@
 -- Sound effects built from the few files that ship with every Roblox client, pitched into small jingles.
--- Uploading own audio is up to the owner; music stays silent until ids are filled in below.
+-- Music comes from APMOfficial, the library Roblox licenses for use in every experience.
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
 local Sound = {}
 
--- Asset ids of looping tracks. 0 = no track yet.
-local MUSIC = { Lobby = 0, SunnyVillage = 0, FrozenHarbor = 0, VolcanoPath = 0 }
-local MUSIC_VOLUME = 0.35
+-- Asset ids of looping tracks. 0 = no track.
+local MUSIC = {
+	Lobby = 9046598930, -- Watching the Garden Grow (a)
+	SunnyVillage = 9046273838, -- Frolic Little Pets A
+	FrozenHarbor = 1844137908, -- Winter Sparkles (b)
+	VolcanoPath = 1838617399, -- Drums Of War
+}
+local MUSIC_VOLUME = 0.25
+local FADE = TweenInfo.new(1)
 local VOICES = 2
 
 local TICK = "rbxasset://sounds/volume_slider.ogg"
@@ -170,9 +177,11 @@ function Sound.music(name: string?)
 	end
 	musicName = name
 	pcall(function()
-		if musicPlayer then
-			musicPlayer:Destroy()
-			musicPlayer = nil
+		local old = musicPlayer
+		musicPlayer = nil
+		if old then
+			TweenService:Create(old, FADE, { Volume = 0 }):Play()
+			task.delay(FADE.Time, old.Destroy, old)
 		end
 		local id = name and MUSIC[name]
 		if not id or id == 0 then
@@ -181,8 +190,9 @@ function Sound.music(name: string?)
 		build()
 		musicPlayer = newPlayer("rbxassetid://" .. id, musicFader)
 		musicPlayer.Looping = true
-		musicPlayer.Volume = MUSIC_VOLUME
+		musicPlayer.Volume = 0
 		musicPlayer:Play()
+		TweenService:Create(musicPlayer, FADE, { Volume = MUSIC_VOLUME }):Play()
 	end)
 end
 
@@ -193,6 +203,10 @@ function Sound.setMuted(value: boolean)
 		sfxFader.Volume = if muted then 0 else 1
 		musicFader.Volume = if muted then 0 else 1
 	end)
+end
+
+function Sound.isMuted(): boolean
+	return muted
 end
 
 return Sound
