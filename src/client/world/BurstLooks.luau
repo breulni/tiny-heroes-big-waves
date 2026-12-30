@@ -13,7 +13,6 @@ local PUFF = "rbxasset://textures/explosion.png"
 local SQUARE = PARTICLES .. "SquareParticle.png"
 
 local C = Color3.fromRGB
-local WHITE = C(255, 255, 255)
 local PARALLEL = Enum.ParticleOrientation.VelocityParallel
 local FLAT = Enum.ParticleOrientation.VelocityPerpendicular
 
