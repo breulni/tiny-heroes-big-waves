@@ -106,7 +106,7 @@ THUMBNAIL.md wil elke variant een week meten: dat kan ook handmatig.
 **Publish settings → Content ratings → Get a rating.** Naam, beschrijving en genre moeten eerst ingevuld zijn. Zonder score kan niemand spelen. Eerlijk invullen:
 - [ ] Geweld: licht, cartoonesk, geen bloed.
 - [ ] Digitale aankopen: **ja**.
-- [ ] **Betaalde willekeurige items: JA.** Sterren zijn met Robux te koop en worden voor willekeurige summons gebruikt; ook trait-reroll is willekeurig. Kansen staan in de game, en de game verbergt dit voor spelers in beperkte regio's (PolicyService) — na de fix uit punt 0.
+- [ ] **Betaalde willekeurige items: JA.** Sterren zijn met Robux te koop en worden voor willekeurige summons gebruikt; ook trait-reroll is willekeurig. Kansen staan in de game, en de game verbergt dit voor spelers in beperkte regio's (PolicyService).
 - [ ] Ruilen van items met andere spelers: nee. Geen gokken, geen vrije teksten van spelers, geen reclame.
 
 Test ook in Studio met **Test → Player Emulator** (beperkte regio): geen sterrenbundels, reroll of 2x sterren te koop. [plek van de knop niet geverifieerd]
@@ -159,7 +159,7 @@ Je game → **Configurations → Data stores manager → RTBF Deletion → Creat
 - [ ] Speel samen: party maken en joinen, co-op run, één vertrekt halverwege en joint opnieuw, munten kloppen, opslaan klopt. Ook één keer op een gsm.
 
 ### 3.9 Openbaar maken
-- [ ] Punt 0 klaar, vragenlijst ingevuld, icoon en thumbnails goedgekeurd door moderatie.
+- [ ] Vragenlijst ingevuld, icoon en thumbnails goedgekeurd door moderatie.
 - [ ] Doelpubliek op **Public** zetten (Manage Audience), "Friends" uit. Of via **File → Publish → Continue** en de vragen volgen.
 - [ ] **Private servers (kan pas als de game openbaar is):** **Audience → Advanced Settings → Private Servers** → **Allow private servers** aan, **Requires Robux** aan, **99** → Save Changes. Later de prijs veranderen stopt alle lopende abonnementen. (Roblox Plus-leden krijgen ze gratis; jij krijgt dan tot 100 Robux per lid per maand.)
 
