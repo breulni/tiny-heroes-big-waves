@@ -5,6 +5,9 @@ local PlayerData = require(Server.PlayerData)
 local Daily = require(Server.Daily)
 local RunSim = require(Server.run.RunSim)
 local BattlePass = require(Shared.config.BattlePass)
+local Difficulties = require(Shared.config.Difficulties)
+local Maps = require(Shared.config.Maps)
+local Progress = require(Shared.Progress)
 
 local function dayWith(event)
 	for day = 20000, 20010 do
@@ -180,5 +183,13 @@ return function(t)
 		local result = finish(sim, data)
 		expect.equal(result.wavesShort, 3)
 		expect.deepEqual(result.team, { { userId = 1, name = "A", damage = 345, kills = 12 } })
+	end)
+	t.test("the stars on the screens are the stars that are paid, on every map", function()
+		for _, mapId in Maps.ORDER do
+			for _, difficultyId in Difficulties.ORDER do
+				local sim = ended("won", Maps.defs[mapId].waves, { map = mapId, difficulty = difficultyId })
+				expect.equal(sim:reward(1).stars, Progress.winStars(mapId, difficultyId))
+			end
+		end
 	end)
 end

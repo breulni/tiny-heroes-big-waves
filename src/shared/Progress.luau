@@ -114,4 +114,12 @@ function Progress.mercy(stats, mapId, difficultyId, mode): number
 	return 1 - Balance.MERCY_PER_LOSS * math.min(stats.runs, Balance.MERCY_MAX_LOSSES)
 end
 
+-- Stars for a full win without teammates. Longer and later maps pay more, so moving on is always worth it.
+function Progress.winStars(mapId: string, difficultyId: string): number
+	local map = Maps.defs[mapId]
+	return math.floor(
+		Difficulties.defs[difficultyId].stars * map.waves / Balance.STAR_WAVES * (map.stars or 1) + 1e-6
+	)
+end
+
 return Progress

@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Difficulties = require(Shared.config.Difficulties)
 local Maps = require(Shared.config.Maps)
+local Progress = require(Shared.Progress)
 local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
 local Icons = require(script.Parent.Icons)
@@ -301,9 +302,10 @@ local function goalText(result): string
 		return "Upgrade early. The road remembers you."
 	end
 	local index = table.find(Difficulties.ORDER, result.difficultyId)
-	local harder = index and Difficulties.defs[Difficulties.ORDER[index + 1]]
+	local harderId = index and Difficulties.ORDER[index + 1]
+	local harder = harderId and Difficulties.defs[harderId]
 	if harder then
-		return `Next: {harder.name}, for {harder.stars} stars`
+		return `Next: {harder.name}, for {Progress.winStars(result.mapId, harderId)} stars`
 	end
 	return "Nothing left standing."
 end

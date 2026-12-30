@@ -99,13 +99,6 @@ local function drawPortrait()
 	}, { Kit.colors.ink }, { 1, 0.05 })
 end
 
--- Stars for a win, the same sum as RunSim:reward on the server (alone, from the first wave).
-local function winStars(mapId: string, difficultyId: string): number
-	local def = Maps.defs[mapId]
-	local full = Difficulties.defs[difficultyId].stars * def.waves / Balance.STAR_WAVES * (def.stars or 1)
-	return math.floor(full + 1e-6)
-end
-
 local function text(props: Kit.Props): TextLabel
 	props.Parent = plan
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
@@ -143,7 +136,7 @@ local function difficultyTile(index: number, difficultyId: string)
 			"star",
 			28,
 			{
-				Text = tostring(winStars(selected.mapId, difficultyId)),
+				Text = tostring(Progress.winStars(selected.mapId, difficultyId)),
 				FontFace = Kit.fontBold,
 				TextSize = 28,
 			}
