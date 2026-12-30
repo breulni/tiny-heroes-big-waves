@@ -6,8 +6,9 @@ local Props = require(script.Parent.Props)
 local Dressing = {}
 
 local rgb = Color3.fromRGB
-local NEON = Enum.Material.Neon
-local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local TEXTURES = "rbxasset://textures/"
+local SMOKE = TEXTURES .. "particles/smoke_main.dds"
+local SCORCH = TEXTURES .. "particles/explosion01_core_main.dds"
 
 -- Footprint radius and height per prop at scale 1, for the layout rules.
 Dressing.FOOTPRINT = {
@@ -35,6 +36,30 @@ Dressing.FOOTPRINT = {
 	Windmill = { 6.5, 20.6 },
 }
 
+-- Colour over the texture, for the meshes that came out too bright. Works once the library holds a Skin for them.
+Dressing.TINT = {
+	Banner = rgb(150, 120, 120),
+	Fence = rgb(140, 120, 110),
+	Graves = rgb(120, 118, 130),
+	HarborHouse = rgb(190, 190, 205),
+	SnowPine = rgb(170, 188, 215),
+}
+
+local function put(parent, key, cframe, scale, shadow)
+	local model = Models.place(parent, key, cframe, scale, shadow)
+	local tint = Dressing.TINT[key]
+	if tint then
+		for _, part in model:GetDescendants() do
+			local surface = part.Name == "Skin" and part:FindFirstChildOfClass("SurfaceAppearance")
+			if surface then
+				surface.Color = tint
+				surface.Parent = part.Parent
+			end
+		end
+	end
+	return model
+end
+
 function Dressing.fits(layout, item)
 	local foot = Dressing.FOOTPRINT[item[1]]
 	local scale = item[5] or 1
@@ -52,7 +77,7 @@ function Dressing.props(ctx, items)
 		elseif Models.has("prop/" .. key) then
 			-- half the footprint: neighbours in a cluster may touch, scattered things may not land inside
 			ctx.layout:reserve(x, z, foot[1] * scale * 0.5)
-			Models.place(ctx.parent, key, Props.at(x, z, yaw + 180, y), scale, foot[2] * scale > 6)
+			put(ctx.parent, key, Props.at(x, z, yaw + 180, y), scale, foot[2] * scale > 6)
 		end
 	end
 end
@@ -62,26 +87,68 @@ function Dressing.backdrop(ctx, items)
 	for _, item in items do
 		if Models.has("prop/" .. item[1]) then
 			local cf = Props.at(item[2], item[3], item[4], item[6] or 0)
-			Models.place(ctx.parent, item[1], cf, item[5], false)
+			put(ctx.parent, item[1], cf, item[5], false)
 		end
 	end
 end
 
--- A soft edged blotch on the ground, below path and pads: mud, ash, moss, or a pool of light.
+-- A soft edged blotch on the ground, below path and pads: mud, ash, moss, or a pool of light. A colour above 1
+-- glows, a dark one needs the denser scorch texture.
 function Dressing.stain(ctx, x, z, width, depth, color, transparency, yaw)
 	ctx.stains = (ctx.stains or 0) + 1
 	local size = Vector3.new(width, 0.05, depth)
-	local lift = 0.002 + ctx.stains % 20 * 0.002
-	local sheet = Props.part(ctx.ground, size, Props.at(x, z, yaw or 0, lift - 0.025), color)
+	local lift = 0.002 + ctx.stains % 24 * 0.002
+	local sheet = Props.part(ctx.ground, size, Props.at(x, z, yaw or 0, lift - 0.025), Color3.new())
 	sheet.Transparency = 1
 	sheet.CastShadow = false
 	local decal = Instance.new("Decal")
-	decal.Texture = SMOKE
+	decal.Texture = if color.R + color.G + color.B < 0.6 then SCORCH else SMOKE
 	decal.Face = Enum.NormalId.Top
 	decal.Color3 = color
-	decal.Transparency = transparency or 0.3
+	decal.Transparency = transparency or 0
 	decal.Parent = sheet
 	return sheet
+end
+
+-- Bare ground in another material. Turned slabs over each other give it a ragged outline.
+function Dressing.ground(ctx, x, z, width, depth, color, material)
+	for i = 0, 2 do
+		ctx.slabs = (ctx.slabs or 0) + 1
+		local yaw = (x * 7 + z * 3 + i * 61) % 180
+		local size = Vector3.new(width * (1 - i * 0.12), 0.1, depth * (0.8 + i * 0.1))
+		local shift = CFrame.new(math.sin(yaw) * width * 0.1, 0, math.cos(yaw) * depth * 0.1)
+		local turn = CFrame.Angles(0, math.rad(yaw % 50 - 25), 0)
+		local top = 0.001 + ctx.slabs % 40 * 0.0008
+		Props.part(ctx.ground, size, Props.at(x, z, 0, top - 0.05) * shift * turn, color, material).CastShadow =
+			false
+	end
+end
+
+-- A boulder of three tilted blocks, sunk into the ground.
+function Dressing.crag(parent, x, z, size, color, material, shadow)
+	local seed = math.floor(x * 13 + z * 7)
+	for i = 0, 2 do
+		local angle = seed + i * 2.3
+		local s = size * (1 - i * 0.24)
+		local cf = Props.at(x + math.cos(angle) * i * size * 0.42, z + math.sin(angle) * i * size * 0.42)
+			* CFrame.new(0, s * 0.18, 0)
+			* CFrame.Angles(math.rad(14 + i * 9), angle, math.rad(24 - i * 17))
+		local shade = color:Lerp(Color3.new(), i * 0.14)
+		Props.part(parent, Vector3.new(s, s * 0.95, s * 0.8), cf, shade, material).CastShadow = shadow == true
+	end
+end
+
+-- A far mountain: two steep pyramids of four corner wedges.
+function Dressing.peak(parent, x, z, width, height, color, material)
+	for i = 0, 1 do
+		local w, h = width * (1 - i * 0.35), height * (1 - i * 0.4)
+		local base = Props.at(x + i * width * 0.42, z + i * 8, x * 3 + i * 35)
+		for turn = 0, 3 do
+			local half = Vector3.new(w / 2, h, w / 2)
+			local cf = base * CFrame.Angles(0, math.rad(90 * turn), 0) * CFrame.new(-w / 4, h / 2 - 2, w / 4)
+			Props.wedge(parent, half, cf, color, material, "CornerWedgePart").CastShadow = false
+		end
+	end
 end
 
 local function hub(parent, cf, size)
@@ -152,7 +219,7 @@ function Dressing.brazier(ctx, x, z, scale)
 		return nil
 	end
 	Dressing.props(ctx, { item })
-	Dressing.stain(ctx, x, z, 15, 15, rgb(255, 120, 40), 0.45)
+	Dressing.stain(ctx, x, z, 15, 15, Color3.new(2.4, 0.9, 0.3), 0.45)
 	return Props.at(x, z, 0, 3.9 * scale)
 end
 
@@ -173,44 +240,37 @@ function Dressing.crows(parent, cf, radius, count, speed)
 	end
 end
 
--- Upright curtains of light that fade at the foot and the top. bands = { { x, z, width, height, yaw, color } }
-function Dressing.aurora(parent, bottom, bands)
-	for _, band in bands do
-		local cf = Props.at(band[1], band[2], band[5], bottom)
-		local sheet = hub(parent, cf)
-		sheet.Name = "Aurora"
-		local low, high = Instance.new("Attachment"), Instance.new("Attachment")
-		-- the ribbon runs from low to high and is as wide as the attachments' Z axis allows
-		local up = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.zAxis, Vector3.xAxis)
-		low.CFrame = up
-		high.CFrame = up + Vector3.new(0, band[4], 0)
-		low.Parent, high.Parent = sheet, sheet
-		local beam = Instance.new("Beam")
-		beam.Attachment0, beam.Attachment1 = low, high
-		beam.Width0, beam.Width1 = band[3], band[3] * 1.15
-		beam.Segments = 1
-		beam.CurveSize0, beam.CurveSize1 = 0, 0
-		beam.Texture = SMOKE
-		beam.TextureMode = Enum.TextureMode.Stretch
-		beam.TextureLength = 1
-		beam.TextureSpeed = 0
-		beam.Color = ColorSequence.new(band[6], band[7])
-		beam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.9),
-			NumberSequenceKeypoint.new(0.25, 0.25),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		beam.LightEmission = 1
-		beam.LightInfluence = 0
-		beam.Parent = sheet
-	end
-end
-
--- Neon ember or lamp core.
-function Dressing.core(parent, cf, size, color)
-	local part = Props.part(parent, size, cf, color, NEON)
-	part.CastShadow = false
-	return part
+-- A curtain of light that hangs in the sky, waving along its length. ribbon = { x, z, y, length, height, yaw, bend,
+-- colour, colour }
+function Dressing.aurora(parent, ribbon)
+	local x, z, y, length, height, yaw, bend = table.unpack(ribbon, 1, 7)
+	local sheet = hub(parent, Props.at(x, z, yaw, y))
+	sheet.Name = "Aurora"
+	local from, to = Instance.new("Attachment"), Instance.new("Attachment")
+	local upright = CFrame.Angles(math.rad(90), 0, 0)
+	from.CFrame = CFrame.new(-length / 2, 0, 0) * CFrame.Angles(0, math.rad(bend), 0) * upright
+	to.CFrame = CFrame.new(length / 2, 0, 0) * CFrame.Angles(0, math.rad(bend), 0) * upright
+	from.Parent, to.Parent = sheet, sheet
+	local beam = Instance.new("Beam")
+	beam.Attachment0, beam.Attachment1 = from, to
+	beam.Width0, beam.Width1 = height, height * 0.8
+	beam.Segments = 12
+	beam.CurveSize0, beam.CurveSize1 = length * 0.4, length * 0.4
+	beam.Texture = TEXTURES .. "gradient.png"
+	beam.TextureMode = Enum.TextureMode.Stretch
+	beam.TextureLength = 1
+	beam.TextureSpeed = 0
+	beam.Color = ColorSequence.new(ribbon[8], ribbon[9])
+	beam.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.3, 0.35),
+		NumberSequenceKeypoint.new(0.55, 0.6),
+		NumberSequenceKeypoint.new(0.75, 0.3),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	beam.LightEmission = 1
+	beam.LightInfluence = 0
+	beam.Parent = sheet
 end
 
 return Dressing
