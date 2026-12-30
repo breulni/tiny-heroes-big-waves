@@ -228,4 +228,4 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 **Account geweigerd (30 december, rond 23:45)**
 - Tijdens het maken van de modellen weigerde Roblox plots elke aanvraag van het account met "User is moderated". Vlak daarvoor was één beschrijving, een knielend demonenbeeld, afgekeurd. Of dat de oorzaak is, is niet zeker: ook andere projecten gebruiken dit account.
 - Meteen gestopt met modellen maken en uploaden. Beschrijvingen met demonen en schedels zijn herschreven. Er wordt niets meer gemaakt tot de eigenaar het bericht op roblox.com heeft gelezen.
-- Gevolg: 11 van de 39 nieuwe modellen bestaan (decor); 28 ontbreken, waaronder alle 15 monsters.
+- Gevolg: 7 van de 39 nieuwe modellen bestaan (decor); 32 ontbreken, waaronder alle 15 monsters.
