@@ -59,8 +59,9 @@ return function(t)
 	end)
 	t.test("slots stay off the path, apart from each other and inside the arena", function()
 		for mapId, map in Maps.defs do
+			local halfX, halfZ = Maps.half(mapId)
 			for i, slot in map.slots do
-				if math.abs(slot[1]) > Maps.HALF_X - 4 or math.abs(slot[2]) > Maps.HALF_Z - 4 then
+				if math.abs(slot[1]) > halfX - 4 or math.abs(slot[2]) > halfZ - 4 then
 					error(`{mapId} slot {i} outside arena`)
 				end
 				for _, path in map.paths do
@@ -78,6 +79,15 @@ return function(t)
 					end
 				end
 			end
+		end
+	end)
+	t.test("every next map is at least as big and starts with more coins", function()
+		local lastSize, lastCoins = 0, 0
+		for _, id in Maps.ORDER do
+			local x, z = Maps.half(id)
+			expect.truthy(x * z >= lastSize)
+			expect.truthy(Maps.defs[id].startCoins > lastCoins)
+			lastSize, lastCoins = x * z, Maps.defs[id].startCoins
 		end
 	end)
 	t.test("every path ends at the crystal", function()

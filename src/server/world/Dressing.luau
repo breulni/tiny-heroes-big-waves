@@ -212,8 +212,8 @@ function Dressing.brazier(ctx, x, z, scale)
 end
 
 -- Two rings of painted peaks close the horizon on every side. The far ring is paler, as if it stood in the haze.
--- colours = { near, far, snow or nil }
-function Dressing.ridges(ctx, colours)
+-- colours = { near, far, snow or nil }; reach = how many times further out, for a big map
+function Dressing.ridges(ctx, colours, reach)
 	local rng = Random.new(77)
 	local centre = Vector3.new(0, 0, -15)
 	local function peak(cf, left, right, top, height, thick, color)
@@ -232,9 +232,11 @@ function Dressing.ridges(ctx, colours)
 		local count = 15 - ring * 2
 		for i = 1, count do
 			local angle = (i + rng:NextNumber(-0.25, 0.25)) / count * math.pi * 2
-			local away = Vector3.new(math.cos(angle) * 1.12, 0, math.sin(angle)) * (155 + ring * 50)
+			local away = Vector3.new(math.cos(angle) * 1.12, 0, math.sin(angle))
+				* (155 + ring * 50)
+				* (reach or 1)
 			local cf = CFrame.lookAt(centre + away, centre)
-			local left, right = rng:NextNumber(34, 84), rng:NextNumber(34, 84)
+			local left, right = rng:NextNumber(34, 84) * (reach or 1), rng:NextNumber(34, 84) * (reach or 1)
 			local top = rng:NextNumber(24, 52) + ring * 16
 			peak(cf, left, right, top, top + 4, 5, colours[ring])
 			if colours[3] then

@@ -21,6 +21,9 @@ local PLACES = {
 	FrozenHarbor = Vector2.new(0.4, 0.54),
 	VolcanoPath = Vector2.new(0.635, 0.82),
 	ShatteredCrown = Vector2.new(0.82, 0.55),
+	BlackMire = Vector2.new(0.86, 0.8),
+	SunTombs = Vector2.new(0.9, 0.7),
+	AbyssGate = Vector2.new(0.94, 0.6),
 }
 local RIFT = Vector2.new(0.6, 0.27)
 local ROAD_START = Vector2.new(-0.06, 0.96)

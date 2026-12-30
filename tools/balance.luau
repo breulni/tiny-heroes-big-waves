@@ -264,6 +264,42 @@ else
 			"SC Nightmare gold team",
 			{ map = "ShatteredCrown", difficulty = "Nightmare", team = GOLD, champions = true },
 		},
+		{
+			"BM Normal full team",
+			{ map = "BlackMire", difficulty = "Normal", team = FULL, champions = true },
+		},
+		{
+			"BM Hard gold team",
+			{ map = "BlackMire", difficulty = "Hard", team = GOLD, champions = true },
+		},
+		{
+			"BM Nightmare gold team",
+			{ map = "BlackMire", difficulty = "Nightmare", team = GOLD, champions = true },
+		},
+		{
+			"ST Normal full team",
+			{ map = "SunTombs", difficulty = "Normal", team = FULL, champions = true },
+		},
+		{
+			"ST Hard gold team",
+			{ map = "SunTombs", difficulty = "Hard", team = GOLD, champions = true },
+		},
+		{
+			"ST Nightmare gold team",
+			{ map = "SunTombs", difficulty = "Nightmare", team = GOLD, champions = true },
+		},
+		{
+			"AG Normal full team",
+			{ map = "AbyssGate", difficulty = "Normal", team = FULL, champions = true },
+		},
+		{
+			"AG Hard gold team",
+			{ map = "AbyssGate", difficulty = "Hard", team = GOLD, champions = true },
+		},
+		{
+			"AG Nightmare gold team",
+			{ map = "AbyssGate", difficulty = "Nightmare", team = GOLD, champions = true },
+		},
 		{ "VP Normal starters", { map = "VolcanoPath", difficulty = "Normal", team = STARTERS } },
 		{ "VP Normal mid team", { map = "VolcanoPath", difficulty = "Normal", team = MID } },
 		{ "VP Hard full team", { map = "VolcanoPath", difficulty = "Hard", team = FULL, champions = true } },

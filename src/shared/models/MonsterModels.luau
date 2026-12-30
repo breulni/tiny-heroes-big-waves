@@ -14,6 +14,10 @@ local LOW = {
 	SkaterCrab = 0.7,
 	MagmaShell = 0.8,
 	AshBat = 0.9,
+	MarshLeaper = 0.8,
+	MireHydra = 0.85,
+	ScarabSwarm = 0.7,
+	RiftStalker = 0.85,
 }
 -- Glow of the eyes and cracks, used for blood, sparks and boss effects.
 MonsterModels.COLORS = {
@@ -37,6 +41,21 @@ MonsterModels.COLORS = {
 	FallenKnight = Color3.fromRGB(150, 80, 255),
 	Siegebreaker = Color3.fromRGB(170, 100, 255),
 	CrownlessTyrant = Color3.fromRGB(200, 90, 255),
+	Drowner = Color3.fromRGB(150, 230, 140),
+	MarshLeaper = Color3.fromRGB(220, 230, 70),
+	BogBrute = Color3.fromRGB(120, 220, 90),
+	MireHydra = Color3.fromRGB(110, 255, 90),
+	MotherMorgath = Color3.fromRGB(100, 255, 130),
+	SandWight = Color3.fromRGB(255, 200, 90),
+	ScarabSwarm = Color3.fromRGB(255, 150, 50),
+	TombGuard = Color3.fromRGB(255, 205, 80),
+	JackalColossus = Color3.fromRGB(255, 190, 60),
+	Akhemar = Color3.fromRGB(255, 170, 50),
+	Voidspawn = Color3.fromRGB(70, 230, 255),
+	RiftStalker = Color3.fromRGB(230, 80, 255),
+	Juggernaut = Color3.fromRGB(80, 220, 255),
+	AbyssHerald = Color3.fromRGB(90, 235, 255),
+	Vorathos = Color3.fromRGB(255, 60, 90),
 }
 
 function MonsterModels.build(monsterId)

@@ -40,11 +40,16 @@ local byKind = {
 	SnowLump = "lurch",
 	CinderBug = "lurch",
 	Husk = "lurch",
+	Drowner = "lurch",
+	Voidspawn = "lurch",
 	Scamper = "gallop",
 	Gravehound = "gallop",
+	MarshLeaper = "gallop",
+	RiftStalker = "gallop",
 	SkaterCrab = "skitter",
 	MagmaShell = "crawl",
 	AshBat = "fly",
+	ScarabSwarm = "fly",
 }
 
 function MonsterMotion.get(kind, def)

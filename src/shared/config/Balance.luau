@@ -3,7 +3,6 @@ return {
 	MAX_PLAYERS_PER_RUN = 4,
 	TICK = 0.1, -- simulation step in seconds
 
-	START_COINS = 350,
 	LIVES = 20,
 	WAVES = 20, -- endless rhythm and maps that do not say otherwise
 	MINI_BOSS_EVERY = 5,

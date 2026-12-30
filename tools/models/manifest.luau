@@ -238,6 +238,112 @@ monster(
 	"Towering cursed skeletal king tyrant in ruined black and gold armor, a broken crown floating shattered above the skull, violet soul fire, long torn royal cape, right hand holding a colossal greatsword, legs apart"
 )
 
+monster(
+	"Drowner",
+	{ 4, 4.2, 3.5 },
+	2500,
+	WALK,
+	"Drowned swamp zombie, bloated grey green skin, hanging water weeds, rusted chain around the neck, glowing pale green eyes, reaching claws, walking pose"
+)
+monster(
+	"MarshLeaper",
+	{ 3.4, 3, 5 },
+	2500,
+	nil,
+	"Monstrous predatory swamp toad lizard on four legs, spiked back, huge jaws with needle teeth, glowing yellow eyes, dark green wet skin"
+)
+monster(
+	"BogBrute",
+	{ 5.5, 5.5, 4.5 },
+	3500,
+	WALK,
+	"Huge bog golem brute made of black mud, tangled roots and mossy stones, sunken glowing green eyes, enormous arms, legs apart"
+)
+monster(
+	"MireHydra",
+	{ 8, 7, 9 },
+	6500,
+	nil,
+	"Giant three headed swamp hydra, long necks with open fanged jaws, dark green scales, spiked spine, glowing toxic green throats, thick clawed legs"
+)
+monster(
+	"MotherMorgath",
+	{ 8, 9, 7 },
+	8000,
+	{ "body", "right arm with staff", "left leg", "right leg" },
+	"Towering ancient swamp witch queen, antlered skull mask, robe of black roots and hanging moss, glowing green eyes and lanterns, right hand holding a huge twisted wooden staff with a green flame, legs apart"
+)
+monster(
+	"SandWight",
+	{ 4, 4.5, 3.5 },
+	2500,
+	WALK,
+	"Ancient desert mummy warrior, torn sand colored wrappings, bronze collar, curved bronze sword, glowing golden eyes, walking pose"
+)
+monster(
+	"ScarabSwarm",
+	{ 4.5, 2.5, 4 },
+	2500,
+	nil,
+	"Giant flying armored scarab beetle, dark bronze and turquoise shell, open wings spread wide, sharp mandibles, glowing orange eyes"
+)
+monster(
+	"TombGuard",
+	{ 5, 6, 4 },
+	3500,
+	WALK,
+	"Massive tomb guardian statue warrior of dark sandstone and gold plates, tall crested helmet, tower shield and spear, glowing golden eye slits, legs apart"
+)
+monster(
+	"JackalColossus",
+	{ 7, 8, 6 },
+	6500,
+	{ "body", "right arm with weapon", "left leg", "right leg" },
+	"Gigantic black obsidian war statue with a horned beast head, cracked golden inlays glowing with sunlight, broad armored shoulders, right hand holding a huge golden halberd, legs apart"
+)
+monster(
+	"Akhemar",
+	{ 8, 9.5, 7 },
+	8000,
+	{ "body", "right arm with staff", "left leg", "right leg" },
+	"Towering undead desert sun king, golden skull mask with a burning sun disc behind the head, black and gold armor over ancient wrappings, long torn crimson cape, right hand holding a colossal golden sun scepter, legs apart"
+)
+monster(
+	"Voidspawn",
+	{ 4, 4, 3.6 },
+	2500,
+	WALK,
+	"Alien void demon creature, black glossy chitin, glowing cyan cracks, no eyes, wide jagged mouth, long scythe arms, walking pose"
+)
+monster(
+	"RiftStalker",
+	{ 3.4, 3.4, 5.8 },
+	2500,
+	nil,
+	"Sleek black void panther beast running on four legs, blade like spines, glowing cyan and magenta cracks, long whip tail"
+)
+monster(
+	"Juggernaut",
+	{ 5.5, 6, 4.5 },
+	3500,
+	WALK,
+	"Massive void juggernaut in thick black crystal armor, glowing cyan core in the chest, giant gauntlets, horned helmet, legs apart"
+)
+monster(
+	"AbyssHerald",
+	{ 8, 8, 7 },
+	6500,
+	{ "body", "right arm with weapon", "left leg", "right leg" },
+	"Giant abyss demon herald with four curved horns, black stone skin with glowing cyan runes, tattered wings, right hand holding a massive crystal great axe, legs apart"
+)
+monster(
+	"Vorathos",
+	{ 9, 10, 8 },
+	8000,
+	{ "body", "right arm with sword", "left leg", "right leg" },
+	"Colossal demon god of the void, crown of long black horns, body of cracked obsidian with a blazing cyan and crimson star in the chest, enormous torn wings, right hand holding a gigantic black flaming sword, legs apart, final boss"
+)
+
 local function prop(id, size, triangles, text, parts)
 	list[`prop/{id}`] = { text .. PROP, size, triangles, parts }
 end
@@ -398,6 +504,108 @@ prop(
 prop("Pillar", { 4, 12, 4 }, 900, "Broken gothic stone pillar")
 prop("Rubble", { 8, 4, 7 }, 900, "Pile of broken gothic castle stone blocks with a snapped sword")
 prop("SoulTree", { 10, 14, 10 }, 2000, "Twisted dead tree with glowing violet leaves like flames")
+-- Blackwater Mire
+prop(
+	"SunkenTemple",
+	{ 40, 24, 26 },
+	6000,
+	"Huge ancient half sunken stone temple covered with moss and vines, broken columns, dark doorway with green glow, carved serpent heads"
+)
+prop(
+	"SwampTree",
+	{ 12, 17, 12 },
+	2000,
+	"Old dead mangrove tree with high twisted roots and long hanging moss, dark bark"
+)
+prop(
+	"WitchHut",
+	{ 11, 15, 11 },
+	3000,
+	"Crooked witch hut on tall wooden stilts, thatched roof, glowing green windows, hanging skulls and lanterns"
+)
+prop(
+	"SerpentIdol",
+	{ 7, 13, 7 },
+	2200,
+	"Tall mossy stone serpent idol statue with glowing green eyes, cracked pedestal"
+)
+prop("Mushrooms", { 6, 6, 6 }, 1200, "Cluster of tall eerie swamp mushrooms with softly glowing teal caps")
+prop("SwampRocks", { 8, 5, 7 }, 900, "Cluster of dark wet boulders covered in moss and roots")
+prop("Rowboat", { 5, 4, 10 }, 1200, "Rotten sunken wooden rowboat with a broken oar and a lantern")
+prop(
+	"Totem",
+	{ 3, 9, 3 },
+	1200,
+	"Tall wooden tribal swamp totem pole with animal skulls, rope and green candles"
+)
+-- Tombs of the Sun Kings
+prop(
+	"Pyramid",
+	{ 50, 34, 50 },
+	3500,
+	"Great ancient stepped desert pyramid of weathered sandstone, golden capstone glowing, stairway and dark entrance in front"
+)
+prop(
+	"SunColossus",
+	{ 14, 26, 12 },
+	5000,
+	"Giant seated ancient desert king statue of weathered sandstone, cracked face, golden sun disc behind the head"
+)
+prop("Obelisk", { 5, 20, 5 }, 1200, "Tall sandstone obelisk with glowing golden carved glyphs, broken corner")
+prop(
+	"TombColumn",
+	{ 5, 14, 5 },
+	1200,
+	"Thick ancient desert temple column with carved reliefs and faded paint, broken top"
+)
+prop(
+	"TombRuin",
+	{ 20, 13, 9 },
+	3000,
+	"Ruined sandstone temple wall with two columns, a cracked doorway and carved reliefs, half buried in sand"
+)
+prop("DeadPalm", { 8, 14, 8 }, 1200, "Dry dying desert palm tree with brown drooping leaves")
+prop("SandRocks", { 8, 5, 7 }, 900, "Cluster of wind carved orange sandstone boulders")
+prop(
+	"Sarcophagus",
+	{ 5, 5, 10 },
+	2000,
+	"Ornate black and gold stone sarcophagus, lid half open, golden light inside"
+)
+-- The Abyss Gate
+prop(
+	"RiftGate",
+	{ 34, 34, 12 },
+	6000,
+	"Colossal ring shaped demonic portal of black stone and horns, chains, jagged spikes, glowing cyan runes, empty opening in the middle"
+)
+prop(
+	"VoidSpire",
+	{ 12, 30, 12 },
+	2500,
+	"Tall jagged black obsidian spire tower twisted like a horn, glowing cyan cracks"
+)
+prop("VoidCrystals", { 9, 10, 8 }, 1000, "Cluster of sharp glowing cyan crystals growing out of black rock")
+prop(
+	"DemonStatue",
+	{ 12, 20, 9 },
+	4000,
+	"Giant kneeling horned demon statue of cracked black stone holding a burning cyan bowl"
+)
+prop(
+	"RibArch",
+	{ 16, 15, 5 },
+	1800,
+	"Arch made of two gigantic curved black monster ribs rising from the ground"
+)
+prop("VoidRocks", { 8, 5, 7 }, 900, "Cluster of black jagged rocks with glowing cyan cracks")
+prop("SkullPile", { 7, 5, 6 }, 1500, "Pile of ancient giant horned stone skulls, dark, weathered")
+prop(
+	"ChainPillar",
+	{ 5, 16, 5 },
+	1500,
+	"Black stone pillar wrapped in heavy broken iron chains with cyan runes"
+)
 -- lobby
 prop(
 	"Citadel",

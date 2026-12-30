@@ -143,4 +143,77 @@ return {
 		Bloom = bloom(0.6, 1.5),
 		Sky = { StarCount = 5000, MoonAngularSize = 24 },
 	},
+
+	-- a sick green dusk over black water, cold light through the fog
+	BlackMire = {
+		Lighting = {
+			ExposureCompensation = 0.1,
+			EnvironmentDiffuseScale = 0.2,
+			EnvironmentSpecularScale = 0.2,
+			ClockTime = 0.8,
+			GeographicLatitude = -30,
+			Brightness = 3.8,
+			Ambient = c(136, 160, 140),
+			OutdoorAmbient = c(164, 190, 166),
+		},
+		Atmosphere = {
+			Density = 0.32,
+			Offset = 0.1,
+			Color = c(92, 150, 112),
+			Decay = c(28, 62, 54),
+			Glare = 0,
+			Haze = 2.4,
+		},
+		ColorCorrection = grade(c(236, 255, 236), 0, 0.14, 0.02),
+		Bloom = bloom(0.6, 1.5),
+		Sky = { StarCount = 800, MoonAngularSize = 20 },
+	},
+	-- the last gold of the evening, long before the dead wake
+	SunTombs = {
+		Lighting = {
+			ExposureCompensation = 0.1,
+			EnvironmentDiffuseScale = 0.3,
+			EnvironmentSpecularScale = 0.2,
+			ClockTime = 16.6,
+			GeographicLatitude = -35,
+			Brightness = 3,
+			Ambient = c(158, 138, 122),
+			OutdoorAmbient = c(196, 172, 148),
+		},
+		Atmosphere = {
+			Density = 0.3,
+			Offset = 0,
+			Color = c(238, 184, 112),
+			Decay = c(160, 96, 60),
+			Glare = 0.2,
+			Haze = 2.4,
+		},
+		ColorCorrection = grade(c(255, 242, 220), 0.04, 0.16, 0),
+		Bloom = bloom(0.55, 1.6),
+		Sky = { SunAngularSize = 18, StarCount = 0 },
+	},
+	-- no sun and no moon: the only light comes out of the rift
+	AbyssGate = {
+		Lighting = {
+			ExposureCompensation = 0.05,
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
+			ClockTime = 0,
+			GeographicLatitude = 30,
+			Brightness = 3.8,
+			Ambient = c(148, 158, 190),
+			OutdoorAmbient = c(170, 182, 216),
+		},
+		Atmosphere = {
+			Density = 0.3,
+			Offset = 0.1,
+			Color = c(40, 120, 170),
+			Decay = c(110, 20, 60),
+			Glare = 0,
+			Haze = 2,
+		},
+		ColorCorrection = grade(c(236, 244, 255), 0.04, 0.18, 0.02),
+		Bloom = bloom(0.7, 1.4),
+		Sky = { StarCount = 5000, MoonAngularSize = 0 },
+	},
 }

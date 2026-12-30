@@ -10,12 +10,19 @@ local themes = {
 	FrozenHarbor = require(script.Parent.FrozenTheme),
 	VolcanoPath = require(script.Parent.VolcanoTheme),
 	ShatteredCrown = require(script.Parent.CrownTheme),
+	BlackMire = require(script.Parent.MireTheme),
+	SunTombs = require(script.Parent.TombTheme),
+	AbyssGate = require(script.Parent.AbyssTheme),
 }
 
 local ArenaBuilder = {}
 
--- props and parts together, for a cheap phone
+-- props and parts together, for a cheap phone. A bigger map has more pads and road, and gets more.
 ArenaBuilder.MAX_PARTS = 350
+
+function ArenaBuilder.maxParts(mapId)
+	return math.floor(ArenaBuilder.MAX_PARTS * (Maps.half(mapId)) / Maps.HALF_X)
+end
 
 local rgb = Color3.fromRGB
 local block, drum = Props.block, Props.drum
@@ -29,10 +36,22 @@ local function folder(parent, name, className)
 	return instance
 end
 
-local function buildGround(model, style)
+local function buildGround(model, style, scale)
 	-- far bigger than the arena so a high or wide camera never sees an edge
-	local ground =
-		Props.solid(block(model, origin, 0, -2, -60, 600, 4, 460, style.ground, style.groundMaterial))
+	local ground = Props.solid(
+		block(
+			model,
+			origin,
+			0,
+			-2,
+			-60 * scale,
+			600 * scale,
+			4,
+			460 * scale,
+			style.ground,
+			style.groundMaterial
+		)
+	)
 	ground.Name = "Ground"
 end
 
@@ -91,7 +110,7 @@ function ArenaBuilder.build(mapId)
 	if theme.buildGround then
 		theme.buildGround(model)
 	else
-		buildGround(model, style)
+		buildGround(model, style, (Maps.half(mapId)) / Maps.HALF_X)
 	end
 	local pathFolder = folder(model, "Path")
 	local ground = folder(model, "GroundDetail")
@@ -112,7 +131,9 @@ function ArenaBuilder.build(mapId)
 		ground = ground,
 		layout = layout,
 		rng = Random.new(1000 + map.index),
-		budget = ArenaBuilder.MAX_PARTS - ArenaBuilder.countParts(model) + ArenaBuilder.countParts(ground),
+		budget = ArenaBuilder.maxParts(mapId) - ArenaBuilder.countParts(model) + ArenaBuilder.countParts(
+			ground
+		),
 		countParts = ArenaBuilder.countParts,
 	})
 

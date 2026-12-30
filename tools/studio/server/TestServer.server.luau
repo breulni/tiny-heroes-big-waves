@@ -92,7 +92,7 @@ local function scenarios()
 	check("leader starts", request(a, "startParty"))
 	local run = RunHost.of(a.UserId)
 	check("both in the same run", run ~= nil and RunHost.of(b.UserId) == run)
-	check("start coins for two", run.sim.coins == 350 + 227, run.sim.coins)
+	check("start coins for two", run.sim.coins == 500 + 325, run.sim.coins)
 
 	-- Shared coins and ownership
 	local before = run.sim.coins
@@ -317,7 +317,7 @@ local function scenarios()
 			{ mapId = "FrozenHarbor", difficultyId = "Normal", mode = "story", solo = true }
 		)
 	)
-	check("solo gets 350", RunHost.of(a.UserId).sim.coins == 350)
+	check("solo gets the start coins", RunHost.of(a.UserId).sim.coins == 500)
 	for _, player in { a, c, d } do
 		local errors = report(player).errors
 		check("no client errors for " .. player.Name, #errors == 0, errors[1])

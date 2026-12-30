@@ -27,6 +27,7 @@ local HEAD = 7
 
 local heroes = {} -- [towerId] = { x, z, serverX, serverZ, yaw, moving, seen }
 local mine: number? = nil
+local halfX, halfZ = 0, 0 -- the playfield of this map
 local origin = Vector3.zero
 local subject: Part
 local context: InputContext
@@ -86,6 +87,7 @@ local function take(towerId)
 	end
 	local slot = Maps.defs[run.mapId].slots[tower.slot]
 	origin = run.origin
+	halfX, halfZ = Maps.half(run.mapId)
 	mine = towerId
 	heroes[towerId] = heroes[towerId] or newHero(slot[1], slot[2])
 	direction, sent, strikeAt, stunnedUntil = Vector2.zero, Vector2.zero, 0, 0
@@ -199,8 +201,8 @@ local function steer(hero, dt)
 	local now = os.clock()
 	direction = if now < stunnedUntil then Vector2.zero else moveVector()
 	hero.moving = direction ~= Vector2.zero
-	hero.x = math.clamp(hero.x + direction.X * Balance.DRIVE_SPEED * dt, -Maps.HALF_X, Maps.HALF_X)
-	hero.z = math.clamp(hero.z + direction.Y * Balance.DRIVE_SPEED * dt, -Maps.HALF_Z, Maps.HALF_Z)
+	hero.x = math.clamp(hero.x + direction.X * Balance.DRIVE_SPEED * dt, -halfX, halfX)
+	hero.z = math.clamp(hero.z + direction.Y * Balance.DRIVE_SPEED * dt, -halfZ, halfZ)
 	local changed = (direction - sent).Magnitude > 0.05 or (direction == Vector2.zero and sent ~= direction)
 	if (changed and now - sentAt >= SEND_EVERY) or (hero.moving and now - sentAt >= KEEP_ALIVE) then
 		sentAt, sent = now, direction

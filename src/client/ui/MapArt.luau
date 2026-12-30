@@ -11,6 +11,9 @@ MapArt.COLORS = {
 	FrozenHarbor = rgb(96, 200, 255),
 	VolcanoPath = rgb(255, 66, 36),
 	ShatteredCrown = rgb(160, 96, 255),
+	BlackMire = rgb(104, 226, 110),
+	SunTombs = rgb(255, 194, 74),
+	AbyssGate = rgb(64, 224, 255),
 }
 
 -- { prop, x, z, yaw, scale }
@@ -27,6 +30,9 @@ local DIORAMAS = {
 	},
 	VolcanoPath = { { "Volcano", 0, 0, 0, 1 } },
 	ShatteredCrown = { { "Citadel", 0, 0, 0, 1 } },
+	BlackMire = { { "SunkenTemple", 0, 0, 0, 1 } },
+	SunTombs = { { "Pyramid", 0, 0, 0, 1 } },
+	AbyssGate = { { "RiftGate", 0, 0, 0, 1 } },
 }
 
 -- Everything below is drawn in a box of 200 x 170 and scaled as a whole.

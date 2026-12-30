@@ -150,13 +150,17 @@ function RunSim:_beforeFirstWave()
 	return self.wave == 1 and self.phase == "prep"
 end
 
-local JOIN_COINS = math.floor(Balance.START_COINS * Balance.COOP_COIN_PER_PLAYER)
+-- What the nth player brings: the first the start coins of the map, the others a share of them.
+function RunSim:_startCoins(nth)
+	local coins = self.map.startCoins
+	return if nth == 1 then coins else math.floor(coins * Balance.COOP_COIN_PER_PLAYER)
+end
 
 -- Pays once per head count this run has reached, so leaving and rejoining earns nothing.
 function RunSim:_payStartCoins()
 	while self.paidPlayers < self:playerCount() do
 		self.paidPlayers += 1
-		self.coins += if self.paidPlayers == 1 then Balance.START_COINS else JOIN_COINS
+		self.coins += self:_startCoins(self.paidPlayers)
 	end
 end
 
@@ -169,9 +173,10 @@ function RunSim:removePlayer(userId: number)
 		-- Someone who leaves before the first wave takes the coins along; what was spent becomes a debt.
 		while self:_beforeFirstWave() and self.paidPlayers > math.max(self:playerCount(), 1) do
 			self.paidPlayers -= 1
-			local taken = math.min(self.coins, JOIN_COINS)
+			local brought = self:_startCoins(self.paidPlayers + 1)
+			local taken = math.min(self.coins, brought)
 			self.coins -= taken
-			self.coinRemainder -= JOIN_COINS - taken
+			self.coinRemainder -= brought - taken
 		end
 		self.dirty = true
 	end
@@ -822,8 +827,8 @@ function RunSim:reward(userId)
 		}
 	end
 	local difficulty = Difficulties.defs[self.difficultyId]
-	-- Longer maps pay more, so moving on is always worth it.
-	local full = difficulty.stars * self.totalWaves / Balance.STAR_WAVES
+	-- Longer and later maps pay more, so moving on is always worth it.
+	local full = difficulty.stars * self.totalWaves / Balance.STAR_WAVES * (self.map.stars or 1)
 	if self.phase == "won" then
 		local share = if present == 0
 			then 0

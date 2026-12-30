@@ -105,6 +105,7 @@ end
 
 -- dt is real time: the hero walks at the same pace whatever the game speed is.
 function Possession.step(sim, dt)
+	local halfX, halfZ = Maps.half(sim.mapId)
 	for _, tower in sim.towers do
 		if tower.driver then
 			tower.strikeIn = math.max(0, tower.strikeIn - dt)
@@ -115,8 +116,8 @@ function Possession.step(sim, dt)
 			if sim.time >= tower.stunnedUntil and (tower.steerX ~= 0 or tower.steerZ ~= 0) then
 				tower.x += tower.steerX * Balance.DRIVE_SPEED * dt
 				tower.z += tower.steerZ * Balance.DRIVE_SPEED * dt
-				tower.x = math.clamp(tower.x, -Maps.HALF_X, Maps.HALF_X)
-				tower.z = math.clamp(tower.z, -Maps.HALF_Z, Maps.HALF_Z)
+				tower.x = math.clamp(tower.x, -halfX, halfX)
+				tower.z = math.clamp(tower.z, -halfZ, halfZ)
 			end
 		end
 	end

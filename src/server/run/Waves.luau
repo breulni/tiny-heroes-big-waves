@@ -38,7 +38,7 @@ function Waves.baseHp(mapId, difficultyId, wave, playerCount)
 		* pressure(mapId, wave)
 		* Difficulties.defs[difficultyId].hp
 		* map.hpScale
-		* (if difficultyId == "Nightmare" then map.nightmareScale or 1 else 1)
+		* (map.tune and map.tune[difficultyId] or 1)
 		* (1 + Balance.COOP_HP_PER_PLAYER * (math.max(playerCount, 1) - 1))
 end
 
@@ -48,6 +48,8 @@ function Waves.build(mapId, wave)
 	local names = map.monsters
 	local kind = Waves.kind(mapId, wave)
 	local count = math.min(8 + math.floor(wave * 0.8), 28)
+	-- bigger maps get bigger hordes
+	count = math.floor(count * (map.crowd or 1))
 	if kind == "mini" then
 		count = math.floor(count * 0.6)
 	end
