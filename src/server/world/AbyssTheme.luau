@@ -228,7 +228,7 @@ function Theme.decorate(ctx)
 	for _, side in { -1, 1 } do
 		bowl(parent, side * 52, -84, 1.8)
 		bowl(parent, side * 14, -81, 1.3)
-		Void.chain(parent, Vector3.new(side * 44, 56, -103), Vector3.new(side * 110, 14, -76), 10, 3.6)
+		Void.chain(parent, Vector3.new(side * 44, 56, -103), Vector3.new(side * 110, 14, -76), 9, 3.7)
 		Void.chain(parent, Vector3.new(side * 128, -5, 78), Vector3.new(side * 206, -46, 132), 7, 5.4)
 	end
 	Dressing.light(parent, CFrame.new(-70, 8, 0), CRIMSON, 60, 1.1)

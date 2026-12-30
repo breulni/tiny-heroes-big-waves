@@ -1,5 +1,5 @@
 -- The glowing cracks that tear the platform of The Abyss Gate apart: crimson in the west, cyan in the east.
--- They are flat beams on one invisible part, so the whole network costs a single part and flows by itself.
+-- They are flat beams on one invisible part, so the whole network costs a single part.
 local Props = require(script.Parent.Props)
 
 local Rifts = {}

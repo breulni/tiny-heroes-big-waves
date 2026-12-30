@@ -190,8 +190,6 @@ end
 local DRIFT = {
 	{ -168, -8, -44, 20, 3.2 },
 	{ 170, -4, -52, 200, 3.6 },
-	{ -172, -14, 40, 80, 2.8 },
-	{ 174, -10, 34, 140, 3 },
 	{ -64, 34, -150, 60, 4 },
 	{ 70, 44, -158, 250, 4.4 },
 	{ -110, 62, -180, 10, 5 },
@@ -203,7 +201,12 @@ function Void.drift(parent)
 		local piece = Props.motion(parent, "bob", 0.35 + i % 3 * 0.12, 1.6 + i % 3 * 0.7)
 		local cf = CFrame.new(item[1], item[2], item[3]) * CFrame.Angles(0.2, math.rad(item[4]), 0.15)
 		if not Props.mesh(piece, "VoidRocks", cf, item[5], false) then
-			Props.rock(piece, cf, ROCK_WEST, item[5] * 2, Enum.Material.Basalt)
+			local rock = if item[1] < 0 then ROCK_WEST else ROCK_EAST
+			Props.rock(piece, cf, rock, item[5] * 2, Enum.Material.Basalt)
+			local shard = cf
+				* CFrame.new(item[5] * 1.6, item[5] * -0.9, item[5])
+				* CFrame.Angles(0.7, 0.9, 0.5)
+			Props.rock(piece, shard, rock, item[5] * 1.3, Enum.Material.Basalt)
 		end
 	end
 end
