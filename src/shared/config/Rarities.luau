@@ -1,5 +1,5 @@
 -- Summon odds and evolution costs. Odds are percentages and always shown in the summon UI.
-return {
+local Rarities = {
 	ORDER = { "common", "rare", "epic", "legendary" },
 	SUMMON_COST = 50,
 	PITY = 30, -- after this many summons without epic or better, the next one is guaranteed
@@ -13,3 +13,16 @@ return {
 		legendary = { name = "Legendary", color = Color3.fromRGB(255, 180, 40), copies = 1, stars = 100, refund = 50 },
 	},
 }
+
+-- Odds of the guaranteed summon: only epic and legendary, keeping their normal ratio.
+function Rarities.guaranteed(odds)
+	local total = odds.epic + odds.legendary
+	return { common = 0, rare = 0, epic = odds.epic / total * 100, legendary = odds.legendary / total * 100 }
+end
+
+-- The odds that really apply to a player's next summon, given the pity counter. The UI shows these.
+function Rarities.current(odds, pity)
+	return if (pity or 0) >= Rarities.PITY then Rarities.guaranteed(odds) else odds
+end
+
+return Rarities

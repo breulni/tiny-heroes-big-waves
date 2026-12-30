@@ -1,0 +1,55 @@
+-- Client entry point: feeds server pushes into the Store and starts every screen and view.
+local Store = require(script.Parent.Store)
+local Api = require(script.Parent.Api)
+local RunView = require(script.Parent.world.RunView)
+
+-- The server sends seconds left; the UI wants a moment on this device's clock and numeric tower ids.
+local function localRun(run)
+	if not run then return nil end
+	local now, towers = os.clock(), {}
+	for _, tower in run.towers do
+		tower.readyAt = now + tower.readyIn
+		towers[tower.id] = tower
+	end
+	run.towers = towers
+	return run
+end
+
+local waiting = {}
+local started = false
+local function onPush(channel, data)
+	if channel == "run" then
+		Store.set("run", localRun(data))
+	elseif channel == "runDelta" then
+		local run = Store.get("run")
+		if run then
+			run = table.clone(run)
+			run.coins, run.lives = data.coins, data.lives
+			Store.set("run", run)
+		end
+	elseif channel == "events" then
+		RunView.events(data)
+	else
+		Store.set(channel, data)
+	end
+end
+Api.push.OnClientEvent:Connect(function(channel, data)
+	if started then onPush(channel, data) else table.insert(waiting, { channel, data }) end
+end)
+
+require(script.Parent.world.Sound).start()
+RunView.start()
+require(script.Parent.world.Ambience).apply("Lobby")
+require(script.Parent.world.LobbyView).start()
+for _, name in {
+	"Hud", "TowerPanel", "ResultScreen", "Tutorial", "ViewToggle", "LobbyMenu", "PlayScreen", "TeamScreen",
+	"SummonScreen", "ShopScreen", "DailyScreen", "PassScreen", "EndlessScreen",
+} do
+	-- One broken screen should not take the others down.
+	local ok, err = pcall(function() require(script.Parent.ui[name]).start() end)
+	if not ok then warn("Screen", name, "failed to start:", err) end
+end
+
+started = true
+for _, item in waiting do onPush(item[1], item[2]) end
+waiting = {}

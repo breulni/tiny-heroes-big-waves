@@ -3,14 +3,14 @@
 Geen dagindeling. Werk door tot de game lanceerbaar is. Taken met [parallel] delegeer je aan subagents die tegelijk werken, elk op een eigen branch of worktree. Commit na elke taak, push na elke fase op de fase-branch, vink af, schrijf in LOG.md. Main blijft speelbaar zonder errors en krijgt een fase pas na geslaagde playtest en akkoord van de eigenaar. Alles testen: unittests voor serverlogica, playtest met muis en touch, multiplayer waar relevant. Stop alleen als je vastloopt of als een fase af is voor een playtest.
 
 ## Fase 1: pad, golven en helden die vechten
-- [ ] [model: sonnet, effort: low] Controleer dat de Roblox Studio MCP-verbinding werkt: lees de open place en rapporteer wat erin staat. Dit is een eigen place, los van Grow a Moon Farm en Last Train Through the Fog.
-- [ ] [model: opusplan, effort: medium] Zet de projectstructuur op: src/server, src/client, src/shared, tests/, met Rojo-projectbestand dat naar Studio synct. Server is baas over alle spelstaat.
-- [ ] [model: opus, effort: high] Run-state op de server: map, moeilijkheid, golfnummer, munten, kristallevens, win- en verliesvoorwaarden, schalen met aantal spelers 1 tot 4.
-- [ ] [model: sonnet, effort: medium] [parallel] Bouw in Studio map 1 Sunny Village: pad met bochten, plaatsingsplekken langs het pad, kristal aan het einde, spawn en lobby-hoek. Herkenbaar en kleurrijk op een screenshot.
-- [ ] [model: opus, effort: high] Golf- en monstersysteem: monsters spawnen, lopen het pad af, gezondheid en snelheid per type, schade aan kristal, munten bij verslaan. Alles server-side, client toont alleen.
-- [ ] [model: opusplan, effort: medium] Held plaatsen en aanvallen: vier starthelden uit GAME.md, reikwijdte, aanvalstempo en schade per held, plaatsing alleen op vrije plekken, server valideert munten en plek.
-- [ ] [model: sonnet, effort: medium] [parallel] Basis-HUD: munten, kristallevens, golfnummer, heldenbalk om te plaatsen, knop om golf te starten en te versnellen. Leesbaar op klein scherm, touch-knoppen onder de duim.
-- [ ] [model: sonnet, effort: medium] Playtest fase 1: nieuwe speler plaatst binnen een minuut een held en ziet golf 1 verslagen worden. Muis en touch, geen errors. Commit, push fase-branch, LOG.md.
+- [x] [model: sonnet, effort: low] Controleer dat de Roblox Studio MCP-verbinding werkt: lees de open place en rapporteer wat erin staat. Dit is een eigen place, los van Grow a Moon Farm en Last Train Through the Fog.
+- [x] [model: opusplan, effort: medium] Zet de projectstructuur op: src/server, src/client, src/shared, tests/, met Rojo-projectbestand dat naar Studio synct. Server is baas over alle spelstaat.
+- [x] [model: opus, effort: high] Run-state op de server: map, moeilijkheid, golfnummer, munten, kristallevens, win- en verliesvoorwaarden, schalen met aantal spelers 1 tot 4.
+- [x] [model: sonnet, effort: medium] [parallel] Bouw in Studio map 1 Sunny Village: pad met bochten, plaatsingsplekken langs het pad, kristal aan het einde, spawn en lobby-hoek. Herkenbaar en kleurrijk op een screenshot.
+- [x] [model: opus, effort: high] Golf- en monstersysteem: monsters spawnen, lopen het pad af, gezondheid en snelheid per type, schade aan kristal, munten bij verslaan. Alles server-side, client toont alleen.
+- [x] [model: opusplan, effort: medium] Held plaatsen en aanvallen: vier starthelden uit GAME.md, reikwijdte, aanvalstempo en schade per held, plaatsing alleen op vrije plekken, server valideert munten en plek.
+- [x] [model: sonnet, effort: medium] [parallel] Basis-HUD: munten, kristallevens, golfnummer, heldenbalk om te plaatsen, knop om golf te starten en te versnellen. Leesbaar op klein scherm, touch-knoppen onder de duim.
+- [x] [model: sonnet, effort: medium] Playtest fase 1: nieuwe speler plaatst binnen een minuut een held en ziet golf 1 verslagen worden. Muis en touch, geen errors. Commit, push fase-branch, LOG.md.
 
 ## Fase 2: acht helden, summon en evolutie
 - [ ] [model: sonnet, effort: medium] [parallel] De overige vier helden uit GAME.md met eigen aanvallen: vertraging, gebiedsschade, kettingbliksem, vuuradem. Lage poly modellen, evolutie zichtbaar groter.
