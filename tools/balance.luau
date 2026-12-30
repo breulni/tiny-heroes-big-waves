@@ -231,6 +231,18 @@ else
 			"FH Nightmare gold team",
 			{ map = "FrozenHarbor", difficulty = "Nightmare", team = GOLD, champions = true },
 		},
+		{
+			"SC Normal full team",
+			{ map = "ShatteredCrown", difficulty = "Normal", team = FULL, champions = true },
+		},
+		{
+			"SC Hard gold team",
+			{ map = "ShatteredCrown", difficulty = "Hard", team = GOLD, champions = true },
+		},
+		{
+			"SC Nightmare gold team",
+			{ map = "ShatteredCrown", difficulty = "Nightmare", team = GOLD, champions = true },
+		},
 		{ "VP Normal starters", { map = "VolcanoPath", difficulty = "Normal", team = STARTERS } },
 		{ "VP Normal mid team", { map = "VolcanoPath", difficulty = "Normal", team = MID } },
 		{ "VP Hard full team", { map = "VolcanoPath", difficulty = "Hard", team = FULL, champions = true } },
