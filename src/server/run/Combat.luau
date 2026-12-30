@@ -1,4 +1,7 @@
 -- Target selection, damage and status effects. Works on the plain tables owned by RunSim.
+local Relics = require(script.Parent.Relics)
+local Abilities = require(script.Parent.Abilities)
+
 local Combat = {}
 
 local BOSS_CONTROL = 0.35 -- share of root, stun and pull that still works on bosses
@@ -15,8 +18,22 @@ function Combat.canHit(def, monster)
 	return def.hitsAir or not monster.flying
 end
 
--- Living monsters in range, the one closest to the crystal first.
+-- Higher goes first; equal monsters go by how close they are to the crystal.
+local preference = {
+	strong = function(monster)
+		return monster.hp + monster.shield
+	end,
+	fast = function(monster)
+		return monster.def.speed
+	end,
+	near = function(monster, tower)
+		return -((monster.x - tower.x) ^ 2 + (monster.z - tower.z) ^ 2)
+	end,
+}
+
+-- Living monsters in range, in the order this hero wants them. Without a choice: closest to the crystal first.
 function Combat.inRange(sim, tower, range)
+	local prefer = preference[tower.targeting]
 	local found = {}
 	local rangeSquared = range * range
 	for _, monster in sim.monsters do
@@ -28,6 +45,12 @@ function Combat.inRange(sim, tower, range)
 		end
 	end
 	table.sort(found, function(a, b)
+		if prefer then
+			local pa, pb = prefer(a, tower), prefer(b, tower)
+			if pa ~= pb then
+				return pa > pb
+			end
+		end
 		local ra, rb = a.path.length - a.dist, b.path.length - b.dist
 		if ra ~= rb then
 			return ra < rb
@@ -64,12 +87,18 @@ function Combat.damage(sim, tower, monster, amount, stats)
 		amount *= 1 - monster.armor * (1 - (stats.pierce or 0))
 		amount *= stats.armorBonus or 1
 	end
+	amount = Relics.damage(sim, tower, monster, amount)
+	amount = Abilities.absorb(sim, monster, amount)
 	local dealt = math.min(amount, monster.hp)
 	monster.hp -= dealt
 	tower.damage += dealt
 	local owner = sim.players[tower.owner]
 	if owner then
 		owner.damage += dealt
+	end
+	if Relics.executes(sim, monster) then
+		sim:_event({ t = "execute", id = monster.id })
+		monster.hp = 0
 	end
 	if monster.hp <= 0 then
 		sim:_kill(monster, tower)
@@ -220,7 +249,7 @@ end
 -- Normal attack. Returns the ids that were hit, or nil when nothing is in range.
 function Combat.attack(sim, tower)
 	local stats = tower.stats
-	local candidates = Combat.inRange(sim, tower, stats.range)
+	local candidates = Combat.inRange(sim, tower, Relics.range(sim, stats.range))
 	if #candidates == 0 then
 		return nil
 	end
@@ -229,7 +258,25 @@ function Combat.attack(sim, tower)
 	for _, target in targets do
 		hit(sim, tower, target[1], stats, target[2])
 	end
+	if Relics.strikesTwice(sim, tower) then
+		for _, target in targets do
+			Combat.damage(sim, tower, target[1], stats.damage * target[2], stats)
+		end
+	end
 	return hitIds
+end
+
+-- Damage around a monster that just died.
+function Combat.burst(sim, tower, source, radius, amount)
+	for _, monster in table.clone(sim.monsters) do
+		if
+			monster ~= source
+			and monster.hp > 0
+			and (monster.x - source.x) ^ 2 + (monster.z - source.z) ^ 2 <= radius * radius
+		then
+			Combat.damage(sim, tower, monster, amount, { pierce = 1 })
+		end
+	end
 end
 
 -- Special attacks. Each gets the candidates in range and returns the ids it touched.
@@ -310,7 +357,7 @@ function specials.Inferno(sim, tower, candidates)
 end
 
 function Combat.special(sim, tower)
-	local candidates = Combat.inRange(sim, tower, tower.stats.range * 1.2)
+	local candidates = Combat.inRange(sim, tower, Relics.range(sim, tower.stats.range) * 1.2)
 	if #candidates == 0 then
 		return nil
 	end

@@ -10,6 +10,9 @@ local PathMath = require(Shared.PathMath)
 local HeroStats = require(Shared.HeroStats)
 local Waves = require(script.Parent.Waves)
 local Combat = require(script.Parent.Combat)
+local Relics = require(script.Parent.Relics)
+local Abilities = require(script.Parent.Abilities)
+local RelicConfig = require(Shared.config.Relics)
 
 local RunSim = {}
 RunSim.__index = RunSim
@@ -21,7 +24,10 @@ export type Loadout = {
 	heroes: { [string]: { champion: boolean?, trait: string?, skin: string? } },
 }
 
-function RunSim.new(mapId: string, difficultyId: string, mode: string)
+local TARGETING = { first = true, strong = true, fast = true, near = true }
+
+-- rng() returns a number in [0, 1); only the relic offers use it.
+function RunSim.new(mapId: string, difficultyId: string, mode: string, rng: (() -> number)?)
 	local map = assert(Maps.get(mapId), "unknown map")
 	assert(Difficulties.defs[difficultyId], "unknown difficulty")
 	assert(mode == "story" or mode == "endless", "unknown mode")
@@ -29,7 +35,7 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string)
 		mapId = mapId,
 		difficultyId = difficultyId,
 		mode = mode,
-		totalWaves = if mode == "story" then Balance.WAVES else nil,
+		totalWaves = if mode == "story" then Waves.total(mapId) else nil,
 		time = 0,
 		speed = 1,
 		phase = "prep",
@@ -55,6 +61,13 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string)
 		kills = 0,
 		energy = 0,
 		overdriveUntil = 0,
+		relics = {}, -- [id] = true
+		relicList = {}, -- in the order they were won
+		relicChoice = nil,
+		zapIn = 0,
+		wrathAt = 0,
+		lastStandUsed = false,
+		rng = rng or math.random,
 		-- dirty: structure changed, send everything. light: only coins or lives changed.
 		events = {},
 		dirty = true,
@@ -225,6 +238,8 @@ function RunSim:place(userId, heroId, slotIndex)
 		owner = userId,
 		ownerName = player.name,
 		level = 1,
+		targeting = "first",
+		stunnedUntil = 0,
 		spent = cost,
 		trait = owned.trait,
 		skin = owned.skin,
@@ -233,12 +248,14 @@ function RunSim:place(userId, heroId, slotIndex)
 		timer = 0.3,
 		damage = 0,
 		-- Half a cooldown at first, so selling and placing again is never faster.
-		specialAt = self.time + HeroStats.specialCooldown(heroId, owned.trait) / 2,
+		specialAt = self.time
+			+ HeroStats.specialCooldown(heroId, owned.trait) * Relics.cooldownFactor(self) / 2,
 	}
 	self.nextTowerId += 1
 	self.towers[tower.id] = tower
 	self.slots[slotIndex] = tower.id
 	player.placed += 1
+	Relics.refresh(self)
 	self.dirty = true
 	self:_event({ t = "place", tower = tower.id })
 	return true, tower.id
@@ -293,6 +310,7 @@ function RunSim:sell(userId, towerId)
 	end
 	self.towers[tower.id] = nil
 	self.slots[tower.slot] = nil
+	Relics.refresh(self)
 	self.coins += math.floor(tower.spent * Balance.SELL_REFUND)
 	self.dirty = true
 	self:_event({ t = "sell", tower = tower.id })
@@ -304,6 +322,9 @@ function RunSim:special(userId, towerId)
 	if not tower then
 		return false, message
 	end
+	if self.time < tower.stunnedUntil then
+		return false, "This hero is stunned."
+	end
 	if self.time < tower.specialAt then
 		return false, "Not ready yet."
 	end
@@ -311,10 +332,87 @@ function RunSim:special(userId, towerId)
 	if not targets then
 		return false, "No monsters in range."
 	end
-	tower.specialAt = self.time + HeroStats.specialCooldown(tower.heroId, tower.trait)
+	tower.specialAt = self.time
+		+ HeroStats.specialCooldown(tower.heroId, tower.trait) * Relics.cooldownFactor(self)
 	self.players[userId].specials += 1
 	self.dirty = true
 	self:_event({ t = "special", tower = tower.id, targets = targets })
+	return true
+end
+
+-- Which monster in range this hero prefers.
+function RunSim:target(userId, towerId, mode)
+	local tower, message = self:_controlled(userId, towerId)
+	if not tower then
+		return false, message
+	end
+	if type(mode) ~= "string" or not TARGETING[mode] then
+		return false, "Unknown target choice."
+	end
+	tower.targeting = mode
+	self.dirty = true
+	return true
+end
+
+-- Relics ------------------------------------------------------------------------------------
+
+function RunSim:_offerRelics()
+	local options = Relics.offer(self, self.rng)
+	if #options > 0 then
+		self.relicChoice = { options = options, left = RelicConfig.CHOOSE_TIME, votes = {} }
+	end
+end
+
+function RunSim:_gainRelic(id)
+	self.relics[id] = true
+	table.insert(self.relicList, id)
+	if id == "WarChest" then
+		self:_earn(RelicConfig.defs.WarChest.perWave * self.cleared * self.waveCoinFactor)
+	elseif id == "StormTotem" then
+		self.zapIn = RelicConfig.defs.StormTotem.every
+	end
+	Relics.refresh(self)
+	self.dirty = true
+	self:_event({ t = "relic", id = id })
+end
+
+-- Most votes win; a tie goes to the option furthest to the left.
+function RunSim:_closeChoice()
+	local choice, counts = self.relicChoice, {}
+	for userId, index in choice.votes do
+		if self:_present(userId) then
+			counts[index] = (counts[index] or 0) + 1
+		end
+	end
+	local best = 1
+	for index = 1, #choice.options do
+		if (counts[index] or 0) > (counts[best] or 0) then
+			best = index
+		end
+	end
+	self.relicChoice = nil
+	self:_gainRelic(choice.options[best])
+end
+
+function RunSim:chooseRelic(userId, index)
+	local choice = self.relicChoice
+	if not self:_present(userId) then
+		return false, "You are not in this run."
+	end
+	if not choice then
+		return false, "There is nothing to choose."
+	end
+	if type(index) ~= "number" or not choice.options[index] then
+		return false, "Pick one of the three."
+	end
+	choice.votes[userId] = index
+	self.dirty = true
+	for id, player in self.players do
+		if player.present and not choice.votes[id] then
+			return true
+		end
+	end
+	self:_closeChoice()
 	return true
 end
 
@@ -341,13 +439,32 @@ function RunSim:_charge(kind)
 	if self.time < self.overdriveUntil then
 		return
 	end
-	self.energy = math.min(1, self.energy + Balance.OVERDRIVE_PER_KILL * (if kind then 5 else 1))
+	self.energy = math.min(
+		1,
+		self.energy + Balance.OVERDRIVE_PER_KILL * Relics.chargeFactor(self) * (if kind then 5 else 1)
+	)
 	self.light = true
+end
+
+-- Coins for calling the wave now instead of waiting. Not before the first wave: then everyone is still building.
+function RunSim:earlyBonus()
+	if self.phase ~= "prep" or self.wave == 1 or self.relicChoice then
+		return 0
+	end
+	return math.floor(math.max(self.prepLeft, 0) * Balance.EARLY_COINS * (1 + self.wave * 0.1))
 end
 
 function RunSim:startWave()
 	if self.phase ~= "prep" then
 		return false, "The wave is already running."
+	end
+	if self.relicChoice then
+		return false, "Choose a relic first."
+	end
+	local early = self:earlyBonus()
+	if early > 0 then
+		self.coins += early
+		self:_event({ t = "early", coins = early })
 	end
 	self:_payStartCoins()
 	self.waveCoinFactor = self:_coinFactor()
@@ -360,7 +477,7 @@ function RunSim:startWave()
 	self.queueIndex = 1
 	self.waveTime = 0
 	self.dirty = true
-	self:_event({ t = "wave", wave = self.wave, kind = Waves.kind(self.wave) })
+	self:_event({ t = "wave", wave = self.wave, kind = Waves.kind(self.mapId, self.wave) })
 	return true
 end
 
@@ -381,14 +498,16 @@ end
 
 function RunSim:_spawn(entry)
 	local def = Monsters[entry.monster]
-	local hp = Waves.baseHp(self.mapId, self.difficultyId, self.wave, self:playerCount()) * def.hp
+	local hp = Waves.baseHp(self.mapId, self.difficultyId, self.wave, self:playerCount())
+		* def.hp
+		* Relics.hpFactor(self)
 	local monster = {
 		id = self.nextMonsterId,
 		kind = entry.monster,
 		def = def,
 		pathIndex = entry.path,
 		path = self.paths[entry.path],
-		dist = 0,
+		dist = entry.dist or 0,
 		hp = hp,
 		maxHp = hp,
 		armor = def.armor,
@@ -406,15 +525,26 @@ function RunSim:_spawn(entry)
 		strongHoldImmuneUntil = 0,
 		strongPullImmuneUntil = 0,
 		-- Fixed at spawn together with the health, so the reward always matches the strength.
-		coinFactor = self:_coinFactor(),
+		coinFactor = self:_coinFactor() * (entry.worth or 1),
 	}
+	Abilities.prepare(monster)
 	self.nextMonsterId = self.nextMonsterId % 65535 + 1
 	self:_locate(monster)
 	table.insert(self.monsters, monster)
-	self:_event({ t = "spawn", id = monster.id, kind = monster.kind, path = entry.path })
+	self:_event({
+		t = "spawn",
+		id = monster.id,
+		kind = monster.kind,
+		path = entry.path,
+		dist = entry.dist,
+		parent = entry.parent,
+	})
 end
 
 function RunSim:_kill(monster, tower)
+	if Abilities.cheatsDeath(self, monster) then
+		return
+	end
 	monster.gone = true
 	self.kills += 1
 	self:_charge(monster.boss)
@@ -426,9 +556,30 @@ function RunSim:_kill(monster, tower)
 		owner.kills += 1
 	end
 	local coins = self:_earn(
-		(Balance.BOUNTY_BASE + Balance.BOUNTY_PER_WAVE * self.wave) * monster.def.bounty * monster.coinFactor
+		(Balance.BOUNTY_BASE + Balance.BOUNTY_PER_WAVE * self.wave)
+			* monster.def.bounty
+			* monster.coinFactor
+			* Relics.coinFactor(self)
 	)
 	self:_event({ t = "death", id = monster.id, coins = coins, boss = monster.boss })
+	Abilities.died(self, monster)
+	local ember = RelicConfig.defs.EmberHeart
+	if self.relics.EmberHeart and self.time < monster.burnUntil then
+		self:_event({ t = "burst", id = monster.id, radius = ember.radius })
+		Combat.burst(self, tower, monster, ember.radius, monster.maxHp * ember.share)
+	end
+end
+
+-- The crystal throws every other monster back along its path.
+function RunSim:_pushBack(studs, seconds)
+	for _, monster in self.monsters do
+		if not monster.gone then
+			local share = if monster.boss then 0.4 else 1
+			monster.dist = math.max(0, monster.dist - studs * share)
+			monster.heldUntil = math.max(monster.heldUntil, self.time + seconds * share)
+			self:_locate(monster)
+		end
+	end
 end
 
 function RunSim:_leak(monster)
@@ -437,6 +588,25 @@ function RunSim:_leak(monster)
 	self.lives = math.max(0, self.lives - monster.def.leak)
 	self.light = true
 	self:_event({ t = "leak", id = monster.id })
+	if self.lives <= 0 then
+		return
+	end
+	local wrath = RelicConfig.defs.CrystalWrath
+	if self.relics.CrystalWrath and self.time >= self.wrathAt then
+		self.wrathAt = self.time + wrath.cooldown
+		self:_pushBack(wrath.studs, wrath.hold)
+	end
+	if
+		self.lives <= Balance.LAST_STAND_LIVES
+		and not self.lastStandUsed
+		and Difficulties.defs[self.difficultyId].lastStand
+	then
+		self.lastStandUsed = true
+		self.energy = 1
+		self.dirty = true
+		self:_pushBack(Balance.LAST_STAND_STUDS, Balance.LAST_STAND_HOLD)
+		self:_event({ t = "lastStand" })
+	end
 end
 
 function RunSim:_finish(phase)
@@ -476,23 +646,54 @@ function RunSim:_waveCleared()
 	self.phase = "prep"
 	self.prepLeft = Balance.PREP_TIME
 	self:_announceGates()
+	if Relics.isOfferedAfter(self.cleared, self.mode == "endless") then
+		self:_offerRelics()
+	end
 	self.dirty = true
 end
 
 function RunSim:_moveMonsters(dt)
-	for _, monster in self.monsters do
+	-- A copy: abilities add monsters while this loop runs.
+	for _, monster in table.clone(self.monsters) do
 		if self.time < monster.burnUntil then
 			Combat.damage(self, monster.burnTower, monster, monster.burn * dt, { pierce = 0.5 })
 		end
+		if monster.hp > 0 then
+			Abilities.step(self, monster, dt)
+		end
 		if monster.hp > 0 and self.time >= monster.heldUntil then
 			local factor = if self.time < monster.slowUntil then 1 - monster.slow else 1
-			monster.dist += monster.def.speed * factor * dt
+			monster.dist += monster.def.speed * factor * Abilities.speed(monster) * dt
 			if monster.dist >= monster.path.length then
 				self:_leak(monster)
 			else
 				self:_locate(monster)
 			end
 		end
+	end
+end
+
+-- Storm Totem: lightning on the monster with the most health.
+function RunSim:_zap(dt)
+	if not self.relics.StormTotem or #self.monsters == 0 then
+		return
+	end
+	self.zapIn -= dt
+	if self.zapIn > 0 then
+		return
+	end
+	local totem, strongest = RelicConfig.defs.StormTotem, nil
+	for _, monster in self.monsters do
+		if monster.hp > 0 and (not strongest or monster.hp > strongest.hp) then
+			strongest = monster
+		end
+	end
+	local _, credited = next(self.towers)
+	if strongest and credited then
+		self.zapIn = totem.every
+		self:_event({ t = "zap", id = strongest.id })
+		local share = if strongest.boss then totem.bossShare else totem.share
+		Combat.damage(self, credited, strongest, strongest.maxHp * share, { pierce = 1 })
 	end
 end
 
@@ -513,6 +714,14 @@ function RunSim:step(dt)
 	end
 	dt *= self.speed
 	self.time += dt
+	if self.relicChoice then
+		-- Real seconds, whatever the game speed is: people read at one speed.
+		self.relicChoice.left -= dt / self.speed
+		if self.relicChoice.left <= 0 then
+			self:_closeChoice()
+		end
+		return
+	end
 	if self.phase == "prep" then
 		self.prepLeft -= dt
 		if self.prepLeft <= 0 then
@@ -527,6 +736,7 @@ function RunSim:step(dt)
 		self.queueIndex += 1
 	end
 	self:_moveMonsters(dt)
+	self:_zap(dt)
 	self:_removeGone()
 	if self.lives <= 0 then
 		self:_finish("lost")
@@ -536,7 +746,7 @@ function RunSim:step(dt)
 	-- Fixed order (id) keeps the simulation deterministic.
 	for id = 1, self.nextTowerId - 1 do
 		local tower = self.towers[id]
-		if tower then
+		if tower and self.time >= tower.stunnedUntil then
 			tower.timer -= towerDt
 			if tower.timer <= 0 then
 				local targets = Combat.attack(self, tower)
@@ -550,7 +760,9 @@ function RunSim:step(dt)
 		end
 	end
 	self:_removeGone()
-	if self.queueIndex > #self.queue and #self.monsters == 0 then
+	if self.lives <= 0 then
+		self:_finish("lost")
+	elseif self.queueIndex > #self.queue and #self.monsters == 0 then
 		self:_waveCleared()
 	end
 end
