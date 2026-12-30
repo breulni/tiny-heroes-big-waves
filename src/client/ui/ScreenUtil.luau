@@ -79,13 +79,71 @@ function ScreenUtil.purse(parent: Instance, position: UDim2, tickets: boolean?):
 	return holder
 end
 
+-- Uses the strip beside the Roblox buttons as well: on a phone that strip is a sixth of the screen.
+-- `fit(left, right)` gets the space those buttons take, in design pixels, now and after every change.
+function ScreenUtil.tall(gui: ScreenGui, root: Frame, fit: ((number, number) -> ())?)
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	if not fit then
+		return
+	end
+	local function update()
+		local free = GuiService.TopbarInset
+		local scale = (root :: any).UIScale.Scale
+		if free.Width > 0 and gui.AbsoluteSize.X > 0 then
+			local left = (free.Min.X - gui.AbsolutePosition.X) / scale
+			local right = (gui.AbsolutePosition.X + gui.AbsoluteSize.X - free.Max.X) / scale
+			fit(math.max(left, 0), math.max(right, 0))
+		end
+	end
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(update)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+	update()
+end
+
+-- The one button on a screen that matters: fire inside, letters in front of it.
+function ScreenUtil.fireButton(props: Kit.Props, onClick: () -> ()): TextButton
+	local text, size = props.Text, props.TextSize or 40
+	props.Text = ""
+	props.Color = Kit.colors.orange
+	local button = Kit.button(props, onClick)
+	local inner = Kit.make("Frame", {
+		Name = "Fire",
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Position = UDim2.fromOffset(3, 5),
+		Size = UDim2.new(1, -6, 1, -11),
+		Parent = button,
+	})
+	local glow = Scene.image("glow", {
+		Position = UDim2.fromScale(0.5, 1),
+		Size = UDim2.fromScale(1.5, 2.6),
+		ImageColor3 = Kit.colors.gold,
+		ImageTransparency = 0.25,
+		Parent = inner,
+	})
+	Scene.loop(glow, 0.9, { ImageTransparency = 0.5, Size = UDim2.fromScale(1.7, 2.2) }, true)
+	Scene.embers(inner, 6, Color3.fromRGB(255, 226, 150))
+	Kit.title({
+		Name = "Label",
+		Text = text,
+		TextSize = size,
+		TextWrapped = false,
+		Position = UDim2.fromOffset(0, -2),
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 3,
+		Parent = button,
+	})
+	return button
+end
+
 -- A full screen menu that is open while Store "screen" equals name and no run is active.
 -- Without a title the caller draws its own header. Build the widgets first, then call view.start(render, onOpen).
 function ScreenUtil.stage(name: string, title: string?, accent: Color3, tickets: boolean?)
 	local root, gui = Kit.screen(name .. "Screen", 10)
 	gui.Enabled = false
+	local view = { gui = gui, root = root, open = false }
 	local bleed = Scene.bleed(root)
-	local view = { gui = gui, root = root, bleed = bleed, open = false }
+	view.bleed = bleed
 
 	if title then
 		Scene.gradient({ Name = "Sky", Parent = bleed }, {
@@ -102,15 +160,15 @@ function ScreenUtil.stage(name: string, title: string?, accent: Color3, tickets:
 		})
 		Scene.embers(bleed, 9, accent:Lerp(Kit.colors.gold, 0.4))
 		Scene.vignette(bleed, 0.6)
-		Kit.title({
+		view.title = Kit.title({
 			Name = "Title",
 			Text = title,
 			FontFace = Kit.fontTitle,
-			TextSize = 62,
+			TextSize = 70,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextWrapped = false,
 			Position = UDim2.fromOffset(ScreenUtil.EDGE, 6),
-			Size = UDim2.new(1, -480, 0, 72),
+			Size = UDim2.new(1, -480, 0, 74),
 			Parent = root,
 		})
 		Scene.rule({
@@ -120,7 +178,14 @@ function ScreenUtil.stage(name: string, title: string?, accent: Color3, tickets:
 		})
 		view.purse = ScreenUtil.purse(root, UDim2.new(1, -ScreenUtil.EDGE - 116, 0, 18), tickets)
 	end
-	ScreenUtil.closeButton(root, ScreenUtil.close)
+	view.close = ScreenUtil.closeButton(root, ScreenUtil.close)
+	ScreenUtil.tall(gui, root, function(left, right)
+		view.close.Position = UDim2.new(1, -12 - right, 0, 6)
+		if view.title then
+			view.title.Position = UDim2.fromOffset(math.max(ScreenUtil.EDGE, left + 14), 6)
+			view.purse.Position = UDim2.new(1, -ScreenUtil.EDGE - 116 - right, 0, 18)
+		end
+	end)
 
 	view.content = ScreenUtil.box({
 		Name = "Content",

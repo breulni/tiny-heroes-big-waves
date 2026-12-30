@@ -142,7 +142,8 @@ function renderButtons()
 	for _, option in options do
 		local main = option.color ~= nil
 		local width = if main then 400 else 210
-		local button = Kit.button({
+		local make = if main then ScreenUtil.fireButton else Kit.button
+		local button = make({
 			Name = option.text,
 			Text = option.text,
 			Color = option.color or Kit.colors.paperDark,
@@ -466,8 +467,7 @@ local function build(result)
 
 	local stage = ScreenUtil.box({ Name = "Stage", Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = root })
 	if won then
-		local rays = Kit.rays(stage, Kit.colors.gold, 1300)
-		rays.Position = UDim2.new(0.5, 0, 0, 66)
+		Scene.beams(stage, UDim2.new(0.5, 0, 0, 66), Kit.colors.gold, 1700)
 	end
 	Scene.image("glow", {
 		Position = UDim2.new(0.5, 0, 0, 66),
@@ -595,6 +595,7 @@ function ResultScreen.start()
 	localId = Players.LocalPlayer.UserId
 	root, gui = Kit.screen("ResultScreen", 10)
 	gui.Enabled = false
+	ScreenUtil.tall(gui, root)
 	local curtainRoot, curtainGui = Kit.screen("Curtain", 30)
 	curtainGui.Enabled = false
 	curtain = { root = curtainRoot, gui = curtainGui, serial = 0 }

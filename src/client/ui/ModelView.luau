@@ -1,6 +1,8 @@
 -- Real 3D models inside a menu: heroes, bosses and small dioramas. Returns nil when a mesh does not exist yet.
+local ContentProvider = game:GetService("ContentProvider")
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Models = require(Shared.Models)
 local HeroModels = require(Shared.models.HeroModels)
@@ -17,6 +19,25 @@ export type View = {
 }
 
 local FOV = 28
+local PATIENCE = 4 -- seconds before a model is shown even if its texture is still on the way
+
+-- A mesh without its texture is a grey clay figure, so it stays hidden until everything arrived.
+local function showWhenLoaded(viewport: ViewportFrame, model: Model)
+	local goal = viewport.ImageTransparency
+	viewport.ImageTransparency = 1
+	local shown = false
+	local function show()
+		if not shown then
+			shown = true
+			TweenService:Create(viewport, TweenInfo.new(0.25), { ImageTransparency = goal }):Play()
+		end
+	end
+	task.delay(PATIENCE, show)
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { model })
+		show()
+	end)
+end
 
 -- Puts `model` (facing -Z) in a transparent ViewportFrame that fits it. The camera turns, never the model, so
 -- turning costs one property per frame.
@@ -54,6 +75,7 @@ function ModelView.create(props: Kit.Props, model: Model, view: View?): (Viewpor
 	viewport.CurrentCamera = camera
 	model.Parent = viewport
 	viewport.Parent = parent
+	showWhenLoaded(viewport, model)
 	return viewport, turn
 end
 

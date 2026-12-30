@@ -49,7 +49,7 @@ local function robuxButton(parent, key, def, props)
 	props.Parent = parent
 	props.Color = Kit.colors.green
 	props.Text = if forSale then `{def.robux} Robux` else "Coming soon"
-	props.TextSize = 25
+	props.TextSize = 29
 	local button = Kit.button(props, function()
 		ScreenUtil.request("buy", { productKey = key })
 	end)
@@ -65,7 +65,7 @@ local function starButton(parent, key, def, props)
 	props.Parent = parent
 	props.Color = Kit.colors.orange
 	props.Text = text
-	props.TextSize = 25
+	props.TextSize = 29
 	local function disarm()
 		armed = false
 		button.Text = text
@@ -190,7 +190,7 @@ local function renderStars(profile)
 	oddsStrip(320, "With a Lucky Ticket", Rarities.current(Rarities.LUCKY_ODDS, profile.pity))
 	Kit.label({
 		Text = `After {Rarities.PITY} summons without Epic or better, the next one is guaranteed Epic or better. Everything here can also be earned by playing.`,
-		TextSize = 20,
+		TextSize = 22,
 		TextColor3 = Kit.colors.muted,
 		Position = UDim2.fromOffset(0, 356),
 		Size = UDim2.new(1, 0, 0, 52),
@@ -241,7 +241,7 @@ local function renderUpgrades(profile)
 		end
 		Kit.label({
 			Text = text,
-			TextSize = 21,
+			TextSize = 23,
 			TextColor3 = Kit.colors.muted,
 			TextYAlignment = Enum.TextYAlignment.Top,
 			Position = UDim2.fromOffset(12, 154),

@@ -247,6 +247,12 @@ function LobbyMenu.start()
 	local purse = ScreenUtil.purse(root, UDim2.fromOffset(18, 12), true)
 	purse.AnchorPoint = Vector2.zero
 	purse.UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+	Scene.gradient({
+		Name = "PurseBack",
+		Position = UDim2.fromOffset(0, 8),
+		Size = UDim2.fromOffset(420, 56),
+		Parent = root,
+	}, { Kit.colors.ink }, { 0.15, 0.4, 1 }, 0)
 
 	local buttons, dots = {}, {}
 	for _, entry in BUTTONS do
@@ -287,11 +293,10 @@ function LobbyMenu.start()
 		Parent = dock,
 	})
 	Kit.pulse(playHolder, 1.035)
-	Kit.button({
+	ScreenUtil.fireButton({
 		Name = "Play",
 		Text = "PLAY",
-		Color = Kit.colors.orange,
-		TextSize = 76,
+		TextSize = 84,
 		Size = UDim2.fromScale(1, 1),
 		Parent = playHolder,
 	}, play)

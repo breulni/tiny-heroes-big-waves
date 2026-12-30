@@ -26,6 +26,7 @@ local skip = false
 local function build()
 	root, gui = Kit.screen("Ritual", 20)
 	gui.Enabled = false
+	ScreenUtil.tall(gui, root)
 	bleed = Scene.bleed(root, Color3.fromRGB(7, 7, 13))
 	bleed.Activated:Connect(function()
 		skip = true
@@ -140,6 +141,18 @@ function Ritual.play(result, actions)
 		end
 	end
 
+	-- Built before the circle spins, so its texture has time to arrive.
+	local owned = ((Store.get("profile") or {}).heroes or {})[result.heroId]
+	local hero, turn = ModelView.hero({
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 34),
+		Size = UDim2.fromOffset(600, 400),
+		ImageColor3 = BLACK,
+		Visible = false,
+		ZIndex = 3,
+		Parent = stage,
+	}, result.heroId, 1, owned and owned.skin, { aspect = 1.5, pitch = 5, yaw = 22 })
+
 	-- The circle, still in the blue of the crystal.
 	local aura = Scene.image("glow", {
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -176,7 +189,7 @@ function Ritual.play(result, actions)
 	Sound.play("summon")
 
 	-- Breakout: light, shock ring and beams.
-	Kit.rays(stage, color, 1500).Position = UDim2.new(0.5, 0, 0, 250)
+	Scene.beams(stage, UDim2.new(0.5, 0, 0, 240), color, 2000)
 	local shock = Scene.image("ring", {
 		Position = UDim2.new(0.5, 0, 0, 250),
 		Size = UDim2.fromOffset(200, 200),
@@ -204,16 +217,8 @@ function Ritual.play(result, actions)
 		Parent = stage,
 	})
 
-	local owned = ((Store.get("profile") or {}).heroes or {})[result.heroId]
-	local hero, turn = ModelView.hero({
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 34),
-		Size = UDim2.fromOffset(600, 400),
-		ImageColor3 = BLACK,
-		ZIndex = 3,
-		Parent = stage,
-	}, result.heroId, 1, owned and owned.skin, { aspect = 1.5, pitch = 5, yaw = 22 })
 	if hero then
+		hero.Visible = true
 		Scene.tween(hero, 0.6, { Position = UDim2.fromScale(0.5, 0) }, Enum.EasingStyle.Quint)
 	end
 	if not hold(token, SILHOUETTE) then
@@ -251,13 +256,13 @@ function Ritual.play(result, actions)
 		props.Parent = stage
 		return Kit.title(props)
 	end
-	line(-262, 34, { Text = tag, TextColor3 = color:Lerp(Kit.colors.white, 0.25), TextSize = 30 })
-	local name = line(-232, 82, { Text = def.name, FontFace = Kit.fontTitle, TextSize = 84 })
+	line(-262, 34, { Text = tag, TextColor3 = color:Lerp(Kit.colors.white, 0.25), TextSize = 32 })
+	local name = line(-236, 88, { Text = def.name, FontFace = Kit.fontTitle, TextSize = 96 })
 	Kit.bump(name, 1.5)
 	line(-148, 34, {
 		Text = outcome(result, def, rarity),
 		FontFace = Kit.font,
-		TextSize = 25,
+		TextSize = 28,
 		TextColor3 = Kit.colors.text,
 	})
 	if not hold(token, 0.35) then
