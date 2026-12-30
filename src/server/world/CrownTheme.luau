@@ -10,7 +10,7 @@ local origin = CFrame.identity
 local Theme = {}
 
 local SOUL = rgb(150, 90, 255)
-local GROUND = rgb(84, 78, 100)
+local GROUND = rgb(104, 97, 122)
 
 Theme.playerSpawn = { 14, 34 }
 Theme.style = {
@@ -25,7 +25,7 @@ Theme.style = {
 	kerb = rgb(160, 152, 178),
 	kerbAlt = rgb(120, 112, 138),
 	kerbMaterial = SLATE,
-	padRim = rgb(128, 122, 146),
+	padRim = rgb(136, 130, 154),
 	padRimMaterial = SLATE,
 	padTop = rgb(180, 174, 196),
 	stone = rgb(124, 118, 140),
@@ -33,25 +33,19 @@ Theme.style = {
 	gateMaterial = SLATE,
 	gateGlow = rgb(170, 84, 255),
 	overgrowth = rgb(88, 78, 104),
-	sealRock = "Rubble",
 }
 
 -- The courtyard: one slab with broken pieces along its rim, over nothing.
 function Theme.buildGround(model)
-	local ground = Props.solid(block(model, origin, 0, -7, -6, 160, 14, 96, GROUND, SLATE))
+	local ground = Props.solid(block(model, origin, 0, -7, -3, 176, 14, 130, GROUND, SLATE))
 	ground.Name = "Ground"
 	local rim = {
-		{ -80, -30, 34, 38, 14 },
-		{ -84, 12, 34, 40, -9 },
-		{ -72, 42, 40, 26, 18 },
-		{ -26, 46, 60, 22, -5 },
-		{ 24, 48, 58, 24, 7 },
-		{ 74, 42, 40, 28, -16 },
-		{ 84, 8, 32, 42, 10 },
-		{ 78, -36, 42, 40, -14 },
-		{ 40, -54, 44, 24, 9 },
-		{ 2, -62, 62, 34, -4 },
-		{ -44, -52, 46, 26, 11 },
+		{ -92, -34, 38, 50, 14 },
+		{ -92, 26, 40, 60, -9 },
+		{ 92, 22, 40, 60, 10 },
+		{ 92, -38, 42, 50, -14 },
+		{ 44, -74, 60, 24, 9 },
+		{ -36, -74, 70, 26, -5 },
 	}
 	for i, r in rim do
 		local height = 9 + i % 3 * 3
@@ -97,35 +91,23 @@ local function maelstrom(parent)
 	end
 end
 
--- A chunk of the castle that drifts beside the courtyard.
-local function island(parent, x, y, z, size, yaw, props)
-	local float = Props.motion(parent, "bob", 0.35 + math.abs(x) % 5 * 0.04, 1.4)
-	local cf = CFrame.new(x, y, z) * CFrame.Angles(rad(4), rad(yaw), rad(-5))
-	local top = block(float, cf, 0, -size * 0.2, 0, size, size * 0.4, size * 0.8, GROUND, SLATE)
-	block(float, cf, size * 0.05, -size * 0.55, 0, size * 0.6, size * 0.5, size * 0.5, rgb(44, 38, 60), SLATE)
-	float.PrimaryPart = top
-	for _, p in props do
-		Props.mesh(float, p[1], cf * CFrame.new(p[2], -0.3, p[3]) * CFrame.Angles(0, rad(p[4]), 0), p[5])
-	end
-end
-
 -- Rings of royal paving around the crystal, split by the blow that broke the kingdom.
 local function courtyard(ground)
 	for i, ring in
 		{
-			{ 92, rgb(74, 68, 92), SLATE },
+			{ 92, rgb(96, 90, 116), SLATE },
 			{ 88, rgb(126, 100, 62), Enum.Material.Metal },
-			{ 86.6, rgb(86, 80, 104), COBBLE },
+			{ 86.6, rgb(112, 105, 132), COBBLE },
 			{ 50, rgb(126, 100, 62), Enum.Material.Metal },
-			{ 48.6, rgb(74, 68, 92), SLATE },
+			{ 48.6, rgb(94, 90, 120), SLATE },
 		}
 	do
 		local y = -0.05 + i * 0.008
 		Props.drum(ground, origin, 0, y, 8, ring[1], 0.1, ring[2], ring[3]).CastShadow = false
 	end
 	local rng = Random.new(12)
-	for arm = 0, 6 do
-		local heading = arm * 0.9 + 0.35
+	for arm = 0, 4 do
+		local heading = arm * 1.26 + 0.35
 		local from = Vector3.new(math.cos(heading) * 9, 0.02, 8 + math.sin(heading) * 9)
 		for piece = 1, 3 do
 			local turn = heading + rng:NextNumber(-0.6, 0.6)
@@ -150,6 +132,33 @@ local function courtyard(ground)
 	end
 end
 
+-- What is left of the castle closes the courtyard on every side, so nobody looks at a bare edge from the ground.
+local function walls(parent)
+	for _, w in
+		{
+			{ "CastleRuin", 4, -68, 180, 1.75 },
+			{ "CastleRuin", -46, -66, 190, 1.35 },
+			{ "CastleRuin", 54, -64, 165, 1.3 },
+			{ "BrokenTower", -76, -54, 150, 1.7 },
+			{ "BrokenTower", 84, -56, 210, 1.8 },
+			{ "CastleRuin", -98, -24, 100, 1.4 },
+			{ "BrokenTower", -96, 8, 95, 1.7 },
+			{ "CastleRuin", -96, 38, 78, 1.3 },
+			{ "CastleRuin", 98, -20, 262, 1.4 },
+			{ "BrokenTower", 97, 10, 265, 1.6 },
+			{ "CastleRuin", 97, 40, 280, 1.3 },
+			{ "BrokenTower", -80, 62, 40, 1.4 },
+			{ "CastleRuin", -44, 66, 8, 1.1 },
+			{ "RuinArch", -14, 64, 0, 2.4 },
+			{ "CastleRuin", 18, 67, -6, 1.15 },
+			{ "RuinArch", 48, 64, 4, 2.4 },
+			{ "BrokenTower", 78, 62, -40, 1.4 },
+		}
+	do
+		Props.mesh(parent, w[1], Props.at(w[2], w[3], w[4], -0.6), w[5], false)
+	end
+end
+
 function Theme.decorate(ctx)
 	local parent = ctx.parent
 	maelstrom(parent)
@@ -166,10 +175,6 @@ function Theme.decorate(ctx)
 
 	Props.meshes(parent, {
 		{ "KingStatue", -70, 18, 212, 2 },
-		{ "CastleRuin", 4, -66, 180, 1.7 },
-		{ "BrokenTower", -84, -12, 150, 1.5 },
-		{ "BrokenTower", 88, 2, 210, 1.4 },
-		{ "BrokenTower", -60, -54, 170, 1.2 },
 		{ "RuinArch", -52, 38, 160, 1.6 },
 		{ "RuinArch", 30, 40, 200, 1.5 },
 		{ "SoulTree", -84, -40, 0, 1.6 },
@@ -194,12 +199,7 @@ function Theme.decorate(ctx)
 		{ "Brazier", 62, -10, 0, 1.6 },
 	})
 
-	island(parent, -124, -4, -30, 26, 20, { { "BrokenTower", 0, 0, 160, 0.9 } })
-	island(parent, -116, -14, 24, 20, -30, { { "RuinArch", 0, 0, 30, 1.2 } })
-	island(parent, 122, -6, -24, 28, -15, { { "SoulTree", 4, 2, 0, 1 }, { "Rubble", -6, -2, 0, 1.2 } })
-	island(parent, 116, -16, 28, 18, 35, { { "Pillar", 0, 0, 0, 1 } })
-	island(parent, -72, -10, -106, 34, 10, { { "CastleRuin", 0, 0, 180, 0.8 } })
-	island(parent, 84, -6, -104, 30, -12, { { "BrokenTower", 0, 0, 200, 1.1 } })
+	walls(parent)
 
 	Props.weather(parent, 1, Enum.NormalId.Top, {
 		Texture = "rbxasset://textures/particles/sparkles_main.dds",

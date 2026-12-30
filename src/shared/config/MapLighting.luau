@@ -73,40 +73,44 @@ return {
 		ColorCorrection = grade(c(232, 246, 255), 0.14, 0.16, 0),
 		Bloom = bloom(0.6, 1.5),
 	},
-	-- ash dusk: a low red sun, cool shadows, so lava and fire carry the warm light
-	VolcanoPath = preset({
-		ClockTime = 16.6,
-		Brightness = 2.8,
-		ColorShift_Top = c(255, 170, 120),
-		Ambient = c(122, 106, 112),
-		OutdoorAmbient = c(136, 116, 120),
-		ExposureCompensation = 0.1,
-		EnvironmentDiffuseScale = 0.4,
-		EnvironmentSpecularScale = 0.4,
-	}, {
-		Density = 0.22,
-		Offset = 0.1,
-		Color = c(150, 84, 66),
-		Decay = c(92, 34, 28),
-		Glare = 0.2,
-		Haze = 1.6,
-	}, grade(c(255, 240, 230), 0.12, 0.18, 0), bloom(0.55, 1.5)),
-	-- violet storm light from above, near black depths
-	ShatteredCrown = preset({
-		ClockTime = 17.2,
-		Brightness = 2.6,
-		ColorShift_Top = c(190, 170, 230),
-		Ambient = c(118, 108, 142),
-		OutdoorAmbient = c(134, 122, 162),
-		ExposureCompensation = 0.1,
-		EnvironmentDiffuseScale = 0.3,
-		EnvironmentSpecularScale = 0.4,
-	}, {
-		Density = 0.2,
-		Offset = 0.1,
-		Color = c(104, 80, 150),
-		Decay = c(60, 36, 100),
-		Glare = 0,
-		Haze = 1.4,
-	}, grade(c(240, 232, 255), 0.02, 0.14, 0.02), bloom(0.6, 1.5)),
+	-- ash dusk: a red sun behind the smoke, so lava and fire carry the warm light
+	VolcanoPath = {
+		Lighting = {
+			ClockTime = 17.5,
+			GeographicLatitude = -38,
+			Brightness = 2.8,
+			Ambient = c(112, 92, 98),
+			OutdoorAmbient = c(130, 106, 110),
+		},
+		Atmosphere = {
+			Density = 0.32,
+			Offset = 0.1,
+			Color = c(186, 74, 48),
+			Decay = c(110, 26, 20),
+			Glare = 0,
+			Haze = 2.4,
+		},
+		ColorCorrection = grade(c(255, 234, 222), 0.08, 0.16, 0.01),
+		Bloom = bloom(0.55, 1.5),
+	},
+	-- midnight storm: violet haze, cold light from above
+	ShatteredCrown = {
+		Lighting = {
+			ClockTime = 0.5,
+			GeographicLatitude = 30,
+			Brightness = 3.6,
+			Ambient = c(146, 132, 172),
+			OutdoorAmbient = c(168, 152, 200),
+		},
+		Atmosphere = {
+			Density = 0.3,
+			Offset = 0.1,
+			Color = c(120, 76, 190),
+			Decay = c(56, 26, 110),
+			Glare = 0,
+			Haze = 2,
+		},
+		ColorCorrection = grade(c(244, 234, 255), 0.02, 0.14, 0.04),
+		Bloom = bloom(0.6, 1.5),
+	},
 }

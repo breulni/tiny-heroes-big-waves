@@ -12,7 +12,7 @@ local CRYSTAL = rgb(70, 200, 255)
 local PORTAL_TEXTURE = "rbxasset://textures/particles/forcefield_vortex_main.dds"
 local GATE_SCALE = 1
 -- the doorway in prop/Gate, at scale 1
-local DOOR = { width = 7.6, height = 9.4, y = 4.7 }
+local DOOR = { width = 8.4, height = 10.6, y = 5.3 }
 -- A gate seen from the side is a thin slab, so it turns this far towards the camera.
 local TURN_TO_CAMERA = 0.55
 
@@ -64,7 +64,7 @@ function Landmarks.crystal(model, x, z, style)
 	local centre = base * CFrame.new(0, 7.5, 0)
 	local hub
 	if gem then
-		gem.Size *= 1.7
+		gem.Size *= 1.5
 		centre = CFrame.new(x, 6 + gem.Size.Y / 2, z)
 		gem.CFrame = centre * gem.CFrame.Rotation
 		hub = hubPart(floating, centre)
@@ -179,7 +179,7 @@ function Landmarks.seal(model, path, index, style)
 	seal:SetAttribute("Path", index)
 	seal.Parent = model
 	local base = gateFrame(path)
-	local rock = style.sealRock or "Rubble"
+	local rock = style.sealRock
 	local wall = block(
 		seal,
 		base,
@@ -202,8 +202,8 @@ function Landmarks.seal(model, path, index, style)
 	}
 	for _, p in pile do
 		local cf = base * CFrame.new(p[1], p[2], p[3]) * CFrame.Angles(0, rad(p[5]), 0)
-		if not Props.mesh(seal, rock, cf, p[4]) then
-			Props.rock(seal, cf, style.gateStone, p[4] * 3, style.gateMaterial)
+		if not (rock and Props.mesh(seal, rock, cf, p[4])) then
+			Props.rock(seal, cf, style.kerbAlt, p[4] * 2.4, style.kerbMaterial)
 		end
 	end
 	for _, tilt in { -34, 34 } do

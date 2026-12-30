@@ -1,4 +1,5 @@
 -- Dragonfire Pass: a road over lava through the bones of an elder dragon, under the volcano that killed it.
+local Dressing = require(script.Parent.Dressing)
 local Props = require(script.Parent.Props)
 
 local rgb = Color3.fromRGB
@@ -11,7 +12,7 @@ local Theme = {}
 Theme.playerSpawn = { 72, 8 }
 Theme.style = {
 	ground = rgb(92, 80, 80),
-	groundMaterial = BASALT,
+	groundMaterial = Enum.Material.Rock,
 	shoulder = rgb(104, 82, 72),
 	shoulderMaterial = Enum.Material.Ground,
 	pathEdge = rgb(110, 98, 94),
@@ -21,7 +22,7 @@ Theme.style = {
 	kerb = rgb(156, 142, 136),
 	kerbAlt = rgb(118, 106, 104),
 	kerbMaterial = Enum.Material.Slate,
-	padRim = rgb(128, 122, 130),
+	padRim = rgb(122, 112, 114),
 	padRimMaterial = Enum.Material.Slate,
 	padTop = rgb(178, 172, 178),
 	stone = rgb(120, 114, 122),
@@ -32,10 +33,9 @@ Theme.style = {
 	sealRock = "LavaRocks",
 }
 
-local LAVA = rgb(255, 84, 14)
-local HOT = rgb(255, 170, 50)
+local LAVA = rgb(232, 66, 10)
+local HOT = rgb(190, 110, 30)
 local CRUST = rgb(214, 120, 90)
-local COLD = rgb(96, 62, 58)
 
 -- A strip along a smooth curve, flat on the ground. Points are { x, z, tangentX, tangentZ, width }.
 local function ribbon(parent, a, b, y, extra, color, texture)
@@ -78,8 +78,8 @@ end
 local function river(ctx, points)
 	for i = 1, #points - 1 do
 		local a, b = points[i], points[i + 1]
-		ribbon(ctx.ground, a, b, 0.02, 4.4, rgb(30, 19, 20))
-		ribbon(ctx.ground, a, b, 0.035, 1.4, rgb(140, 24, 6))
+		ribbon(ctx.ground, a, b, 0.02, 3, rgb(62, 46, 42))
+		ribbon(ctx.ground, a, b, 0.035, 1, rgb(120, 30, 12))
 		ribbon(ctx.ground, a, b, 0.05, 0, LAVA)
 		ribbon(ctx.ground, a, b, 0.065, -0.4, HOT, "rbxasset://textures/particles/smoke_main.dds")
 	end
@@ -87,7 +87,7 @@ end
 
 local function crust(ctx, spots)
 	for i, p in spots do
-		local color = p[4] or CRUST
+		local color = CRUST
 		local y = -0.045 + i % 5 * 0.005
 		drum(ctx.ground, origin, p[1], y, p[2], p[3], 0.1, color, CRACKED).CastShadow = false
 	end
@@ -120,32 +120,108 @@ local function smokeAt(parent, x, y, z, color, size, rate)
 	Props.smoke(source, color, size, rate)
 end
 
+-- Ridges of black basalt with lava running down close the pass on every side; the volcano looks over them.
+local function cliffs(parent)
+	for _, c in
+		{
+			{ -88, -78, 20, 0.75 },
+			{ -40, -92, 110, 0.7 },
+			{ 4, -82, 200, 0.55 },
+			{ 46, -92, 300, 0.75 },
+			{ 96, -80, 50, 0.8 },
+			{ 128, -34, 160, 0.75 },
+			{ 126, 20, 250, 0.7 },
+			{ 100, 74, 90, 0.7 },
+			{ 52, 88, 30, 0.6 },
+			{ 6, 90, 170, 0.6 },
+			{ -40, 90, 340, 0.62 },
+			{ -92, 80, 60, 0.75 },
+			{ -128, 32, 130, 0.75 },
+			{ -130, -24, 220, 0.75 },
+		}
+	do
+		Props.mesh(parent, "Volcano", Props.at(c[1], c[2], c[3], -4), c[4], false)
+	end
+end
+
 function Theme.decorate(ctx)
 	local parent = ctx.parent
+	cliffs(parent)
 
 	-- the bones: the skull stares at the crossroads, the rib cage trails off to the right
 	Props.meshes(parent, {
 		{ "DragonSkull", 40, -40, 150, 2.5 },
 		{ "DragonRibs", 74, -40, 20, 2.7 },
 		{ "ForgeTower", -78, 10, 125, 1.4 },
-		{ "Volcano", -34, -190, 180, 1.7 },
+		{ "Volcano", -34, -190, 180, 1.7, 0, false },
 	})
 	smokeAt(parent, -34, 84, -190, rgb(96, 74, 74), 20, 2)
 	smokeAt(parent, -78, 30, 10, rgb(70, 58, 60), 3, 2)
 
 	-- lava comes down from the volcano, runs under the road and widens into a pool on both sides
 	river(ctx, {
-		{ -70, -96, 6, 26, 9 },
-		{ -56, -24, 0, 20, 5 },
-		{ -54, 20, 4, 14, 16 },
-		{ -30, 62, 20, 14, 9 },
+		{ -66, -96, 4, 26, 8 },
+		{ -56.5, -24, 0, 22, 5.5 },
+		{ -56, 18, 0, 16, 11 },
+		{ -40, 64, 10, 16, 12 },
 	})
 	river(ctx, {
-		{ 126, -22, -20, 10, 8 },
-		{ 88, 10, -14, 10, 5 },
-		{ 54, 28, -14, 8, 15 },
-		{ 24, 64, -12, 16, 8 },
+		{ 128, -20, -18, 10, 7 },
+		{ 86, 12, -14, 9, 6.5 },
+		{ 52, 34, -10, 12, 10 },
+		{ 34, 70, -4, 14, 11 },
 	})
+	-- cooled plates that broke off and drift along
+	local rng = Random.new(3)
+	for _, p in
+		{
+			{ -57, -44 },
+			{ -54, -6 },
+			{ -59, 6 },
+			{ -53, 14 },
+			{ -60, 22 },
+			{ -50, 30 },
+			{ -53, 38 },
+			{ -42, 46 },
+			{ 84, 11 },
+			{ 72, 20 },
+			{ 64, 23 },
+			{ 55, 29 },
+			{ 50, 40 },
+			{ 41, 46 },
+		}
+	do
+		local cf = Props.at(p[1], p[2], rng:NextInteger(0, 359), 0.02)
+		local plate = block(
+			ctx.ground,
+			cf,
+			0,
+			0,
+			0,
+			rng:NextNumber(2, 4.4),
+			0.24,
+			rng:NextNumber(1.6, 3),
+			rgb(58, 44, 42),
+			BASALT
+		)
+		plate.CastShadow = false
+	end
+	-- soot on the ground, and the glow of the lava on its banks
+	for _, s in
+		{
+			{ -8, 4, 34, 28 },
+			{ 38, -28, 50, 34 },
+			{ -30, -44, 44, 26 },
+			{ 8, 42, 60, 26 },
+			{ -92, -36, 50, 40 },
+			{ 80, 40, 40, 30 },
+		}
+	do
+		Dressing.stain(ctx, s[1], s[2], s[3], s[4], rgb(26, 20, 22), 0.35, s[1] * 3)
+	end
+	for _, s in { { -56, 20, 44, 62 }, { -57, -42, 28, 44 }, { 60, 28, 62, 40 }, { 100, 4, 50, 30 } } do
+		Dressing.stain(ctx, s[1], s[2], s[3], s[4], rgb(255, 84, 24), 0.45)
+	end
 	lavaLight(ctx, -54, 18)
 	lavaLight(ctx, 54, 28)
 	crust(ctx, {
@@ -155,11 +231,6 @@ function Theme.decorate(ctx)
 		{ 66, 38, 20 },
 		{ 42, 38, 16 },
 		{ 98, 0, 20 },
-		{ -8, 4, 16, COLD },
-		{ 38, -26, 26, COLD },
-		{ -30, -44, 24, COLD },
-		{ 8, 42, 24, COLD },
-		{ -96, -34, 30, COLD },
 	})
 
 	Props.meshes(parent, {

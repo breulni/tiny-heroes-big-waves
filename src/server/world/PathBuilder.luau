@@ -54,10 +54,13 @@ local function span(run, half)
 end
 
 local function layer(parent, list, width, top, color, material)
-	for _, run in list do
+	for i, run in list do
 		local from, to = span(run, width / 2)
 		local along = CFrame.lookAt(run.a, run.b)
-		flat(block(parent, along, 0, top - 0.1, -(from + to) / 2, width, 0.2, to - from, color, material))
+		-- neighbours overlap a little at slightly different heights, so no light shows through a seam
+		from -= 0.1
+		local y = top + i % 2 * 0.008 - 0.1
+		flat(block(parent, along, 0, y, -(from + to) / 2, width, 0.2, to - from, color, material))
 	end
 end
 
@@ -67,7 +70,7 @@ local function verge(parent, list, color, material, rng)
 	for _, run in list do
 		local along = CFrame.lookAt(run.a, run.b)
 		local length = (run.b - run.a).Magnitude
-		for t = rng:NextNumber(4, 9), length, 15 do
+		for t = rng:NextNumber(4, 12), length, 24 do
 			lift = (lift + 1) % 4
 			local side = if rng:NextNumber() < 0.5 then -1 else 1
 			local spot = along * CFrame.new(side * rng:NextNumber(3, 4.4), 0, -t)
@@ -88,15 +91,17 @@ local function verge(parent, list, color, material, rng)
 	end
 end
 
+-- Two or three sunken stones between the corner posts, with gaps where the wars broke them away.
 local function kerbs(parent, map, list, style, rng)
 	local layout = Layout.new(map)
 	local crystal = map.crystal
 	local count = 0
+
 	local function fits(p)
-		if layout:pathDistance(p.X, p.Z) < KERB_OFFSET - 0.2 or layout:slotDistance(p.X, p.Z) < 4 then
+		if layout:pathDistance(p.X, p.Z) < KERB_OFFSET - 0.05 or layout:slotDistance(p.X, p.Z) < 4 then
 			return false
 		end
-		if (p.X - crystal[1]) ^ 2 + (p.Z - crystal[2]) ^ 2 < 70 then
+		if (p.X - crystal[1]) ^ 2 + (p.Z - crystal[2]) ^ 2 < 90 then
 			return false
 		end
 		for _, path in map.paths do
@@ -106,31 +111,51 @@ local function kerbs(parent, map, list, style, rng)
 		end
 		return true
 	end
+
+	local function stone(cf, width, length, height)
+		count += 1
+		local color = if count % 2 == 0 then style.kerb else style.kerbAlt
+		-- well into the ground, so a tilted stone never shows its underside
+		flat(
+			block(parent, cf, 0, height / 2 - 0.5, 0, width, height + 0.6, length, color, style.kerbMaterial)
+		)
+	end
+
+	local posts = {}
 	for _, run in list do
+		local forward = (run.b - run.a).Unit
+		local right = forward:Cross(Vector3.yAxis)
+		if not run.last then
+			-- a square post on the inside and the outside of every bend closes the line
+			for _, x in { -1, 1 } do
+				for _, z in { -1, 1 } do
+					local p = run.b + (forward * z + right * x) * KERB_OFFSET
+					local key = `{math.round(p.X)},{math.round(p.Z)}`
+					local bend = layout:pathDistance(p.X, p.Z)
+					local outer = bend > KERB_OFFSET + 0.5
+					local inner = z < 0
+						and layout:pathDistance((p + forward * 2).X, (p + forward * 2).Z)
+							< KERB_OFFSET - 0.5
+					if (outer or inner) and not posts[key] and fits(p) then
+						posts[key] = true
+						stone(CFrame.lookAlong(p, forward), 1.5, 1.5, 0.6)
+					end
+				end
+			end
+		end
 		local along = CFrame.lookAt(run.a, run.b)
 		local length = (run.b - run.a).Magnitude
 		for _, side in { -1, 1 } do
-			for t = rng:NextNumber(0, 5), length, 10 do
-				local at = t + rng:NextNumber(-1.5, 1.5)
-				local cf = along
-					* CFrame.new(side * KERB_OFFSET, 0, -at)
-					* CFrame.Angles(0, rng:NextNumber(-0.12, 0.12), side * rng:NextNumber(-0.16, 0.05))
-				if fits(cf.Position) then
-					count += 1
-					local height = rng:NextNumber(0.5, 0.95)
-					flat(
-						block(
-							parent,
-							cf,
-							0,
-							height / 2 - 0.08,
-							0,
-							rng:NextNumber(0.9, 1.3),
-							height,
-							rng:NextNumber(2, 4.6),
-							if count % 2 == 0 then style.kerb else style.kerbAlt,
-							style.kerbMaterial
-						)
+			for t = rng:NextNumber(3, 7), length, 15 do
+				local size = rng:NextNumber(3, 5)
+				local cf = along * CFrame.new(side * KERB_OFFSET, 0, -t)
+				local ends = cf.LookVector * (size / 2 + 0.6)
+				if fits(cf.Position + ends) and fits(cf.Position - ends) then
+					stone(
+						cf * CFrame.Angles(0, 0, side * rng:NextNumber(-0.1, 0.04)),
+						1,
+						size,
+						rng:NextNumber(0.35, 0.6)
 					)
 				end
 			end
@@ -171,13 +196,13 @@ function PathBuilder.overgrow(parent, map, index, style)
 				style.shoulderMaterial
 			)
 			flat(film).Transparency = 0.3
-			for t = from + rng:NextNumber(5, 8), to - 2, 11 do
+			for t = from + rng:NextNumber(5, 8), to - 2, 20 do
 				local cf = along
 					* CFrame.new(rng:NextNumber(-2.6, 2.6), -0.3, -t)
 					* CFrame.Angles(0, rng:NextNumber(0, 6), 0)
 				local size = rng:NextNumber(0.4, 0.75)
-				if not Props.mesh(parent, style.sealRock or "Rubble", cf, size, false) then
-					Props.rock(parent, cf, style.kerbAlt, size * 1.4, style.kerbMaterial)
+				if not (style.sealRock and Props.mesh(parent, style.sealRock, cf, size, false)) then
+					Props.rock(parent, cf, style.kerbAlt, size * 1.5, style.kerbMaterial)
 				end
 			end
 		end

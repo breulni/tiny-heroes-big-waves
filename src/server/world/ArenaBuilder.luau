@@ -20,7 +20,7 @@ ArenaBuilder.MAX_PARTS = 350
 local rgb = Color3.fromRGB
 local block, drum = Props.block, Props.drum
 local origin = CFrame.identity
-local PAD_RUNE = rgb(26, 96, 126)
+local PAD_RUNE = rgb(70, 140, 150)
 
 local function folder(parent, name, className)
 	local instance = Instance.new(className or "Folder")
@@ -36,10 +36,13 @@ local function buildGround(model, style)
 	ground.Name = "Ground"
 end
 
--- Low flagstones with a rune ring let into the top. The crystal blue ring says "yours" on every map.
+-- Low worn flagstones with a thin rune ring cut into them. They stay quiet: heroes stand on them, and the client
+-- lights up the free ones while a player is placing.
 local function buildSlots(model, map, style)
 	local slots = folder(model, "Slots")
 	local rune = style.padRune or PAD_RUNE
+	-- darker than any hero, lighter than the ground
+	local stone = style.padRim:Lerp(style.padTop, 0.3)
 	for index, slot in map.slots do
 		local x, z = slot[1], slot[2]
 		local pad = block(slots, origin, x, 0.05, z, 6.6, 0.36, 6.6, style.padRim, style.padRimMaterial)
@@ -47,9 +50,8 @@ local function buildSlots(model, map, style)
 		pad.CanQuery = true
 		pad.CastShadow = false
 		pad:SetAttribute("Slot", index)
-		drum(pad, origin, x, 0.16, z, 5.4, 0.2, rune, Enum.Material.Neon).CastShadow = false
-		local top =
-			drum(pad, origin, x, 0.2, z, 5, 0.2, style.padTop, style.padTopMaterial or style.padRimMaterial)
+		drum(pad, origin, x, 0.16, z, 5.2, 0.2, rune, Enum.Material.Neon).CastShadow = false
+		local top = drum(pad, origin, x, 0.2, z, 4.84, 0.2, stone, style.padRimMaterial)
 		top.Name = "Top"
 		top.CastShadow = false
 	end
