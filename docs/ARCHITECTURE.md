@@ -60,6 +60,9 @@ The table is replaced on every change, so always read the newest value. `selecti
 ```
 { won, wave, totalWaves, mode, mapId, difficultyId, stars, luckyTickets, newBest, unlocked = text|nil, stats = { kills, damage, placed } }
 ```
+### Store "possess" and "events"
+`possess` is the towerId of the hero this player is, or nil. `events` holds the last batch of run events for the interface.
+
 ### Store "screen"
 Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "Pass", "Endless".
 
