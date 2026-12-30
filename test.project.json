@@ -2,7 +2,10 @@
   "name": "TinyHeroes-test",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Models": { "$path": "assets/Models.rbxm" }
+    },
     "ServerScriptService": {
       "Server": { "$path": "src/server" },
       "CoopTest": { "$path": "tools/studio/server" }

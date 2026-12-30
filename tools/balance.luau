@@ -98,6 +98,9 @@ local function run(o)
 				end
 			end
 			if useSpecials and sim.phase == "wave" then
+				if sim.energy >= 1 and #sim.monsters >= 5 then
+					sim:overdrive(1)
+				end
 				for _, tower in sim.towers do
 					if sim.time >= tower.specialAt and #sim.monsters >= 3 then
 						sim:special(tower.owner, tower.id)

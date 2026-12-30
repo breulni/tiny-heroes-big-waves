@@ -23,3 +23,6 @@ Thumbs.db
 
 # Worktrees van subagents
 .claude/worktrees/
+
+# De gegenereerde modellen horen wel in de repo (alleen verwijzingen, klein)
+!assets/Models.rbxm

@@ -1,82 +1,141 @@
--- Builds the low poly model of a hero. build(heroId, form 1..4, skinId?) -> Model
--- The model faces -Z, has an invisible PrimaryPart "Root" at foot level with a "Muzzle" attachment,
--- the attribute Height, and a sub-model "Swing" with its WorldPivot on the joint.
--- Champions also have a sub-model "Orbit" that the client turns.
-local Heroes = require(script.Parent.Parent.config.Heroes)
-local Skins = require(script.Parent.Parent.config.Skins)
-local PartKit = require(script.Parent.PartKit)
+-- Builds the model of a hero. build(heroId, form 1..4, skinId?) -> Model
+-- The model faces -Z, has an invisible PrimaryPart "Root" at foot level with a "Muzzle" attachment and the
+-- attribute Height. The weapon arm is the sub model "ArmR"; the dragon has "WingL" and "WingR" instead.
+-- Champions also have a sub model "Orbit" that the client turns.
+local Shared = script.Parent.Parent
+local Heroes = require(Shared.config.Heroes)
+local Skins = require(Shared.config.Skins)
+local Models = require(Shared.Models)
 
 local HeroModels = {}
 
-local HEIGHTS = { 4, 5, 6.2, 9.4 }
+local HEIGHTS = { 4.4, 5.2, 6.2, 8.4 }
+local LOW = { DragonPupDodo = 0.8 } -- a dragon is wide, so it stands lower than the others
+-- Ring under the feet: iron, silver, gold. The level has to read from the overview camera.
+local RINGS = {
+	nil :: any,
+	{ size = 3.4, color = Color3.fromRGB(150, 96, 58) },
+	{ size = 3.9, color = Color3.fromRGB(176, 194, 214) },
+	{ size = 5.4, color = Color3.fromRGB(255, 190, 70) },
+}
+HeroModels.COLORS = {
+	BakerBram = Color3.fromRGB(255, 130, 40),
+	FisherFinn = Color3.fromRGB(60, 210, 220),
+	BeeKeeperBea = Color3.fromRGB(255, 195, 50),
+	BlacksmithBerta = Color3.fromRGB(255, 90, 50),
+	GardenerGwen = Color3.fromRGB(110, 230, 90),
+	PiratePip = Color3.fromRGB(90, 240, 170),
+	WizardWisp = Color3.fromRGB(90, 190, 255),
+	DragonPupDodo = Color3.fromRGB(255, 70, 40),
+}
 
-local builders = {}
-for _, heroId in Heroes.ORDER do
-	builders[heroId] = require(script.Parent.heroes[heroId])
+local function detail(parent, shape, size, cframe, color, material)
+	local part = Instance.new("Part")
+	part.Shape = shape
+	part.Size = size
+	part.CFrame = cframe
+	part.Color = color
+	part.Material = material
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Massless = true
+	part.CastShadow = false
+	part.Parent = parent
+	return part
 end
 
-local function paletteFor(heroId, skinId)
-	local skin = type(skinId) == "string" and Skins.defs[skinId] or nil
-	if skin and skin.kind == "hero" and skin.heroId == heroId then
-		return skin.palette
+local function ring(model, form, glow)
+	local spec = RINGS[form]
+	if not spec then
+		return
 	end
-	return builders[heroId].palette
+	local flat = CFrame.Angles(0, 0, math.rad(90))
+	local cylinder = Enum.PartType.Cylinder
+	detail(
+		model,
+		cylinder,
+		Vector3.new(0.12, spec.size, spec.size),
+		CFrame.new(0, 0.06, 0) * flat,
+		spec.color,
+		Enum.Material.Metal
+	)
+	local inner = spec.size - 0.7
+	detail(
+		model,
+		cylinder,
+		Vector3.new(0.14, inner, inner),
+		CFrame.new(0, 0.07, 0) * flat,
+		if form == 4 then glow else Color3.fromRGB(38, 36, 44),
+		if form == 4 then Enum.Material.Neon else Enum.Material.Slate
+	)
 end
 
-local function top(part)
-	local cf, half = part.CFrame, part.Size / 2
-	local reach = math.abs(cf.RightVector.Y) * half.X
-		+ math.abs(cf.UpVector.Y) * half.Y
-		+ math.abs(cf.LookVector.Y) * half.Z
-	return cf.Position.Y + reach
+-- Three shards of light that circle a champion.
+local function orbit(model, color)
+	local group = Instance.new("Model")
+	group.Name = "Orbit"
+	group.WorldPivot = CFrame.new(0, 3.4, 0)
+	for i = 1, 3 do
+		local turn = CFrame.Angles(0, i * math.pi * 2 / 3, 0) * CFrame.new(0, 2.6 + i * 0.7, 3.3)
+		detail(
+			group,
+			Enum.PartType.Block,
+			Vector3.new(0.35, 0.95, 0.35),
+			turn * CFrame.Angles(0.3, 0.8, 0.3),
+			color,
+			Enum.Material.Neon
+		)
+	end
+	group.Parent = model
 end
 
-local function scaleModel(model, factor)
+local function tint(model, heroId, skinId)
+	local skin = type(skinId) == "string" and Skins.defs[skinId] or nil
+	local palette = skin and skin.kind == "hero" and skin.heroId == heroId and skin.palette
 	for _, item in model:GetDescendants() do
-		if item:IsA("BasePart") then
-			local cf = item.CFrame
-			item.Size *= factor
-			item.CFrame = cf.Rotation + cf.Position * factor
-		elseif item:IsA("Model") then
-			item.WorldPivot = CFrame.new(item.WorldPivot.Position * factor)
+		if item:IsA("Folder") and item.Name == "Skin" then
+			local surface = item:FindFirstChildOfClass("SurfaceAppearance")
+			if palette and surface then
+				surface.Color = palette.primary:Lerp(Color3.new(1, 1, 1), 0.3)
+				surface.Parent = item.Parent
+			end
+			item:Destroy()
 		end
 	end
+	return palette
 end
 
 function HeroModels.build(heroId, form, skinId)
-	local builder = builders[heroId]
-	assert(builder, "unknown hero " .. tostring(heroId))
+	assert(Heroes.defs[heroId], "unknown hero " .. tostring(heroId))
 	form = math.clamp(math.floor(tonumber(form) or 1), 1, #HEIGHTS)
-
-	local model = Instance.new("Model")
+	local model = Models.clone(`hero/{heroId}/{form}`)
 	model.Name = heroId
-	local kit = PartKit.new(model)
-	local palette = paletteFor(heroId, skinId)
-	builder.build(kit, form, palette)
-	kit:base(form)
+	local height = HEIGHTS[form] * (LOW[heroId] or 1)
+	model:ScaleTo(height / Models.height(model))
+
+	local palette = tint(model, heroId, skinId)
+	local glow = if palette then palette.accent else HeroModels.COLORS[heroId]
+	ring(model, form, glow)
 	if form == 4 then
-		kit:orbit(palette.accent:Lerp(PartKit.colors.gold, 0.35))
+		orbit(model, glow)
 	end
 
-	local highest = 0
-	for _, item in model:GetDescendants() do
-		if item:IsA("BasePart") then
-			highest = math.max(highest, top(item))
-		end
-	end
-	local factor = HEIGHTS[form] / highest
-	scaleModel(model, factor)
-
-	local root = kit:box(Vector3.one, Vector3.zero, Color3.new(1, 1, 1), { transparency = 1 })
+	local root =
+		detail(model, Enum.PartType.Block, Vector3.one, CFrame.identity, glow, Enum.Material.SmoothPlastic)
 	root.Name = "Root"
+	root.Transparency = 1
 	model.PrimaryPart = root
-
+	local arm = model:FindFirstChild("ArmR")
+	local mesh = arm and arm:FindFirstChildWhichIsA("BasePart")
 	local muzzle = Instance.new("Attachment")
 	muzzle.Name = "Muzzle"
-	muzzle.Position = kit.muzzlePos * factor
+	muzzle.Position = if mesh
+		then Vector3.new(mesh.Position.X, height * 0.7, mesh.Position.Z - mesh.Size.Z / 2)
+		else Vector3.new(0, height * 0.65, -height * 0.4)
 	muzzle.Parent = root
-
-	model:SetAttribute("Height", HEIGHTS[form])
+	model:SetAttribute("Height", height)
 	return model
 end
 

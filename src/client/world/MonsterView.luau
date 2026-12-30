@@ -33,23 +33,49 @@ local function newModel(kind)
 		local model = MonsterModels.build(kind)
 		local scale = if Monsters[kind].boss then 1 else SCALE
 		model:ScaleTo(scale)
-		local biggest, color = 0, Color3.new(1, 1, 1)
-		for _, part in model:GetDescendants() do
-			if
-				part:IsA("BasePart")
-				and part.Transparency < 1
-				and part.Name ~= "Aura"
-				and part.Size.Magnitude > biggest
-			then
-				biggest, color = part.Size.Magnitude, part.Color
-				model:SetAttribute("BodyIndex", table.find(model:GetChildren(), part))
-			end
-		end
-		templates[kind] =
-			{ model = model, color = color, height = (model:GetAttribute("Height") or 4) * scale }
+		templates[kind] = {
+			model = model,
+			color = MonsterModels.COLORS[kind],
+			height = (model:GetAttribute("Height") or 4) * scale,
+		}
 	end
 	local template = templates[kind]
 	return template.model:Clone(), template.color, template.height
+end
+
+local WHITE = Color3.new(1, 1, 1)
+
+-- The moving pieces with their resting pose, and every mesh with its texture for the hit flash.
+local function anatomy(model)
+	local joints, skins = {}, {}
+	for _, item in model:GetDescendants() do
+		if item:IsA("MeshPart") then
+			item.Color = WHITE
+			table.insert(skins, { part = item, texture = item.TextureID })
+		elseif item:IsA("Model") then
+			local kind, side = string.match(item.Name, "^(%a+)([LR])$")
+			if kind then
+				table.insert(joints, {
+					model = item,
+					kind = kind,
+					side = if side == "L" then 1 else -1,
+					rest = model:GetPivot():ToObjectSpace(item:GetPivot()),
+				})
+			end
+		end
+	end
+	return joints, skins
+end
+
+-- Without its texture a mesh shows its plain white colour.
+local function flash(monster, on)
+	if monster.white == on then
+		return
+	end
+	monster.white = on
+	for _, skin in monster.skins do
+		skin.part.TextureID = if on then "" else skin.texture
+	end
 end
 
 local function healthColor(hp)
@@ -138,9 +164,9 @@ function MonsterView.spawn(event)
 	end
 	local def = Monsters[event.kind]
 	local model, color, height = newModel(event.kind)
-	local body = model:GetChildren()[model:GetAttribute("BodyIndex") or 0]
 	local gui, fill = healthBar(model, height, def)
-	local mesh = body and body:FindFirstChildOfClass("SpecialMesh")
+	local gait, stride = MonsterMotion.get(event.kind, def)
+	local joints, skins = anatomy(model)
 	local monster = {
 		id = event.id,
 		def = def,
@@ -156,15 +182,12 @@ function MonsterView.spawn(event)
 		gui = gui,
 		fill = fill,
 		phase = (event.id % 7) * 0.9,
-		gait = MonsterMotion.get(event.kind, def),
+		gait = gait,
+		stride = stride,
 		look = nil,
-		body = body,
-		mesh = mesh,
-		meshScale = mesh and mesh.Scale,
-		bodyColor = body and body.Color,
+		skins = skins,
 		hitAt = -100,
-		wingL = model:FindFirstChild("WingL"),
-		wingR = model:FindFirstChild("WingR"),
+		joints = joints,
 	}
 	monsters[event.id] = monster
 	MonsterView._place(monster, os.clock())
@@ -265,9 +288,7 @@ function MonsterView.applySnapshot(data: buffer, runId: number)
 				if hp < monster.hp and now - monster.hitAt > HIT_PAUSE then
 					monster.hitAt = now
 					monster.flashed = true
-					if monster.body then
-						monster.body.Color = monster.bodyColor:Lerp(Color3.new(1, 1, 1), 0.75)
-					end
+					flash(monster, true)
 				end
 				monster.hp = hp
 				monster.fill.Size = UDim2.fromScale(0.94 * hp, 0.64)
@@ -286,9 +307,9 @@ function MonsterView._place(monster, clock)
 	monster.look = if monster.look then monster.look:Lerp(direction, 0.18) else direction
 	local look = if monster.look.Magnitude > 0.05 then monster.look else direction
 
-	local lift, tilt = 0, CFrame.identity
+	local lift, tilt, swing = 0, CFrame.identity, 0
 	if bit32.band(monster.flags, 2) == 0 then
-		lift, tilt = monster.gait(clock * monster.def.speed * 0.95 + monster.phase)
+		lift, tilt, swing = monster.gait(monster.dist * monster.stride + monster.phase)
 	end
 
 	-- hit: jerk backwards, squash the body and flash it
@@ -299,12 +320,8 @@ function MonsterView._place(monster, clock)
 			kick *= 0.35
 		end
 		tilt *= CFrame.Angles(kick * 0.35, 0, 0)
-		if monster.mesh then
-			monster.mesh.Scale = monster.meshScale
-				* Vector3.new(1 + kick * 0.22, 1 - kick * 0.2, 1 + kick * 0.22)
-		end
-		if t >= 0.5 and monster.body then
-			monster.body.Color = monster.bodyColor
+		if t >= 0.4 then
+			flash(monster, false)
 		end
 		if t >= 1 then
 			monster.flashed = false
@@ -314,12 +331,14 @@ function MonsterView._place(monster, clock)
 	local y = lift + (if monster.def.flying then Maps.FLY_HEIGHT else 0)
 	local frame = CFrame.lookAlong(origin + Vector3.new(x, y, z), look) * tilt
 	monster.model:PivotTo(frame)
-	if monster.wingL and monster.wingR then
-		local flap = math.sin(clock * 14 + monster.phase) * 0.75
-		monster.restL = monster.restL or frame:ToObjectSpace(monster.wingL:GetPivot())
-		monster.restR = monster.restR or frame:ToObjectSpace(monster.wingR:GetPivot())
-		monster.wingL:PivotTo(frame * monster.restL * CFrame.Angles(0, 0, flap))
-		monster.wingR:PivotTo(frame * monster.restR * CFrame.Angles(0, 0, -flap))
+	local flap = math.sin(clock * 14 + monster.phase) * 0.75
+	for _, joint in monster.joints do
+		local kind, side = joint.kind, joint.side
+		local turn = if kind == "Leg"
+			then CFrame.Angles(swing * side, 0, 0)
+			elseif kind == "Arm" then CFrame.Angles(0.15 - swing * side * 0.8, 0, 0)
+			else CFrame.Angles(0, 0, -flap * side)
+		joint.model:PivotTo(frame * joint.rest * turn)
 	end
 end
 

@@ -2,7 +2,10 @@
   "name": "TinyHeroesBigWaves",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Models": { "$path": "assets/Models.rbxm" }
+    },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "ServerStorage": { "UnitTest": { "$path": "tests" } },
     "StarterPlayer": { "StarterPlayerScripts": { "Client": { "$path": "src/client" } } },

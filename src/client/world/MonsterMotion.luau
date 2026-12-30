@@ -1,53 +1,54 @@
--- How each monster walks: given the distance walked in "steps" it returns a height offset and a tilt.
+-- How each monster moves. A gait gets the distance walked in radians of stride and returns
+-- a height offset, a tilt, and the swing of the legs (arms and other legs follow from it).
 local MonsterMotion = {}
 
-local sin, abs = math.sin, math.abs
+local sin, cos, abs = math.sin, math.cos, math.abs
 local ANG = CFrame.Angles
 
 local gaits = {
-	-- blobs: big bouncy hops that lean forward in the air
-	hop = function(s)
-		local up = abs(sin(s))
-		return up * 1.3, ANG(-up * 0.22, 0, sin(s) * 0.06)
+	-- upright: real steps with a slight roll of the shoulders
+	walk = function(s)
+		return abs(cos(s)) * 0.22, ANG(-0.08, sin(s) * 0.09, sin(s) * 0.05), sin(s) * 0.62
 	end,
-	-- small quick ones: rapid low hops with a wiggle
-	scurry = function(s)
-		return abs(sin(s * 1.8)) * 0.55, ANG(-0.12, sin(s * 1.8) * 0.2, sin(s * 1.8) * 0.14)
+	-- hunched and quick, almost falling forward
+	lurch = function(s)
+		return abs(cos(s)) * 0.35, ANG(-0.16, sin(s) * 0.16, sin(s) * 0.1), sin(s) * 0.75
 	end,
-	waddle = function(s)
-		return abs(sin(s)) * 0.35, ANG(0, sin(s) * 0.08, sin(s) * 0.22)
+	-- four legs: the whole back bends with every bound
+	gallop = function(s)
+		return abs(sin(s)) * 0.9, ANG(sin(s * 2 + 0.9) * 0.17, 0, sin(s) * 0.04), 0
 	end,
-	-- long gliding strokes, leaning into each one
-	skate = function(s)
-		return 0, ANG(-0.1, sin(s * 0.6) * 0.35, sin(s * 0.6) * 0.24)
+	skitter = function(s)
+		return abs(sin(s * 2)) * 0.25, ANG(0, sin(s * 0.9) * 0.3, sin(s * 2) * 0.09), 0
+	end,
+	crawl = function(s)
+		return abs(sin(s)) * 0.18, ANG(sin(s * 2) * 0.05, sin(s) * 0.1, sin(s) * 0.07), 0
 	end,
 	fly = function(s)
-		return sin(s * 0.8) * 0.9, ANG(-0.15, 0, sin(s * 0.4) * 0.18)
+		return sin(s * 0.5) * 0.9, ANG(-0.2, 0, sin(s * 0.3) * 0.2), 0
 	end,
-	-- bosses: slow and heavy, with a hang at the top and a hard landing
+	-- bosses: slow and heavy, the ground is hit on every step
 	stomp = function(s)
-		local step = sin(s * 0.7)
-		return abs(step) ^ 0.5 * 0.55, ANG((abs(step) - 0.6) * 0.07, 0, step * 0.075)
+		local step = sin(s)
+		return abs(cos(s)) ^ 0.6 * 0.5, ANG(-0.05, step * 0.08, step * 0.06), step * 0.5
 	end,
 }
 
 local byKind = {
-	Blobbin = "hop",
-	Scamper = "scurry",
-	Stumpling = "waddle",
-	SnowLump = "hop",
-	SkaterCrab = "skate",
-	IceBrute = "waddle",
-	CinderBug = "scurry",
-	MagmaShell = "waddle",
+	Blobbin = "lurch",
+	SnowLump = "lurch",
+	CinderBug = "lurch",
+	Scamper = "gallop",
+	Gravehound = "gallop",
+	SkaterCrab = "skitter",
+	MagmaShell = "crawl",
 	AshBat = "fly",
 }
 
 function MonsterMotion.get(kind, def)
-	if def.boss then
-		return gaits.stomp
-	end
-	return gaits[byKind[kind] or (if def.flying then "fly" else "waddle")]
+	local gait = if def.boss then "stomp" else byKind[kind] or "walk"
+	-- big monsters take longer strides
+	return gaits[gait], 1.15 / math.sqrt(def.size)
 end
 
 return MonsterMotion
