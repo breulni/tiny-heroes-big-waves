@@ -66,6 +66,22 @@ function Kit.stroke(color: Color3?, thickness: number?): UIStroke
 	})
 end
 
+-- Rim of polished metal: light catches the top left and bottom right. The gradient multiplies the colour.
+function Kit.rim(thickness: number?, color: Color3?): UIStroke
+	local rim = Kit.stroke(color or Kit.colors.edge, thickness or 2)
+	Kit.make("UIGradient", {
+		Rotation = 55,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+			ColorSequenceKeypoint.new(0.35, Color3.fromRGB(150, 140, 130)),
+			ColorSequenceKeypoint.new(0.6, Color3.fromRGB(110, 102, 98)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 235, 225)),
+		}),
+		Parent = rim,
+	})
+	return rim
+end
+
 function Kit.padding(all: number): UIPadding
 	local u = UDim.new(0, all)
 	return Kit.make("UIPadding", { PaddingTop = u, PaddingBottom = u, PaddingLeft = u, PaddingRight = u })
@@ -143,6 +159,38 @@ local function raised(lip: number): ColorSequence
 end
 
 local PRESSED = ColorSequence.new(shade(0.8), shade(0.92))
+
+-- Forged plate: dark metal, polished rim and a fine inner line. For everything that shows a value.
+function Kit.plate(props: Props): Frame
+	local p: Props = { BackgroundColor3 = Kit.colors.paperDark, BackgroundTransparency = 0.04 }
+	for k, v in props do
+		p[k] = v
+	end
+	local plate = Kit.make("Frame", p, {
+		Kit.corner(6),
+		Kit.rim(2),
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, shade(1)),
+				ColorSequenceKeypoint.new(0.5, shade(0.62)),
+				ColorSequenceKeypoint.new(1, shade(0.42)),
+			}),
+		}),
+	})
+	Kit.make("Frame", {
+		Name = "Inlay",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(4, 4),
+		Size = UDim2.new(1, -8, 1, -8),
+		ZIndex = 0,
+		Parent = plate,
+	}, {
+		Kit.corner(4),
+		Kit.make("UIStroke", { Color = Kit.colors.edge, Thickness = 1, Transparency = 0.72 }),
+	})
+	return plate
+end
 
 -- Depth, highlight, hover and press motion. All motion goes through the "Pop" scale.
 local function juice(button: TextButton)
@@ -230,7 +278,7 @@ function Kit.button(props: Props, onClick: (() -> ())?): TextButton
 			p[k] = v
 		end
 	end
-	local button = Kit.make("TextButton", p, { Kit.corner(6), Kit.stroke(Kit.colors.edge, 2) })
+	local button = Kit.make("TextButton", p, { Kit.corner(6), Kit.rim(2) })
 	local pop = juice(button)
 	local busy = false
 	button.Activated:Connect(function()
@@ -303,7 +351,7 @@ function Kit.panel(
 		Parent = root,
 	}, {
 		Kit.corner(8),
-		Kit.stroke(Kit.colors.edge, 3),
+		Kit.rim(3),
 		Kit.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(shade(1), shade(0.72)) }),
 	})
 	Kit.make("Frame", {
@@ -375,7 +423,7 @@ function Kit.bar(props: Props, color: Color3): (Frame, (number, string?) -> ())
 	local frame = Kit.make(
 		"Frame",
 		{ BackgroundColor3 = Kit.colors.ink, ClipsDescendants = true },
-		{ Kit.corner(4), Kit.stroke(Kit.colors.edge, 2) }
+		{ Kit.corner(4), Kit.rim(2) }
 	)
 	for k, v in props do
 		(frame :: any)[k] = v
@@ -405,6 +453,31 @@ function Kit.clear(parent: Instance)
 			child:Destroy()
 		end
 	end
+end
+
+-- Soft round light behind something. Two layers, because the texture itself is faint.
+function Kit.glow(parent: Instance, color: Color3, size: UDim2, zindex: number?): Frame
+	local holder = Kit.make("Frame", {
+		Name = "Glow",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = size,
+		ZIndex = zindex or 0,
+		Parent = parent,
+	})
+	for i = 1, 3 do
+		Kit.make("ImageLabel", {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1.15 - i * 0.15, 1.15 - i * 0.15),
+			Image = "rbxasset://textures/ui/InGameMenu/BackgroundGlow.png",
+			ImageColor3 = color,
+			Parent = holder,
+		})
+	end
+	return holder
 end
 
 -- One short overshoot, for a value that just changed.
