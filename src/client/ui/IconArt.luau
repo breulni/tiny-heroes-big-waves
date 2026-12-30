@@ -365,6 +365,11 @@ IconArt.icons = {
 			"fill boneL 32,41 38,50 35,59 29,59 26,51",
 		},
 	},
+	-- Few pieces and no outline, because these move: the fire around the War Cry button.
+	ember = {
+		"ff6a28",
+		{ "fill m 34,0 50,26 52,44 32,64 12,44 16,24 25,32", "fill emberL 33,24 42,44 32,62 22,46" },
+	},
 	snow = { "8edcff", snowflake() },
 	axe = {
 		"b8c2d2",

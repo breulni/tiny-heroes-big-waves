@@ -99,7 +99,7 @@ local function buildFire()
 		Parent = ui.holder,
 	})
 	for i, flame in FLAMES do
-		local icon = Icons.create("flame", 1, {
+		local icon = Icons.create("ember", 1, {
 			AnchorPoint = Vector2.new(0.5, 0.75),
 			Position = UDim2.fromScale(flame[1], flame[2] + 0.1),
 			Size = UDim2.fromScale(flame[3], flame[3]),
