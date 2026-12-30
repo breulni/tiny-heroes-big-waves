@@ -165,7 +165,6 @@ local function renderPlan()
 		Text = if selected.endless then "Endless" else def.name,
 		FontFace = Kit.fontTitle,
 		TextSize = 62,
-		TextWrapped = false,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(PAD, 114),
 		Size = UDim2.fromOffset(INNER, 70),
@@ -296,7 +295,6 @@ local function renderParties()
 	ScreenUtil.line({
 		Text = if need then need else place,
 		TextSize = 25,
-		TextWrapped = false,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(PAD, 100),
 		Size = UDim2.fromOffset(INNER, 32),

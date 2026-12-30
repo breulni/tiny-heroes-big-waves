@@ -297,13 +297,14 @@ end
 
 -- One line of text. Shrinks before it would break, down to a size that is still readable on a phone.
 function ScreenUtil.line(props: Kit.Props): TextLabel
-	local p: Kit.Props = { TextWrapped = true, TextScaled = true, FontFace = Kit.fontBold }
+	local p: Kit.Props = { TextScaled = true, FontFace = Kit.fontBold }
 	for k, v in props do
 		p[k] = v
 	end
 	local size = p.TextSize or 24
 	p.TextSize = nil
 	local label = Kit.label(p)
+	label.TextScaled = true -- again: turning wrapping on or off can switch it off, and properties have no order
 	Kit.make("UITextSizeConstraint", { MaxTextSize = size, MinTextSize = 15, Parent = label })
 	return label
 end

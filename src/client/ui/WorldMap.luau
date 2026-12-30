@@ -226,7 +226,6 @@ local function plate(node: Frame, name: string, color: Color3): UIStroke
 	ScreenUtil.line({
 		Text = name,
 		TextSize = 25,
-		TextWrapped = false,
 		Position = UDim2.fromOffset(8, 2),
 		Size = UDim2.new(1, -16, 1, -4),
 		Parent = ribbon,
@@ -305,7 +304,6 @@ local function drawPlace(node: Frame, mapId: string, wins, current: boolean): UI
 			Text = need,
 			TextSize = 20,
 			TextColor3 = Kit.colors.muted,
-			TextWrapped = false,
 			Position = UDim2.fromOffset(-20, ART + 42),
 			Size = UDim2.fromOffset(252, 26),
 			ZIndex = 5,

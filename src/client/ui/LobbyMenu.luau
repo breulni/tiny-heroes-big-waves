@@ -13,10 +13,13 @@ local Icons = require(script.Parent.Icons)
 local Invite = require(script.Parent.Invite)
 local Kit = require(script.Parent.Kit)
 local MapArt = require(script.Parent.MapArt)
+local ModelView = require(script.Parent.ModelView)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
 
 local LobbyMenu = {}
+
+local WARM_AFTER = 4 -- the lobby itself loads first
 
 -- `later` buttons only appear once the first run is finished, so a new player sees one clear choice.
 local BUTTONS = {
@@ -356,6 +359,16 @@ function LobbyMenu.start()
 		if run and Store.get("screen") then
 			ScreenUtil.close()
 		end
+	end)
+	task.delay(WARM_AFTER, function()
+		local keys = {}
+		for _, heroId in Heroes.ORDER do
+			table.insert(keys, `hero/{heroId}/1`)
+		end
+		for _, key in MapArt.props() do
+			table.insert(keys, key)
+		end
+		ModelView.warm(keys)
 	end)
 	task.spawn(function()
 		canInvite = Invite.allowed()

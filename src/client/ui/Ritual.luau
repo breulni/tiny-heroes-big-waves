@@ -227,7 +227,7 @@ function Ritual.play(result, actions)
 
 	-- Light on the hero, then the name.
 	if hero and turn then
-		Scene.tween(hero, 0.35, { ImageColor3 = Kit.colors.white })
+		Scene.tween(hero, 0.35, { ImageColor3 = hero:GetAttribute("Tint") or Kit.colors.white })
 		ModelView.sway(hero, turn, 22, 26)
 	end
 	flash.BackgroundColor3 = Kit.colors.white

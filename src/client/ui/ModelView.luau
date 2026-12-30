@@ -10,6 +10,20 @@ local Kit = require(script.Parent.Kit)
 
 local ModelView = {}
 
+-- Fetches meshes and textures in the background, so the first visit to a menu does not wait for them.
+function ModelView.warm(keys: { string })
+	local list = {}
+	for _, key in keys do
+		if Models.has(key) then
+			table.insert(list, Models.clone(key))
+		end
+	end
+	pcall(ContentProvider.PreloadAsync, ContentProvider, list)
+	for _, model in list do
+		model:Destroy()
+	end
+end
+
 export type View = {
 	yaw: number?, -- degrees the camera walks around the model, 0 = straight in front
 	pitch: number?, -- degrees the camera looks down
@@ -95,6 +109,28 @@ function ModelView.sway(viewport: ViewportFrame, turn: (number) -> (), middle: n
 	end)
 end
 
+-- A skin tints a SurfaceAppearance, which a ViewportFrame draws as bare grey clay. The plain texture with a tint
+-- over the whole picture gives the same look.
+local function takeSkinColor(model: Model): Color3?
+	local color
+	for _, item in model:GetDescendants() do
+		if item:IsA("SurfaceAppearance") then
+			color = item.Color
+			item:Destroy()
+		end
+	end
+	return color
+end
+
+local function tint(viewport: GuiObject)
+	local color = viewport:GetAttribute("Tint")
+	if color then
+		local base = (viewport :: ViewportFrame).ImageColor3
+		local mixed = Color3.new(base.R * color.R, base.G * color.G, base.B * color.B);
+		(viewport :: ViewportFrame).ImageColor3 = mixed
+	end
+end
+
 function ModelView.hero(
 	props: Kit.Props,
 	heroId: string,
@@ -107,7 +143,13 @@ function ModelView.hero(
 		if Models.has(`hero/{heroId}/{attempt}`) then
 			local ok, model = pcall(HeroModels.build, heroId, attempt, skinId)
 			if ok then
-				return ModelView.create(props, model, view)
+				local color = takeSkinColor(model)
+				local viewport, turn = ModelView.create(props, model, view)
+				if color then
+					viewport:SetAttribute("Tint", color)
+					tint(viewport)
+				end
+				return viewport, turn
 			end
 			warn(model)
 		end
@@ -162,9 +204,11 @@ function ModelView.pool()
 		local key = `{heroId}/{form}/{skinId or ""}/{props.Name or ""}`
 		local viewport = ready[key]
 		if viewport and viewport.Parent == nil then
+			(viewport :: any).ImageColor3 = Kit.colors.white
 			for name, value in props do
 				(viewport :: any)[name] = value
 			end
+			tint(viewport)
 			return viewport
 		end
 		local made = ModelView.hero(props, heroId, form, skinId, view)

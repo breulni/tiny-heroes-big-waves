@@ -126,7 +126,6 @@ local function renderSide(profile, hero)
 		Text = hero.def.name,
 		FontFace = Kit.fontTitle,
 		TextSize = 58,
-		TextWrapped = false,
 		Position = UDim2.fromOffset(0, -14),
 		Size = UDim2.new(1, 0, 0, 66),
 		Parent = side,
@@ -255,7 +254,6 @@ local function renderCollection(profile)
 		ScreenUtil.line({
 			Text = def.name,
 			TextSize = 24,
-			TextWrapped = false,
 			Position = UDim2.new(0, 6, 1, -68),
 			Size = UDim2.new(1, -12, 0, 32),
 			ZIndex = 4,
