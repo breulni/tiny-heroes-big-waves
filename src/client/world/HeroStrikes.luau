@@ -1,7 +1,9 @@
--- STRIKE: the blow a player lands as the hero they became. One heavy hit for everyone, finished in the hero's own style.
+-- STRIKE: the blow a player lands as the hero they became. Two quick steps throw up the road, the third is the
+-- finisher in the hero's own style. All three do the same damage.
 local Effects = require(script.Parent.Effects)
 local Bursts = require(script.Parent.Bursts)
 local Fx = require(script.Parent.Fx)
+local HeroMotion = require(script.Parent.HeroMotion)
 local ScreenFlash = require(script.Parent.ScreenFlash)
 local Shake = require(script.Parent.Shake)
 
@@ -83,7 +85,8 @@ function HeroStrikes.play(
 	mine: boolean?,
 	hits: number
 )
-	Shake.add(if mine then (if hits > 0 then 1.1 else 0.6) else 0.25, 0.42)
+	local last = HeroMotion.strikeStep[heroId] == 3
+	Shake.add((if mine then (if hits > 0 then 1.1 else 0.6) else 0.25) * (if last then 1 else 0.75), 0.42)
 	if mine and hits > 0 then
 		ScreenFlash.show(color, 0.35, 0.16)
 		-- the blow bites: everything you see stands still for a few frames, right after it lit up
@@ -92,7 +95,7 @@ function HeroStrikes.play(
 		end)
 	end
 	-- slabs of the road are thrown up around the blow
-	local slabs = Effects.count(7)
+	local slabs = Effects.count(if last then 7 else 4)
 	for i = 1, slabs do
 		local out = Fx.flat((i + Fx.rand(-0.25, 0.25)) / slabs * math.pi * 2)
 		local size = Fx.rand(0.8, 1.25)
@@ -110,8 +113,13 @@ function HeroStrikes.play(
 	Bursts.at("ring", spot + LIFT, color, radius * 1.15)
 	Bursts.at("glow", spot + V3(0, 2, 0), color, radius * 1.5)
 	Bursts.at("dust", spot, nil, 1.8, 14)
-	Fx.debris(spot, C(74, 66, 66), 6, 0.9, 20, 0.6)
-	Fx.cracks(spot, radius, color, 1.3, 0, 6)
+	Fx.debris(spot, C(74, 66, 66), if last then 7 else 4, 0.9, 20, 0.6)
+	if not last then
+		Fx.scar(spot, radius * 0.5, C(8, 7, 9), 2)
+		return
+	end
+	Bursts.at("ring", spot + LIFT, C(255, 236, 200), radius * 0.8)
+	Fx.cracks(spot, radius * 1.15, color, 1.5, 0, 7)
 	Fx.scar(spot, radius * 0.7, C(8, 7, 9), 3)
 	local play = finish[heroId]
 	if play then
