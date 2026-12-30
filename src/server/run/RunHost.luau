@@ -8,6 +8,7 @@ local Maps = require(Shared.config.Maps)
 local Skins = require(Shared.config.Skins)
 local ArenaBuilder = require(Server.world.ArenaBuilder)
 local RunSim = require(script.Parent.RunSim)
+local Waves = require(script.Parent.Waves)
 local Snapshot = require(script.Parent.Snapshot)
 local Net = require(Server.Net)
 local Profiles = require(Server.Profiles)
@@ -50,6 +51,19 @@ local function broadcast(run, channel, data)
 	end
 end
 
+-- Seconds and votes in a form the client can show. User ids become text: numbers would make a sparse array.
+local function choiceView(sim)
+	local choice = sim.relicChoice
+	if not choice then
+		return nil
+	end
+	local votes = {}
+	for userId, index in choice.votes do
+		votes[tostring(userId)] = index
+	end
+	return { options = choice.options, left = choice.left, votes = votes }
+end
+
 local function fullState(run)
 	local sim = run.sim
 	local towers, list = {}, {}
@@ -65,6 +79,9 @@ local function fullState(run)
 			trait = tower.trait,
 			skin = tower.skin,
 			champion = tower.champion,
+			targeting = tower.targeting,
+			driver = tower.driver,
+			stunnedLeft = math.max(0, (tower.stunnedUntil - sim.time) / sim.speed),
 			readyIn = math.max(0, (tower.specialAt - sim.time) / sim.speed),
 		}
 	end
@@ -93,6 +110,12 @@ local function fullState(run)
 		speed = sim.speed,
 		energy = sim.energy, -- 0..1, at 1 the overdrive action is ready
 		overdriveLeft = math.max(0, (sim.overdriveUntil - sim.time) / sim.speed),
+		relics = table.clone(sim.relicList),
+		relicChoice = choiceView(sim),
+		preview = Waves.preview(sim.mapId, sim.wave),
+		earlyBonus = sim:earlyBonus(),
+		lastStand = sim.lastStandUsed,
+		openPaths = Maps.openPaths(sim.mapId, sim.wave),
 		players = list,
 		towers = towers,
 	}
@@ -367,6 +390,16 @@ local function handleEvents(run, events)
 	end
 end
 
+local function drivenHeroes(sim)
+	local list = {}
+	for _, tower in sim.towers do
+		if tower.driver then
+			table.insert(list, tower)
+		end
+	end
+	return list
+end
+
 function RunHost.step(dt: number)
 	-- Studio only: playtests set this attribute on the server to get through a full run quickly.
 	if RunService:IsStudio() then
@@ -383,8 +416,9 @@ function RunHost.step(dt: number)
 			run.accumulator -= Balance.TICK
 			run.tick += 1
 			run.sim:step(Balance.TICK)
-			if run.tick % SNAPSHOT_EVERY == 0 and #run.sim.monsters > 0 then
-				local packet = Snapshot.encode(run.id, run.sim.monsters, run.sim.time)
+			local driven = drivenHeroes(run.sim)
+			if run.tick % SNAPSHOT_EVERY == 0 and (#run.sim.monsters > 0 or #driven > 0) then
+				local packet = Snapshot.encode(run.id, run.sim.monsters, run.sim.time, driven)
 				for _, player in present(run) do
 					Net.snapshot:FireClient(player, packet)
 				end
@@ -423,6 +457,16 @@ function RunHost.action(player: Player, name: string, payload)
 		ok, result = sim:special(userId, payload.towerId)
 	elseif name == "overdrive" then
 		ok, result = sim:overdrive(userId)
+	elseif name == "target" then
+		ok, result = sim:target(userId, payload.towerId, payload.mode)
+	elseif name == "relic" then
+		ok, result = sim:chooseRelic(userId, payload.index)
+	elseif name == "possess" then
+		ok, result = sim:possess(userId, payload.towerId)
+	elseif name == "release" then
+		ok, result = sim:release(userId)
+	elseif name == "strike" then
+		ok, result = sim:strike(userId)
 	elseif not isLeader then
 		return false, "Only the party leader can do that."
 	elseif name == "startWave" then
@@ -474,6 +518,12 @@ function RunHost.onCharacter(player: Player, character: Model)
 end
 
 function RunHost.startLoop()
+	Net.steer.OnServerEvent:Connect(function(player, x, z)
+		local run = runByUser[player.UserId]
+		if run then
+			run.sim:steer(player.UserId, x, z)
+		end
+	end)
 	RunService.Heartbeat:Connect(RunHost.step)
 end
 

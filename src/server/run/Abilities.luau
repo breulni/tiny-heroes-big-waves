@@ -44,6 +44,8 @@ function Abilities.absorb(sim, monster, amount)
 	return amount - absorbed
 end
 
+local WINDUP = 1.1 -- seconds between the warning circle and the blow, enough to walk out of it
+
 -- True when the monster does not stay dead this time.
 function Abilities.cheatsDeath(sim, monster)
 	if not monster.canRevive then
@@ -87,8 +89,13 @@ function Abilities.step(sim, monster, dt)
 	end
 	if monster.slamIn then
 		monster.slamIn -= dt
+		if not monster.windingUp and monster.slamIn <= WINDUP then
+			monster.windingUp = true
+			sim:_event({ t = "windup", id = monster.id, radius = def.slam.radius, time = WINDUP })
+		end
 		if monster.slamIn <= 0 then
 			monster.slamIn = def.slam.every
+			monster.windingUp = false
 			slam(sim, monster, def.slam)
 		end
 	end

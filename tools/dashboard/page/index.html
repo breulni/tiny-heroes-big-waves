@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Agents aan het werk</title>
-<meta name="claude:search" content="Live status board for a game studio's coding agents. It shows which sessions are working or waiting for an answer, what each helper agent is doing, a timeline of the day, the reports of finished work, and progress per game and phase. Sky blue header with white panels, made for a phone, in Dutch. Also known as an agent monitor, mission control or build dashboard.">
+<meta name="claude:search" content="Live status board for a game studio's coding agents. It shows which sessions are working or waiting for an answer, what each helper agent is doing, a timeline of the day, the reports of finished work, and progress per game and phase. Sky blue header with white panels, made for a phone, in Dutch. A gallery shows the latest test screenshots. Also known as an agent monitor, mission control or build dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
 <style>
@@ -57,6 +57,19 @@ summary span{display:block}summary small{display:block;font-weight:400;font-size
 .phases i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}
 .phases i::before{content:"";display:block;height:100%;width:var(--w);background:var(--sky)}
 .empty{color:var(--soft)}
+.head{display:flex;gap:8px;align-items:center;margin-bottom:18px}.head h2{margin:0 auto 0 0}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--pane);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer}
+button:focus-visible,#shots:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+#shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+figure{margin:0;flex:0 0 min(84%,440px);scroll-snap-align:start}
+figure button{display:block;width:100%;padding:0;overflow:hidden;aspect-ratio:16/10;background:#10223a}
+figure img{display:block;width:100%;height:100%;object-fit:contain}
+figcaption{font-size:14px;color:var(--soft);margin-top:6px}figcaption b{color:var(--ink);font-weight:600;display:block}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#08121e;color:#fff}
+dialog[open]{display:flex;flex-direction:column}
+dialog img{flex:1;min-height:0;width:100%;object-fit:contain}
+dialog div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
+dialog button{padding-inline:16px;color:#fff;background:#1b3450;border-color:#3a5674}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 </style>
 </head>
@@ -68,10 +81,12 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
   <div id="time"></div>
 </header>
 <main>
+  <section class="band" id="gallery" hidden style="padding-bottom:0"><div class="head"><h2>Beelden uit de tests</h2><button id="prev" aria-label="Vorige beelden">&larr;</button><button id="next" aria-label="Volgende beelden">&rarr;</button></div><div id="shots" tabindex="0" role="group" aria-label="Beelden uit de tests"></div></section>
   <section class="band"><h2>Sessies</h2><div class="grid" id="sessions"><p class="empty">Nog geen gegevens.</p></div></section>
   <section class="band" style="padding-top:0"><h2>Voortgang per game</h2><div class="grid" id="games"><p class="empty">Nog geen gegevens.</p></div></section>
 </main>
 <footer class="band"><p>Fases en taken komen uit TASKS.md van elke game, zoals het nu op je pc staat. Een subagent heet "stil" als er meer dan 10 minuten niets van te zien was.</p></footer>
+<dialog id="full" aria-label="Beeld op volledig scherm"><img id="fullimg" alt=""><div><span id="fulltext"></span><button id="close">Sluiten</button></div></dialog>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -143,6 +158,26 @@ function draw() {
   $('games').innerHTML = [...list(data.games)].sort((a, b) => ms(b.commitAt) - ms(a.commitAt)).map(project).join('') || '<p class="empty">Geen TASKS.md gevonden.</p>';
 }
 
+let shown = '';
+function gallery(docs) {
+  const all = docs.map(d => ({id: d.id, ...d.data()})).filter(d => /^[A-Za-z0-9+/=]+$/.test(d.jpg || ''));
+  $('gallery').hidden = !all.length;
+  const key = all.map(d => d.id).join();
+  if (key === shown) return;
+  shown = key;
+  $('shots').replaceChildren(...all.map(d => {
+    const fig = document.createElement('figure'), b = document.createElement('button'), img = new Image(), cap = document.createElement('figcaption'), t = document.createElement('b');
+    const label = String(d.title || 'Beeld');
+    img.src = 'data:image/jpeg;base64,' + d.jpg; img.alt = ''; b.setAttribute('aria-label', 'Vergroot: ' + label);
+    t.textContent = d.session; cap.append(t, label + ', ' + clock(d.at)); b.append(img); fig.append(b, cap);
+    b.onclick = () => { $('fullimg').src = img.src; $('fullimg').alt = label; $('fulltext').textContent = d.session + ': ' + label + ', ' + clock(d.at); $('full').showModal(); };
+    return fig;
+  }));
+}
+const slide = n => $('shots').scrollBy({left: n * ($('shots').firstElementChild?.offsetWidth + 12 || 0), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+$('prev').onclick = () => slide(-1); $('next').onclick = () => slide(1); $('close').onclick = () => $('full').close();
+$('fullimg').onclick = () => $('full').close();
+
 document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) e.target.open ? open.add(id) : open.delete(id); }, true);
 const fail = t => { if (!data) { $('title').textContent = 'Geen gegevens'; $('fresh').textContent = t; } };
 // Redraw for the clocks, but not while something inside the lists has focus.
@@ -159,6 +194,7 @@ document.addEventListener('visibilitychange', () => document.hidden || draw());
     if (!s.exists) return fail('De volger op je pc heeft nog niets gestuurd.');
     data = s.data(); draw();
   }, () => { clearTimeout(slow); fail('De gegevens konden niet gelezen worden.'); });
+  db.collection('shots').orderBy('at', 'desc').limit(24).onSnapshot(q => { if (q.docs.length || !q.metadata?.fromCache) gallery(q.docs); }, () => {});
 })();
 }
 </script>

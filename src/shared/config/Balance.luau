@@ -40,6 +40,13 @@ return {
 	LAST_STAND_LIVES = 5,
 	LAST_STAND_STUDS = 45,
 	LAST_STAND_HOLD = 2.5,
+	-- BECOME your heroes: what a hero gains while a player is in it.
+	DRIVE_SPEED = 26, -- studs per second
+	DRIVE_DAMAGE = 1.6,
+	STRIKE_COOLDOWN = 1.6,
+	STRIKE_RADIUS = 9,
+	STRIKE_POWER = 2.2, -- seconds of normal attacks in one blow
+	STRIKE_PUSH = 5,
 	SPEEDS = { 1, 1.5, 2 },
 
 	TEAM_SIZE = 5,
@@ -50,5 +57,6 @@ return {
 	LOSS_STAR_SHARE = 0.6,
 	-- Joining at or before this wave still counts as a full run.
 	FULL_REWARD_JOIN_WAVE = 3,
+	STAR_WAVES = 15, -- a map with this many waves pays exactly the stars of its difficulty
 	COOP_STAR_BONUS = 0.1, -- extra stars per teammate who played at least half the waves
 }

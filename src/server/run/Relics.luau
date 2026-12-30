@@ -1,5 +1,6 @@
 -- What the relics of a run do. RunSim and Combat call these hooks; numbers and texts live in config/Relics.
 local Shared = game:GetService("ReplicatedStorage").Shared
+local Balance = require(Shared.config.Balance)
 local Config = require(Shared.config.Relics)
 
 local Relics = {}
@@ -62,7 +63,7 @@ end
 
 function Relics.damage(sim, tower, monster, amount)
 	local has = sim.relics
-	amount *= tower.might or 1
+	amount *= (tower.might or 1) * (if tower.driver then Balance.DRIVE_DAMAGE else 1)
 	if has.FrostBrand and (sim.time < monster.slowUntil or sim.time < monster.heldUntil) then
 		amount *= 1 + defs.FrostBrand.bonus
 	end

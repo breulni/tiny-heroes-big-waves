@@ -51,7 +51,16 @@ local function act(sim, random)
 		sim:sell(user, anyTower)
 	elseif roll < 0.85 then
 		sim:special(user, anyTower)
+	elseif roll < 0.88 then
+		sim:chooseRelic(user, random:NextInteger(1, 3))
 	elseif roll < 0.9 then
+		sim:possess(user, anyTower)
+	elseif roll < 0.92 then
+		sim:steer(user, random:NextNumber() * 4 - 2, random:NextNumber() * 4 - 2)
+		sim:strike(user)
+	elseif roll < 0.93 then
+		sim:release(user)
+	elseif roll < 0.95 then
 		sim:startWave()
 	else
 		assert(not sim:place(user, nonsense, 1), "nonsense hero accepted")
@@ -60,6 +69,9 @@ local function act(sim, random)
 			"nonsense slot accepted"
 		)
 		assert(not sim:upgrade(user, nonsense), "nonsense tower accepted")
+		assert(not sim:possess(user, if nonsense == 1 then 0 else nonsense), "nonsense hero accepted")
+		assert(not sim:target(user, anyTower, nonsense), "nonsense target accepted")
+		sim:steer(user, nonsense, nonsense)
 		assert(nonsense == 1.5 or not sim:setSpeed(nonsense), "nonsense speed accepted")
 	end
 end
