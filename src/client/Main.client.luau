@@ -45,6 +45,7 @@ end)
 
 require(script.Parent.world.Sound).start()
 RunView.start()
+require(script.Parent.world.Possess).init()
 require(script.Parent.world.Ambience).apply("Lobby")
 require(script.Parent.world.LobbyView).start()
 for _, name in

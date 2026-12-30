@@ -12,6 +12,7 @@ local FOV = 45
 local PITCH = math.rad(54)
 local MAX_ZOOM = 3
 local active, overview = false, true
+local held = false -- Possess has the camera
 local origin = Vector3.zero
 local zoom, pan = 1, Vector2.zero
 local dragging: InputObject? = nil
@@ -108,7 +109,7 @@ local function update()
 	if camera and not active and lobbyFrames > 0 then
 		faceLobby(camera)
 	end
-	if not active or not overview or not camera then
+	if held or not active or not overview or not camera then
 		return
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
@@ -127,7 +128,7 @@ end
 
 -- Thumbstick and jump button only take up space while looking at the whole map.
 local function updateControls()
-	GuiService.TouchControlsEnabled = not (active and overview)
+	GuiService.TouchControlsEnabled = held or not (active and overview)
 end
 
 function CameraRig.enter(arenaOrigin: Vector3, mapId: string)
@@ -159,8 +160,18 @@ function CameraRig.toggle(): boolean
 	return overview
 end
 
+-- While a player is a hero, Possess moves the camera. Letting go gives back the view they had.
+function CameraRig.hold(on: boolean)
+	held = on
+	dragging = nil
+	updateControls()
+	if not on and active and not overview then
+		workspace.CurrentCamera.FieldOfView = 70
+	end
+end
+
 function CameraRig.isOverview()
-	return active and overview
+	return active and overview and not held
 end
 
 function CameraRig.start()
