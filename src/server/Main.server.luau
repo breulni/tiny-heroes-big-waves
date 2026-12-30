@@ -30,6 +30,7 @@ end
 
 local lobby = LobbyBuilder.build()
 lobby.Name = "Lobby"
+lobby.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 lobby.Parent = workspace
 
 -- Lobby state ---------------------------------------------------------------------------------

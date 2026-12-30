@@ -100,6 +100,8 @@ local function buildArena(mapId, origin)
 	templates[mapId] = templates[mapId] or ArenaBuilder.build(mapId)
 	local arena = templates[mapId]:Clone()
 	arena:PivotTo(CFrame.new(origin))
+	-- Persistent only for the players inside, so the overview camera always sees the whole map.
+	arena.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
 	arena.Name = "Arena_" .. mapId
 	arena.Parent = workspace
 	return arena
@@ -112,6 +114,7 @@ local function enter(run, player: Player)
 	if not ok then return false, message end
 	run.members[player.UserId] = player
 	runByUser[player.UserId] = run
+	run.arena:AddPersistentPlayer(player)
 	Net.push(player, "result", nil)
 	Net.push(player, "run", fullState(run))
 	-- Someone who joins mid wave first needs to know every monster that is already walking.
@@ -176,6 +179,7 @@ function RunHost.leave(player: Player, disconnected: boolean?)
 	if not run then return end
 	runByUser[player.UserId] = nil
 	run.members[player.UserId] = nil
+	run.arena:RemovePersistentPlayer(player)
 	local simPlayer = run.sim.players[player.UserId]
 	local data = Profiles.get(player)
 	if data and simPlayer and not run.finished and simPlayer.wavesPresent > 0 then
