@@ -13,34 +13,34 @@ Geen dagindeling. Werk door tot de game lanceerbaar is. Taken met [parallel] del
 - [x] [model: sonnet, effort: medium] Playtest fase 1: nieuwe speler plaatst binnen een minuut een held en ziet golf 1 verslagen worden. Muis en touch, geen errors. Commit, push fase-branch, LOG.md.
 
 ## Fase 2: acht helden, summon en evolutie
-- [ ] [model: sonnet, effort: medium] [parallel] De overige vier helden uit GAME.md met eigen aanvallen: vertraging, gebiedsschade, kettingbliksem, vuuradem. Lage poly modellen, evolutie zichtbaar groter.
-- [ ] [model: opus, effort: high] Summon-systeem op de server: sterren uitgeven, kansen zoals in GAME.md en zichtbaar in de UI, pity na 30 summons, dubbele helden worden evolutie-materiaal. Client kan uitkomst niet beïnvloeden.
-- [ ] [model: opusplan, effort: medium] Upgrades tijdens de run en evolutie bij niveau 3, speciale aanval per held met cooldown die de speler handmatig activeert.
-- [ ] [model: opus, effort: high] Opslag met DataStore en sessie-locking: helden, sterren, voortgang, statistieken. Nooit opslaan zonder lock.
-- [ ] [model: sonnet, effort: medium] [parallel] Team-scherm: helden verzameling bekijken, team van 5 samenstellen, zeldzaamheid en evolutie zichtbaar.
-- [ ] [model: opusplan, effort: medium] Balansronde map 1: run van 12 tot 18 minuten, golf 1 zacht, golf 20 baas zwaar maar haalbaar met starthelden op Normal.
-- [ ] [model: sonnet, effort: medium] Playtest fase 2: summon voelt spannend, evolutie voelt als beloning, volledige run solo winnen en verliezen getest. Commit, push fase-branch, LOG.md.
+- [x] [model: sonnet, effort: medium] [parallel] De overige vier helden uit GAME.md met eigen aanvallen: vertraging, gebiedsschade, kettingbliksem, vuuradem. Lage poly modellen, evolutie zichtbaar groter.
+- [x] [model: opus, effort: high] Summon-systeem op de server: sterren uitgeven, kansen zoals in GAME.md en zichtbaar in de UI, pity na 30 summons, dubbele helden worden evolutie-materiaal. Client kan uitkomst niet beïnvloeden.
+- [x] [model: opusplan, effort: medium] Upgrades tijdens de run en evolutie bij niveau 3, speciale aanval per held met cooldown die de speler handmatig activeert.
+- [x] [model: opus, effort: high] Opslag met DataStore en sessie-locking: helden, sterren, voortgang, statistieken. Nooit opslaan zonder lock.
+- [x] [model: sonnet, effort: medium] [parallel] Team-scherm: helden verzameling bekijken, team van 5 samenstellen, zeldzaamheid en evolutie zichtbaar.
+- [x] [model: opusplan, effort: medium] Balansronde map 1: run van 12 tot 18 minuten, golf 1 zacht, golf 20 baas zwaar maar haalbaar met starthelden op Normal.
+- [x] [model: sonnet, effort: medium] Playtest fase 2: summon voelt spannend, evolutie voelt als beloning, volledige run solo winnen en verliezen getest. Commit, push fase-branch, LOG.md.
 
 ## Fase 3: drie maps, moeilijkheden en co-op
-- [ ] [model: sonnet, effort: medium] [parallel] Map 2 Frozen Harbor met twee paden en map 3 Volcano Path met kort pad, elk eigen monsters: snel, bepantserd, vliegend.
-- [ ] [model: opusplan, effort: medium] Moeilijkheden Normal, Hard en Nightmare met beloningen uit GAME.md, ontgrendelen per map.
-- [ ] [model: opus, effort: high] Co-op tot 4 spelers: gedeelde munten en kristal, elk plaatst eigen helden, joinen en vertrekken midden in een run zonder vastlopende staat, golven schalen mee.
-- [ ] [model: opusplan, effort: medium] Endless modus met groeiende golven en wekelijkse leaderboard.
-- [ ] [model: sonnet, effort: medium] [parallel] Einde-run-scherm: gewonnen of verloren, golven gehaald, sterren verdiend, meteen opnieuw met hetzelfde team.
-- [ ] [model: opus, effort: high] Multiplayer-test fase 3: vol team van 4, speler vertrekt met geplaatste helden, speler joint midden in een golf, co-op munten kloppen. Geen errors.
-- [ ] [model: sonnet, effort: medium] Playtest fase 3: alle drie maps solo en co-op, muis en touch. Commit, push fase-branch, LOG.md.
+- [x] [model: sonnet, effort: medium] [parallel] Map 2 Frozen Harbor met twee paden en map 3 Volcano Path met kort pad, elk eigen monsters: snel, bepantserd, vliegend.
+- [x] [model: opusplan, effort: medium] Moeilijkheden Normal, Hard en Nightmare met beloningen uit GAME.md, ontgrendelen per map.
+- [x] [model: opus, effort: high] Co-op tot 4 spelers: gedeelde munten en kristal, elk plaatst eigen helden, joinen en vertrekken midden in een run zonder vastlopende staat, golven schalen mee.
+- [x] [model: opusplan, effort: medium] Endless modus met groeiende golven en wekelijkse leaderboard.
+- [x] [model: sonnet, effort: medium] [parallel] Einde-run-scherm: gewonnen of verloren, golven gehaald, sterren verdiend, meteen opnieuw met hetzelfde team.
+- [x] [model: opus, effort: high] Multiplayer-test fase 3: vol team van 4, speler vertrekt met geplaatste helden, speler joint midden in een golf, co-op munten kloppen. Geen errors.
+- [x] [model: sonnet, effort: medium] Playtest fase 3: alle drie maps solo en co-op, muis en touch. Commit, push fase-branch, LOG.md.
 
 ## Fase 4: shop, dagelijkse terugkeer en afwerking
-- [ ] [model: opus, effort: high] Robux-shop uit GAME.md: sterrenbundels, trait-reroll, 2x sterren, extra team-slot, skins, private server. Server-side verwerkt, test-aankopen werken, alles ook gratis haalbaar.
-- [ ] [model: opusplan, effort: medium] Dagelijkse beloning tot dag 7 en dagelijkse quest met sterren, server bepaalt dag en voortgang, geen client-vervalsing.
-- [ ] [model: sonnet, effort: medium] [parallel] Battle pass basis: seizoensspoor met gratis en betaalde cosmetica en sterren, geen exclusieve kracht.
-- [ ] [model: sonnet, effort: medium] [parallel] Graphics-ronde: helden- en monstermodellen, effecten per aanval, belichting per map. Vlot houden op een gsm.
-- [ ] [model: sonnet, effort: medium] [parallel] Mobiele UI-controle: plaatsen, upgraden en speciale aanvallen met touch, alles leesbaar op klein scherm, geen knoppen onder Roblox-UI.
-- [ ] [model: opus, effort: high] Anti-cheat-ronde: vervalste verzoeken testen voor munten, sterren, summon, schade, upgrades en aankopen. Server weigert alles wat niet klopt.
-- [ ] [model: sonnet, effort: medium] Volledige playtest fase 4: eerste minuut begrijpelijk, run spannend tot golf 20, shop eerlijk, geen errors. Commit, push fase-branch, LOG.md.
+- [x] [model: opus, effort: high] Robux-shop uit GAME.md: sterrenbundels, trait-reroll, 2x sterren, extra team-slot, skins, private server. Server-side verwerkt, test-aankopen werken, alles ook gratis haalbaar.
+- [x] [model: opusplan, effort: medium] Dagelijkse beloning tot dag 7 en dagelijkse quest met sterren, server bepaalt dag en voortgang, geen client-vervalsing.
+- [x] [model: sonnet, effort: medium] [parallel] Battle pass basis: seizoensspoor met gratis en betaalde cosmetica en sterren, geen exclusieve kracht.
+- [x] [model: sonnet, effort: medium] [parallel] Graphics-ronde: helden- en monstermodellen, effecten per aanval, belichting per map. Vlot houden op een gsm.
+- [x] [model: sonnet, effort: medium] [parallel] Mobiele UI-controle: plaatsen, upgraden en speciale aanvallen met touch, alles leesbaar op klein scherm, geen knoppen onder Roblox-UI.
+- [x] [model: opus, effort: high] Anti-cheat-ronde: vervalste verzoeken testen voor munten, sterren, summon, schade, upgrades en aankopen. Server weigert alles wat niet klopt.
+- [x] [model: sonnet, effort: medium] Volledige playtest fase 4: eerste minuut begrijpelijk, run spannend tot golf 20, shop eerlijk, geen errors. Commit, push fase-branch, LOG.md.
 
 ## Fase 5: lanceerbaar
-- [ ] [model: sonnet, effort: medium] Lobby en teams vormen: map en moeilijkheid kiezen, snel joinen bij vrienden, private servers werken, lege servers sluiten netjes.
-- [ ] [model: sonnet, effort: low] [parallel] Klaarzetten voor publicatie: titel, beschrijving, icoon en thumbnail volgens THUMBNAIL.md. Publiceren doet de eigenaar zelf.
-- [ ] [model: opus, effort: high] Laatste multiplayer-stresstest: vol team van 4 op Nightmare en endless, spelers die joinen en vertrekken op de slechtste momenten, run afmaken zonder vastlopende staat of errors.
-- [ ] [model: sonnet, effort: medium] Eindplaytest en LOG.md: wat getest is, wat nog niet, bekende zwakke plekken, advies voor de eerste update na launch, bijvoorbeeld eerste seizoensheld.
+- [x] [model: sonnet, effort: medium] Lobby en teams vormen: map en moeilijkheid kiezen, snel joinen bij vrienden, private servers werken, lege servers sluiten netjes.
+- [ ] [model: sonnet, effort: low] [parallel] Klaarzetten voor publicatie: titel, beschrijving, icoon en thumbnail volgens THUMBNAIL.md. Publiceren doet de eigenaar zelf. *(Teksten, stappenplan en beeldprompts staan in docs/PUBLISH.md. De beelden zelf moeten nog gemaakt worden.)*
+- [x] [model: opus, effort: high] Laatste multiplayer-stresstest: vol team van 4 op Nightmare en endless, spelers die joinen en vertrekken op de slechtste momenten, run afmaken zonder vastlopende staat of errors.
+- [x] [model: sonnet, effort: medium] Eindplaytest en LOG.md: wat getest is, wat nog niet, bekende zwakke plekken, advies voor de eerste update na launch, bijvoorbeeld eerste seizoensheld.

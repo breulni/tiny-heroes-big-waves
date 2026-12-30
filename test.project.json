@@ -1,0 +1,29 @@
+{
+  "name": "TinyHeroes-test",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" },
+      "CoopTest": { "$path": "tools/studio/server" }
+    },
+    "ServerStorage": { "UnitTest": { "$path": "tests" } },
+    "StarterPlayer": { "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" },
+        "CoopTest": { "$path": "tools/studio/client" }
+      } },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
+    "Lighting": { "$properties": { "LightingStyle": "Soft", "PrioritizeLightingQuality": true } },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 64,
+        "StreamingTargetRadius": 1024,
+        "StreamOutBehavior": "Opportunistic",
+        "SignalBehavior": "Deferred",
+        "PlayerCharacterDestroyBehavior": "Enabled"
+      }
+    }
+  }
+}

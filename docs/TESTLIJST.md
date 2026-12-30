@@ -4,7 +4,7 @@ Ongeveer 30 minuten. Schrijf op wat raar, saai of onduidelijk is; dat kan Claude
 
 ## Starten
 1. Open **Place1** in Roblox Studio (staat klaar) en druk op **Play** (F5). Stoppen is Shift+F5.
-2. Is Place1 dicht? Open dan `TinyHeroes-test.rbxl` in de projectmap. Dat is dezelfde game.
+2. Is Place1 dicht? Open dan `TinyHeroes-test.rbxl` in de projectmap. Dat is dezelfde game. Dat bestand maak je opnieuw met `rojo build test.project.json -o TinyHeroes-test.rbxl`.
 3. Je begint elke keer als nieuwe speler: zolang de game niet op Roblox staat, wordt niets bewaard.
 
 Telefoon nabootsen: boven het speelveld staat een apparaatkeuze ("Current device"). Kies bijvoorbeeld iPhone 7 of iPhone 14.
@@ -20,6 +20,7 @@ Alleen in Studio. Klik tijdens het spelen op het tabblad **Server** en plak een 
 | Naar golf 19 springen (tussen twee golven) | `game.ServerStorage.Dev:Invoke("set", {wave = 19})` |
 | 5000 munten | `game.ServerStorage.Dev:Invoke("set", {coins = 5000})` |
 | Expres bijna verliezen | `game.ServerStorage.Dev:Invoke("set", {lives = 1})` |
+| Shop mét sterrenbundels (Studio toont standaard de versie voor landen waar dat niet mag) | `game.ServerStorage.Dev:Invoke("policy", false)` |
 
 ## 1. Eerste minuut (als nieuwe speler, zonder hulpregels)
 - [ ] Is zonder uitleg duidelijk wat je moet doen?
@@ -41,6 +42,7 @@ Alleen in Studio. Klik tijdens het spelen op het tabblad **Server** en plak een 
 
 ## 5. Geluid
 - [ ] Past de muziek bij lobby, dorp, haven en vulkaan? Niet te hard? (Claude kan dit niet horen.)
+- [ ] Werkt de luidsprekerknop links in beeld? Die zet alles uit tot je stopt met spelen.
 
 ## 6. Telefoonformaat
 - [ ] Kies iPhone 7 en speel een paar golven met de muis als vinger. Alles leesbaar en goed te raken?

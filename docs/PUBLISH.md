@@ -93,6 +93,7 @@ THUMBNAIL.md wil elke variant een week meten: dat kan ook handmatig.
 
 ### 3.2 Place opslaan (privé)
 - [ ] Zorg dat de laatste code uit de repo via Rojo in Place1 staat (vraag het Claude als je twijfelt).
+- [ ] Verwijder eerst de testhulp uit Place1: `ServerScriptService.CoopTest`, `StarterPlayer.StarterPlayerScripts.CoopTest`, `ServerStorage.CoopResult` en `ServerStorage.UnitTest`. Ze doen niets buiten Studio, maar horen niet in de game. Publiceer nooit `TinyHeroes-test.rbxl`.
 - [ ] Studio, met Place1 open: **File → Publish to Roblox**, nieuwe experience, naam en beschrijving invullen, opslaan. Nieuwe games zijn standaard privé. Zet hem nog niet openbaar.
 - [ ] Studio: **File → Experience Settings → Security → Enable Studio Access to API Services** aan → Save. Daarmee test je opslaan. Let op: Studio gebruikt dan dezelfde opslag als de echte game. Zet dit na de lancering weer uit, of test in een aparte kopie.
 - [ ] Test: speel, verdien sterren, stop, start opnieuw: staan ze er nog?
