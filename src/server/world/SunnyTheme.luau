@@ -10,7 +10,7 @@ local Theme = {}
 
 Theme.playerSpawn = { 72, 24 }
 Theme.style = {
-	ground = rgb(140, 140, 94),
+	ground = rgb(168, 164, 112),
 	groundMaterial = Enum.Material.LeafyGrass,
 	path = rgb(206, 182, 152),
 	pathMaterial = Enum.Material.Cobblestone,
@@ -18,7 +18,7 @@ Theme.style = {
 	pathEdgeMaterial = Enum.Material.Ground,
 	padRim = rgb(74, 74, 84),
 	padRimMaterial = Enum.Material.Slate,
-	padTop = rgb(236, 214, 176),
+	padTop = rgb(206, 180, 140),
 	slotApron = rgb(62, 56, 46),
 	shoulder = rgb(92, 78, 60),
 	shoulderMaterial = Enum.Material.Mud,
@@ -191,8 +191,7 @@ function Theme.decorate(ctx)
 			end,
 		})
 	end
-	local pines, mixed =
-		{ "DarkPine", "DarkPine", "DarkPine", "BurntTree" }, { "DarkPine", "BurntTree", "DarkPine" }
+	local pines, mixed = { "DarkPine", "DarkPine", "BurntTree" }, { "DarkPine", "BurntTree" }
 	wood({ -130, 130, -96, -68 }, 28, pines, 1.8, 2.8)
 	wood({ -130, -102, -66, 80 }, 22, mixed, 1.8, 2.7)
 	wood({ 104, 132, -66, 80 }, 22, mixed, 1.8, 2.7)
