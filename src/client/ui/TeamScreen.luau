@@ -113,7 +113,7 @@ local function renderHall(hero)
 		ImageColor3 = if hero.owned then Kit.colors.white else SHADOW,
 		ZIndex = 2,
 		Parent = hall,
-	}, hero.id, hero.form, hero.skin, { aspect = LEFT / 300, pitch = 6 })
+	}, hero.id, hero.form, hero.skin, { aspect = LEFT / 264, pitch = 6, zoom = 1.08 })
 	if model and turn then
 		ModelView.sway(model, turn, 22, 24)
 	end
@@ -125,10 +125,9 @@ local function renderSide(profile, hero)
 	ScreenUtil.line({
 		Text = hero.def.name,
 		FontFace = Kit.fontTitle,
-		TextSize = 50,
-		TextWrapped = false,
-		Position = UDim2.fromOffset(0, 0),
-		Size = UDim2.new(1, 0, 0, 52),
+		TextSize = 58,
+		Position = UDim2.fromOffset(0, -14),
+		Size = UDim2.new(1, 0, 0, 66),
 		Parent = side,
 	})
 	ScreenUtil.line({
@@ -242,6 +241,7 @@ local function renderCollection(profile)
 			{
 				aspect = 0.95,
 				pitch = 7,
+				zoom = 1.18,
 			}
 		)
 		Scene.gradient({
@@ -254,7 +254,6 @@ local function renderCollection(profile)
 		ScreenUtil.line({
 			Text = def.name,
 			TextSize = 24,
-			TextWrapped = false,
 			Position = UDim2.new(0, 6, 1, -68),
 			Size = UDim2.new(1, -12, 0, 32),
 			ZIndex = 4,

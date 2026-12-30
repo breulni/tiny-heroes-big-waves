@@ -235,18 +235,16 @@ local function renderControls()
 				break
 			end
 		end
-		local free = Kit.button({
+		ScreenUtil.fireButton({
 			Name = "Free",
 			Text = "FREE HERO",
-			Color = Kit.colors.orange,
-			TextSize = 46,
+			TextSize = 54,
 			Position = UDim2.fromOffset(0, 52),
 			Size = UDim2.new(1, 0, 0, 104),
 			Parent = controls,
 		}, function()
 			SummonScreen.summon("free")
 		end)
-		Icons.onButton(free, "summon", 54)
 		return
 	end
 	local normal = Kit.button({

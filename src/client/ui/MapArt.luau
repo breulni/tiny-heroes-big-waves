@@ -138,6 +138,17 @@ function paint.ShatteredCrown(box, color)
 	block(box, 90, 122, 22, 30, color:Lerp(DEEP, 0.4))
 end
 
+-- The meshes the pictures need.
+function MapArt.props(): { string }
+	local keys = {}
+	for _, pieces in DIORAMAS do
+		for _, piece in pieces do
+			table.insert(keys, "prop/" .. piece[1])
+		end
+	end
+	return keys
+end
+
 -- `size` is the height in pixels. `hidden` keeps only the dark shape.
 function MapArt.create(props: Kit.Props, mapId: string, size: number, hidden: boolean?): Frame
 	local width = size * BOX.X / BOX.Y
