@@ -2,7 +2,6 @@
 local Props = require(script.Parent.Props)
 
 local rgb = Color3.fromRGB
-local rad = math.rad
 local block = Props.block
 local SLATE, COBBLE = Enum.Material.Slate, Enum.Material.Cobblestone
 local origin = CFrame.identity
@@ -73,25 +72,23 @@ function Theme.buildGround(model)
 	end
 end
 
--- The storm the courtyard hangs over: two counter turning sheets far below.
+-- The storm the courtyard hangs over: a sheet of light turning far below.
 local function maelstrom(parent)
 	block(parent, origin, 0, -96, -40, 900, 1, 900, rgb(22, 12, 44), Enum.Material.Neon).CastShadow = false
-	for i, sheet in { { -70, 520, 0.05, 0.1 }, { -44, 380, 0.08, 0.35 } } do
-		local swirl = Props.motion(parent, "spin", sheet[3], 0)
-		local disc = block(swirl, origin, 0, sheet[1], -30, sheet[2], 0.2, sheet[2], SOUL)
-		disc.Transparency = 1
-		disc.CastShadow = false
-		swirl.PrimaryPart = disc
-		local decal = Instance.new("Decal")
-		decal.Face = Enum.NormalId.Top
-		decal.Texture = "rbxasset://textures/particles/forcefield_vortex_main.dds"
-		decal.Color3 = if i == 1 then rgb(120, 60, 230) else rgb(190, 130, 255)
-		decal.Transparency = sheet[4]
-		decal.Parent = disc
-	end
+	local swirl = Props.motion(parent, "spin", 0.06, 0)
+	local disc = block(swirl, origin, 0, -60, -30, 460, 0.2, 460, SOUL)
+	disc.Transparency = 1
+	disc.CastShadow = false
+	swirl.PrimaryPart = disc
+	local decal = Instance.new("Decal")
+	decal.Face = Enum.NormalId.Top
+	decal.Texture = "rbxasset://textures/particles/forcefield_vortex_main.dds"
+	decal.Color3 = rgb(120, 60, 230)
+	decal.Transparency = 0.1
+	decal.Parent = disc
 end
 
--- Rings of royal paving around the crystal, split by the blow that broke the kingdom.
+-- Rings of royal paving around the crystal.
 local function courtyard(ground)
 	for i, ring in
 		{
@@ -104,31 +101,6 @@ local function courtyard(ground)
 	do
 		local y = -0.05 + i * 0.008
 		Props.drum(ground, origin, 0, y, 8, ring[1], 0.1, ring[2], ring[3]).CastShadow = false
-	end
-	local rng = Random.new(12)
-	for arm = 0, 4 do
-		local heading = arm * 1.26 + 0.35
-		local from = Vector3.new(math.cos(heading) * 9, 0.02, 8 + math.sin(heading) * 9)
-		for piece = 1, 3 do
-			local turn = heading + rng:NextNumber(-0.6, 0.6)
-			local to = from + Vector3.new(math.cos(turn), 0, math.sin(turn)) * rng:NextNumber(9, 16)
-			local line = CFrame.lookAt((from + to) / 2, to)
-			local width = 1.15 - piece * 0.25
-			local crack = block(
-				ground,
-				line,
-				0,
-				0,
-				0,
-				width,
-				0.06,
-				(to - from).Magnitude + 0.3,
-				rgb(110, 50, 210),
-				Enum.Material.Neon
-			)
-			crack.CastShadow = false
-			from = to
-		end
 	end
 end
 

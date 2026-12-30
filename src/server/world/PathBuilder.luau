@@ -57,9 +57,9 @@ local function layer(parent, list, width, top, color, material)
 	for i, run in list do
 		local from, to = span(run, width / 2)
 		local along = CFrame.lookAt(run.a, run.b)
-		-- neighbours overlap a little at slightly different heights, so no light shows through a seam
+		-- Neighbours overlap a little and every step is tiny: a taller edge catches the sun as a dotted white seam.
 		from -= 0.1
-		local y = top + i % 2 * 0.008 - 0.1
+		local y = top + i % 2 * 0.002 - 0.1
 		flat(block(parent, along, 0, y, -(from + to) / 2, width, 0.2, to - from, color, material))
 	end
 end
@@ -70,7 +70,7 @@ local function verge(parent, list, color, material, rng)
 	for _, run in list do
 		local along = CFrame.lookAt(run.a, run.b)
 		local length = (run.b - run.a).Magnitude
-		for t = rng:NextNumber(4, 12), length, 24 do
+		for t = rng:NextNumber(4, 12), length, 32 do
 			lift = (lift + 1) % 4
 			local side = if rng:NextNumber() < 0.5 then -1 else 1
 			local spot = along * CFrame.new(side * rng:NextNumber(3, 4.4), 0, -t)
@@ -146,7 +146,7 @@ local function kerbs(parent, map, list, style, rng)
 		local along = CFrame.lookAt(run.a, run.b)
 		local length = (run.b - run.a).Magnitude
 		for _, side in { -1, 1 } do
-			for t = rng:NextNumber(3, 7), length, 15 do
+			for t = rng:NextNumber(3, 7), length, 18 do
 				local size = rng:NextNumber(3, 5)
 				local cf = along * CFrame.new(side * KERB_OFFSET, 0, -t)
 				local ends = cf.LookVector * (size / 2 + 0.6)
@@ -167,9 +167,9 @@ function PathBuilder.build(parent, map, style)
 	local rng = Random.new(31 + map.index)
 	local list = runs(map)
 	verge(parent, list, style.shoulder, style.shoulderMaterial, rng)
-	layer(parent, list, WIDTH + 3, 0.09, style.shoulder, style.shoulderMaterial)
-	layer(parent, list, WIDTH, 0.13, style.pathEdge, style.pathEdgeMaterial)
-	layer(parent, list, WIDTH - 1.8, 0.17, style.path, style.pathMaterial)
+	layer(parent, list, WIDTH + 3, 0.075, style.shoulder, style.shoulderMaterial)
+	layer(parent, list, WIDTH, 0.081, style.pathEdge, style.pathEdgeMaterial)
+	layer(parent, list, WIDTH - 1.8, 0.087, style.path, style.pathMaterial)
 	kerbs(parent, map, list, style, rng)
 end
 
@@ -187,7 +187,7 @@ function PathBuilder.overgrow(parent, map, index, style)
 				parent,
 				along,
 				0,
-				0.13,
+				0.06,
 				-(from + to) / 2,
 				WIDTH,
 				0.12,
@@ -196,7 +196,7 @@ function PathBuilder.overgrow(parent, map, index, style)
 				style.shoulderMaterial
 			)
 			flat(film).Transparency = 0.3
-			for t = from + rng:NextNumber(5, 8), to - 2, 20 do
+			for t = from + rng:NextNumber(5, 8), to - 2, 30 do
 				local cf = along
 					* CFrame.new(rng:NextNumber(-2.6, 2.6), -0.3, -t)
 					* CFrame.Angles(0, rng:NextNumber(0, 6), 0)

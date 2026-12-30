@@ -76,11 +76,11 @@ return {
 	-- ash dusk: a red sun behind the smoke, so lava and fire carry the warm light
 	VolcanoPath = {
 		Lighting = {
-			ClockTime = 17.5,
+			ClockTime = 16.9,
 			GeographicLatitude = -38,
 			Brightness = 2.8,
-			Ambient = c(112, 92, 98),
-			OutdoorAmbient = c(130, 106, 110),
+			Ambient = c(140, 120, 124),
+			OutdoorAmbient = c(158, 134, 138),
 		},
 		Atmosphere = {
 			Density = 0.32,

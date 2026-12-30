@@ -3,16 +3,16 @@ local Dressing = require(script.Parent.Dressing)
 local Props = require(script.Parent.Props)
 
 local rgb = Color3.fromRGB
-local block, drum = Props.block, Props.drum
-local BASALT, CRACKED = Enum.Material.Basalt, Enum.Material.CrackedLava
+local block = Props.block
+local BASALT = Enum.Material.Basalt
 local origin = CFrame.identity
 
 local Theme = {}
 
 Theme.playerSpawn = { 72, 8 }
 Theme.style = {
-	ground = rgb(92, 80, 80),
-	groundMaterial = Enum.Material.Rock,
+	ground = rgb(108, 94, 92),
+	groundMaterial = BASALT,
 	shoulder = rgb(104, 82, 72),
 	shoulderMaterial = Enum.Material.Ground,
 	pathEdge = rgb(110, 98, 94),
@@ -35,10 +35,10 @@ Theme.style = {
 
 local LAVA = rgb(232, 66, 10)
 local HOT = rgb(190, 110, 30)
-local CRUST = rgb(214, 120, 90)
 
 -- A strip along a smooth curve, flat on the ground. Points are { x, z, tangentX, tangentZ, width }.
-local function ribbon(parent, a, b, y, extra, color, texture)
+local function ribbon(parent, a, b, layer, extra, color, texture)
+	local y = 0.02 + layer * 0.012
 	local holder = Props.part(parent, Vector3.one * 0.2, CFrame.new(a[1], y, a[2]), color)
 	holder.Transparency = 1
 	local function anchor(point)
@@ -57,11 +57,14 @@ local function ribbon(parent, a, b, y, extra, color, texture)
 	beam.Attachment0, beam.CurveSize0 = anchor(a)
 	beam.Attachment1, beam.CurveSize1 = anchor(b)
 	beam.FaceCamera = false
-	beam.Segments = 16
+	beam.Segments = 24
 	beam.Width0, beam.Width1 = a[5] + extra, b[5] + extra
 	beam.Color = ColorSequence.new(color)
 	beam.LightInfluence = 0
+	-- beams sort by distance, which is a tie here: from low angles the banks would cover the lava
+	beam.ZOffset = layer * 0.01
 	beam.LightEmission = 0
+	beam.Brightness = if layer < 2 then 1 else 1.6
 	beam.Transparency = NumberSequence.new(0)
 	if texture then
 		beam.Texture = texture
@@ -78,18 +81,10 @@ end
 local function river(ctx, points)
 	for i = 1, #points - 1 do
 		local a, b = points[i], points[i + 1]
-		ribbon(ctx.ground, a, b, 0.02, 3, rgb(62, 46, 42))
-		ribbon(ctx.ground, a, b, 0.035, 1, rgb(120, 30, 12))
-		ribbon(ctx.ground, a, b, 0.05, 0, LAVA)
-		ribbon(ctx.ground, a, b, 0.065, -0.4, HOT, "rbxasset://textures/particles/smoke_main.dds")
-	end
-end
-
-local function crust(ctx, spots)
-	for i, p in spots do
-		local color = CRUST
-		local y = -0.045 + i % 5 * 0.005
-		drum(ctx.ground, origin, p[1], y, p[2], p[3], 0.1, color, CRACKED).CastShadow = false
+		ribbon(ctx.ground, a, b, 0, 3, rgb(62, 46, 42))
+		ribbon(ctx.ground, a, b, 1, 1, rgb(120, 30, 12))
+		ribbon(ctx.ground, a, b, 2, 0, LAVA)
+		ribbon(ctx.ground, a, b, 3, -0.4, HOT, "rbxasset://textures/particles/smoke_main.dds")
 	end
 end
 
@@ -121,32 +116,38 @@ local function smokeAt(parent, x, y, z, color, size, rate)
 end
 
 -- Ridges of black basalt with lava running down close the pass on every side; the volcano looks over them.
-local function cliffs(parent)
-	for _, c in
-		{
-			{ -88, -78, 20, 0.75 },
-			{ -40, -92, 110, 0.7 },
-			{ 4, -82, 200, 0.55 },
-			{ 46, -92, 300, 0.75 },
-			{ 96, -80, 50, 0.8 },
-			{ 128, -34, 160, 0.75 },
-			{ 126, 20, 250, 0.7 },
-			{ 100, 74, 90, 0.7 },
-			{ 52, 88, 30, 0.6 },
-			{ 6, 90, 170, 0.6 },
-			{ -40, 90, 340, 0.62 },
-			{ -92, 80, 60, 0.75 },
-			{ -128, 32, 130, 0.75 },
-			{ -130, -24, 220, 0.75 },
-		}
-	do
-		Props.mesh(parent, "Volcano", Props.at(c[1], c[2], c[3], -4), c[4], false)
+-- One mesh stretched to different widths and heights reads as a mountain range.
+local RIDGE = {
+	-- x, z, yaw, scale, width, height
+	{ -92, -84, 20, 0.9, 1.3, 1 },
+	{ -44, -100, 110, 0.8, 1, 0.6 },
+	{ 4, -92, 200, 0.7, 1.5, 0.7 },
+	{ 52, -100, 300, 0.95, 1.2, 1.1 },
+	{ 102, -86, 50, 0.9, 1.3, 0.8 },
+	{ 140, -34, 160, 0.95, 1, 1.2 },
+	{ 136, 20, 250, 0.9, 1.4, 0.65 },
+	{ 112, 84, 90, 0.95, 1.2, 1.1 },
+	{ 66, 102, 10, 0.8, 1.5, 0.6 },
+	{ 14, 104, 170, 0.9, 1.4, 0.9 },
+	{ -38, 102, 340, 0.75, 1.5, 0.55 },
+	{ -96, 92, 60, 0.95, 1.2, 1.15 },
+	{ -138, 38, 130, 0.9, 1, 0.7 },
+	{ -142, -26, 220, 1, 1.1, 1.1 },
+}
+local function ridge(parent)
+	for _, r in RIDGE do
+		local hill = Props.mesh(parent, "Volcano", Props.at(r[1], r[2], r[3]), r[4], false)
+		local body = hill and hill:FindFirstChild("Body")
+		if body then
+			body.Size *= Vector3.new(r[5], r[6], 1)
+			body.Position = Vector3.new(r[1], body.Size.Y / 2 - 4, r[2])
+		end
 	end
 end
 
 function Theme.decorate(ctx)
 	local parent = ctx.parent
-	cliffs(parent)
+	ridge(parent)
 
 	-- the bones: the skull stares at the crossroads, the rib cage trails off to the right
 	Props.meshes(parent, {
@@ -158,19 +159,10 @@ function Theme.decorate(ctx)
 	smokeAt(parent, -34, 84, -190, rgb(96, 74, 74), 20, 2)
 	smokeAt(parent, -78, 30, 10, rgb(70, 58, 60), 3, 2)
 
-	-- lava comes down from the volcano, runs under the road and widens into a pool on both sides
-	river(ctx, {
-		{ -66, -96, 4, 26, 8 },
-		{ -56.5, -24, 0, 22, 5.5 },
-		{ -56, 18, 0, 16, 11 },
-		{ -40, 64, 10, 16, 12 },
-	})
-	river(ctx, {
-		{ 128, -20, -18, 10, 7 },
-		{ 86, 12, -14, 9, 6.5 },
-		{ 52, 34, -10, 12, 10 },
-		{ 34, 70, -4, 14, 11 },
-	})
+	-- lava comes down from the volcano, runs under the road and past the crystal; the seam between the two
+	-- strips lies under the road
+	river(ctx, { { -66, -96, 4, 26, 8 }, { -56.5, -20, 0, 28, 5.5 }, { -40, 66, 14, 26, 13 } })
+	river(ctx, { { 128, -20, -44, 22, 7 }, { 34, 72, -10, 40, 12 } })
 	-- cooled plates that broke off and drift along
 	local rng = Random.new(3)
 	for _, p in
@@ -224,14 +216,6 @@ function Theme.decorate(ctx)
 	end
 	lavaLight(ctx, -54, 18)
 	lavaLight(ctx, 54, 28)
-	crust(ctx, {
-		{ -68, 26, 20 },
-		{ -44, 34, 18 },
-		{ -64, -50, 22 },
-		{ 66, 38, 20 },
-		{ 42, 38, 16 },
-		{ 98, 0, 20 },
-	})
 
 	Props.meshes(parent, {
 		{ "ObsidianSpire", -22, -46, 30, 1.7 },
