@@ -197,3 +197,35 @@ Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's do
 - Versie 4 is op vraag van de eigenaar gepubliceerd in deze privé-testplace. De place is nog altijd privé; er is niets openbaar gezet.
 - Schaduwen staan nu expliciet uit in het project; in een place uit het Studio-sjabloon stonden ze aan.
 - In zo'n place is de grond lichter dan in ons testbestand, vermoedelijk door de nieuwere standaardtexturen van Roblox. Nog bij te stellen.
+
+## Fase 7: grotere maps, moeilijker, coolere helden (nacht van 30 op 31 december 2026)
+
+Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide heel vlot". Vraag: extra maps die steeds groter worden, meer startmunten, iets moeilijker, coolere animaties.
+
+**Gebouwd (hoofdsessie)**
+- Drie maps: Blackwater Mire (188 × 112 studs, 44 plekken, 3 poorten), Tombs of the Sun Kings (220 × 128, 52 plekken, 3 poorten) en The Abyss Gate (252 × 144, 60 plekken, 4 poorten, kristal in het midden). Een gewone map is 156 × 96.
+- 15 nieuwe monsters op bestaande krachten, grotere hordes per map (`crowd`), meer sterren per latere map (`stars`).
+- Startmunten per map: 500, 550, 600, 700, 800, 900, 1000 (was overal 350).
+- Camera: toont alleen de wegen die in gebruik zijn en zoomt uit, één golf voor een poort openbreekt. Wie zelf schuift of zoomt, houdt zijn beeld.
+- Helden splitsen: `tools/models/segment.luau` haalt een heldenmodel uit elkaar in romp, armen en benen, zodat ze echt kunnen lopen en uithalen. Klaar voor Bram (4 vormen) en Bea (vorm 1).
+
+**Keuzes**
+- De maps zijn moeilijker gemaakt via `hpScale` en `tune` (per moeilijkheid) in plaats van met nieuwe regels. `nightmareScale` is vervangen door `tune`.
+- Monsters op de drie grote maps lopen sneller, anders duurt een golf te lang.
+- Monsters zonder eigen model dragen tijdelijk een bestaand model in een andere kleur (`STAND_INS` in `tools/models/build.luau`). Zodra het echte model bestaat, neemt dat het over.
+
+**Balans** (testspeler die zelf geen held wordt; 1,00 = net genoeg)
+| Map | Normal | Hard | Nightmare |
+|---|---|---|---|
+| Duskfall Village | 1,27 (starters) | 1,21 | 1,27 |
+| Frostbreak Harbor | 1,18 (starters) | 1,18 | 0,98 |
+| Dragonfire Pass | 1,08 (starters) | 1,18 | 1,05 |
+| The Shattered Crown | 1,08 (vol team) | 1,13 | 0,98 |
+| Blackwater Mire | ongeveer 1,05 (vol team) | ongeveer 1,0 | ongeveer 1,1 |
+| Tombs of the Sun Kings | ongeveer 1,15 (vol team) | ongeveer 1,05 | ongeveer 1,0 |
+| The Abyss Gate | ongeveer 1,2 (vol team) | ongeveer 1,1 | ongeveer 1,0 |
+
+**Account geweigerd (30 december, rond 23:45)**
+- Tijdens het maken van de modellen weigerde Roblox plots elke aanvraag van het account met "User is moderated". Vlak daarvoor was één beschrijving, een knielend demonenbeeld, afgekeurd. Of dat de oorzaak is, is niet zeker: ook andere projecten gebruiken dit account.
+- Meteen gestopt met modellen maken en uploaden. Beschrijvingen met demonen en schedels zijn herschreven. Er wordt niets meer gemaakt tot de eigenaar het bericht op roblox.com heeft gelezen.
+- Gevolg: 11 van de 39 nieuwe modellen bestaan (decor); 28 ontbreken, waaronder alle 15 monsters.
