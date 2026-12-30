@@ -96,6 +96,10 @@ return {
 	-- night under burning smoke; the warm light comes from the lava, the grade and the haze ring
 	VolcanoPath = {
 		Lighting = {
+			-- the other places set these, so they have to be put back here
+			ExposureCompensation = 0,
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
 			ClockTime = 0.4,
 			GeographicLatitude = 30,
 			Brightness = 4.5,
@@ -112,10 +116,15 @@ return {
 		},
 		ColorCorrection = grade(c(255, 238, 226), 0, 0.1, 0.03),
 		Bloom = bloom(0.55, 1.5),
+		Sky = { StarCount = 400, MoonAngularSize = 0 },
 	},
 	-- midnight storm: violet haze, cold light from above
 	ShatteredCrown = {
 		Lighting = {
+			-- the other places set these, so they have to be put back here
+			ExposureCompensation = 0,
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
 			ClockTime = 0.5,
 			GeographicLatitude = 30,
 			Brightness = 3.6,
@@ -132,5 +141,6 @@ return {
 		},
 		ColorCorrection = grade(c(244, 234, 255), 0.02, 0.14, 0.04),
 		Bloom = bloom(0.6, 1.5),
+		Sky = { StarCount = 5000, MoonAngularSize = 24 },
 	},
 }
