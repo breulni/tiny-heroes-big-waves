@@ -98,7 +98,7 @@ local function compile(move, extraTurn)
 				local last = values[#values]
 				table.insert(times, move.time)
 				-- after a full turn it is already facing the right way
-				table.insert(values, if ANGLE[index] then math.round(last / TURN) * TURN else 0)
+				table.insert(values, if ANGLE[index] then math.round(last / TURN - 0.06) * TURN else 0)
 				table.insert(curves, eases.smooth)
 			end
 			table.insert(tracks, { channel = index, times = times, values = values, curves = curves })
@@ -384,22 +384,55 @@ function HeroMotion.body(view, pose): CFrame
 	return body
 end
 
+-- Heroes that were split have a whole right arm besides the weapon. The moves only say what the weapon does; the arm
+-- turns in its shoulder towards where the hand has to be for that.
+local THROWN = 3 -- studs of lift from which the weapon has left the hand
+local function shoulder(view, turn, pose): CFrame
+	local size, reach = view.height / BUILT_FOR, view.reach
+	local tip = turn:VectorToWorldSpace(Vector3.new(0, if view.pole < 0 then -1 else 1, 0))
+	local aside = math.sqrt(tip.X * tip.X + tip.Z * tip.Z)
+	-- behind the head the hand goes up, in front of the body it stays at chest height
+	local up = aside * (if tip.Z > 0.2 then 1.3 else 0.5)
+	local length = reach.Magnitude
+	local lift = math.min(pose[ARM_Y], THROWN) * size
+	local goal = reach
+		+ Vector3.new(tip.X * 0.9 * length, up * length + lift, tip.Z * 0.9 * length + pose[ARM_Z] * size)
+	return if goal.Magnitude > 0.05 then CFrame.fromRotationBetweenVectors(reach, goal) else CFrame.identity
+end
+
 -- Turn of a joint around its own pivot.
 function HeroMotion.joint(view, name: string, pose): CFrame
 	local size, side = view.height / BUILT_FOR, view.side
-	if name == "ArmR" then
-		return CF(0, pose[ARM_Y] * size, pose[ARM_Z] * size)
-			* YXZ(pose[ARM], pose[ARM_YAW] * side, pose[ARM_ROLL] * side)
+	if view.pair and (name == "ArmR" or name == "ArmL" or name == "LimbR") then
+		return ANG(math.clamp(pose[ARM], -0.6, 3.2), 0, 0)
+	elseif name == "ArmR" or name == "LimbR" then
+		local turn = YXZ(pose[ARM], pose[ARM_YAW] * side, pose[ARM_ROLL] * side)
+		if not view.reach then
+			return CF(0, pose[ARM_Y] * size, pose[ARM_Z] * size) * turn
+		end
+		local arm = shoulder(view, turn, pose)
+		if name == "LimbR" then
+			return arm
+		end
+		local thrown = Vector3.new(0, math.max(0, pose[ARM_Y] - THROWN) * size, 0)
+		return CF(arm * view.reach - view.reach + thrown) * turn
 	elseif name == "WingL" then
 		return ANG(0, 0, -pose[WINGS])
 	elseif name == "WingR" then
 		return ANG(0, 0, pose[WINGS])
 	elseif name == "ArmL" then
-		-- the free arm swings against the shoulders and opens in the air
-		return ANG(-0.7 * sin(pose[YAW]), 0, -math.clamp(pose[Y] * 0.12, 0, 0.7))
+		-- the free arm swings against the shoulders, helps to lift and to strike, and opens in the air
+		local help = math.clamp(pose[ARM_Y] * 0.45, 0, 1.8) + math.clamp(pose[PITCH] * -0.9, 0, 0.8)
+		return ANG(
+			help - 0.7 * sin(pose[YAW]) * side - sin(view.stride) * 0.9 * view.running,
+			0,
+			-math.clamp(pose[Y] * 0.12, 0, 0.7) - math.clamp(pose[TALL] * -1.6, 0, 0.5)
+		)
 	end
-	-- legs: a stride while running, a split in a lunge, pulled up in a jump
-	local step = sin(view.stride) * 0.8 * view.running + math.clamp(pose[Z] * -0.2, -0.75, 0.75)
+	-- legs: a stride while running, a split in a lunge or a hard landing, pulled up in a jump
+	local step = sin(view.stride) * 0.8 * view.running
+		+ math.clamp(pose[Z] * -0.2, -0.75, 0.75)
+		+ math.clamp(pose[TALL] * -2.4, 0, 0.6)
 	local tuck = math.clamp(pose[Y] * 0.14, 0, 0.8)
 	return ANG(if name == "LegL" then step + tuck else -step + tuck * 0.4, 0, 0)
 end
@@ -437,6 +470,11 @@ local function weaponBox(arm, frame, height)
 	return frame:PointToObjectSpace(mesh.Position), mesh.Size.Y / height
 end
 
+local WIDE = 0.6 -- share of the height
+local function weaponWidth(arm)
+	return (arm:FindFirstChildWhichIsA("BasePart") :: BasePart).Size.X
+end
+
 -- The weapon arm of most models is only the weapon, so it has to turn in the hand and not around the shoulder.
 -- A gun (flat and long) does rest on the shoulder and keeps its own pivot. Fills in how the view holds it:
 -- side (1 right, -1 left), extraTurn and pole (from the hand to the end that hits, negative is downwards).
@@ -444,9 +482,27 @@ function HeroMotion.grip(view, arm: Model, frame: CFrame)
 	local height = view.height
 	local centre, tall = weaponBox(arm, frame, height)
 	view.side = if centre and centre.X < -0.05 * height then -1 else 1
-	view.extraTurn, view.pole = 0, 0
+	view.extraTurn, view.pole, view.reach, view.pair = 0, 0, nil, false
 	local half = tall * height / 2
-	if not centre or tall < 0.3 then
+	local limb = view.model:FindFirstChild("LimbR") :: Model?
+	local hold = height * 0.48
+	if limb then
+		local mesh = limb:FindFirstChildWhichIsA("BasePart") :: BasePart
+		-- the hand is at the lower end of the arm
+		hold = frame:PointToObjectSpace(mesh.Position).Y - mesh.Size.Y * 0.38
+	end
+	if limb and centre and weaponWidth(arm) > height * WIDE then
+		-- one mesh with something in either hand: both arms and the weapons turn together around the shoulders
+		local joint = frame:PointToObjectSpace(limb.WorldPivot.Position)
+		view.pair, view.extraTurn, view.pole = true, pi, centre.Y - joint.Y
+		arm.WorldPivot = frame * CF(centre.X, joint.Y, joint.Z)
+		return
+	elseif not centre or tall < 0.3 then
+		if limb and centre then
+			arm.WorldPivot = frame * CF(centre.X, centre.Y, centre.Z)
+			view.reach = arm.WorldPivot.Position - limb.WorldPivot.Position
+			view.reach = frame:VectorToObjectSpace(view.reach)
+		end
 		return
 	elseif view.heroId == "PiratePip" then
 		-- a cannon in place of the arm: it hangs down and has to come up before every shot
@@ -454,7 +510,7 @@ function HeroMotion.grip(view, arm: Model, frame: CFrame)
 		view.pole = centre.Y - half - frame:PointToObjectSpace(arm:GetPivot().Position).Y
 		return
 	end
-	local hand = math.clamp(height * 0.48, centre.Y - half * 0.85, centre.Y + half * 0.85)
+	local hand = math.clamp(hold, centre.Y - half * 0.85, centre.Y + half * 0.85)
 	if view.heroId == "BlacksmithBerta" and centre.Y < height * 0.45 then
 		-- a hammer that is held head down
 		view.extraTurn, view.pole = pi, centre.Y - half - hand
@@ -462,6 +518,10 @@ function HeroMotion.grip(view, arm: Model, frame: CFrame)
 		view.pole = centre.Y + half - hand
 	end
 	arm.WorldPivot = frame * CF(centre.X, hand, centre.Z)
+	if limb then
+		view.reach = frame:PointToObjectSpace(arm.WorldPivot.Position)
+			- frame:PointToObjectSpace(limb.WorldPivot.Position)
+	end
 end
 
 return HeroMotion

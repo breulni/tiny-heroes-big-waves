@@ -139,7 +139,7 @@ local function weaponTrail(view, color)
 	top.Parent, bottom.Parent, trail.Parent = mesh, mesh, mesh
 end
 
-local JOINTS = { "ArmR", "ArmL", "LegL", "LegR", "WingL", "WingR", "Orbit" }
+local JOINTS = { "ArmR", "LimbR", "ArmL", "LegL", "LegR", "WingL", "WingR", "Orbit" }
 
 local function buildModel(view, tower, pop: string?)
 	local cframe = if view.model then view.cframe else facing(tower.slot)
@@ -156,7 +156,7 @@ local function buildModel(view, tower, pop: string?)
 	view.level, view.skin, view.driver = tower.level, tower.skin, tower.driver
 	view.height = (model:GetAttribute("Height") or 5) * scale
 	view.joints, view.meshes = {}, {}
-	view.side, view.extraTurn, view.pole = 1, 0, 0
+	view.side, view.extraTurn, view.pole, view.reach = 1, 0, 0, nil
 	view.winged = model:FindFirstChild("WingL") ~= nil
 	for _, name in JOINTS do
 		local joint = model:FindFirstChild(name)
