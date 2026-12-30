@@ -84,7 +84,7 @@ for _, key in keys do
 		end
 		parent = folder
 	end
-	local skinnable = steps[1] == "hero"
+	local skinnable = steps[1] == "hero" or steps[1] == "prop"
 	local model = Instance.new("Model")
 	model.Name = steps[#steps]
 	local body
