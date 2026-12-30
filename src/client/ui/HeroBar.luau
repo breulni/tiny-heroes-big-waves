@@ -74,10 +74,11 @@ local function build(index, heroId, skin)
 	Kit.label({
 		Text = string.match(def.name, "^%S+") or def.name,
 		FontFace = Kit.fontBold,
-		TextSize = 18,
+		TextSize = 23,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 27),
+		TextWrapped = false,
 		ZIndex = 3,
 		Parent = icon,
 	})
@@ -85,7 +86,7 @@ local function build(index, heroId, skin)
 		{ Position = UDim2.fromOffset(0, PORTRAIT + 4), Size = UDim2.new(1, 0, 0, 28), Parent = button },
 		"coin",
 		22,
-		{ Text = "", FontFace = Kit.fontBold, TextSize = 24 }
+		{ Text = "", FontFace = Kit.fontBold, TextSize = 27 }
 	)
 	local shade = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.ink,

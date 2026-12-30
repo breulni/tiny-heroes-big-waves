@@ -7,7 +7,7 @@ local Icons = require(script.Parent.Icons)
 
 local RelicTray = {}
 
-local ICON, GAP, ROW = 50, 6, 70
+local ICON, GAP, ROW = 50, 6, 84
 local tray, list
 local shownKey
 
@@ -15,7 +15,7 @@ local function rebuild(relics)
 	Kit.clear(tray)
 	Kit.clear(list)
 	tray.Size = UDim2.fromOffset(#relics * (ICON + GAP) + 8, HudKit.TOUCH)
-	list.Size = UDim2.fromOffset(430, #relics * ROW + 12)
+	list.Size = UDim2.fromOffset(480, #relics * ROW + 12)
 	for index, id in relics do
 		local relic = Relics.defs[id]
 		if not relic then
@@ -32,18 +32,13 @@ local function rebuild(relics)
 			Position = UDim2.fromScale(0.5, 0.5),
 			ZIndex = 2,
 			Parent = niche,
-		}, relic.color)
+		})
 		local y = 6 + (index - 1) * ROW
-		Icons.create(
-			relic.icon,
-			44,
-			{ Position = UDim2.fromOffset(14, y + 12), ZIndex = 2, Parent = list },
-			relic.color
-		)
+		Icons.create(relic.icon, 44, { Position = UDim2.fromOffset(14, y + 12), ZIndex = 2, Parent = list })
 		Kit.label({
 			Text = relic.name,
 			FontFace = Kit.fontBold,
-			TextSize = 22,
+			TextSize = 26,
 			TextColor3 = relic.color:Lerp(Kit.colors.white, 0.4),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Position = UDim2.fromOffset(72, y + 4),
@@ -53,12 +48,12 @@ local function rebuild(relics)
 		})
 		Kit.label({
 			Text = relic.text,
-			TextSize = 17,
+			TextSize = 22,
 			LineHeight = 0.9,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Top,
-			Position = UDim2.fromOffset(72, y + 30),
-			Size = UDim2.new(1, -84, 0, 38),
+			Position = UDim2.fromOffset(72, y + 33),
+			Size = UDim2.new(1, -84, 0, 48),
 			ZIndex = 2,
 			Parent = list,
 		})

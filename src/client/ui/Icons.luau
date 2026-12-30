@@ -9,7 +9,7 @@ local Icons = {}
 local TRIANGLE = "rbxasset://textures/ui/InspectMenu/gr-item-selector-triangle@2x.png" -- right angle at the top right
 local GRID = 64
 local OUTLINE = 2.5
-local OVERLAP = 0.7 -- grid units; hides the hairline between two triangles
+local OVERLAP = 1.1 -- grid units; hides the hairline between two triangles
 local RING_STEPS = 16
 local WARM = Color3.fromRGB(255, 246, 224)
 

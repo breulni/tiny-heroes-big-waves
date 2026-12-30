@@ -44,7 +44,7 @@ function Specials.button(props: Kit.Props, heroId: string, level: number, skin: 
 	local _, setRing, setColor = HudKit.ring(button, WAITING, 3)
 	local number = Kit.title({
 		Text = "",
-		TextSize = 30,
+		TextSize = 34,
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = 4,
 		Parent = button,
@@ -163,7 +163,7 @@ local function refresh(run)
 			)
 			entry.count = Kit.title({
 				Text = "",
-				TextSize = 20,
+				TextSize = 24,
 				Size = UDim2.fromOffset(34, 24),
 				Position = UDim2.new(1, -28, 1, -24),
 				ZIndex = 5,

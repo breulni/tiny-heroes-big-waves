@@ -117,7 +117,7 @@ function BattleButtons.start(root: Frame)
 		Text = "",
 		Color = Kit.colors.paperDark,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 104),
+		Position = UDim2.new(1, -12, 0, 48),
 		Size = UDim2.fromOffset(134, HudKit.TOUCH),
 		Parent = ui.group,
 	}, Possess.stop)
@@ -129,7 +129,7 @@ function BattleButtons.start(root: Frame)
 	Kit.label({
 		Text = "Leave\nhero",
 		FontFace = Kit.fontBold,
-		TextSize = 20,
+		TextSize = 23,
 		LineHeight = 0.9,
 		Position = UDim2.fromOffset(56, 0),
 		Size = UDim2.new(1, -62, 1, -2),

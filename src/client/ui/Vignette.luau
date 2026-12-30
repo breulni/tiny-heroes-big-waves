@@ -10,10 +10,10 @@ local Vignette = {}
 local EMBERS = 14
 -- anchor, position, size, gradient direction
 local EDGES = {
-	{ Vector2.new(0, 0), UDim2.fromScale(0, 0), UDim2.fromScale(0.2, 1), 0 },
-	{ Vector2.new(1, 0), UDim2.fromScale(1, 0), UDim2.fromScale(0.2, 1), 180 },
-	{ Vector2.new(0, 0), UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.24), 90 },
-	{ Vector2.new(0, 1), UDim2.fromScale(0, 1), UDim2.fromScale(1, 0.34), 270 },
+	{ Vector2.new(0, 0), UDim2.fromScale(0, 0), UDim2.fromScale(0.15, 1), 0 },
+	{ Vector2.new(1, 0), UDim2.fromScale(1, 0), UDim2.fromScale(0.15, 1), 180 },
+	{ Vector2.new(0, 0), UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.16), 90 },
+	{ Vector2.new(0, 1), UDim2.fromScale(0, 1), UDim2.fromScale(1, 0.26), 270 },
 }
 
 local gui, edges, embers
@@ -43,7 +43,7 @@ local function build()
 	for i = 1, EMBERS do
 		embers[i] = Kit.make("Frame", {
 			Rotation = 45,
-			Size = UDim2.fromOffset(4 + i % 4 * 2, 4 + i % 4 * 2),
+			Size = UDim2.fromOffset(3 + i % 4, 3 + i % 4),
 			BackgroundColor3 = if i % 3 == 0 then Kit.colors.gold else Color3.fromRGB(255, 98, 40),
 			BackgroundTransparency = 1,
 			Parent = gui,
@@ -89,7 +89,7 @@ end
 
 function Vignette.burn(seconds: number)
 	burning = true
-	local mine = show(Color3.fromRGB(255, 84, 24), 0.25, 0.25)
+	local mine = show(Color3.fromRGB(255, 84, 24), 0.42, 0.25)
 	if not GuiService.ReducedMotionEnabled then
 		for i, ember in embers do
 			task.delay(i * 0.07, rise, ember, i, mine)

@@ -7,15 +7,16 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
 local HeroView = require(script.Parent.Parent.world.HeroView)
+local Banner = require(script.Parent.Banner)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
 
 local Tutorial = {}
 
-local LATER_RUNS = 3 -- War Cry, relics and becoming a hero are explained in one of the first runs
+local LATER_RUNS = 3 -- War Cry and becoming a hero are explained in one of the first runs
 local ONCE_TIME = 7 -- seconds a hint about something optional stays
-local WIDTH, HEIGHT = 330, 52
+local WIDTH, HEIGHT = 360, 56
 
 local localId
 local root, gui, holder, label, arrow
@@ -45,10 +46,7 @@ local function nextHint(profile, run): (string?, string?, any)
 	local selection = Store.get("selection")
 	local possessed = Store.get("possess")
 	if run.relicChoice then
-		if not done.relic then
-			return "relic", "Choose one, it lasts this whole run", nil
-		end
-		return nil
+		return nil -- the cards explain themselves
 	end
 	local towers = ownTowers(run)
 	if runs == 0 then
@@ -130,7 +128,7 @@ end
 local function update()
 	local profile, run = Store.get("profile"), Store.get("run")
 	local name, text, target
-	if profile and run and not Store.get("result") then
+	if profile and run and not Store.get("result") and not Banner.showing() then
 		name, text, target = nextHint(profile, run)
 	end
 	gui.Enabled = name ~= nil
@@ -141,7 +139,7 @@ local function update()
 	if name ~= shown then
 		shown, shownAt = name, os.clock()
 		Kit.popIn(holder)
-	elseif (name == "warcry" or name == "become" or name == "relic") and os.clock() - shownAt > ONCE_TIME then
+	elseif (name == "warcry" or name == "become") and os.clock() - shownAt > ONCE_TIME then
 		finish(name)
 	end
 	label.Text = text
@@ -155,8 +153,6 @@ local function onEvents(events)
 		local mine = tower and tower.owner == localId
 		if event.t == "overdrive" then
 			finish("warcry")
-		elseif event.t == "relic" then
-			finish("relic")
 		elseif mine and (event.t == "special" or event.t == "upgrade") then
 			finish(event.t)
 		elseif event.t == "possess" and event.user == localId then
@@ -188,7 +184,7 @@ function Tutorial.start()
 	label = Kit.label({
 		Text = "",
 		FontFace = Kit.fontBold,
-		TextSize = 24,
+		TextSize = 28,
 		TextColor3 = Color3.fromRGB(255, 232, 170),
 		Size = UDim2.new(1, 0, 1, -2),
 		ZIndex = 2,
