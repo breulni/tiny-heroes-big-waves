@@ -197,7 +197,7 @@ local function iceberg(parent, cf, size)
 end
 
 function Theme.decorate(ctx)
-	local parent, layout = ctx.parent, ctx.layout
+	local parent = ctx.parent
 	local flat = CFrame.identity
 	-- frozen sea behind and to the right of the harbor, with a quay edge
 	block(parent, flat, 0, -0.04, -176, 598, 0.18, 228, SEA, ICE).CastShadow = false
@@ -368,7 +368,7 @@ function Theme.decorate(ctx)
 			sled(parent, cf)
 		end, s[3])
 	end
-	Scatter.patches(ctx, rgb(160, 190, 232), Enum.Material.Snow, {
+	Scatter.patches(ctx, rgb(176, 202, 236), Enum.Material.Snow, {
 		{ -66, -6, 16 },
 		{ -40, -46, 18 },
 		{ 36, 40, 17 },
@@ -379,7 +379,7 @@ function Theme.decorate(ctx)
 		{ -92, 20, 24 },
 		{ -8, -14, 8 },
 	})
-	Scatter.patches(ctx, rgb(214, 232, 252), Enum.Material.Snow, {
+	Scatter.patches(ctx, rgb(192, 214, 242), Enum.Material.Snow, {
 		{ -64, 12, 30 },
 		{ -30, 46, 22 },
 		{ 14, 36, 28 },
@@ -393,13 +393,6 @@ function Theme.decorate(ctx)
 		{ -48, 68, 24 },
 	})
 
-	-- skating patches
-	for _, patch in { { -53, 9, 13 }, { 36, 36, 16 }, { -22, 40, 9 }, { 65, -27, 10 }, { -68, -13, 9 } } do
-		if layout:isFree(patch[1], patch[2], patch[3] / 2) then
-			drum(parent, flat, patch[1], 0.02, patch[2], patch[3], 0.08, rgb(174, 218, 250), ICE).CastShadow =
-				false
-		end
-	end
 	for _, berg in
 		{
 			{ -105, -105, 13 },

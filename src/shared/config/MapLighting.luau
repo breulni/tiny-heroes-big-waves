@@ -62,16 +62,16 @@ return {
 		bloom(0.35, 2)
 	),
 	VolcanoPath = preset(
-		{ ClockTime = 15.2, Brightness = 2.4, Ambient = c(158, 116, 100), OutdoorAmbient = c(172, 130, 112) },
+		{ ClockTime = 14.6, Brightness = 2.4, Ambient = c(138, 126, 130), OutdoorAmbient = c(156, 142, 142) },
 		{
-			Density = 0.22,
+			Density = 0.2,
 			Offset = 0.1,
-			Color = c(214, 138, 110),
-			Decay = c(130, 56, 56),
+			Color = c(176, 140, 132),
+			Decay = c(110, 72, 70),
 			Glare = 0,
-			Haze = 1,
+			Haze = 0.6,
 		},
-		grade(c(255, 238, 226), 0.18, 0.12, 0),
-		bloom(0.55, 1.6)
+		grade(c(252, 246, 242), 0.14, 0.1, 0),
+		bloom(0.25, 2)
 	),
 }

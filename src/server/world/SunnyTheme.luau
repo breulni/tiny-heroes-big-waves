@@ -301,7 +301,7 @@ function Theme.decorate(ctx)
 			false
 	end
 
-	Scatter.patches(ctx, rgb(130, 202, 78), Enum.Material.Grass, {
+	Scatter.patches(ctx, rgb(118, 192, 74), Enum.Material.Grass, {
 		{ -62, 26, 34 },
 		{ -30, 40, 20 },
 		{ 14, 38, 26 },
@@ -317,7 +317,7 @@ function Theme.decorate(ctx)
 		{ -52, 66, 24 },
 	})
 
-	Scatter.patches(ctx, rgb(90, 164, 68), Enum.Material.Grass, {
+	Scatter.patches(ctx, rgb(99, 174, 69), Enum.Material.Grass, {
 		{ -68, 14, 16 },
 		{ -44, -38, 18 },
 		{ 24, 38, 15 },
@@ -328,7 +328,7 @@ function Theme.decorate(ctx)
 		{ 92, -44, 26 },
 		{ -13, 30, 9 },
 	})
-	Scatter.patches(ctx, rgb(170, 190, 86), Enum.Material.Grass, {
+	Scatter.patches(ctx, rgb(134, 186, 76), Enum.Material.Grass, {
 		{ -52, 20, 11 },
 		{ 66, -28, 13 },
 		{ 2, -38, 10 },
