@@ -65,3 +65,61 @@ De bot plaatst degelijk maar niet slim. Sunny Village op Nightmare vraagt dus be
 **Wat stuk ging en is opgelost**
 - Veel Finns samen konden monsters eindeloos terugtrekken. Eén monster kan nu in totaal maximaal 70 studs terug.
 - Vrienden konden kort meedoen om startmunten of dubbele beloningen te geven. Munten horen nu bij het aantal spelers op het moment dat een monster verschijnt, en alleen hele golven tellen mee.
+
+### Fase 3, 4 en 5: maps, co-op, shop, graphics en lanceerklaar
+Deze fases zijn grotendeels samen gebouwd, omdat dezelfde servercode alle drie draagt. Ze staan daarom samen op `fase-2-summon` in plaats van op drie aparte branches.
+
+**Gedaan**
+- Drie maps met eigen monsters en eindbaas, drie moeilijkheden, ontgrendelen per map, Endless met weekranglijst.
+- Co-op tot 4 spelers met gedeelde munten en kristal, partijen in de lobby, joinen en vertrekken midden in een run. Helden van een vertrokken speler blijven staan.
+- Shop, trait-reroll, extra teamplek, skins, daily, quest en battle pass. Alle aankopen worden op de server verwerkt.
+- Graphics-ronde: bewegende helden en monsters, eigen effect per aanval, speelgoed-achtige maps en lobby, diepere knoppen en getekende iconen.
+- Muziek per map met licentie van Roblox (APM), geluid per aanval, knop om alles stil te zetten.
+- Screenshots voor de beoordeling op duidelijkheid staan in `screenshots/`, met toelichting in `screenshots/README.md`.
+
+**Keuzes**
+- Endless speelt elke week één vaste map, zodat de ranglijst eerlijk vergelijkt.
+- Wie midden in een run joint, neemt een bescheiden bedrag munten mee; de golven schalen vanaf de volgende monsters mee.
+- Aan een solo-run kunnen alleen vrienden meedoen. Een partij kan open of alleen voor vrienden zijn.
+- Sterrenbundels, reroll en 2x sterren zijn verborgen in landen waar Roblox betaalde willekeurige items niet toelaat (PolicyService). Bij twijfel geldt de strenge versie.
+- Koopt iemand iets wat die al heeft, dan komt er 2,5 ster per Robux voor in de plaats.
+- De geluidsknop onthoudt de keuze alleen tijdens de sessie.
+- Op telefoons gebruikt de interface de vrije ruimte naast de Roblox-knoppen, zodat er geen plaatsingsplek bedekt is.
+
+**Wat stuk ging en is opgelost**
+- De lobby werd tijdens een run uit het geheugen gehaald. Daarna waren de heldenbeelden en de "Open shop"-knoppen weg. De lobby blijft nu geladen.
+- Na een run keek de camera in de lobby opzij. De Roblox-camera onthoudt een eigen hoek; die nemen we nu kort over.
+- De spelerslijst lag op pc over de knop Leave, en je kon door dialogen heen klikken. Pips speciale aanval had een veel te grote explosie.
+- Volcano Path was te druk en te fel om monsters te zien. De ondergrond is nu rustig en donker, met lava aan de randen.
+- De rij speciale aanvallen bedekte de helden onderaan het pad. De camera laat daar nu ruimte.
+
+**Subagents**
+- Review van de clientcode: 12 bevindingen, allemaal opgelost.
+- Drie graphics-agents, elk in een eigen worktree: helden/monsters/effecten, interface, maps/lobby/licht. Samengevoegd zonder conflicten van betekenis.
+
+**Getest**
+- 136 unittests (gedraaid buiten Studio met Lune), waaronder willekeurig spelen en vervalste verzoeken: allemaal geslaagd.
+- Co-op-test met 3 echte clients: 72 van 72 controles goed.
+- Stresstest met 4 clients op Nightmare en Endless: 26 van 26 goed. Er werd 23 keer midden in een run vertrokken en teruggekomen; beide runs liepen vanzelf af (Nightmare gewonnen, Endless verloren in golf 38).
+- Ook bekeken op iPhone 16 Pro en iPad 9: niets onder de camera-uitsparing of buiten beeld.
+- Eerste minuut met echte kliks: held geplaatst na ongeveer 8 seconden.
+- Op pc en als iPhone 7: plaatsen, upgraden, evolueren, speciale aanvallen, winnen, verliezen, opnieuw spelen, summon, team, reroll, daily, pass, endless, shop met nagebootste aankoop.
+- Prestaties op deze pc: 60 beelden per seconde in golf 18. Op een echte telefoon is dat nog niet gemeten.
+
+**Nog niet getest (kan pas met een opgeslagen game, of met de eigenaar)**
+- Echt opslaan: Place1 staat niet op Roblox, dus de opslag draait op een nepversie. De sessie-locking zelf komt van ProfileStore.
+- Echte aankopen: de product-ID's moeten nog aangemaakt worden.
+- Een echte telefoon of tablet (alleen nagebootst), een controller en console. Knijpen om te zoomen.
+- Of de muziek mooi past: Claude kan niet luisteren.
+- Echte vrienden, private servers en de weekranglijst op echte servers.
+
+**Bekende zwakke plekken**
+- Sunny Village op Nightmare vraagt slimme plaatsing; mogelijk te zwaar voor jonge spelers. Kijk naar het winstpercentage.
+- Acht helden is weinig om te verzamelen. Hoe snel spelers ze allemaal hebben, weten we pas uit de cijfers.
+- Verwijderverzoeken (RTBF) voor de weekranglijst moeten met de hand, zie `docs/PUBLISH.md`.
+
+**Advies voor de eerste update**
+Een seizoensheld met een eigen taak die nu ontbreekt, bijvoorbeeld een held die andere helden versterkt, samen met een nieuw seizoen in de pass. Gratis haalbaar via het gratis spoor. Beslis pas na een week cijfers uit ANALYTICS.md: eerst het vertrek in de eerste minuut, dan pas nieuwe inhoud.
+
+**Alleen de eigenaar kan dit**
+Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's doorgeven, icoon en thumbnails maken met de prompts, vragenlijst invullen en publiceren. Stappen staan in `docs/PUBLISH.md`, de testlijst in `docs/TESTLIJST.md`.
