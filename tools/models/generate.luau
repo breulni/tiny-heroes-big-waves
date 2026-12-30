@@ -12,7 +12,7 @@ local FILE = "tools/models/meshes.json"
 local meshes = if fs.isFile(FILE) then serde.decode("json", fs.readFile(FILE)) else {}
 
 local serial = 0
-local function call(tool, arguments)
+local function send(tool, arguments)
 	serial += 1
 	local name = `gen_{math.floor(os.clock() * 1e6)}_{serial}.json`
 	local studio = string.match(fs.readFile(bridge .. "/call.luau"), 'args%.studio_id = "([^"]+)"')
@@ -35,6 +35,20 @@ local function call(tool, arguments)
 		return nil, serde.encode("json", reply.error or reply.result.content)
 	end
 	return reply.result
+end
+
+-- Somebody may be play testing in the same window; then the edit side is away for a while.
+local function call(tool, arguments)
+	for _ = 1, 60 do
+		local result, problem = send(tool, arguments)
+		local away = problem
+			and (string.find(problem, "Play mode") or string.find(problem, "from the server"))
+		if result or not away then
+			return result, problem
+		end
+		task.wait(5)
+	end
+	return nil, "play mode for too long"
 end
 
 -- Reads the meshes of the model that carries the tag of this generation, relative to its floor centre.
