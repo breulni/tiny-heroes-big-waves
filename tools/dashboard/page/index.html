@@ -3,89 +3,116 @@
 <head>
 <meta charset="utf-8">
 <title>Agents aan het werk</title>
-<meta name="claude:search" content="Live status board for a game studio's coding agents. It shows which sessions are working or waiting for an answer, what each helper agent is doing, a timeline of the day, the reports of finished work, and progress per game and phase. Sky blue header with white panels, made for a phone, in Dutch. A gallery shows the latest test screenshots in one row per game. Also known as an agent monitor, mission control or build dashboard.">
+<meta name="claude:search" content="Live status board for a game studio's coding agents. Small robots on a bright yellow stage stand for the agents that are working right now. Below, every game has its own full-width coloured poster with its newest test screenshot, progress per phase, sessions, helper agents with their reports, and a row of test pictures. A timeline of the day closes the page. Made for a phone, in Dutch. Also known as an agent monitor, mission control or build dashboard.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Lilita+One&display=swap">
 <style>
-:root{color-scheme:light dark;--sky:light-dark(#4fb3e8,#12507a);--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e9f2fa);--on:light-dark(#10223a,#f2f8fd);--soft:light-dark(#4b5c72,#a5b8cb);--line:light-dark(#d3dee8,#24384e);--pane:light-dark(#fff,#13243a);--hot:#ff7a1a;--hottext:light-dark(#a84300,#ffa566);--done:light-dark(#10223a,#8fc9ec)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--ink:#1c1330;--sun:#ffd23e;--g:max(18px,5vw)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
-.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(16px,5vw)}
-.band>*{max-width:1160px;margin-inline:auto}
-header{background:var(--sky);color:var(--on)}
-h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,8vw,52px)}h2{font-size:28px;margin-bottom:18px}h3{font-size:21px}
-p{margin:0}
-#fresh{margin-top:8px;font-weight:500}
-#stale{margin-top:16px;background:var(--pane);color:var(--ink);border-radius:10px;padding:12px 14px}
-#stale:empty,#time:empty{display:none}
-#time{margin-top:24px;background:var(--pane);color:var(--ink);border-radius:14px;padding:16px}
-.lane{padding-block:8px}.lane b{font-size:14px;font-weight:600;display:block;margin-bottom:5px}
-.track{position:relative;border-radius:4px;background:linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat}
-.track i{position:absolute;height:7px;border-radius:4px;background:var(--done);min-width:4px}
-.track i.busy{background:var(--hot)}.track i.quiet,.track i.stopped{background:var(--soft)}
-.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);padding-top:6px;font-variant-numeric:tabular-nums}
-.key{font-size:13px;color:var(--soft);margin-top:6px}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
-article{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--pane)}
-.top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
-.tag{flex:none;font-size:14px;font-weight:600;border-radius:99px;padding:3px 11px;border:1px solid var(--line)}
-.tag.busy{background:var(--hot);border-color:var(--hot);color:#10223a}
-.meta{font-size:14px;color:var(--soft);margin-top:3px}
-.now{margin-top:12px;font-weight:500}
-.said{margin-top:8px;color:var(--soft);font-size:15px}
-ul{list-style:none;margin:14px 0 0;padding:0}
-li{border-top:1px solid var(--line);padding:11px 0}
-li:last-child{padding-bottom:0}
-li b{font-weight:600}
-.live b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hot);margin-right:8px}
-.live.quiet b::before,.live.stopped b::before{background:var(--soft)}
-@media(prefers-reduced-motion:no-preference){.live.busy b::before{animation:p 1.6s ease-in-out infinite}@keyframes p{50%{opacity:.3}}}
-details{border-top:1px solid var(--line);margin-top:14px}
-li details{border:0;margin:0}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;list-style:none}
+html{scroll-behavior:smooth}
+body{margin:0;color-scheme:dark;background:var(--ink);color:#fff;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+h1,h2,h3,p,ul,figure{margin:0;padding:0}ul{list-style:none}
+h1,h2,.num{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1;text-wrap:balance}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:8px}
+
+header{background:var(--sun);color:var(--ink);padding:28px var(--g) 0;position:relative;overflow:hidden}
+header :focus-visible{outline-color:var(--ink)}
+header>*{max-width:1160px;margin-inline:auto;position:relative}
+h1{font-size:clamp(42px,12vw,84px)}
+#fresh{margin-top:10px;font-weight:500}
+#stale{margin-top:14px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px}
+#stale:empty{display:none}
+#stage{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 8px;padding:26px 0 24px}
+#stage a{flex:0 1 104px;text-align:center;font-size:13px;line-height:1.25;font-weight:700}
+#stage svg{display:block;width:78px;margin:0 auto 6px;overflow:visible}
+#stage .boss{flex-basis:128px;font-size:14px}#stage .boss svg{width:100px}
+#wait{background:var(--ink);color:#fff;max-width:none;margin-inline:calc(var(--g)*-1);padding:14px var(--g)}
+#wait:empty{display:none}
+#wait div{max-width:1160px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#wait b{margin-right:4px}
+#wait a{border:2px solid var(--sun);border-radius:99px;padding:9px 15px;font-weight:700;font-size:15px;line-height:1.3}
+.off header{background:#cbc4b8}
+@media(prefers-reduced-motion:no-preference){
+.bot.on .top{animation:bob 1.1s ease-in-out infinite;animation-delay:var(--t)}
+.bot.on .arm{animation:hit .55s ease-in-out infinite alternate;animation-delay:var(--t);transform-origin:62px 60px}
+.pill.on::before{animation:blink 1.2s ease-in-out infinite}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@keyframes bob{50%{transform:translateY(-4px)}}@keyframes hit{to{transform:rotate(24deg)}}@keyframes blink{50%{opacity:.25}}
+
+.game{background:var(--c);position:relative}
+.art{position:relative;aspect-ratio:16/11;max-height:560px;width:100%;overflow:hidden}
+.art button{all:unset;cursor:zoom-in;display:block;width:100%;height:100%}
+.art button:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+.art img,.art svg{display:block;width:100%;height:100%;object-fit:cover}
+.art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 42%,var(--c) 97%)}
+.in{padding:0 var(--g) 44px;max-width:calc(1160px + 2*var(--g));margin:-74px auto 0;position:relative}
+h2{font-size:clamp(38px,10vw,72px);text-shadow:0 3px 0 rgb(0 0 0/.35)}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:5px 13px;font-weight:700;font-size:14px;background:rgb(0 0 0/.35);margin-bottom:10px}
+.pill.on{background:var(--sun);color:var(--ink)}
+.pill.on::before{content:"";width:9px;height:9px;border-radius:50%;background:#d3321d}
+.score{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;margin-top:20px}
+.num{font-size:46px}.num small{font-size:24px;opacity:.75}
+.bar{display:flex;gap:4px}
+.bar i{height:18px;border-radius:6px;background:rgb(0 0 0/.32);overflow:hidden}
+.bar i::before{content:"";display:block;height:100%;width:var(--w);background:#fff}
+.score p{grid-column:1/-1}
+.dim{color:rgb(255 255 255/.82);font-size:15px}
+.cols{display:grid;gap:16px;margin-top:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start}
+.ses{background:var(--d);border-radius:20px;padding:18px}
+.ses h3{font-size:19px;line-height:1.25;font-weight:700}
+.ses .step{font-size:18px;font-weight:500;line-height:1.35;margin-top:10px}
+.ses .dim{margin-top:6px}
+.crew li{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;margin-top:14px}
+.crew svg{width:48px;display:block;overflow:visible}
+.crew b{display:block;line-height:1.3}
+details{margin-top:14px;border-top:1px solid rgb(255 255 255/.2)}
+li details{margin:0}
+summary{cursor:pointer;min-height:48px;padding-block:6px;display:flex;align-items:center;gap:10px;font-weight:700;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";margin-left:auto;font-size:20px;font-weight:500;color:var(--soft)}
+summary::after{content:"+";margin-left:auto;font:24px/1 "Lilita One",sans-serif}
 details[open]>summary::after{content:"\2212"}
-summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
-details details{padding:0}details li{padding:2px 0}
-details ul{margin-top:0}
-summary span{display:block}summary small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
-.big{font:600 34px/1 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
-.phases{display:flex;gap:4px;margin:12px 0 10px}
-.phases i{height:12px;border-radius:3px;background:var(--line);overflow:hidden}
-.phases i::before{content:"";display:block;height:100%;width:var(--w);background:var(--sky)}
-.empty{color:var(--soft)}
-.head{display:flex;gap:8px;align-items:center;margin-bottom:12px}.head h3{margin-right:auto}.game{margin-bottom:28px}
-button{font:inherit;font-weight:600;color:var(--ink);background:var(--pane);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer}
-button:focus-visible,.row:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-figure{margin:0;flex:0 0 min(84%,440px);scroll-snap-align:start}
-figure button{display:block;width:100%;padding:0;overflow:hidden;aspect-ratio:16/10;background:#10223a}
-figure img{display:block;width:100%;height:100%;object-fit:contain}
-figcaption{font-size:14px;color:var(--soft);margin-top:6px}figcaption b{color:var(--ink);font-weight:600;display:block}
-dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#08121e;color:#fff}
+summary small{display:block;font-weight:400;font-size:14px;color:rgb(255 255 255/.82)}
+li details p{padding-bottom:14px}
+
+.shots h3{font-size:19px;font-weight:700}
+.shots:empty{display:none}.shots{margin-top:26px}
+.head{display:flex;gap:8px;align-items:center;margin-bottom:12px}.head h3{margin-right:auto}
+.head button,dialog button{font:700 17px Figtree,sans-serif;color:#fff;background:var(--d,#3a2c58);border:0;border-radius:14px;min-width:48px;height:48px;cursor:pointer}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(var(--g)*-1);padding-inline:var(--g);scroll-padding-inline:var(--g)}
+.row figure{flex:0 0 min(78%,380px);scroll-snap-align:start}
+.row figure button{all:unset;display:block;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;cursor:zoom-in;background:var(--d)}
+.row figure button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.row img{display:block;width:100%;height:100%;object-fit:cover}
+figcaption{font-size:14px;margin-top:6px}
+
+#day{padding:44px var(--g) 36px}#day>*{max-width:1160px;margin-inline:auto}
+#day h2{font-size:38px;margin-bottom:18px;text-shadow:none}
+.lane{padding-block:9px}.lane b{display:block;font-size:14px;margin-bottom:6px}
+.track{position:relative;border-bottom:1px solid #463a62}
+.track i{position:absolute;height:9px;border-radius:5px;min-width:5px;background:var(--b)}
+.track i.busy{background:var(--sun)}
+.axis{display:flex;justify-content:space-between;font-size:13px;padding-top:8px;color:#cfc7de;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:#cfc7de;margin-top:14px}
+
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--ink);color:#fff}
 dialog[open]{display:flex;flex-direction:column}
 dialog img{flex:1;min-height:0;width:100%;object-fit:contain}
 dialog div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px}
-dialog button{padding-inline:16px;color:#fff;background:#1b3450;border-color:#3a5674}
-footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+dialog button{padding-inline:20px;background:var(--sun);color:var(--ink)}
+@media(min-width:900px){.art{aspect-ratio:auto;height:440px}.in{margin-top:-130px}.score{max-width:760px}}
 </style>
 </head>
 <body>
-<header class="band">
-  <h1 id="title">Verbinden met je pc</h1>
+<header>
+  <h1 id="title">Even verbinden</h1>
   <p id="fresh">De laatste stand wordt opgehaald.</p>
   <p id="stale" role="status"></p>
-  <div id="time"></div>
+  <div id="stage"></div>
+  <div id="wait"></div>
 </header>
-<main>
-  <section class="band" id="gallery" hidden style="padding-bottom:0"><h2>Beelden uit de tests</h2><div id="shots"></div></section>
-  <section class="band"><h2>Sessies</h2><div class="grid" id="sessions"><p class="empty">Nog geen gegevens.</p></div></section>
-  <section class="band" style="padding-top:0"><h2>Voortgang per game</h2><div class="grid" id="games"><p class="empty">Nog geen gegevens.</p></div></section>
-</main>
-<footer class="band"><p>Fases en taken komen uit TASKS.md van elke game, zoals het nu op je pc staat. Een subagent heet "stil" als er meer dan 10 minuten niets van te zien was.</p></footer>
+<main id="games"></main>
+<section id="day"><h2>De dag tot nu toe</h2><div id="time"></div><p class="note">Elke streep is een subagent, geel is nu bezig. Taken komen uit TASKS.md van elke game op je pc. "Stil" betekent dat er meer dan 10 minuten niets van te zien was.</p></section>
 <dialog id="full" aria-label="Beeld op volledig scherm"><img id="fullimg" alt=""><div><span id="fulltext"></span><button id="close">Sluiten</button></div></dialog>
 <script>
 {
@@ -96,105 +123,132 @@ const clock = v => new Date(v).toLocaleTimeString('nl-BE', {hour:'2-digit', minu
 const span = d => { const m = Math.max(0, Math.round(d / 60000)); return m < 1 ? 'minder dan 1 min' : m < 60 ? m + ' min' : m < 1440 ? Math.floor(m / 60) + ' u ' + String(m % 60).padStart(2, '0') : Math.floor(m / 1440) + ' d'; };
 const ago = v => span(Date.now() - ms(v)) + ' geleden';
 const model = m => { const p = String(m || '').replace('claude-', '').split('-'); return p[0] ? p[0][0].toUpperCase() + p[0].slice(1) + (p[1] ? ' ' + p.slice(1).join('.') : '') : ''; };
-const game = g => { const t = String(g || '').replace(/-/g, ' '); return t && t[0].toUpperCase() + t.slice(1); };
 const list = v => Array.isArray(v) ? v : [];
-const open = new Set();
+const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const STALE = 12 * 60000;
-let data = null;
+const open = new Set(), urls = new Map(), parts = new Map();
+let data = null, shots = [];
+
+// c: poster colour, d: panels on it, b: robots and bars
+const look = {
+  'fish-the-deep': ['Fish the Deep', '#04657a', '#034655', '#12a5bf'],
+  'tiny-heroes-big-waves': ['Tiny Heroes, Big Waves', '#9a2440', '#6e152b', '#e8506c'],
+  'grow-a-moon-farm': ['Grow a Moon Farm', '#46389a', '#31266f', '#8f7ff0'],
+  'last-train-through-fog': ['Last Train Through the Fog', '#38564c', '#243b34', '#7fb39f'],
+};
+const theme = g => look[g] || [g ? String(g).replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Overige sessies', '#5a4a3f', '#40342c', '#b8977f'];
+const anchor = g => 'g-' + (String(g || 'overige').replace(/[^\w-]/g, '') || 'overige');
+
+const moon = '<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="400" fill="#2a1f63"/><g fill="#fff"><circle cx="70" cy="60" r="3"/><circle cx="180" cy="110" r="2"/><circle cx="300" cy="40" r="3"/><circle cx="390" cy="120" r="2"/><circle cx="110" cy="170" r="2"/></g><circle cx="500" cy="110" r="66" fill="#5fc3e8"/><path d="M452 88q30-30 58-10t38 4q8 30-20 34t-34 18-42-46z" fill="#7bd389"/><path d="M500 44a66 66 0 0 1 0 132 80 80 0 0 0 0-132z" fill="#2a1f63" opacity=".35"/><path d="M0 260q160-70 330-30t310-14v184H0z" fill="#d9d3f0"/><path d="M0 310q200-50 380-10t260-20v120H0z" fill="#b6acd9"/><g fill="#968abf"><ellipse cx="120" cy="272" rx="40" ry="11"/><ellipse cx="560" cy="262" rx="30" ry="8"/></g><g stroke="#2f8f4e" stroke-width="7" stroke-linecap="round" fill="none"><path d="M230 300v-46M310 304v-56M390 302v-48"/></g><g fill="#ff8a3c"><circle cx="230" cy="244" r="21"/><circle cx="310" cy="236" r="25"/><circle cx="390" cy="244" r="21"/></g><g fill="#ffb27a"><circle cx="223" cy="237" r="7"/><circle cx="302" cy="227" r="8"/><circle cx="383" cy="237" r="7"/></g></svg>';
+const train = '<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="400" fill="#8fb0a4"/><circle cx="130" cy="90" r="42" fill="#e6efe2"/><path d="M0 230l60-90 50 70 70-120 80 130 60-70 90 100 70-110 90 100 70-60v220H0z" fill="#6d9486"/><path d="M0 290l70-70 60 50 90-80 90 90 80-50 90 60 90-70 70 50v130H0z" fill="#4b7063"/><rect y="306" width="640" height="94" fill="#243b34"/><g fill="#b5402f"><rect x="190" y="206" width="180" height="82" rx="10"/><rect x="28" y="206" width="146" height="82" rx="10"/><path d="M382 182h76v36h84q26 0 26 30v40H382z"/></g><g fill="#8a2c20"><rect x="190" y="264" width="180" height="24"/><rect x="28" y="264" width="146" height="24"/><rect x="382" y="264" width="186" height="24"/><rect x="506" y="176" width="24" height="44"/></g><g fill="#ffe08a"><rect x="46" y="224" width="30" height="26" rx="4"/><rect x="88" y="224" width="30" height="26" rx="4"/><rect x="130" y="224" width="30" height="26" rx="4"/><rect x="208" y="224" width="38" height="26" rx="4"/><rect x="260" y="224" width="38" height="26" rx="4"/><rect x="312" y="224" width="38" height="26" rx="4"/><rect x="396" y="198" width="46" height="34" rx="4"/><path d="M568 244l72-26v70l-72-26z" opacity=".6"/></g><g fill="#15241f"><circle cx="60" cy="292" r="16"/><circle cx="142" cy="292" r="16"/><circle cx="222" cy="292" r="16"/><circle cx="338" cy="292" r="16"/><circle cx="412" cy="290" r="18"/><circle cx="470" cy="290" r="18"/><circle cx="530" cy="290" r="18"/></g><g fill="#e6efe2" opacity=".75"><ellipse cx="500" cy="150" rx="44" ry="18"/><ellipse cx="440" cy="122" rx="56" ry="20"/><ellipse cx="350" cy="98" rx="64" ry="20"/></g></svg>';
+const plain = '<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="400" fill="#c79f80"/><circle cx="470" cy="150" r="80" fill="#ffd9a8"/><path d="M0 250q160-80 320 0t320 0v150H0z" fill="#8d6c55"/></svg>';
+const scenes = {'grow-a-moon-farm': moon, 'last-train-through-fog': train};
+
+// A robot per agent; the same agent always looks the same.
+function bot(id, col, state, boss) {
+  let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const on = state === 'busy', r = [6, 14, 22][h % 3], top = (h >>> 3) % 3, eye = (h >>> 5) % 3, mark = (h >>> 7) % 3;
+  const ant = boss ? '<path d="M24 14l4-16 9 9 7-13 7 13 9-9 4 16z" fill="#fff" stroke="#1c1330" stroke-width="3" stroke-linejoin="round"/>'
+    : ['<path d="M44 14V3" stroke="#1c1330" stroke-width="4"/><circle cx="44" cy="1" r="5" fill="#fff" stroke="#1c1330" stroke-width="3"/>', '<path d="M30 14l-6-12M58 14l6-12" stroke="#1c1330" stroke-width="4" stroke-linecap="round"/>', '<rect x="34" y="4" width="20" height="10" rx="4" fill="#fff" stroke="#1c1330" stroke-width="3"/>'][top];
+  const eyes = !on ? '<path d="M29 33h10M49 33h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+    : ['<circle cx="34" cy="32" r="5" fill="#7dfbff"/><circle cx="54" cy="32" r="5" fill="#7dfbff"/>', '<rect x="28" y="28" width="32" height="8" rx="4" fill="#7dfbff"/>', '<path d="M28 35q6-10 12 0M48 35q6-10 12 0" stroke="#7dfbff" stroke-width="4" fill="none" stroke-linecap="round"/>'][eye];
+  const chest = ['<circle cx="44" cy="67" r="5" fill="#fff"/>', '<path d="M36 63h16M36 71h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/>', '<path d="M46 58l-8 10h12l-8 10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linejoin="round"/>'][mark];
+  return `<svg class="bot ${on ? 'on' : ''}" style="--t:-${h % 10 / 10}s" viewBox="-4 -8 98 104" aria-hidden="true"><ellipse cx="44" cy="92" rx="30" ry="5" fill="#000" opacity=".22"/><path d="M34 78v12M54 78v12" stroke="#1c1330" stroke-width="8" stroke-linecap="round"/><g class="top"><path d="M24 58l-9 14" stroke="#1c1330" stroke-width="7" stroke-linecap="round"/><g class="arm"><path d="M62 60l17 6" stroke="#1c1330" stroke-width="7" stroke-linecap="round"/>${on ? '<path d="M81 72V46" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><rect x="72" y="36" width="19" height="12" rx="3" fill="#f4f1fb" stroke="#1c1330" stroke-width="3"/>' : ''}</g>${ant}<rect x="24" y="50" width="40" height="32" rx="9" fill="${col}" stroke="#1c1330" stroke-width="3"/><path d="M53 52h3q7 0 7 7v14q0 7-7 7h-3z" fill="#000" opacity=".18"/><rect x="16" y="14" width="56" height="38" rx="${r}" fill="${col}" stroke="#1c1330" stroke-width="3"/><path d="M${20 + r / 2} 19h${26 - r / 2}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/><rect x="22" y="23" width="44" height="19" rx="8" fill="#1c1330"/>${eyes}${chest}</g></svg>`;
+}
 
 const word = {busy:'bezig', quiet:'stil', stopped:'gestopt', done:'klaar'};
-const css = s => word[s] ? s : 'quiet';
+const put = (el, html) => { if (parts.get(el) !== html) { parts.set(el, html); el.innerHTML = html; } };
+const fold = (id, head, body) => `<details data-id="${esc(id)}" ${open.has(id) ? 'open' : ''}><summary>${head}</summary>${body}</details>`;
+
+function session(s, stale) {
+  const busy = s.status === 'busy', agents = list(s.agents), col = theme(s.game)[3];
+  const live = agents.filter(a => a.status !== 'done'), done = agents.filter(a => a.status === 'done');
+  return `<article class="ses"><span class="pill ${busy && !stale ? 'on' : ''}">${busy ? (stale ? 'was bezig' : 'bezig') : 'wacht op jou'}</span><h3>${esc(s.name)}</h3>
+  ${busy && s.step ? `<p class="step">${esc(s.step)}</p>` : ''}${s.text ? `<p class="dim">${esc(s.text)}</p>` : ''}
+  <p class="dim">${busy ? 'Bezig sinds ' + clock(s.since) : 'Klaar sinds ' + clock(s.since) + ', ' + ago(s.since)}</p>
+  ${live.length ? `<ul class="crew">${live.map(a => `<li>${bot(a.id, col, stale ? 'quiet' : a.status)}<div><b>${esc(a.title)}</b><span class="dim">${esc(model(a.model))}, ${a.status === 'busy' ? span(Date.now() - ms(a.start)) + (a.step ? ': ' + esc(a.step) : '') : (word[a.status] || esc(a.status)) + ', laatst gezien ' + clock(a.last)}</span></div></li>`).join('')}</ul>` : ''}
+  ${done.length ? fold(s.id, count(done.length, 'subagent klaar', 'subagents klaar'), `<ul>${done.map(a => `<li>${fold(a.id, `<span>${esc(a.title)}<small>${esc(model(a.model))}, ${clock(a.start)} tot ${clock(a.last)} (${span(ms(a.last) - ms(a.start))})</small></span>`, `<p class="dim">${esc(a.report) || 'Geen eindrapport gevonden.'}</p>`)}</li>`).join('')}</ul>`) : ''}</article>`;
+}
+
+function score(g) {
+  const ph = list(g?.phases); if (!ph.length) return '';
+  const done = ph.reduce((n, p) => n + (+p.done || 0), 0), all = done + ph.reduce((n, p) => n + (+p.open || 0), 0), cur = ph.find(p => p.open > 0);
+  return `<div class="score"><span class="num">${done}<small>/${all}</small></span><div class="bar" role="img" aria-label="${done} van ${all} taken af">${ph.map(p => { const n = (+p.done || 0) + (+p.open || 0) || 1; return `<i style="flex:${n};--w:${(+p.done || 0) / n * 100}%"></i>`; }).join('')}</div>
+  <p><b>${cur ? esc(cur.name) : 'Alle taken af'}</b></p>${g.next ? `<p class="dim">Volgende: ${esc(g.next)}</p>` : ''}${g.commit ? `<p class="dim">Laatste commit ${ago(g.commitAt)}, ${+g.commitsToday || 0} vandaag: ${esc(g.commit)}</p>` : ''}</div>`;
+}
+
+const url = d => { if (!urls.has(d.id)) { const b = Uint8Array.from(atob(d.jpg), c => c.charCodeAt(0)); urls.set(d.id, URL.createObjectURL(new Blob([b], {type:'image/jpeg'}))); } return urls.get(d.id); };
+const pic = (d, name) => `data-shot="${esc(d.id)}" data-text="${esc(name + ': ' + (d.title || 'beeld') + ', ' + clock(d.at))}" aria-label="Vergroot ${esc(d.title || 'beeld')}"`;
+
+function poster(id, g, sessions, stale) {
+  const [name, c, d] = theme(id), key = anchor(id);
+  let el = $(key);
+  if (!el) {
+    el = document.createElement('section'); el.id = key; el.className = 'game';
+    el.style.setProperty('--c', c); el.style.setProperty('--d', d);
+    el.innerHTML = '<div class="art"></div><div class="in"><div class="sum"></div><div class="cols"></div><div class="shots"></div></div>';
+  }
+  const names = new Map(list(data.sessions).map(s => [s.name, s.game]));
+  const mine = shots.filter(x => (x.game || names.get(x.session) || '') === id);
+  // The poster is the busiest picture: at equal size the biggest file is a full game screen, not a lone model.
+  const wide = mine.filter(x => x.w / x.h > 1.6).sort((a, b) => b.jpg.length - a.jpg.length)[0];
+  const q = s => el.querySelector(':scope ' + s);
+  put(q('.art'), wide ? `<button ${pic(wide, name)}><img src="${url(wide)}" alt=""></button>` : scenes[id] || plain);
+  const on = stale ? 0 : sessions.reduce((n, s) => n + (s.status === 'busy') + list(s.agents).filter(a => a.status === 'busy').length, 0);
+  put(q('.sum'), `<span class="pill ${on ? 'on' : ''}">${on ? count(on, 'agent bezig', 'agents bezig') : sessions.length ? 'niemand bezig' : 'geen sessie open'}</span><h2>${esc(name)}</h2>${score(g)}`);
+  put(q('.cols'), sessions.map(s => session(s, stale)).join(''));
+  q('.cols').hidden = !sessions.length;
+  put(q('.shots'), mine.length ? `<div class="head"><h3>Uit de tests</h3>${mine.length > 1 ? '<button data-go="-1" aria-label="Vorige beelden">&larr;</button><button data-go="1" aria-label="Volgende beelden">&rarr;</button>' : ''}</div><div class="row" tabindex="0" role="group" aria-label="Testbeelden van ${esc(name)}">${mine.map(x => `<figure><button ${pic(x, name)}><img src="${url(x)}" alt=""></button><figcaption>${esc(x.title || 'beeld')}, ${clock(x.at)}</figcaption></figure>`).join('')}</div>` : '');
+  return el;
+}
 
 function timeline(sessions, end) {
   const from = Math.max(end - 12 * 3600000, Math.min(...sessions.flatMap(s => list(s.agents).map(a => ms(a.start)))));
-  if (!isFinite(from)) return '';
+  if (!isFinite(from)) return '<p class="note">Vandaag werkten er nog geen subagents.</p>';
   const total = Math.max(end - from, 600000), x = t => Math.max(0, Math.min(100, (t - from) / total * 100));
-  const rows = sessions.filter(s => list(s.agents).length).map(s => {
+  return sessions.filter(s => list(s.agents).length).map(s => {
     const lanes = [];
     const bars = [...s.agents].filter(a => ms(a.last) >= from).sort((a, b) => ms(a.start) - ms(b.start)).map(a => {
       const b = ms(a.start), e = a.status === 'busy' ? end : ms(a.last);
       let n = lanes.findIndex(t => t <= b); if (n < 0) n = lanes.length;
       lanes[n] = e;
-      return `<i class="${css(a.status)}" style="left:${x(b)}%;width:${x(e) - x(b)}%;top:${n * 10}px"></i>`;
+      return `<i class="${a.status === 'busy' ? 'busy' : ''}" style="left:${x(b)}%;width:${x(e) - x(b)}%;top:${n * 12}px"></i>`;
     });
-    return `<div class="lane"><b>${esc(s.name)}</b><div class="track" style="height:${lanes.length * 10 + 3}px">${bars.join('')}</div></div>`;
-  }).join('');
-  return rows + `<div class="axis"><span>${clock(from)}</span><span>${clock(from + total / 2)}</span><span>${clock(end)}</span></div><p class="key">Elke streep is een subagent. Oranje is nu bezig.</p>`;
-}
-
-function session(s, stale) {
-  const busy = s.status === 'busy', agents = list(s.agents);
-  const live = agents.filter(a => a.status !== 'done'), done = agents.filter(a => a.status === 'done');
-  const text = s.text ? `<p class="said">${esc(s.text)}</p>` : '';
-  return `<article><div class="top"><h3>${esc(s.name)}</h3><span class="tag ${busy && !stale ? 'busy' : ''}">${busy ? (stale ? 'was bezig' : 'bezig') : 'wacht op jou'}</span></div>
-  <p class="meta">${s.game ? esc(game(s.game)) + ', ' : ''}${busy ? 'bezig sinds ' + clock(s.since) : 'klaar sinds ' + clock(s.since) + ', ' + ago(s.since)}</p>
-  ${busy && s.step ? `<p class="now">${esc(s.step)}</p>` : ''}${text}
-  ${live.length ? `<ul>${live.map(a => `<li class="live ${css(a.status)}"><b>${esc(a.title)}</b><p class="meta">${esc(model(a.model))}, ${word[a.status] || esc(a.status)}${a.status === 'busy' ? ' sinds ' + span(Date.now() - ms(a.start)) : ', laatst gezien ' + clock(a.last)}</p>${a.step ? `<p class="said">${esc(a.step)}</p>` : ''}</li>`).join('')}</ul>` : ''}
-  ${done.length ? fold(s.id, `<span>${done.length} ${done.length === 1 ? 'subagent' : 'subagents'} klaar</span>`, `<ul>${done.map(a => `<li>${fold(a.id, `<span>${esc(a.title)}<small>${esc(model(a.model))}, ${clock(a.start)} tot ${clock(a.last)} (${span(ms(a.last) - ms(a.start))})</small></span>`, `<p class="said" style="margin:0 0 12px">${esc(a.report) || 'Geen eindrapport gevonden.'}</p>`)}</li>`).join('')}</ul>`) : ''}</article>`;
-}
-const fold = (id, head, body) => `<details data-id="${esc(id)}" ${open.has(id) ? 'open' : ''}><summary>${head}</summary>${body}</details>`;
-
-function project(g) {
-  const ph = list(g.phases), done = ph.reduce((n, p) => n + (+p.done || 0), 0), all = done + ph.reduce((n, p) => n + (+p.open || 0), 0);
-  const cur = ph.find(p => p.open > 0);
-  return `<article><div class="top"><h3>${esc(game(g.id))}</h3><span class="big">${done}/${all}</span></div>
-  <div class="phases" role="img" aria-label="${done} van ${all} taken af">${ph.map(p => { const n = (+p.done || 0) + (+p.open || 0); return `<i style="flex:${n};--w:${(+p.done || 0) / n * 100}%"></i>`; }).join('')}</div>
-  <p class="now">${cur ? esc(cur.name) : 'Alle taken af'}</p>${g.next ? `<p class="said">Volgende: ${esc(g.next)}</p>` : ''}
-  ${g.commit ? `<p class="meta" style="margin-top:12px">Laatste commit ${ago(g.commitAt)}, ${+g.commitsToday || 0} vandaag: ${esc(g.commit)}</p>` : ''}</article>`;
+    return `<div class="lane" style="--b:${theme(s.game)[3]}"><b>${esc(s.name)}</b><div class="track" style="height:${lanes.length * 12 + 3}px">${bars.join('')}</div></div>`;
+  }).join('') + `<div class="axis"><span>${clock(from)}</span><span>${clock(from + total / 2)}</span><span>${clock(end)}</span></div>`;
 }
 
 function draw() {
   if (!data) return;
-  const age = Date.now() - ms(data.at), stale = age > STALE;
-  const ss = [...list(data.sessions)].sort((a, b) => (b.status === 'busy') - (a.status === 'busy') || ms(b.last) - ms(a.last));
-  const busy = ss.filter(s => s.status === 'busy').length;
-  const subs = ss.reduce((n, s) => n + list(s.agents).filter(a => a.status === 'busy').length, 0);
-  const wait = ss.length - busy;
-  $('title').textContent = stale ? 'Geen verse gegevens' : busy ? `${busy} ${busy === 1 ? 'sessie' : 'sessies'} en ${subs} ${subs === 1 ? 'subagent' : 'subagents'} bezig` : ss.length ? 'Alles ligt stil' : 'Geen sessies open';
-  $('fresh').textContent = `Stand van ${clock(data.at)}, ${span(age)} geleden.` + (wait && !stale ? ` ${wait} ${wait === 1 ? 'sessie wacht' : 'sessies wachten'} op jou.` : '');
-  $('stale').textContent = stale ? 'De volger op je pc stuurt niets meer. Hieronder staat de laatst bekende stand. Typ /dashboard in Claude Code om hem opnieuw te starten.' : '';
-  gallery();
-  $('time').innerHTML = timeline(ss, ms(data.at));
-  $('sessions').innerHTML = ss.map(s => session(s, stale)).join('') || '<p class="empty">Er staat geen Claude Code-sessie open.</p>';
-  $('games').innerHTML = [...list(data.games)].sort((a, b) => ms(b.commitAt) - ms(a.commitAt)).map(project).join('') || '<p class="empty">Geen TASKS.md gevonden.</p>';
-}
+  const age = Date.now() - ms(data.at), stale = age > STALE, all = list(data.sessions), games = list(data.games);
+  const busy = all.filter(s => s.status === 'busy'), idle = all.filter(s => s.status !== 'busy');
+  const crew = busy.flatMap(s => [{...s, title: s.name, boss: true}, ...list(s.agents).filter(a => a.status === 'busy').map(a => ({...a, game: s.game}))]);
+  document.body.classList.toggle('off', stale);
+  $('title').textContent = stale ? 'Geen verse beelden van je pc' : crew.length ? count(crew.length, 'agent aan het werk', 'agents aan het werk') : 'Iedereen rust uit';
+  $('fresh').textContent = `Stand van ${clock(data.at)}, ${span(age)} geleden.`;
+  $('stale').textContent = stale ? 'De volger op je pc stuurt niets meer. Je ziet de laatst bekende stand. Typ /dashboard in Claude Code om hem opnieuw te starten.' : '';
+  const cast = crew.length ? crew : idle.map(s => ({...s, title: s.name, boss: true}));
+  put($('stage'), cast.slice(0, 18).map(a => `<a class="${a.boss ? 'boss' : ''}" href="#${anchor(a.game)}">${bot(a.id, theme(a.game)[3], stale ? 'quiet' : a.status, a.boss)}${esc(a.title)}</a>`).join('') + (cast.length > 18 ? `<a href="#games">en nog ${cast.length - 18}</a>` : ''));
+  put($('wait'), idle.length && !stale ? `<div><b>Wacht op jou</b>${idle.map(s => `<a href="#${anchor(s.game)}">${esc(s.name)}</a>`).join('')}</div>` : '');
 
-let shown = '', shots = [];
-const slide = (row, n) => row.scrollBy({left: n * ((row.firstElementChild?.offsetWidth || 0) + 12), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
-const make = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
-function figure(d) {
-  const fig = make('figure'), b = make('button'), img = new Image(), cap = make('figcaption'), label = String(d.title || 'Beeld');
-  img.src = 'data:image/jpeg;base64,' + d.jpg; img.alt = ''; b.setAttribute('aria-label', 'Vergroot: ' + label);
-  cap.append(make('b', label), clock(d.at)); b.append(img); fig.append(b, cap);
-  b.onclick = () => { $('fullimg').src = img.src; $('fullimg').alt = label; $('fulltext').textContent = d.where + ': ' + label + ', ' + clock(d.at); $('full').showModal(); };
-  return fig;
+  const ids = [...new Set([...games.map(g => g.id), ...all.map(s => s.game || '')])];
+  const info = ids.map(id => { const g = games.find(x => x.id === id), ss = all.filter(s => (s.game || '') === id).sort((a, b) => (b.status === 'busy') - (a.status === 'busy') || ms(b.last) - ms(a.last)); return {id, g, ss, busy: ss.some(s => s.status === 'busy'), at: Math.max(ms(g?.commitAt), ...ss.map(s => ms(s.last)))}; });
+  // Working games first; within that the order stays put between updates.
+  info.sort((a, b) => b.busy - a.busy || (a.busy ? games.indexOf(a.g) - games.indexOf(b.g) : b.at - a.at));
+  const els = info.map(i => poster(i.id, i.g, i.ss, stale)), root = $('games');
+  if (els.length !== root.children.length || els.some((e, n) => root.children[n] !== e)) root.replaceChildren(...els);
+  put($('time'), timeline(all, ms(data.at)));
 }
-// One row per game, the game with the newest picture first.
-function gallery() {
-  const of = new Map(list(data?.sessions).map(s => [s.name, s.game]));
-  const all = shots.map(d => ({...d, where: game(d.game || of.get(d.session)) || 'Overige'}));
-  $('gallery').hidden = !all.length;
-  const key = all.map(d => d.id + d.where).join();
-  if (key === shown) return;
-  shown = key;
-  $('shots').replaceChildren(...[...new Set(all.map(d => d.where))].map(name => {
-    const box = make('div'), head = make('div'), prev = make('button', '\u2190'), next = make('button', '\u2192'), row = make('div');
-    box.className = 'game'; head.className = 'head'; row.className = 'row'; row.tabIndex = 0;
-    row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Beelden van ' + name);
-    prev.setAttribute('aria-label', 'Vorige beelden van ' + name); next.setAttribute('aria-label', 'Volgende beelden van ' + name);
-    prev.onclick = () => slide(row, -1); next.onclick = () => slide(row, 1);
-    row.append(...all.filter(d => d.where === name).map(figure));
-    head.append(make('h3', name)); if (row.children.length > 1) head.append(prev, next);
-    box.append(head, row);
-    return box;
-  }));
-}
-$('close').onclick = () => $('full').close();
-$('fullimg').onclick = () => $('full').close();
 
 document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) e.target.open ? open.add(id) : open.delete(id); }, true);
+document.addEventListener('click', e => {
+  const shot = e.target.closest('[data-shot]'), go = e.target.closest('[data-go]');
+  if (shot) { $('fullimg').src = urls.get(shot.dataset.shot); $('fulltext').textContent = shot.dataset.text; $('full').showModal(); }
+  if (go) { const row = go.closest('.shots').querySelector('.row'); row.scrollBy({left: go.dataset.go * (row.firstElementChild.offsetWidth + 12), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }
+});
+$('close').onclick = $('fullimg').onclick = () => $('full').close();
 const fail = t => { if (!data) { $('title').textContent = 'Geen gegevens'; $('fresh').textContent = t; } };
-// Redraw for the clocks, but not while something inside the lists has focus.
+// Redraw for the clocks, but not while a list item has focus.
 setInterval(() => { if (!document.activeElement?.closest?.('summary')) draw(); }, 30000);
 document.addEventListener('visibilitychange', () => document.hidden || draw());
 
@@ -208,7 +262,11 @@ document.addEventListener('visibilitychange', () => document.hidden || draw());
     if (!s.exists) return fail('De volger op je pc heeft nog niets gestuurd.');
     data = s.data(); draw();
   }, () => { clearTimeout(slow); fail('De gegevens konden niet gelezen worden.'); });
-  db.collection('shots').orderBy('at', 'desc').limit(24).onSnapshot(q => { if (q.docs.length || !q.metadata?.fromCache) { shots = q.docs.map(d => ({id: d.id, ...d.data()})).filter(d => /^[A-Za-z0-9+/=]+$/.test(d.jpg || '')); gallery(); } }, () => {});
+  db.collection('shots').orderBy('at', 'desc').limit(24).onSnapshot(q => {
+    if (!q.docs.length && q.metadata?.fromCache) return;
+    shots = q.docs.map(d => ({...d.data(), id: d.id})).filter(d => /^[A-Za-z0-9+/=]+$/.test(d.jpg || ''));
+    draw();
+  }, () => {});
 })();
 }
 </script>

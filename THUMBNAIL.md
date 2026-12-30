@@ -1,16 +1,17 @@
 # Icoon en thumbnail briefing
 
-Muse genereert de beelden, de eigenaar kiest. Regels uit het marktonderzoek:
+De eigenaar kiest de beelden. Prompts staan in `docs/PUBLISH.md`.
 
-- Eén groot object of gezicht, leesbaar op duimgrootte op een gsm.
-- Felle kleuren, hoog contrast: schattige kleine helden tegenover een reusachtige golf monsters.
-- Maximaal drie woorden tekst, groot en vet. Bijvoorbeeld: BIG WAVES!
-- Toon de actie, niet het landschap: een mini-held die een monster tien keer zo groot tegenhoudt, of een held die evolueert met licht eromheen.
-- Schattig en stoer tegelijk, geen bestaande personages of logo's, geen anime-stijl.
+- Eén groot gezicht of figuur, leesbaar op duimgrootte op een gsm.
+- Duister met één felle lichtbron: gloeiende ogen, vuur, goud. Stoer, niet schattig, geen bloed.
+- Laat de draai zien: jij bént de held, midden tussen de monsters, niet van bovenaf.
+- Maximaal drie woorden tekst, groot en vet.
+- Geen bestaande personages of logo's, geen anime-stijl. Het beeld mag niet veel mooier zijn dan de game, anders haken spelers meteen af.
 
 ## Varianten om te testen
-1. Eén kleine held met schild voor een reusachtige golf monsters, tekst: BIG WAVES!
-2. Held evolueert van klein naar reus met gouden licht, tekst: EVOLVE THEM!
-3. Rij mini-helden langs een pad, eindbaas aan de horizon, tekst: STOP THE BOSS!
+1. Achter de rug van een held die tegenover een reusachtige baas staat: BECOME THE HERO
+2. Links een kleine versie van de held, rechts zijn laatste vorm: FINAL FORM
+3. Het kristal, omsingeld vanuit drie poorten: HOLD THE GATE
+4. De eindbaas haalt uit, rode cirkel op de grond, de held springt weg: DODGE THIS
 
-Elke variant een week live, klikratio en spelersaantallen vergelijken, winnaar blijft.
+Zet er minstens drie tegelijk actief: Roblox test dan zelf welke het beste werkt.

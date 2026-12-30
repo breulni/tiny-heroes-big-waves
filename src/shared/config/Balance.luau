@@ -20,7 +20,7 @@ return {
 	COOP_COIN_PER_PLAYER = 0.65,
 
 	UPGRADE_COST = { [2] = 1.5, [3] = 2.5 }, -- times the placement cost
-	EVOLVE_COST = 3.5, -- times the placement cost, once the champion form is unlocked
+	EVOLVE_COST = 2.5, -- times the placement cost, once the champion form is unlocked
 	SELL_REFUND = 0.5,
 
 	BOUNTY_BASE = 9,
