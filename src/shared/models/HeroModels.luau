@@ -1,13 +1,14 @@
 -- Builds the low poly model of a hero. build(heroId, form 1..4, skinId?) -> Model
 -- The model faces -Z, has an invisible PrimaryPart "Root" at foot level with a "Muzzle" attachment,
 -- the attribute Height, and a sub-model "Swing" with its WorldPivot on the joint.
+-- Champions also have a sub-model "Orbit" that the client turns.
 local Heroes = require(script.Parent.Parent.config.Heroes)
 local Skins = require(script.Parent.Parent.config.Skins)
 local PartKit = require(script.Parent.PartKit)
 
 local HeroModels = {}
 
-local HEIGHTS = { 4, 5, 6.2, 9 }
+local HEIGHTS = { 4, 5, 6.2, 9.4 }
 
 local builders = {}
 for _, heroId in Heroes.ORDER do
@@ -50,7 +51,12 @@ function HeroModels.build(heroId, form, skinId)
 	local model = Instance.new("Model")
 	model.Name = heroId
 	local kit = PartKit.new(model)
-	builder.build(kit, form, paletteFor(heroId, skinId))
+	local palette = paletteFor(heroId, skinId)
+	builder.build(kit, form, palette)
+	kit:base(form)
+	if form == 4 then
+		kit:orbit(palette.accent:Lerp(PartKit.colors.gold, 0.35))
+	end
 
 	local highest = 0
 	for _, item in model:GetDescendants() do

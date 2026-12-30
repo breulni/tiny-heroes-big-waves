@@ -136,6 +136,15 @@ function PartKit:chibi(opts)
 			self:egg(Vector3.new(0.16, 0.19, 0.08), Vector3.new(x - 0.07, 2.82, -1.19), colors.white)
 		end
 	end
+	self:egg(Vector3.new(0.44, 0.17, 0.14), Vector3.new(0, 2.27, -1.07), Color3.fromRGB(130, 60, 60))
+	for _, x in { -0.74, 0.74 } do
+		self:egg(
+			Vector3.new(0.36, 0.22, 0.14),
+			Vector3.new(x, 2.34, -0.82),
+			Color3.fromRGB(255, 140, 135),
+			{ rot = Vector3.new(0, -x * 55, 0) }
+		)
+	end
 	self:ball(0.62, Vector3.new(-1.05, 1.15, -0.2), opts.hands or opts.skin or colors.skin)
 	local swing = self:swing(Vector3.new(0.8, 1.6, 0))
 	self:ball(
@@ -156,6 +165,36 @@ function PartKit:aura(color, diameter)
 		color,
 		{ material = Enum.Material.Neon, transparency = 0.45 }
 	)
+end
+
+-- Bronze or silver base under an upgraded hero, so the level reads from the overview camera.
+function PartKit:base(form)
+	if form == 2 then
+		self:cyl(3.1, 0.16, Vector3.new(0, 0.08, 0), Color3.fromRGB(205, 130, 70))
+	elseif form == 3 then
+		self:cyl(3.5, 0.16, Vector3.new(0, 0.08, 0), Color3.fromRGB(215, 230, 245))
+		self:cyl(2.8, 0.14, Vector3.new(0, 0.17, 0), Color3.fromRGB(70, 140, 230))
+	elseif form == 4 then
+		self:cyl(4.3, 0.08, Vector3.new(0, 0.04, 0), PartKit.colors.gold)
+	end
+end
+
+-- Champion stars. The client turns this sub model around the hero.
+function PartKit:orbit(color)
+	local orbit = Instance.new("Model")
+	orbit.Name = "Orbit"
+	orbit.WorldPivot = CFrame.new(0, 2.3, 0)
+	orbit.Parent = self.model
+	for i = 1, 3 do
+		local turn = CFrame.Angles(0, i * math.pi * 2 / 3, 0)
+		self:diamond(
+			0.42,
+			0.22,
+			turn:VectorToWorldSpace(Vector3.new(0, 0, 2.05)) + Vector3.new(0, 2 + i * 0.3, 0),
+			color,
+			{ material = Enum.Material.Neon, parent = orbit, rot = Vector3.new(0, i * 120, 0) }
+		)
+	end
 end
 
 function PartKit:crown(center, diameter, gem)

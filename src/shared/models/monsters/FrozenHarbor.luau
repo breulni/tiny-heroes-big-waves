@@ -11,6 +11,7 @@ function monsters.SnowLump(k)
 	k:blob(size, pos, blue)
 	k:eyes({ dx = 0.6, y = 1.7, z = Kit.front(size, pos, 0.6, 1.7), r = 0.48 })
 	k:blob(V3(0.5, 0.45, 0.6), V3(0, 1.15, -1.55), C(255, 130, 30))
+	k:feet(C(35, 90, 190), 0.95, -0.65, 0.95)
 	k:blob(V3(1.8, 0.8, 1.8), V3(0, 2.55, 0.1), C(35, 70, 170))
 	k:blob(V3(0.75, 0.75, 0.75), V3(0, 3.1, 0.2), C(255, 80, 100))
 end
@@ -25,6 +26,9 @@ function monsters.SkaterCrab(k)
 	end
 	-- one broad skate blade
 	k:block(V3(1.9, 0.3, 2.5), V3(0, 0.35, 0), C(70, 90, 130), nil, Metal)
+	for _, s in { -1, 1 } do
+		k:block(V3(0.18, 0.8, 0.18), V3(s * 0.45, 1.9, -0.5), red)
+	end
 end
 
 function monsters.IceBrute(k)
@@ -36,7 +40,9 @@ function monsters.IceBrute(k)
 	for _, s in { -1, 1 } do
 		-- ice pauldrons are the armor
 		k:block(V3(1.1, 0.9, 1.4), V3(s * 1.2, 1.55, -0.1), plate, V3(0, 0, -s * 14), Ice)
+		k:blob(V3(0.9, 0.9, 0.9), V3(s * 1.6, 0.7, -0.45), C(150, 225, 255), nil, Ice)
 	end
+	k:feet(C(30, 55, 130), 0.75, -0.5, 1.0)
 end
 
 function monsters.WalrusWarden(k)
@@ -57,6 +63,12 @@ function monsters.WalrusWarden(k)
 	k:blob(V3(0.4, 0.75, 0.4), V3(0, 3.55, 0.15), gold)
 	k:cylinder(0.5, 3.12, V3(0, 0.95, 0), navy, nil, Metal)
 	k:block(V3(0.65, 0.55, 0.2), V3(0, 0.82, -1.55), gold)
+	k:block(V3(0.24, 3.6, 0.24), V3(2.15, 2.0, -0.5), gold, nil, Metal)
+	k:block(V3(1.3, 0.22, 0.22), V3(2.15, 3.35, -0.5), gold, nil, Metal)
+	for _, s in { -1, 1 } do
+		k:block(V3(1.0, 0.32, 0.32), V3(2.15 + s * 0.42, 0.55, -0.5), gold, V3(0, 0, s * 35), Metal)
+	end
+	k:aura(C(255, 140, 40), 4.4)
 end
 
 function monsters.FrozenAdmiral(k)
@@ -89,6 +101,9 @@ function monsters.FrozenAdmiral(k)
 	-- icicle sabre
 	k:block(V3(0.55, 0.16, 0.16), V3(1.6, 0.95, -0.4), gold)
 	k:block(V3(0.2, 1.7, 0.12), V3(1.6, 1.85, -0.4), C(170, 235, 255), V3(0, 0, -8), Ice)
+	k:block(V3(0.14, 3.9, 0.14), V3(-0.9, 3.0, 0.85), gold)
+	k:block(V3(1.9, 1.15, 0.1), V3(-1.9, 4.3, 0.85), C(205, 40, 65))
+	k:aura(C(90, 200, 255), 4.2)
 end
 
 return monsters

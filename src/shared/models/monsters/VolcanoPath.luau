@@ -13,6 +13,7 @@ function monsters.CinderBug(k)
 		k:blob(V3(0.45, 0.45, 0.45), V3(s * 0.8, 3.0, -0.6), C(255, 225, 60), nil, Neon)
 	end
 	k:blob(V3(3.2, 0.7, 2.2), V3(0, 0.35, 0.1), C(140, 35, 30))
+	k:feet(C(90, 20, 20), 1.15, -1.0, 0.7)
 end
 
 function monsters.MagmaShell(k)
@@ -20,6 +21,7 @@ function monsters.MagmaShell(k)
 	k:blob(V3(3.3, 2.7, 2.8), V3(0, 1.55, 0.35), bone, nil, Slate)
 	k:blob(V3(2.1, 1.7, 1.4), V3(0, 1.15, -0.95), skin)
 	k:eyes({ dx = 0.45, y = 1.45, z = -1.6, r = 0.36 })
+	k:feet(skin, 1.15, -0.55, 0.95)
 	-- armor rim over the face and glowing cracks
 	k:block(V3(2.4, 0.45, 0.9), V3(0, 2.15, -1.05), bone, V3(12, 0, 0), Slate)
 	k:block(V3(0.5, 0.35, 2.0), V3(0, 2.9, 0.4), C(255, 100, 0), nil, Neon)
@@ -31,6 +33,9 @@ function monsters.AshBat(k)
 	k:blob(size, pos, pink)
 	k:eyes({ dx = 0.4, y = 2.0, z = Kit.front(size, pos, 0.4, 2.0), r = 0.4, white = C(255, 240, 140) })
 	k:wedge(V3(0.14, 0.35, 0.22), V3(0.22, 1.45, -0.9), Kit.WHITE, V3(0, 0, 180))
+	for _, s in { -1, 1 } do
+		k:wedge(V3(0.2, 0.8, 0.45), V3(s * 0.6, 2.95, 0), pink, V3(0, 0, -s * 18))
+	end
 	for _, s in { -1, 1 } do
 		k:wing(s < 0 and "WingL" or "WingR", V3(s * 0.85, 2.0, 0.1), function()
 			k:wedge(
@@ -58,6 +63,11 @@ function monsters.LavaGolem(k)
 	k:block(V3(1.9, 0.16, 0.14), V3(0, 1.2, -0.74), glow, V3(0, 0, 8), Neon)
 	k:block(V3(0.9, 0.18, 0.12), V3(0, 2.6, -0.92), C(70, 30, 25))
 	k:blob(V3(0.8, 1.0, 0.8), V3(0.25, 3.65, -0.2), glow, V3(0, 0, -18), Neon)
+	for _, s in { -1, 1 } do
+		k:wedge(V3(0.5, 1.5, 0.8), V3(s * 1.75, 3.6, 0.1), dark, V3(0, 0, -s * 18), Slate)
+		k:block(V3(0.3, 1.0, 0.3), V3(s * 1.2, 3.55, 0.45), glow, V3(0, 0, -s * 30), Neon)
+	end
+	k:aura(glow, 4.6)
 end
 
 function monsters.QueenIgnara(k)
@@ -90,6 +100,8 @@ function monsters.QueenIgnara(k)
 	k:wedge(V3(0.18, 0.45, 0.25), V3(0.32, 3.85, -0.2), gold)
 	k:wedge(V3(0.18, 0.45, 0.25), V3(-0.32, 3.85, -0.2), gold, V3(0, 180, 0))
 	k:block(V3(0.34, 0.34, 0.2), V3(0, 3.82, -0.3), C(255, 60, 40), V3(0, 0, 45), Neon)
+	k:blob(V3(0.5, 1.5, 0.5), V3(0, 4.55, 0), ember, nil, Neon)
+	k:aura(C(255, 50, 120), 3.9)
 end
 
 return monsters

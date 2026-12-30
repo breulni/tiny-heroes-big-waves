@@ -5,10 +5,12 @@ local GuiService = game:GetService("GuiService")
 
 local Effects = {}
 
-local CAP = { low = 48, high = 80 }
+local CAP = { low = 56, high = 130 }
 local MAX_COINS = 12
 
 local quality = "high"
+local slow = false -- set by the measured frame rate
+local frameTime = 1 / 60
 local folder = nil
 local pools = {}
 local live = 0
@@ -59,14 +61,22 @@ local function createPart(shape)
 		label.TextColor3 = GOLD
 		label.TextStrokeColor3 = C(80, 45, 0)
 		label.Parent = gui
+	elseif shape == "Egg" then
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = p
 	else
 		p.Shape = Enum.PartType[shape]
 	end
 	return p
 end
 
+local function low()
+	return slow or quality == "low"
+end
+
 local function acquire(shape)
-	if live >= CAP[quality] or (shape == "Text" and liveCoins >= MAX_COINS) then
+	if live >= CAP[if low() then "low" else "high"] or (shape == "Text" and liveCoins >= MAX_COINS) then
 		return nil
 	end
 	live += 1
@@ -97,6 +107,18 @@ local function step()
 	for i = #items, 1, -1 do
 		local item = items[i]
 		if now < item.start then
+			continue
+		end
+		if not item.shape then
+			-- a plain timed job, see Effects.animate
+			local a = math.min((now - item.start) / item.duration, 1)
+			local ok, keep = pcall(item.update, a)
+			if a >= 1 or not ok or keep == false then
+				drop(i)
+				if not ok then
+					warn("Effects: " .. tostring(keep))
+				end
+			end
 			continue
 		end
 		local part = item.part
@@ -150,7 +172,7 @@ local function emit(delay, duration, shape, color, material, update)
 end
 
 local function count(n)
-	return quality == "low" and math.max(1, math.floor(n / 2)) or n
+	return low() and math.max(1, math.floor(n / 2)) or n
 end
 
 local function reduced()
@@ -171,6 +193,25 @@ end
 
 local function flat(angle)
 	return V3(math.cos(angle), 0, math.sin(angle))
+end
+
+-- Runs update(a) every frame for `duration` seconds (a goes 0 to 1). Return false to stop early.
+function Effects.animate(duration: number, update: (number) -> boolean?)
+	emit(0, duration, nil, WHITE, Smooth, update)
+end
+
+-- Called once per rendered frame. A phone that can't keep up gets fewer effect parts.
+function Effects.frame(dt: number)
+	frameTime += (dt - frameTime) * 0.05
+	if frameTime > 1 / 32 then
+		slow = true
+	elseif frameTime < 1 / 45 then
+		slow = false
+	end
+end
+
+function Effects.isSlow(): boolean
+	return low()
 end
 
 ---------------------------------------------------------------------------
@@ -275,6 +316,15 @@ local function vine(pos, height, width, delay, hold)
 	end)
 end
 
+-- a few fading puffs along a lobbed path, so the throw reads from far away
+local function trail(from, to, height, color, size, duration, delay)
+	for i = 1, count(4) do
+		local a = i / 5
+		local point = from:Lerp(to, a) + V3(0, height * 4 * a * (1 - a), 0)
+		puff(point, color, size, size * 0.3, 0.22, delay + duration * a, 0, Smooth, 0.3)
+	end
+end
+
 local function explosion(pos, radius, delay)
 	puff(pos, C(255, 150, 30), 1, radius * 1.3, 0.25, delay, 0, Neon, 0.1)
 	puff(pos, C(255, 230, 120), 0.5, radius * 0.7, 0.18, delay, 0, Neon)
@@ -304,10 +354,13 @@ local attacks = {}
 function attacks.BakerBram(ctx)
 	local target = ctx.targets[1] + HIT
 	local s = ctx.scale
-	local size = V3(2.2, 1.2, 1.3) * s
-	arc(ctx.from, target, 6, size, "Block", ctx.tint(C(210, 140, 60)), Smooth, 0.32, 0, 9)
-	ring(ctx.targets[1], ctx.tint(C(255, 220, 150)), 1, ctx.radius or 7, 0.3, 0.32)
-	debris(target, C(235, 190, 110), 6, 0.5 * s, 14, 0.4, 0.32)
+	local size = V3(3.2, 2, 2.2) * s
+	local crust = ctx.tint(C(225, 150, 65))
+	arc(ctx.from, target, 7, size, "Egg", crust, Smooth, 0.34, 0.08, 9)
+	trail(ctx.from, target, 7, C(255, 232, 180), 1.3 * s, 0.34, 0.08)
+	ring(ctx.targets[1], ctx.tint(C(255, 220, 150)), 1, ctx.radius or 7, 0.3, 0.42)
+	puff(target, C(255, 236, 190), 1.5, 4.5 * s, 0.3, 0.42, 1, Smooth, 0.25)
+	debris(target, C(235, 190, 110), 6, 0.7 * s, 14, 0.4, 0.42)
 end
 
 function attacks.FisherFinn(ctx)
@@ -320,16 +373,17 @@ function attacks.FisherFinn(ctx)
 		emit(0, 0.34, "Block", ctx.tint(C(230, 245, 255)), Neon, function(p, a)
 			local tip = hookAt(a)
 			local length = math.max((tip - from).Magnitude, 0.05)
-			p.Size = V3(0.16 * s, 0.16 * s, length)
+			p.Size = V3(0.3 * s, 0.3 * s, length)
 			p.CFrame = CFrame.lookAt((from + tip) / 2, target)
 			p.Transparency = 0
 		end)
 		emit(0, 0.34, "Ball", ctx.tint(C(255, 80, 70)), ctx.material, function(p, a)
-			p.Size = V3(0.8, 0.8, 0.8) * s
+			p.Size = V3(1.3, 1.3, 1.3) * s
 			p.CFrame = CFrame.new(hookAt(a))
 			p.Transparency = 0
 		end)
-		puff(target, ctx.tint(C(110, 200, 255)), 0.8, 3 * s, 0.25, 0.15, 1, Smooth, 0.2)
+		puff(target, ctx.tint(C(110, 200, 255)), 1, 4 * s, 0.25, 0.15, 1, Smooth, 0.2)
+		debris(target, C(150, 215, 255), 3, 0.45 * s, 10, 0.3, 0.15)
 	end
 end
 
@@ -339,11 +393,11 @@ function attacks.BeeKeeperBea(ctx)
 		for _ = 1, bees do
 			local target = foot + HIT + V3(rand(-1, 1), rand(-0.5, 1), rand(-1, 1))
 			local phase, s = rand(0, 6), ctx.scale
-			emit(rand(0, 0.06), 0.34, "Ball", ctx.tint(C(255, 205, 30)), ctx.material, function(p, a)
+			emit(rand(0, 0.06), 0.34, "Egg", ctx.tint(C(255, 205, 30)), ctx.material, function(p, a)
 				local wobble = V3(math.sin(a * 18 + phase), math.cos(a * 23 + phase), 0)
 					* 0.8
 					* math.sin(a * math.pi)
-				p.Size = V3(0.75, 0.75, 0.75) * s
+				p.Size = V3(1.25, 1, 1.25) * s
 				p.CFrame = CFrame.new(ctx.from:Lerp(target, a) + wobble)
 				p.Transparency = 0
 			end)
@@ -367,9 +421,10 @@ function attacks.BlacksmithBerta(ctx)
 				p.Transparency = 0
 			end)
 		end
-		part(V3(0, 0, -1.5), V3(0.35, 0.35, 2.8), C(140, 90, 50))
-		part(V3(0, 0, -3), V3(1.1, 2, 1.1), ctx.tint(C(150, 155, 170)))
-		ring(foot, ctx.tint(C(255, 235, 170)), 0.5, 3.5 * s, 0.22, 0.14)
+		part(V3(0, 0, -1.6), V3(0.55, 0.55, 3), C(140, 90, 50))
+		part(V3(0, 0, -3.2), V3(1.8, 2.8, 1.7), ctx.tint(C(160, 168, 188)))
+		ring(foot, ctx.tint(C(255, 235, 170)), 0.5, 4.5 * s, 0.22, 0.14)
+		flash(foot + HIT, C(255, 240, 190), 3 * s, 0.12, 0.14)
 		debris(foot + HIT, ctx.tint(C(255, 210, 60)), 4, 0.3 * s, 15, 0.25, 0.14, Neon)
 	end
 end
@@ -378,7 +433,18 @@ function attacks.GardenerGwen(ctx)
 	for _, foot in ctx.targets do
 		for i = 1, count(3) do
 			local offset = flat(i * 2.1) * 0.9 * ctx.scale
-			vine(foot + offset, rand(2.5, 3.5) * ctx.scale, 0.4 * ctx.scale, rand(0.1, 0.18), 0.4)
+			vine(foot + offset, rand(3, 4.5) * ctx.scale, 0.65 * ctx.scale, rand(0.1, 0.18), 0.4)
+			puff(
+				foot + offset + V3(0, 3.5 * ctx.scale, 0),
+				C(140, 220, 90),
+				1.3,
+				0.4,
+				0.35,
+				0.3,
+				1,
+				Smooth,
+				0.1
+			)
 		end
 		ring(foot, ctx.tint(C(130, 200, 70)), 0.5, 2.5 * ctx.scale, 0.35, 0.1)
 		if ctx.champion then
@@ -389,7 +455,7 @@ end
 
 function attacks.PiratePip(ctx)
 	local target = ctx.targets[1] + HIT
-	local d = 1.3 * ctx.scale
+	local d = 2 * ctx.scale
 	arc(
 		ctx.from,
 		target,
@@ -402,7 +468,9 @@ function attacks.PiratePip(ctx)
 		0,
 		0
 	)
-	puff(ctx.from, C(220, 220, 225), 0.6, 2.5 * ctx.scale, 0.25, 0, 1, Smooth, 0.3)
+	puff(ctx.from, C(220, 220, 225), 1, 3.8 * ctx.scale, 0.3, 0, 1, Smooth, 0.25)
+	flash(ctx.from, C(255, 210, 90), 3 * ctx.scale, 0.12, 0)
+	trail(ctx.from, target, 4, C(200, 200, 210), 1.4 * ctx.scale, 0.3, 0)
 	explosion(target, ctx.radius or 4.5, 0.3)
 end
 
@@ -412,7 +480,8 @@ function attacks.WizardWisp(ctx)
 	for i, foot in ctx.targets do
 		local point = foot + HIT
 		local delay = (i - 1) * 0.02
-		bolt(previous, point, 0.35 * ctx.scale, color, 0.22, delay)
+		bolt(previous, point, 0.65 * ctx.scale, color, 0.22, delay)
+		flash(point, C(235, 245, 255), 2 * ctx.scale, 0.12, delay)
 		puff(point, ctx.tint(color), 0.5, 2.2 * ctx.scale, 0.2, delay, 0, Neon, 0.3)
 		previous = point
 	end
@@ -426,7 +495,7 @@ function attacks.DragonPupDodo(ctx)
 	local aim = ctx.targets[1] + HIT - ctx.from
 	local direction = aim.Magnitude > 0.1 and aim.Unit or V3(0, 0, -1)
 	local rotation = CFrame.lookAt(Vector3.zero, direction)
-	for i = 1, count(12) do
+	for i = 1, count(10) do
 		local spread = rotation * CFrame.Angles(rand(-0.15, 0.15), rand(-0.45, 0.45), 0)
 		local target = ctx.from + spread.LookVector * (reach + rand(0, 3))
 		fire(ctx.from, target, (i - 1) * 0.012, rand(0.2, 0.3), rand(2, 3.2) * ctx.scale, ctx.champion)
@@ -518,6 +587,24 @@ function specials.QueensSwarm(from, _targets, radius)
 	local r = radius or 17
 	local center = from + V3(0, 2.5, 0)
 	ring(from, C(255, 215, 40), 2, r, 0.6, 0)
+	-- the queen herself circles above the swarm
+	for index, part in
+		{
+			{ V3(3, 2.4, 4), C(255, 205, 30) },
+			{ V3(3.2, 2.5, 0.9), C(60, 40, 20) },
+			{ V3(7, 0.3, 2.2), C(225, 245, 255) },
+		}
+	do
+		emit(0, 4.7, "Egg", part[2], Smooth, function(p, a)
+			local t = a * 4.7
+			local angle = t * 2.2
+			local flap = if index == 3 then math.sin(t * 40) * 0.5 else 0
+			p.Size = part[1]
+			p.CFrame = CFrame.new(center + flat(angle) * r * 0.55 + V3(0, 5, 0))
+				* CFrame.Angles(0, -angle, flap)
+			p.Transparency = math.clamp((a - 0.9) * 10, 0, 1)
+		end)
+	end
 	for i = 1, count(28) do
 		local orbit, phase = rand(3, r), rand(0, 6)
 		local turn = rand(1.8, 3.2) * (i % 2 == 0 and 1 or -1)
@@ -577,7 +664,8 @@ function specials.Broadside(from, targets, radius)
 	end
 end
 
-function specials.Thunderstorm(from, targets, _radius)
+function specials.Thunderstorm(from, targets, radius)
+	ring(from, C(150, 180, 255), 2, radius or 26, 0.7, 0, 0, Neon)
 	for i = 1, count(6) do
 		local pos = from + V3(rand(-9, 9), rand(18, 20), rand(-6, 6))
 		emit(0, 1.1, "Ball", C(75, 70, 110), Smooth, function(p, a)
@@ -617,9 +705,28 @@ function specials.Inferno(from, targets, radius)
 	end
 end
 
+local CHARGE = {
+	GiantLoaf = C(255, 190, 80),
+	BigCatch = C(80, 200, 255),
+	QueensSwarm = C(255, 215, 40),
+	AnvilDrop = C(255, 130, 40),
+	BrambleWall = C(110, 220, 70),
+	Broadside = C(255, 90, 60),
+	Thunderstorm = C(170, 150, 255),
+	Inferno = C(255, 100, 20),
+}
+
+local function charge(pos, color)
+	pillar(pos, color, 18, 4, 0.6, 0)
+	ring(pos, color, 7, 1, 0.3, 0)
+	ring(pos, WHITE, 1, 8, 0.4, 0.2, 1, Neon)
+	debris(pos + LAUNCH, color, 8, 0.8, 18, 0.6, 0, Neon)
+end
+
 function Effects.special(specialId, fromPos, targetPositions, radius)
 	local play = specials[specialId]
 	if play then
+		charge(fromPos, CHARGE[specialId] or GOLD)
 		play(fromPos, targetPositions or {}, radius)
 	end
 end
@@ -632,7 +739,8 @@ function Effects.death(position, color, isBoss)
 	local s = isBoss and 2.5 or 1
 	local center = position + HIT * s
 	puff(center, color:Lerp(WHITE, 0.5), 1.5 * s, 4 * s, 0.3, 0, 1, Smooth, 0.25)
-	debris(center, color, isBoss and 20 or 5, 0.55 * s, 14 * s ^ 0.5, 0.5)
+	debris(center, color, isBoss and 20 or 5, 0.65 * s, 14 * s ^ 0.5, 0.5)
+	flash(center, WHITE, 3 * s, 0.14, 0)
 	if isBoss then
 		ring(position, GOLD, 2, 16, 0.6, 0)
 		ring(position, color, 2, 11, 0.5, 0.15)
@@ -651,6 +759,11 @@ function Effects.death(position, color, isBoss)
 			)
 		end
 		flash(center, WHITE, 14, 0.3, 0)
+		-- the big one goes off when the toppled model disappears
+		puff(center, color:Lerp(WHITE, 0.4), 4, 18, 0.5, 1.2, 3, Smooth, 0.2)
+		ring(position, WHITE, 2, 18, 0.5, 1.2)
+		debris(center, GOLD, 16, 1, 30, 0.9, 1.2, Neon)
+		pillar(position, GOLD, 26, 6, 0.8, 1.2)
 	end
 end
 
@@ -663,12 +776,20 @@ end
 
 function Effects.evolve(position, height)
 	local h = height or 6
-	pillar(position, C(255, 220, 90), h * 3, h * 0.9, 1.3, 0)
+	local land = 0.85 -- matches the pop in HeroView
+	pillar(position, C(255, 220, 90), h * 3.2, h * 0.9, 1.5, 0)
 	for i = 0, 2 do
-		ring(position, GOLD, h * 0.3, h * 1.1, 0.7, i * 0.2, h * (0.3 + i * 0.3), Neon)
+		ring(position, GOLD, h * 1.1, h * 0.3, 0.35, i * 0.22, h * (0.2 + i * 0.3), Neon)
 	end
-	flash(position + V3(0, h / 2, 0), C(255, 245, 190), h * 2, 0.35, 0.15)
-	debris(position + V3(0, h * 0.7, 0), GOLD, 16, 0.6, 22, 0.9, 0.2, Neon)
+	for i = 1, count(10) do
+		local start = position + flat(i * math.pi / 5) * h * 0.8
+		puff(start, i % 2 == 0 and GOLD or WHITE, 1.2, 0.4, 0.7, i * 0.07, h * 1.2, Neon)
+	end
+	ring(position, GOLD, h * 0.3, h * 1.6, 0.6, land, 0, Neon)
+	ring(position, WHITE, h * 0.2, h * 1.1, 0.45, land + 0.08)
+	flash(position + V3(0, h / 2, 0), C(255, 245, 190), h * 2.2, 0.35, land)
+	debris(position + V3(0, h * 0.7, 0), GOLD, 20, 0.8, 30, 0.9, land, Neon)
+	debris(position + V3(0, h * 0.7, 0), C(120, 220, 255), 8, 0.7, 24, 0.9, land, Neon)
 end
 
 function Effects.levelUp(position)
@@ -689,12 +810,29 @@ function Effects.place(position)
 	end
 end
 
+local lastCoin
 function Effects.coins(position, amount)
+	local now = os.clock()
+	local coin = lastCoin
+	if coin and now - coin.at < 0.3 and (position - coin.position).Magnitude < 10 then
+		coin.total += amount
+		return
+	end
+	coin = { at = now, position = position, total = amount }
+	lastCoin = coin
 	local start = position + V3(rand(-0.8, 0.8), 3.5, 0)
-	local text = "+" .. tostring(math.floor(amount))
-	emit(0, 0.8, "Text", GOLD, Smooth, function(p, a)
+	local shown, text
+	emit(0, 0.85, "Text", GOLD, Smooth, function(p, a)
+		if shown ~= coin.total then
+			shown = coin.total
+			text = "+" .. tostring(math.floor(shown))
+		end
 		p.CFrame = CFrame.new(start + V3(0, 3 * a, 0))
-		local label = p.BillboardGui.Label
+		-- a quick overshoot, bigger for a fat reward
+		local size = (if shown >= 40 then 1.5 else 1) * (1 + math.sin(math.min(a * 5, 1) * math.pi) * 0.35)
+		local gui = p.BillboardGui
+		gui.Size = UDim2.fromOffset(74 * size, 24 * size)
+		local label = gui.Label
 		label.Text = text
 		label.TextTransparency = math.clamp(a * 3 - 2, 0, 1)
 		label.TextStrokeTransparency = label.TextTransparency
