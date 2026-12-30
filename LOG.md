@@ -123,3 +123,11 @@ Een seizoensheld met een eigen taak die nu ontbreekt, bijvoorbeeld een held die 
 
 **Alleen de eigenaar kan dit**
 Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's doorgeven, icoon en thumbnails maken met de prompts, vragenlijst invullen en publiceren. Stappen staan in `docs/PUBLISH.md`, de testlijst in `docs/TESTLIJST.md`.
+
+## 30 december 2026, dashboard voor de gsm (Claude Code, Opus 5.6)
+- Artifact "Agents aan het werk" gemaakt: toont welke sessies bezig zijn of wachten, wat elke subagent doet, eindrapporten, een tijdlijn en de voortgang per game.
+- `tools/dashboard/collect.ps1` leest alleen mee met de lokale sessiebestanden, TASKS.md en git van de games. Een Haiku-subagent zet de stand in het artifact. Herstarten kan met `/dashboard`.
+- Keuze: geen hooks in de algemene instellingen, want die zouden in alle lopende sessies ingrijpen en het is niet gedocumenteerd of ze bij de artifact-server kunnen.
+- Beperking: het dashboard volgt alleen zolang de pc aan staat en de sessie met de volger open is. Na 12 minuten zonder nieuws zegt de pagina dat zelf.
+- De bestanden zelf zitten in commit d51ea12, omdat een andere sessie op dezelfde branch ze meenam.
+- Subagents: een voor onderzoek naar hooks, een als volger.
