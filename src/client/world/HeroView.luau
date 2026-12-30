@@ -2,6 +2,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local HeroStats = require(Shared.HeroStats)
 local HeroModels = require(Shared.models.HeroModels)
+local Maps = require(Shared.config.Maps)
 local Store = require(script.Parent.Parent.Store)
 local Boards = require(script.Parent.Boards)
 local Bursts = require(script.Parent.Bursts)
@@ -30,6 +31,7 @@ local CRYSTAL = Color3.fromRGB(80, 200, 255)
 
 local folder: Folder
 local towers = {} -- [towerId] = view
+local figures = 1 -- as in MonsterView: larger on a big map, where the camera is further away; the hero you walk with is close by
 local placing = false
 local synced = false -- heroes that already stand when you join a run don't pop
 local burningUntil = 0 -- overdrive, on os.clock
@@ -70,6 +72,7 @@ function HeroView.reset(mapId: string?, arenaOrigin: Vector3?)
 		HeroView._remove(id)
 	end
 	synced, burningUntil, lastTowers, phase = false, 0, nil, nil
+	figures = mapId and Maps.defs[mapId].figures or 1
 	SlotView.reset(mapId, arenaOrigin)
 end
 
@@ -148,7 +151,7 @@ local function buildModel(view, tower, pop: string?)
 		view.model:Destroy()
 	end
 	local model = HeroModels.build(tower.heroId, tower.level, tower.skin)
-	local scale = SCALE[tower.level] * (if tower.driver then DRIVEN_SCALE else 1)
+	local scale = SCALE[tower.level] * (if tower.driver then DRIVEN_SCALE else figures)
 	model:ScaleTo(model:GetScale() * scale)
 	model:PivotTo(cframe)
 	model.Parent = folder

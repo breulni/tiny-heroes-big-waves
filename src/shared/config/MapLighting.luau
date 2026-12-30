@@ -2,16 +2,6 @@
 -- Lighting -> Lighting, Atmosphere -> Atmosphere, ColorCorrection -> ColorCorrectionEffect, Bloom -> BloomEffect.
 local c = Color3.fromRGB
 
-local function preset(lighting, atmosphere, colour, bloom)
-	lighting.GeographicLatitude = 25
-	return {
-		Lighting = lighting,
-		Atmosphere = atmosphere,
-		ColorCorrection = colour,
-		Bloom = bloom,
-	}
-end
-
 local function grade(tint, saturation, contrast, brightness)
 	return { TintColor = tint, Saturation = saturation, Contrast = contrast, Brightness = brightness }
 end
