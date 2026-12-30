@@ -1,39 +1,30 @@
 -- Shop: star bundles, upgrades and cosmetic skins. The server does every purchase; this only asks.
 local RunService = game:GetService("RunService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Api = require(script.Parent.Parent.Api)
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Products = require(Shared.config.Products)
+local Rarities = require(Shared.config.Rarities)
+local Skins = require(Shared.config.Skins)
 local Store = require(script.Parent.Parent.Store)
-local Sound = require(script.Parent.Parent.world.Sound)
-local Kit = require(script.Parent.Kit)
-local Toast = require(script.Parent.Toast)
 local Icons = require(script.Parent.Icons)
-local config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("config")
-local Products = require(config.Products)
-local Rarities = require(config.Rarities)
-local Skins = require(config.Skins)
+local Kit = require(script.Parent.Kit)
+local ModelView = require(script.Parent.ModelView)
+local Scene = require(script.Parent.Scene)
+local ScreenUtil = require(script.Parent.ScreenUtil)
 
 local ShopScreen = {}
 
 local TABS = { "Stars", "Upgrades", "Skins" }
 local BUNDLES = { "Stars1", "Stars2", "Stars3" }
 local UPGRADES = { "Reroll", "DoubleStars", "TeamSlot", "PremiumPass" }
+local UPGRADE_ICONS = { Reroll = "summon", DoubleStars = "star", TeamSlot = "team", PremiumPass = "pass" }
+local BUTTON = 86
 
-local root, gui, panel, scroll, starsLabel
+local view, body
 local tabButtons = {}
 local tab = "Stars"
+local pool = ModelView.pool()
 
-local function send(action, payload, success)
-	local ok, result = Api.request(action, payload)
-	if not ok then
-		Sound.play("error")
-		Toast.show(tostring(result), Kit.colors.red)
-	elseif success then
-		Sound.play("reward")
-		Toast.show(success, Kit.colors.green)
-	end
-end
-
-local function owned(key, def, profile)
+local function owned(key, def, profile): boolean
 	if def.grant and def.grant.skin then
 		return profile.skins[def.grant.skin] == true
 	end
@@ -49,48 +40,8 @@ local function owned(key, def, profile)
 	return false
 end
 
-local function hidden(def, profile)
+local function hidden(def, profile): boolean
 	return def.randomItem and profile.flags.randomItemsRestricted
-end
-
-local function card(parent, order, size)
-	return Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paperDark,
-		LayoutOrder = order,
-		Size = size,
-		Parent = parent,
-	}, { Kit.corner(16), Kit.stroke(nil, 2) })
-end
-
-local function note(parent, order, text, height, textSize)
-	return Kit.label({
-		Text = text,
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, height or 30),
-		TextSize = textSize or 20,
-		Parent = parent,
-	})
-end
-
-local function row(parent, order, height, cell)
-	local frame = Kit.make("Frame", {
-		BackgroundTransparency = 1,
-		LayoutOrder = order,
-		Size = UDim2.new(1, 0, 0, height),
-		Parent = parent,
-	})
-	if cell then
-		Kit.make("UIGridLayout", {
-			CellSize = cell,
-			CellPadding = UDim2.fromOffset(10, 10),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			Parent = frame,
-		})
-		frame.AutomaticSize = Enum.AutomaticSize.Y
-		frame.Size = UDim2.fromScale(1, 0)
-	end
-	return frame
 end
 
 local function robuxButton(parent, key, def, props)
@@ -98,9 +49,9 @@ local function robuxButton(parent, key, def, props)
 	props.Parent = parent
 	props.Color = Kit.colors.green
 	props.Text = if forSale then `{def.robux} Robux` else "Coming soon"
-	props.TextSize = props.TextSize or 22
+	props.TextSize = 25
 	local button = Kit.button(props, function()
-		send("buy", { productKey = key })
+		ScreenUtil.request("buy", { productKey = key })
 	end)
 	if not forSale then
 		Kit.setButton(button, nil, Kit.colors.gray, false)
@@ -114,147 +65,175 @@ local function starButton(parent, key, def, props)
 	props.Parent = parent
 	props.Color = Kit.colors.orange
 	props.Text = text
-	props.TextSize = props.TextSize or 22
+	props.TextSize = 25
+	local function disarm()
+		armed = false
+		button.Text = text
+		icon.Visible = true
+	end
 	-- Two taps, so a stray touch never spends saved stars.
 	button = Kit.button(props, function()
 		if not armed then
 			armed = true
 			button.Text = "Confirm?"
 			icon.Visible = false
-			task.delay(3, function()
-				armed = false
-				button.Text = text
-				icon.Visible = true
-			end)
+			task.delay(3, disarm)
 			return
 		end
-		armed = false
-		button.Text = text
-		icon.Visible = true
-		send("buyWithStars", { itemKey = key }, `{def.name} unlocked!`)
+		disarm()
+		ScreenUtil.request("buyWithStars", { itemKey = key }, `{def.name} unlocked!`)
 	end)
 	icon = Icons.onButton(button, "star", 34)
 end
 
--- Both price buttons side by side along the bottom of a card, or one "Owned" plate.
-local function priceRow(parent, key, def, profile)
-	local at = UDim2.new(0, 10, 1, -96)
+-- The prices along the bottom of a card, or that it is yours. `stacked` puts two prices above each other.
+local function prices(parent, key, def, profile, stacked: boolean?)
+	local function at(slot: number, count: number)
+		if stacked then
+			return {
+				Position = UDim2.new(0, 10, 1, -(BUTTON + 8) * (count - slot + 1)),
+				Size = UDim2.new(1, -20, 0, BUTTON),
+			}
+		end
+		return {
+			Position = UDim2.new((slot - 1) / count, 10, 1, -BUTTON - 10),
+			Size = UDim2.new(1 / count, -20, 0, BUTTON),
+		}
+	end
 	if owned(key, def, profile) then
-		local plate = Kit.label({
-			Text = "Owned",
-			FontFace = Kit.fontBold,
-			TextSize = 24,
-			TextColor3 = Kit.colors.white,
-			BackgroundTransparency = 0,
-			BackgroundColor3 = Kit.colors.gray,
-			Position = at,
-			Size = UDim2.new(1, -20, 0, 86),
-			Parent = parent,
-		})
-		Kit.corner(16).Parent = plate
-		Icons.create("check", 36, { Position = UDim2.new(0, 14, 0.5, -18), Parent = plate })
-	elseif def.starPrice and hidden(def, profile) then
-		starButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 86) })
-	elseif def.starPrice then
-		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(0.5, -15, 0, 86) })
-		starButton(
-			parent,
-			key,
-			def,
-			{ Position = UDim2.new(0.5, 5, 1, -96), Size = UDim2.new(0.5, -15, 0, 86) }
-		)
+		local spot = at(1, 1)
+		spot.Parent = parent
+		Icons.row(spot, "check", 34, { Text = "Yours", FontFace = Kit.fontBold, TextSize = 28 })
+	elseif not def.starPrice then
+		robuxButton(parent, key, def, at(1, 1))
+	elseif hidden(def, profile) then
+		starButton(parent, key, def, at(1, 1))
 	else
-		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 86) })
+		robuxButton(parent, key, def, at(1, 2))
+		starButton(parent, key, def, at(2, 2))
 	end
 end
 
-local function oddsText(odds)
-	local parts = {}
-	for _, id in Rarities.ORDER do
-		local def = Rarities.defs[id]
-		table.insert(
-			parts,
-			`<font color="#{def.color:Lerp(Kit.colors.ink, 0.35):ToHex()}">{def.name} {math.floor(
-				odds[id] * 10 + 0.5
-			) / 10}%</font>`
-		)
+local function oddsStrip(y: number, caption: string, odds)
+	local strip = ScreenUtil.box({
+		Position = UDim2.fromOffset(0, y),
+		Size = UDim2.new(1, 0, 0, 34),
+		Parent = body,
+	})
+	ScreenUtil.line({
+		Text = caption,
+		TextSize = 23,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Size = UDim2.fromScale(0.24, 1),
+		Parent = strip,
+	})
+	for i, id in Rarities.ORDER do
+		local rarity = Rarities.defs[id]
+		ScreenUtil.line({
+			Text = `{rarity.name} {ScreenUtil.percent(odds[id])}`,
+			TextSize = 23,
+			TextColor3 = rarity.color:Lerp(Kit.colors.white, 0.25),
+			Position = UDim2.fromScale(0.24 + (i - 1) * 0.19, 0),
+			Size = UDim2.fromScale(0.19, 1),
+			Parent = strip,
+		})
 	end
-	return table.concat(parts, "   ")
 end
 
 local function renderStars(profile)
 	if profile.flags.randomItemsRestricted then
-		note(scroll, 1, "Earn stars by playing", 120, 32)
-	else
-		local bundles = row(scroll, 1, 220)
-		Kit.make("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			Padding = UDim.new(0, 12),
-			SortOrder = Enum.SortOrder.LayoutOrder,
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			Parent = bundles,
+		Kit.label({
+			Text = "Earn stars by playing",
+			TextSize = 34,
+			Size = UDim2.new(1, 0, 0, 200),
+			Parent = body,
 		})
+	else
 		for i, key in BUNDLES do
 			local def = Products.defs[key]
-			local frame = card(bundles, i, UDim2.fromOffset(310, 216))
-			Kit.label({
+			local card = ScreenUtil.card({
+				Name = key,
+				Position = UDim2.new((i - 1) / 3, (i - 1) * 4, 0, 0),
+				Size = UDim2.new(1 / 3, -8, 0, 268),
+				ClipsDescendants = true,
+				Parent = body,
+			}, Kit.colors.gold, i == 3)
+			Scene.image("glow", {
+				Position = UDim2.new(0.5, 0, 0, 92),
+				Size = UDim2.fromOffset(280 + i * 90, 210 + i * 50),
+				ImageColor3 = Kit.colors.gold,
+				ImageTransparency = 0.72 - i * 0.12,
+				Parent = card,
+			})
+			ScreenUtil.line({
 				Text = def.name,
-				FontFace = Kit.fontBold,
-				TextSize = 24,
-				Position = UDim2.fromOffset(0, 8),
-				Size = UDim2.new(1, 0, 0, 30),
-				Parent = frame,
+				TextSize = 27,
+				Position = UDim2.fromOffset(8, 10),
+				Size = UDim2.new(1, -16, 0, 34),
+				Parent = card,
 			})
 			Icons.row(
-				{ Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 0, 56), Parent = frame },
+				{ Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 84), Parent = card },
 				"star",
-				48,
+				52 + i * 10,
 				{
 					Text = tostring(def.grant.stars),
 					FontFace = Kit.fontBold,
-					TextSize = 40,
-					TextColor3 = Kit.colors.orange,
+					TextSize = 60,
+					TextColor3 = Kit.colors.gold,
 				}
 			)
-			priceRow(frame, key, def, profile)
+			prices(card, key, def, profile)
 		end
 	end
-	note(scroll, 2, `Summon odds ({Rarities.SUMMON_COST} stars per summon)`, 28, 22)
-	note(scroll, 3, oddsText(Rarities.current(Rarities.ODDS, profile.pity)), 30, 22).RichText = true
-	note(
-		scroll,
-		4,
-		"Lucky Ticket odds: " .. oddsText(Rarities.current(Rarities.LUCKY_ODDS, profile.pity)),
-		28,
-		18
-	).RichText =
-		true
-	note(
-		scroll,
-		5,
-		`After {Rarities.PITY} summons without Epic or better, the next one is guaranteed Epic or better.`,
-		28,
-		18
-	)
-	note(scroll, 6, "Everything here can also be earned by playing.", 30, 20)
+	oddsStrip(286, `Summon, {Rarities.SUMMON_COST} stars`, Rarities.current(Rarities.ODDS, profile.pity))
+	oddsStrip(320, "With a Lucky Ticket", Rarities.current(Rarities.LUCKY_ODDS, profile.pity))
+	Kit.label({
+		Text = `After {Rarities.PITY} summons without Epic or better, the next one is guaranteed Epic or better. Everything here can also be earned by playing.`,
+		TextSize = 20,
+		TextColor3 = Kit.colors.muted,
+		Position = UDim2.fromOffset(0, 356),
+		Size = UDim2.new(1, 0, 0, 52),
+		Parent = body,
+	})
 end
 
 local function renderUpgrades(profile)
-	local grid = row(scroll, 1, 0, UDim2.fromOffset(478, 190))
-	for i, key in UPGRADES do
+	local shown = {}
+	for _, key in UPGRADES do
 		local def = Products.defs[key]
 		-- Where Robux may not lead to random items, only the star price stays.
-		if hidden(def, profile) and not def.starPrice then
-			continue
+		if not hidden(def, profile) or def.starPrice then
+			table.insert(shown, key)
 		end
-		local frame = card(grid, i)
-		Kit.label({
+	end
+	for i, key in shown do
+		local def = Products.defs[key]
+		local card = ScreenUtil.card({
+			Name = key,
+			Position = UDim2.new((i - 1) / #shown, (i - 1) * 3, 0, 0),
+			Size = UDim2.new(1 / #shown, -9, 0, 376),
+			ClipsDescendants = true,
+			Parent = body,
+		}, Kit.colors.edge)
+		Scene.image("glow", {
+			Position = UDim2.new(0.5, 0, 0, 68),
+			Size = UDim2.fromOffset(330, 230),
+			ImageColor3 = Kit.colors.gold,
+			ImageTransparency = 0.6,
+			Parent = card,
+		})
+		Icons.create(UPGRADE_ICONS[key], 76, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0, 62),
+			Parent = card,
+		}, Kit.colors.gold)
+		ScreenUtil.line({
 			Text = def.name,
-			FontFace = Kit.fontBold,
-			TextSize = 24,
-			Position = UDim2.fromOffset(10, 6),
-			Size = UDim2.new(1, -20, 0, 30),
-			Parent = frame,
+			TextSize = 28,
+			Position = UDim2.fromOffset(8, 116),
+			Size = UDim2.new(1, -16, 0, 36),
+			Parent = card,
 		})
 		local text = def.text
 		if key == "Reroll" then
@@ -262,62 +241,61 @@ local function renderUpgrades(profile)
 		end
 		Kit.label({
 			Text = text,
-			TextSize = 18,
-			Position = UDim2.fromOffset(10, 38),
-			Size = UDim2.new(1, -20, 0, 50),
-			Parent = frame,
+			TextSize = 21,
+			TextColor3 = Kit.colors.muted,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			Position = UDim2.fromOffset(12, 154),
+			Size = UDim2.new(1, -24, 0, 60),
+			Parent = card,
 		})
-		priceRow(frame, key, def, profile)
+		prices(card, key, def, profile, true)
+	end
+	Kit.label({
+		Text = "Private servers: see the Servers tab on the game page.",
+		TextSize = 20,
+		TextColor3 = Kit.colors.muted,
+		Position = UDim2.fromOffset(0, 382),
+		Parent = body,
+	})
+end
+
+local function crystalArt(parent: Frame, color: Color3)
+	for _, shard in { { 0, 0, 62, 92 }, { -38, 20, 32, 54 }, { 40, 16, 34, 60 } } do
+		local x, y, w, h = shard[1], shard[2], shard[3], shard[4]
+		local light, dark = color:Lerp(Kit.colors.white, 0.45), color:Lerp(Kit.colors.ink, 0.35)
+		local at = UDim2.new(0.5, x, 0, 100 + y)
+		local top, bottom = h * 0.42, h * 0.58
+		local function side(position, width, height, rising, tint)
+			Scene.slope(parent, position, width, height, rising, tint, tint, 2)
+		end
+		side(at + UDim2.fromOffset(-w / 2, -top), w / 2, top, true, light)
+		side(at + UDim2.fromOffset(0, -top), w / 2, top, false, color)
+		side(at + UDim2.fromOffset(-w / 2, 0), w / 2, bottom, false, color)
+		side(at, w / 2, bottom, true, dark)
 	end
 end
 
-local function heroArt(parent, skin)
-	local props = {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 40),
-		Size = UDim2.fromOffset(110, 110),
-		Parent = parent,
-	}
-	local ok = pcall(function()
-		require(script.Parent.HeroIcon).create(props, skin.heroId, 1, skin.id)
-	end)
-	if not ok then
-		props.BackgroundColor3 = skin.palette.primary
-		Kit.make("Frame", props, { Kit.corner(55), Kit.stroke(skin.palette.accent, 8) })
-	end
-end
-
-local function crystalArt(parent, color)
-	Kit.make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0, 95),
-		Size = UDim2.fromOffset(70, 70),
-		Rotation = 45,
-		BackgroundColor3 = color,
-		Parent = parent,
-	}, { Kit.corner(10), Kit.stroke(nil, 4) })
-end
-
-local function equipButton(parent, skinId, skin, profile)
+local function wearButton(parent, skinId, skin, profile)
 	local hero = skin.kind == "hero" and profile.heroes[skin.heroId]
-	local equipped
+	local worn
 	if skin.kind == "crystal" then
-		equipped = profile.crystalSkin == skinId
+		worn = profile.crystalSkin == skinId
 	else
-		equipped = hero and hero.skin == skinId
+		worn = hero and hero.skin == skinId
 	end
 	local button = Kit.button({
-		Text = if equipped then "Unequip" else "Equip",
-		Color = if equipped then Kit.colors.purple else Kit.colors.blue,
-		Position = UDim2.new(0, 10, 1, -96),
-		Size = UDim2.new(1, -20, 0, 86),
+		Text = if worn then "TAKE OFF" else "WEAR",
+		Color = if worn then Kit.colors.paperDark else Kit.colors.blue,
+		TextSize = 26,
+		Position = UDim2.new(0, 10, 1, -BUTTON - 10),
+		Size = UDim2.new(1, -20, 0, BUTTON),
 		Parent = parent,
 	}, function()
-		local value = if equipped then nil else skinId
+		local value = if worn then nil else skinId
 		if skin.kind == "crystal" then
-			send("equipCrystal", { skinId = value })
+			ScreenUtil.request("equipCrystal", { skinId = value })
 		else
-			send("equipSkin", { heroId = skin.heroId, skinId = value })
+			ScreenUtil.request("equipSkin", { heroId = skin.heroId, skinId = value })
 		end
 	end)
 	if skin.kind == "hero" and not hero then
@@ -326,57 +304,62 @@ local function equipButton(parent, skinId, skin, profile)
 end
 
 local function renderSkins(profile)
-	local grid = row(scroll, 1, 0, UDim2.fromOffset(236, 350))
+	local grid = Kit.scroll({ Name = "Skins", Parent = body })
+	Kit.make("UIGridLayout", {
+		CellSize = UDim2.new(0.25, -14, 0, 400),
+		CellPadding = UDim2.fromOffset(12, 12),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = grid,
+	})
+	Kit.padding(3).Parent = grid
 	for i, skinId in Skins.ORDER do
 		local skin = Skins.defs[skinId]
-		local has = profile.skins[skinId] == true
-		local frame = card(grid, i)
-		Kit.label({
-			Text = skin.name,
-			FontFace = Kit.fontBold,
-			TextSize = 20,
-			Position = UDim2.fromOffset(4, 6),
-			Size = UDim2.new(1, -8, 0, 30),
-			Parent = frame,
+		local color = if skin.kind == "crystal" then skin.color else skin.palette.primary
+		local card = ScreenUtil.card({
+			Name = skinId,
+			LayoutOrder = i,
+			ClipsDescendants = true,
+			Parent = grid,
+		}, color:Lerp(Kit.colors.gray, 0.2))
+		Scene.image("glow", {
+			Position = UDim2.new(0.5, 0, 0, 108),
+			Size = UDim2.fromOffset(380, 300),
+			ImageColor3 = color,
+			ImageTransparency = 0.35,
+			Parent = card,
 		})
 		if skin.kind == "crystal" then
-			crystalArt(frame, skin.color)
+			crystalArt(card, skin.color)
 		else
-			heroArt(frame, { id = skinId, heroId = skin.heroId, palette = skin.palette })
+			pool.hero({
+				Name = "Skin",
+				Position = UDim2.fromOffset(4, 6),
+				Size = UDim2.new(1, -8, 0, 158),
+				ZIndex = 2,
+				Parent = card,
+			}, skin.heroId, 1, skinId, { aspect = 1.4 })
 		end
-		if has then
-			Kit.label({
-				Text = "Owned",
-				TextSize = 18,
-				Position = UDim2.new(0, 0, 1, -126),
-				Size = UDim2.new(1, 0, 0, 24),
-				Parent = frame,
-			})
-			equipButton(frame, skinId, skin, profile)
+		ScreenUtil.line({
+			Text = skin.name,
+			TextSize = 25,
+			Position = UDim2.fromOffset(6, 166),
+			Size = UDim2.new(1, -12, 0, 34),
+			ZIndex = 3,
+			Parent = card,
+		})
+		if profile.skins[skinId] == true then
+			wearButton(card, skinId, skin, profile)
 		elseif skin.source == "shop" then
 			local key = "Skin_" .. skinId
-			local def = Products.defs[key]
-			robuxButton(
-				frame,
-				key,
-				def,
-				{ Position = UDim2.new(0, 10, 1, -188), Size = UDim2.new(1, -20, 0, 86) }
-			)
-			if def.starPrice then
-				starButton(
-					frame,
-					key,
-					def,
-					{ Position = UDim2.new(0, 10, 1, -96), Size = UDim2.new(1, -20, 0, 86) }
-				)
-			end
+			prices(card, key, Products.defs[key], profile, true)
 		else
 			Kit.label({
-				Text = "Battle Pass reward",
-				TextSize = 20,
-				Position = UDim2.new(0, 10, 1, -96),
-				Size = UDim2.new(1, -20, 0, 86),
-				Parent = frame,
+				Text = "Reward of the Battle Pass",
+				TextSize = 22,
+				TextColor3 = Kit.colors.muted,
+				Position = UDim2.new(0, 10, 1, -BUTTON - 10),
+				Size = UDim2.new(1, -20, 0, BUTTON),
+				Parent = card,
 			})
 		end
 	end
@@ -386,97 +369,50 @@ local RENDER = { Stars = renderStars, Upgrades = renderUpgrades, Skins = renderS
 
 local function render()
 	for name, button in tabButtons do
-		button.BackgroundColor3 = if name == tab then Kit.colors.blue else Kit.colors.gray
+		button.BackgroundColor3 = if name == tab then Kit.colors.orange else Kit.colors.paperDark
 	end
-	Kit.clear(scroll)
+	-- Buying or wearing a skin redraws the list; it should not jump back to the top.
+	local old = body:FindFirstChild("Skins")
+	local scrolled = old and old.CanvasPosition
+	pool.park()
+	Kit.clear(body)
 	local profile = Store.get("profile")
-	starsLabel.Text = if profile then tostring(profile.stars) else ""
-	if profile then
-		RENDER[tab](profile)
-	else
-		note(scroll, 1, "Loading...")
-	end
-end
-
-local function close()
-	Store.set("screen", nil)
-end
-
-local function update()
-	local open = Store.get("screen") == "Shop" and Store.get("run") == nil
-	if open == gui.Enabled then
+	if not profile then
+		Kit.label({ Text = "Loading...", Parent = body })
 		return
 	end
-	if open then
-		render()
-		Kit.popIn(panel)
+	RENDER[tab](profile)
+	local list = body:FindFirstChild("Skins")
+	if scrolled and list then
+		task.defer(function()
+			list.CanvasPosition = scrolled
+		end)
 	end
-	gui.Enabled = open
 end
 
 function ShopScreen.start()
-	root, gui = Kit.screen("Shop", 10)
-	gui.Enabled = false
-	Kit.backdrop({ Parent = root })
-	local content
-	content, panel = Kit.panel(root, "Shop", Vector2.new(1040, 600), close, Kit.colors.orange)
-	local purse = Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paper,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -94, 0, 12),
-		Size = UDim2.fromOffset(170, 48),
-		Parent = panel,
-	}, { Kit.corner(24), Kit.stroke() })
-	Icons.create("star", 38, { Position = UDim2.fromOffset(8, 5), Parent = purse })
-	starsLabel = Kit.label({
-		FontFace = Kit.fontBold,
-		TextSize = 28,
-		Position = UDim2.fromOffset(48, 0),
-		Size = UDim2.new(1, -60, 1, 0),
-		Parent = purse,
-	})
+	view = ScreenUtil.stage("Shop", "The Merchant", Kit.colors.orange, true)
 	for i, name in TABS do
 		tabButtons[name] = Kit.button({
+			Name = name,
 			Text = name,
-			Position = UDim2.fromOffset((i - 1) * 200, 0),
-			Size = UDim2.fromOffset(188, 86),
-			Parent = content,
+			TextSize = 27,
+			Position = UDim2.new((i - 1) / 3, (i - 1) * 4, 0, 0),
+			Size = UDim2.new(1 / 3, -8, 0, 80),
+			Parent = view.content,
 		}, function()
-			Sound.play("click")
 			tab = name
-			scroll.CanvasPosition = Vector2.zero
+			Kit.clear(body)
 			render()
 		end)
 	end
-	scroll =
-		Kit.scroll({ Position = UDim2.fromOffset(0, 92), Size = UDim2.new(1, 0, 1, -120), Parent = content })
-	Kit.make(
-		"UIListLayout",
-		{ Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll }
-	)
-	Kit.make("UIPadding", {
-		PaddingTop = UDim.new(0, 4),
-		PaddingBottom = UDim.new(0, 4),
-		PaddingLeft = UDim.new(0, 4),
-		PaddingRight = UDim.new(0, 14),
-		Parent = scroll,
+	body = ScreenUtil.box({
+		Name = "Body",
+		Position = UDim2.fromOffset(0, 94),
+		Size = UDim2.new(1, 0, 1, -94),
+		Parent = view.content,
 	})
-	Kit.label({
-		Text = "Private servers: use the Servers tab on the game page",
-		TextSize = 18,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 24),
-		Parent = content,
-	})
-
-	Store.observe("screen", update)
-	Store.observe("run", update)
-	Store.observe("profile", function()
-		if gui.Enabled then
-			render()
-		end
-	end)
+	view.start(render)
 end
 
 return ShopScreen

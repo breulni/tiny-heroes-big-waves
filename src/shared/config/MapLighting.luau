@@ -46,32 +46,44 @@ return {
 		Bloom = bloom(0.5, 1.8),
 		Sky = { StarCount = 5000, MoonAngularSize = 16 },
 	},
-	SunnyVillage = preset(
-		{ ClockTime = 14.3, Brightness = 2.4, Ambient = c(112, 112, 128), OutdoorAmbient = c(132, 136, 150) },
-		{
-			Density = 0.18,
-			Offset = 0.25,
-			Color = c(206, 228, 255),
-			Decay = c(150, 180, 220),
-			Glare = 0,
-			Haze = 0.5,
+	SunnyVillage = {
+		Lighting = {
+			ClockTime = 17.35,
+			GeographicLatitude = -38,
+			Brightness = 3,
+			Ambient = c(74, 66, 92),
+			OutdoorAmbient = c(96, 84, 112),
 		},
-		grade(c(255, 246, 230), 0.18, 0.08, 0),
-		bloom(0.45, 1.8)
-	),
-	FrozenHarbor = preset(
-		{ ClockTime = 9.4, Brightness = 1.5, Ambient = c(92, 112, 156), OutdoorAmbient = c(104, 126, 170) },
-		{
-			Density = 0.2,
-			Offset = 0.2,
-			Color = c(186, 212, 250),
-			Decay = c(120, 150, 220),
-			Glare = 0,
-			Haze = 0.6,
+		Atmosphere = {
+			Density = 0.3,
+			Offset = 0.1,
+			Color = c(255, 164, 104),
+			Decay = c(150, 62, 44),
+			Glare = 0.4,
+			Haze = 1.8,
 		},
-		grade(c(238, 246, 255), 0.22, 0.14, -0.03),
-		bloom(0.35, 2)
-	),
+		ColorCorrection = grade(c(255, 238, 220), 0.12, 0.16, 0.01),
+		Bloom = bloom(0.6, 1.5),
+	},
+	FrozenHarbor = {
+		Lighting = {
+			ClockTime = 0.6,
+			GeographicLatitude = 30,
+			Brightness = 2.6,
+			Ambient = c(62, 82, 128),
+			OutdoorAmbient = c(82, 108, 156),
+		},
+		Atmosphere = {
+			Density = 0.28,
+			Offset = 0.1,
+			Color = c(96, 150, 190),
+			Decay = c(36, 70, 110),
+			Glare = 0,
+			Haze = 1.2,
+		},
+		ColorCorrection = grade(c(232, 246, 255), 0.14, 0.16, 0),
+		Bloom = bloom(0.6, 1.5),
+	},
 	VolcanoPath = preset(
 		{ ClockTime = 14.6, Brightness = 2.4, Ambient = c(138, 126, 130), OutdoorAmbient = c(156, 142, 142) },
 		{

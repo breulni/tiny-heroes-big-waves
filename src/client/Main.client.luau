@@ -11,9 +11,15 @@ local function localRun(run)
 	local now, towers = os.clock(), {}
 	for _, tower in run.towers do
 		tower.readyAt = now + tower.readyIn
+		tower.stunnedUntil = now + (tower.stunnedLeft or 0)
 		towers[tower.id] = tower
 	end
 	run.towers = towers
+	run.overdriveUntil = now + (run.overdriveLeft or 0)
+	run.prepEnds = now + (run.prepLeft or 0) / (run.speed or 1)
+	if run.relicChoice then
+		run.relicChoice.endsAt = now + run.relicChoice.left
+	end
 	return run
 end
 
@@ -31,6 +37,7 @@ local function onPush(channel, data)
 		end
 	elseif channel == "events" then
 		RunView.events(data)
+		Store.set("events", data) -- the screens listen here
 	else
 		Store.set(channel, data)
 	end
@@ -45,6 +52,7 @@ end)
 
 require(script.Parent.world.Sound).start()
 RunView.start()
+require(script.Parent.world.Possess).init()
 require(script.Parent.world.Ambience).apply("Lobby")
 require(script.Parent.world.LobbyView).start()
 for _, name in
@@ -53,7 +61,6 @@ for _, name in
 		"TowerPanel",
 		"ResultScreen",
 		"Tutorial",
-		"ViewToggle",
 		"SoundToggle",
 		"PlayerListGuard",
 		"LobbyMenu",

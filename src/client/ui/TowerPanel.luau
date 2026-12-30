@@ -1,46 +1,31 @@
--- Panel on the left for the selected tower: stats, upgrade or evolve, sell and special attack.
--- Also owns the price formulas the other run screens show; the server charges with the same ones.
+-- Panel on the left for the selected tower: become it, upgrade it, fire its special, choose its targets, sell it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared.config.Balance)
 local Heroes = require(Shared.config.Heroes)
-local Traits = require(Shared.config.Traits)
-local Api = require(script.Parent.Parent.Api)
+local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
+local Possess = require(script.Parent.Parent.world.Possess)
 local Kit = require(script.Parent.Kit)
-local Toast = require(script.Parent.Toast)
+local HudKit = require(script.Parent.HudKit)
 local HeroIcon = require(script.Parent.HeroIcon)
+local Icons = require(script.Parent.Icons)
+local Toast = require(script.Parent.Toast)
 
 local TowerPanel = {}
 
-local function traitValue(traitId, field)
-	local trait = traitId and Traits.defs[traitId]
-	return trait and trait[field] or 1
-end
-
-function TowerPanel.placeCost(heroId, traitId): number
-	return math.floor(Heroes.defs[heroId].cost * traitValue(traitId, "cost") + 0.5)
-end
-
--- Price of going from `level` to the next one, nil when there is no next one.
-function TowerPanel.upgradeCost(heroId, traitId, level): number?
-	local factor = if level >= Heroes.MAX_LEVEL then Balance.EVOLVE_COST else Balance.UPGRADE_COST[level + 1]
-	if level >= Heroes.CHAMPION then
-		return nil
-	end
-	return math.floor(TowerPanel.placeCost(heroId, traitId) * factor + 0.5)
-end
-
-function TowerPanel.cooldownOf(tower): number
-	return Heroes.defs[tower.heroId].special.cooldown * traitValue(tower.trait, "cooldown")
-end
+local WIDTH, HEIGHT = 292, 524
+local TARGETS = { "first", "strong", "fast", "near" }
+local TARGET_NAMES = { first = "First", strong = "Strongest", fast = "Fastest", near = "Nearest" }
+local TARGET_ICONS = { first = "flag", strong = "skull", fast = "speed", near = "target" }
+local BETTER = Color3.fromRGB(140, 226, 112)
+local DISABLED = Color3.fromRGB(58, 60, 74)
 
 local localId
-local root
 local panel
-local parts = {}
-local iconKey
+local ui = {}
+local iconKey, targetShown
 
 local function selectedTower()
 	local run = Store.get("run")
@@ -51,14 +36,12 @@ local function selectedTower()
 	return run.towers[selection.towerId], run, selection
 end
 
-local function request(action)
+local function request(action, payload)
 	local tower = selectedTower()
-	if not tower then
-		return
-	end
-	local ok, message = Api.request(action, { towerId = tower.id })
-	if not ok then
-		Toast.show(tostring(message), Kit.colors.red)
+	if tower then
+		payload = payload or {}
+		payload.towerId = tower.id
+		HudKit.request(action, payload)
 	end
 end
 
@@ -75,12 +58,11 @@ function TowerPanel.canControl(tower, run): boolean
 	return true
 end
 
-local function statLine(name, now, after, format)
-	local text = `{name}  {string.format(format, now)}`
-	if after and string.format(format, after) ~= string.format(format, now) then
-		text ..= `  <font color="#22903a">▲ {string.format(format, after)}</font>`
-	end
-	return text
+local function setStat(row, now: number, after: number?, format: string)
+	row.now.Text = string.format(format, now)
+	local text = after and string.format(format, after) or ""
+	row.after.Text = if text ~= row.now.Text then text else ""
+	row.arrow.Visible = row.after.Text ~= ""
 end
 
 local function updateSpecial()
@@ -88,12 +70,38 @@ local function updateSpecial()
 	if not tower or not panel.Visible then
 		return
 	end
-	local left = math.max(0, (tower.readyAt or 0) - os.clock())
-	local name = Heroes.defs[tower.heroId].special.name
-	local total = TowerPanel.cooldownOf(tower) / run.speed
-	parts.fill.Size = UDim2.fromScale(math.clamp(1 - left / total, 0, 1), 1)
-	parts.fill.BackgroundColor3 = if left <= 0 then Kit.colors.orange else Kit.colors.blue
-	parts.specialLabel.Text = if left > 0 then `{name}  {math.ceil(left)}s` else name
+	local stunned = HudKit.left(tower.stunnedUntil)
+	ui.stunned.Visible = stunned > 0
+	if stunned > 0 then
+		ui.stunnedText.Text = string.format("Stunned  %.1f", stunned)
+	end
+	local left = HudKit.left(tower.readyAt)
+	local total = HeroStats.specialCooldown(tower.heroId, tower.trait) / (run.speed or 1)
+	ui.fill.Size = UDim2.fromScale(math.clamp(1 - left / total, 0, 1), 1)
+	ui.fill.BackgroundColor3 = if left <= 0 then Kit.colors.orange else Kit.colors.blue
+	ui.specialWait.Text = if left > 0 then tostring(math.ceil(left)) else ""
+	ui.specialIcon.Visible = left <= 0
+end
+
+local function refreshUpgrade(tower, run, mine)
+	local cost = HeroStats.upgradeCost(tower.heroId, tower.trait, tower.level + 1)
+	local evolve = tower.level == Heroes.MAX_LEVEL
+	local text, color, enabled = "UPGRADE", Kit.colors.green, mine
+	if tower.level >= Heroes.CHAMPION then
+		text, color, enabled, cost = "CHAMPION", Kit.colors.purple, false, nil
+	elseif evolve and not tower.champion then
+		text, color, enabled, cost = "Unlock Champion in Team", DISABLED, false, nil
+	elseif evolve then
+		text, color = "EVOLVE", Kit.colors.purple
+	end
+	local short = cost ~= nil and run.coins < cost
+	Kit.setButton(ui.upgrade, nil, if short then DISABLED else color, enabled)
+	ui.upgradeText.Text = text
+	ui.upgradeText.TextSize = if cost then 26 else 21
+	ui.upgradeText.Size = UDim2.new(1, if cost then -112 else -20, 1, 0)
+	ui.upgradePrice.Visible = cost ~= nil
+	ui.upgradeCost.Text = tostring(cost or "")
+	ui.upgradeCost.TextColor3 = if short then Color3.fromRGB(255, 96, 84) else Color3.fromRGB(255, 226, 150)
 end
 
 local function refresh()
@@ -113,54 +121,55 @@ local function refresh()
 	local key = `{tower.heroId}/{level}/{tower.skin}`
 	if key ~= iconKey then
 		iconKey = key
-		if parts.icon then
-			parts.icon:Destroy()
+		if ui.icon then
+			ui.icon:Destroy()
 		end
-		parts.icon = HeroIcon.create(
-			{ Size = UDim2.fromOffset(84, 84), Position = UDim2.fromOffset(8, 8), Parent = panel },
-			tower.heroId,
-			level,
-			tower.skin
-		)
+		ui.icon = HeroIcon.create({
+			Size = UDim2.fromOffset(96, 96),
+			Position = UDim2.fromOffset(10, 10),
+			Parent = panel,
+		}, tower.heroId, level, tower.skin)
 	end
-	parts.name.Text = def.formNames[level]
-	parts.owner.Text = if tower.owner == localId then "Yours" else tower.ownerName
-	for i, pip in parts.pips do
+	ui.name.Text = def.formNames[level]
+	ui.owner.Text = if tower.owner == localId then "" else tower.ownerName
+	for i, pip in ui.pips do
 		pip.BackgroundColor3 = if i > level
-			then Kit.colors.paperDark
-			elseif i == Heroes.CHAMPION then Kit.colors.purple
+			then Kit.colors.ink
+			elseif i == Heroes.CHAMPION then Color3.fromRGB(150, 90, 255)
 			else Kit.colors.gold
 	end
 
-	local now, after = def.forms[level], def.forms[level + 1]
-	local damage, interval, range =
-		traitValue(tower.trait, "damage"),
-		traitValue(tower.trait, "interval"),
-		traitValue(tower.trait, "range")
-	parts.damage.Text = statLine("Damage", now.damage * damage, after and after.damage * damage, "%.0f")
-	parts.speed.Text =
-		statLine("Speed", 1 / (now.interval * interval), after and 1 / (after.interval * interval), "%.1f/s")
-	parts.range.Text = statLine("Range", now.range * range, after and after.range * range, "%.0f")
+	local now = HeroStats.form(tower.heroId, level, tower.trait)
+	local after = if level < Heroes.CHAMPION
+		then HeroStats.form(tower.heroId, level + 1, tower.trait)
+		else nil
+	setStat(ui.damage, now.damage, after and after.damage, "%.0f")
+	setStat(ui.speed, 1 / now.interval, after and 1 / after.interval, "%.1f/s")
+	setStat(ui.range, now.range, after and after.range, "%.0f")
 
-	local cost = TowerPanel.upgradeCost(tower.heroId, tower.trait, level)
-	local text, color, enabled = "Champion!", Kit.colors.purple, false
-	if cost then
-		local evolve = level == Heroes.MAX_LEVEL
-		if evolve and not tower.champion then
-			text, color = "Unlock Champion in Team", Kit.colors.gray
-		else
-			text = if evolve then `EVOLVE  {cost}` else `Upgrade  {cost}`
-			color = if run.coins < cost
-				then Kit.colors.gray
-				elseif evolve then Kit.colors.purple
-				else Kit.colors.green
-			enabled = mine
+	refreshUpgrade(tower, run, mine)
+	local driven = tower.driver ~= nil
+	ui.become.Visible = tower.owner == localId
+	Kit.setButton(ui.become, nil, nil, not driven)
+	Kit.setButton(ui.special, nil, nil, mine)
+	ui.specialName.Text = def.special.name
+
+	local targeting = tower.targeting or "first"
+	if targeting ~= targetShown then
+		targetShown = targeting
+		if ui.targetIcon then
+			ui.targetIcon:Destroy()
 		end
+		ui.targetIcon = Icons.create(TARGET_ICONS[targeting], 34, {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 10, 0.5, -1),
+			Parent = ui.target,
+		})
+		ui.targetName.Text = TARGET_NAMES[targeting]
 	end
-	Kit.setButton(parts.upgrade, text, color, enabled)
-	parts.upgrade.TextSize = if text == "Unlock Champion in Team" then 18 else 24
-	Kit.setButton(parts.sell, `Sell  +{math.floor(tower.spent * Balance.SELL_REFUND)}`, Kit.colors.red, mine)
-	Kit.setButton(parts.special, nil, nil, mine)
+	Kit.setButton(ui.target, nil, nil, mine)
+	Kit.setButton(ui.sell, nil, nil, mine)
+	ui.sellValue.Text = `+{math.floor(tower.spent * Balance.SELL_REFUND)}`
 
 	if not panel.Visible then
 		panel.Visible = true
@@ -169,110 +178,276 @@ local function refresh()
 	updateSpecial()
 end
 
-local function build()
-	root = Kit.screen("TowerPanel", 2)
-	panel = Kit.make("Frame", {
-		Name = "Panel",
-		Position = UDim2.fromOffset(12, 72),
-		Size = UDim2.fromOffset(250, 496),
-		BackgroundColor3 = Kit.colors.paper,
-		Active = true,
-		Visible = false,
-		Parent = root,
-	}, {
-		Kit.corner(18),
-		Kit.stroke(nil, 4),
-		Kit.make("UIGradient", {
-			Rotation = 90,
-			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(238, 230, 214)),
-		}),
-	})
+local function text(props)
+	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
+	props.TextWrapped = props.TextWrapped or false
+	props.ZIndex = props.ZIndex or 2
+	return Kit.label(props)
+end
 
-	local function text(name, y, x, width, height, size)
-		parts[name] = Kit.label({
-			Text = "",
-			Position = UDim2.fromOffset(x, y),
-			Size = UDim2.fromOffset(width, height),
-			TextSize = size,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			RichText = true,
+local function buildHeader()
+	ui.name = text({
+		Text = "",
+		FontFace = Kit.fontTitle,
+		TextSize = 27,
+		TextWrapped = true,
+		LineHeight = 0.85,
+		TextColor3 = Kit.colors.gold,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Position = UDim2.fromOffset(114, 10),
+		Size = UDim2.fromOffset(98, 52),
+		Parent = panel,
+	})
+	ui.owner = text({
+		Text = "",
+		TextSize = 16,
+		TextColor3 = Kit.colors.muted,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Position = UDim2.fromOffset(114, 62),
+		Size = UDim2.fromOffset(94, 20),
+		Parent = panel,
+	})
+	ui.pips = {}
+	for i = 1, Heroes.CHAMPION do
+		ui.pips[i] = Kit.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(124 + (i - 1) * 25, 95),
+			Size = UDim2.fromOffset(15, 15),
+			Rotation = 45,
+			ZIndex = 2,
 			Parent = panel,
-		})
+		}, { Kit.stroke(Kit.colors.edge, 2) })
 	end
-	-- The close button takes the top right corner, the name sits beneath it.
-	text("owner", 8, 100, 58, 84, 16)
-	text("name", 94, 14, 224, 28, 20)
-	parts.name.FontFace = Kit.fontBold
-	Kit.button({
+	local close = Kit.button({
 		Name = "Close",
-		Text = "X",
+		Text = "",
 		Color = Kit.colors.red,
-		TextSize = 30,
-		Size = UDim2.fromOffset(86, 86),
+		Size = UDim2.fromOffset(74, 74),
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -4, 0, 4),
+		Position = UDim2.new(1, 8, 0, -8),
+		ZIndex = 3,
 		Parent = panel,
 	}, function()
 		Store.set("selection", nil)
 	end)
-
-	parts.pips = {}
-	for i = 1, Heroes.CHAMPION do
-		parts.pips[i] = Kit.make("Frame", {
-			Position = UDim2.fromOffset(16 + (i - 1) * 57, 126),
-			Size = UDim2.fromOffset(48, 14),
-			Parent = panel,
-		}, { Kit.corner(6), Kit.stroke(nil, 2) })
-	end
-	text("damage", 144, 16, 224, 24, 18)
-	text("speed", 168, 16, 224, 24, 18)
-	text("range", 192, 16, 224, 24, 18)
-
-	parts.upgrade = Kit.button({
-		Name = "Upgrade",
-		Color = Kit.colors.green,
-		Position = UDim2.fromOffset(10, 222),
-		Size = UDim2.fromOffset(230, 86),
+	Icons.create("close", 32, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.48),
+		Parent = close,
+	})
+	-- Over the portrait while a boss has stunned the hero.
+	ui.stunned = Kit.make("Frame", {
+		BackgroundColor3 = Kit.colors.ink,
+		BackgroundTransparency = 0.25,
+		Position = UDim2.fromOffset(10, 10),
+		Size = UDim2.fromOffset(96, 96),
+		ZIndex = 5,
+		Visible = false,
 		Parent = panel,
-	}, function()
+	}, { Kit.corner(5) })
+	Icons.create("chains", 66, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 4),
+		ZIndex = 5,
+		Parent = ui.stunned,
+	})
+	ui.stunnedText = Kit.title({
+		Text = "",
+		TextSize = 17,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 26),
+		ZIndex = 6,
+		Parent = ui.stunned,
+	})
+end
+
+local function buildStat(index, name)
+	local y = 116 + (index - 1) * 27
+	text({
+		Text = name,
+		TextSize = 19,
+		TextColor3 = Kit.colors.muted,
+		Position = UDim2.fromOffset(16, y),
+		Size = UDim2.fromOffset(90, 26),
+		Parent = panel,
+	})
+	return {
+		now = text({
+			Text = "",
+			FontFace = Kit.fontBold,
+			TextSize = 21,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Position = UDim2.fromOffset(100, y),
+			Size = UDim2.fromOffset(72, 26),
+			Parent = panel,
+		}),
+		arrow = Icons.create("play", 13, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(190, y + 14),
+			Parent = panel,
+		}, BETTER),
+		after = text({
+			Text = "",
+			FontFace = Kit.fontBold,
+			TextSize = 21,
+			TextColor3 = BETTER,
+			Position = UDim2.fromOffset(206, y),
+			Size = UDim2.fromOffset(76, 26),
+			Parent = panel,
+		}),
+	}
+end
+
+local function action(name, y, height, color, onClick)
+	return Kit.button({
+		Name = name,
+		Text = "",
+		Color = color,
+		Position = UDim2.fromOffset(10, y),
+		Size = UDim2.new(1, -20, 0, height),
+		ZIndex = 2,
+		Parent = panel,
+	}, onClick)
+end
+
+local function buildActions()
+	ui.become = action("Become", 202, 74, Color3.fromRGB(214, 142, 40), function()
+		local tower = selectedTower()
+		if tower then
+			local ok, message = Possess.start(tower.id)
+			if not ok then
+				Toast.show(tostring(message), Kit.colors.red)
+			end
+		end
+	end)
+	Icons.create("become", 58, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 14, 0.5, -1),
+		Parent = ui.become,
+	}, Color3.fromRGB(255, 226, 150))
+	Kit.title({
+		Text = "BECOME",
+		TextSize = 34,
+		Position = UDim2.fromOffset(74, 0),
+		Size = UDim2.new(1, -84, 1, -2),
+		Parent = ui.become,
+	})
+	-- A slow glint, so the eye finds the button that makes this game different.
+	ui.glint = Kit.glow(ui.become, Kit.colors.gold, UDim2.fromScale(1.25, 2), -1)
+	Kit.pulse(ui.glint, 1.08)
+
+	ui.upgrade = action("Upgrade", 282, 74, Kit.colors.green, function()
 		request("upgrade")
 	end)
-	parts.special = Kit.button({
-		Name = "Special",
+	ui.upgradeText = Kit.title({
 		Text = "",
-		Color = Kit.colors.ink,
-		Position = UDim2.fromOffset(10, 314),
-		Size = UDim2.fromOffset(230, 86),
-		Parent = panel,
-	}, function()
+		TextSize = 26,
+		Position = UDim2.fromOffset(10, 0),
+		Size = UDim2.new(1, -112, 1, -2),
+		Parent = ui.upgrade,
+	})
+	ui.upgradePrice, ui.upgradeCost = Icons.row({
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0, 0),
+		Size = UDim2.new(0, 96, 1, -2),
+		Parent = ui.upgrade,
+	}, "coin", 30, { Text = "", FontFace = Kit.fontBold, TextSize = 28 })
+
+	ui.special = action("Special", 362, 74, Kit.colors.ink, function()
 		request("special")
 	end)
-	parts.fill = Kit.make(
-		"Frame",
-		{ Size = UDim2.fromScale(0, 1), Parent = parts.special },
-		{ Kit.corner(16) }
-	)
-	parts.specialLabel = Kit.title({
-		Text = "",
-		TextSize = 21,
-		Size = UDim2.fromScale(1, 1),
-		ZIndex = 2,
-		Parent = parts.special,
+	ui.fill = Kit.make("Frame", { Size = UDim2.fromScale(0, 1), ZIndex = 0, Parent = ui.special }, {
+		Kit.corner(6),
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(110, 110, 110)),
+		}),
 	})
-	parts.sell = Kit.button({
-		Name = "Sell",
-		Color = Kit.colors.red,
-		Position = UDim2.fromOffset(10, 406),
-		Size = UDim2.fromOffset(230, 82),
-		Parent = panel,
-	}, function()
+	ui.specialIcon = Icons.create("flame", 42, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0, 36, 0.5, -2),
+		ZIndex = 2,
+		Parent = ui.special,
+	})
+	ui.specialWait = Kit.title({
+		Text = "",
+		TextSize = 34,
+		Position = UDim2.fromOffset(6, 0),
+		Size = UDim2.new(0, 60, 1, -2),
+		ZIndex = 2,
+		Parent = ui.special,
+	})
+	ui.specialName = Kit.title({
+		Text = "",
+		TextSize = 25,
+		Position = UDim2.fromOffset(64, 0),
+		Size = UDim2.new(1, -74, 1, -2),
+		ZIndex = 2,
+		Parent = ui.special,
+	})
+
+	ui.target = action("Target", 442, 72, Kit.colors.paperDark, function()
+		local tower = selectedTower()
+		if tower then
+			local index = table.find(TARGETS, tower.targeting or "first") or 1
+			request("target", { mode = TARGETS[index % #TARGETS + 1] })
+		end
+	end)
+	ui.target.Size = UDim2.fromOffset(166, 72)
+	text({
+		Text = "Target",
+		TextSize = 16,
+		TextColor3 = Kit.colors.muted,
+		Position = UDim2.fromOffset(52, 10),
+		Size = UDim2.new(1, -56, 0, 20),
+		Parent = ui.target,
+	})
+	ui.targetName = text({
+		Text = "",
+		FontFace = Kit.fontBold,
+		TextSize = 21,
+		Position = UDim2.fromOffset(52, 30),
+		Size = UDim2.new(1, -56, 0, 28),
+		Parent = ui.target,
+	})
+	ui.sell = action("Sell", 442, 72, Color3.fromRGB(110, 40, 44), function()
 		request("sell")
 	end)
+	ui.sell.Position = UDim2.fromOffset(182, 442)
+	ui.sell.Size = UDim2.fromOffset(100, 72)
+	Kit.label({
+		Text = "Sell",
+		TextSize = 16,
+		Position = UDim2.fromOffset(0, 10),
+		Size = UDim2.new(1, 0, 0, 20),
+		Parent = ui.sell,
+	})
+	local _, sellValue = Icons.row({
+		Position = UDim2.fromOffset(0, 31),
+		Size = UDim2.new(1, 0, 0, 28),
+		Parent = ui.sell,
+	}, "coin", 20, { Text = "", FontFace = Kit.fontBold, TextSize = 21 })
+	ui.sellValue = sellValue
 end
 
 function TowerPanel.start()
 	localId = Players.LocalPlayer.UserId
-	build()
+	local root = Kit.screen("TowerPanel", 2)
+	panel = Kit.plate({
+		Name = "Panel",
+		BackgroundColor3 = Kit.colors.paperDark,
+		BackgroundTransparency = 0,
+		Position = UDim2.fromOffset(12, 76),
+		Size = UDim2.fromOffset(WIDTH, HEIGHT),
+		Active = true,
+		Visible = false,
+		Parent = root,
+	})
+	buildHeader()
+	ui.damage, ui.speed, ui.range = buildStat(1, "Damage"), buildStat(2, "Speed"), buildStat(3, "Range")
+	buildActions()
+	HudKit.anchors.upgrade, HudKit.anchors.become = ui.upgrade, ui.become
 	Store.observe("run", refresh)
 	Store.observe("selection", refresh)
 	task.spawn(function()

@@ -13,8 +13,9 @@ Maps.defs = {
 	SunnyVillage = {
 		name = "Duskfall Village",
 		index = 1,
+		waves = 10, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
-		hpScale = 1,
+		hpScale = 1.2,
 		paths = {
 			{
 				{ -70, -25 },
@@ -73,8 +74,9 @@ Maps.defs = {
 	FrozenHarbor = {
 		name = "Frostbreak Harbor",
 		index = 2,
+		waves = 15,
 		blurb = "Two roads meet on the ice. Razor crabs move fast.",
-		hpScale = 0.92,
+		hpScale = 0.75,
 		paths = {
 			{
 				{ -70, -32 },
@@ -145,8 +147,9 @@ Maps.defs = {
 	VolcanoPath = {
 		name = "Dragonfire Pass",
 		index = 3,
+		waves = 20,
 		blurb = "Heavy armor and wings of ash. A second gate breaks open halfway.",
-		hpScale = 1,
+		hpScale = 0.62,
 		paths = {
 			{ { -65, -20 }, { -20, -20 }, { -20, 20 }, { 25, 20 }, { 25, -6 }, { 62, -6 } },
 			{ { 4, -42 }, { 4, -6 }, { 25, -6 }, { 62, -6 } },
@@ -197,8 +200,9 @@ Maps.defs = {
 	ShatteredCrown = {
 		name = "The Shattered Crown",
 		index = 4,
+		waves = 20,
 		blurb = "Three gates, one crystal. Hold every side.",
-		hpScale = 0.9,
+		hpScale = 0.38,
 		paths = {
 			{ { -70, -28 }, { -42, -28 }, { -42, 24 }, { -18, 24 }, { -18, 8 }, { 0, 8 } },
 			{ { 70, 28 }, { 42, 28 }, { 42, -22 }, { 18, -22 }, { 18, 8 }, { 0, 8 } },

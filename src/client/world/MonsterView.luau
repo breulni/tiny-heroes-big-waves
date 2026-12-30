@@ -1,4 +1,4 @@
--- Draws the monsters the server simulates. Moves them smoothly between snapshots and shows health bars.
+-- Draws the monsters the server simulates: moves them smoothly between snapshots, shows hits and hands the dead over.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.config.Maps)
@@ -6,33 +6,37 @@ local Monsters = require(Shared.config.Monsters)
 local PathMath = require(Shared.PathMath)
 local MonsterModels = require(Shared.models.MonsterModels)
 local Effects = require(script.Parent.Effects)
+local HealthBar = require(script.Parent.HealthBar)
+local MonsterDeaths = require(script.Parent.MonsterDeaths)
+local MonsterMoments = require(script.Parent.MonsterMoments)
 local MonsterMotion = require(script.Parent.MonsterMotion)
-local Squash = require(script.Parent.Squash)
+local MonsterStatus = require(script.Parent.MonsterStatus)
+local Sound = require(script.Parent.Sound)
 
 local MonsterView = {}
 
 local LOST_AFTER = 1.5 -- seconds missing from the snapshots before a monster is removed
-local SNAP_DISTANCE = 10
+local SNAP_FORWARD, SNAP_BACK = 10, 60 -- studs; being thrown back is shown as a flight
+local THROW_TIME = 0.55
 local SCALE = 1.3 -- normal monsters are drawn larger than built, so they read well on a phone
-local HIT_TIME = 0.22
+local HIT_TIME = 0.2
 local HIT_PAUSE = 0.4 -- burning monsters lose health every snapshot, don't let them blink nonstop
-local MAX_DYING = 10
+local SLOWED, HELD, SHIELDED, ENRAGED = 1, 2, 8, 16
 
 local folder: Folder
 local origin = Vector3.zero
 local paths = {}
 local monsters = {}
-local dying = {} -- models playing their defeat tumble
-local dyingCount = 0
 local lastSnapshotAt = 0
-local lastPositions = {} -- where recently removed monsters were, for effects that arrive in the same batch
+local lastTargets = {} -- where recently removed monsters were, for effects that arrive in the same batch
 
 local templates = {}
 local function newModel(kind)
 	if not templates[kind] then
 		local model = MonsterModels.build(kind)
 		local scale = if Monsters[kind].boss then 1 else SCALE
-		model:ScaleTo(scale)
+		-- relative: the builder already scaled the mesh to the size of this monster
+		model:ScaleTo(model:GetScale() * scale)
 		templates[kind] = {
 			model = model,
 			color = MonsterModels.COLORS[kind],
@@ -43,15 +47,12 @@ local function newModel(kind)
 	return template.model:Clone(), template.color, template.height
 end
 
-local WHITE = Color3.new(1, 1, 1)
-
 -- The moving pieces with their resting pose, and every mesh with its texture for the hit flash.
 local function anatomy(model)
 	local joints, skins = {}, {}
 	for _, item in model:GetDescendants() do
 		if item:IsA("MeshPart") then
-			item.Color = WHITE
-			table.insert(skins, { part = item, texture = item.TextureID })
+			table.insert(skins, { part = item, texture = item.TextureID, material = item.Material })
 		elseif item:IsA("Model") then
 			local kind, side = string.match(item.Name, "^(%a+)([LR])$")
 			if kind then
@@ -67,83 +68,25 @@ local function anatomy(model)
 	return joints, skins
 end
 
--- Without its texture a mesh shows its plain white colour.
+-- Without its texture a mesh shows its own colour: for a blink it is a white hot silhouette.
 local function flash(monster, on)
-	if monster.white == on then
+	if monster.white == on or (on and Effects.isSlow()) then
 		return
 	end
 	monster.white = on
 	for _, skin in monster.skins do
 		skin.part.TextureID = if on then "" else skin.texture
+		skin.part.Material = if on then Enum.Material.Neon else skin.material
 	end
-end
-
-local function healthColor(hp)
-	if hp > 0.55 then
-		return Color3.fromRGB(105, 220, 95)
-	elseif hp > 0.28 then
-		return Color3.fromRGB(255, 200, 50)
-	end
-	return Color3.fromRGB(255, 90, 70)
-end
-
-local function healthBar(model, height, def)
-	local boss = def.boss
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "Health"
-	gui.Size = if boss == "final"
-		then UDim2.fromScale(14, 3.2)
-		elseif boss then UDim2.fromScale(10, 2.6)
-		else UDim2.fromScale(3.6, 0.5)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, height + (if boss then 2.2 else 1), 0)
-	gui.AlwaysOnTop = true
-	gui.Enabled = boss ~= nil
-	local back = Instance.new("Frame")
-	back.Position = UDim2.fromScale(0, if boss then 0.55 else 0)
-	back.Size = UDim2.fromScale(1, if boss then 0.45 else 1)
-	back.BackgroundColor3 = Color3.fromRGB(38, 40, 66)
-	back.BorderSizePixel = 0
-	local fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.Position = UDim2.fromScale(0.03, 0.18)
-	fill.Size = UDim2.fromScale(0.94, 0.64)
-	fill.BorderSizePixel = 0
-	fill.BackgroundColor3 = if boss then Color3.fromRGB(255, 120, 60) else healthColor(1)
-	fill.Parent = back
-	back.Parent = gui
-	if boss then
-		local name = Instance.new("TextLabel")
-		name.Name = "Title"
-		name.Size = UDim2.fromScale(1, 0.55)
-		name.BackgroundTransparency = 1
-		name.Font = Enum.Font.FredokaOne
-		name.TextScaled = true
-		name.Text = def.name
-		name.TextColor3 = if boss == "final"
-			then Color3.fromRGB(255, 215, 80)
-			else Color3.fromRGB(255, 255, 255)
-		name.TextStrokeTransparency = 0
-		name.TextStrokeColor3 = Color3.fromRGB(45, 20, 40)
-		name.Parent = gui
-	end
-	gui.Adornee = model.PrimaryPart
-	gui.Parent = model
-	return gui, fill
-end
-
-local function clearDying()
-	for model in dying do
-		model:Destroy()
-	end
-	dying, dyingCount = {}, 0
 end
 
 function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
 	for _, monster in monsters do
+		MonsterStatus.clear(monster)
 		monster.model:Destroy()
 	end
-	clearDying()
-	monsters, lastPositions, paths = {}, {}, {}
+	MonsterDeaths.clear()
+	monsters, lastTargets, paths = {}, {}, {}
 	if not mapId then
 		return
 	end
@@ -160,13 +103,16 @@ end
 
 function MonsterView.spawn(event)
 	if monsters[event.id] or not paths[event.path] then
-		return
+		return nil
 	end
 	local def = Monsters[event.kind]
 	local model, color, height = newModel(event.kind)
-	local gui, fill = healthBar(model, height, def)
+	local gui, fill = HealthBar.create(model, height, def)
 	local gait, stride = MonsterMotion.get(event.kind, def)
 	local joints, skins = anatomy(model)
+	for _, skin in skins do
+		skin.part.Color = color:Lerp(Color3.new(1, 1, 1), 0.65)
+	end
 	local monster = {
 		id = event.id,
 		def = def,
@@ -187,87 +133,118 @@ function MonsterView.spawn(event)
 		look = nil,
 		skins = skins,
 		hitAt = -100,
+		hitPower = 0,
 		joints = joints,
+		act = nil,
 	}
 	monsters[event.id] = monster
-	MonsterView._place(monster, os.clock())
+	MonsterView._place(monster, Effects.clock())
 	model.Parent = folder
+	if event.parent and not def.flying then
+		MonsterView.act(event.id, "crawl", 0.45)
+		MonsterMoments.crawlOut(model:GetPivot().Position, color)
+	end
+	return monster
+end
+
+function MonsterView.get(id: number)
+	return monsters[id]
 end
 
 function MonsterView.position(id: number): Vector3?
+	local target = MonsterView.target(id)
+	return target and target.foot
+end
+
+local function describe(monster)
+	local foot = monster.model:GetPivot().Position
+	return {
+		id = monster.id,
+		foot = foot,
+		centre = foot + Vector3.new(0, monster.height * 0.5, 0),
+		height = monster.height,
+		color = monster.color,
+		boss = monster.def.boss,
+		size = math.sqrt(monster.def.size),
+		def = monster.def,
+	}
+end
+
+-- What an effect needs to know about a monster, also shortly after it died.
+function MonsterView.target(id: number)
+	local monster = monsters[id]
+	return if monster then describe(monster) else lastTargets[id]
+end
+
+function MonsterView.act(id: number, kind: string, seconds: number)
 	local monster = monsters[id]
 	if monster then
-		return monster.model:GetPivot().Position
+		monster.act = { kind = kind, at = Effects.clock(), time = seconds }
 	end
-	return lastPositions[id]
 end
 
--- The defeated model flies up, spins and shrinks. Bosses shudder and topple first.
-local function tumble(monster)
-	local model = monster.model
-	local boss = monster.def.boss ~= nil
-	if not boss and (dyingCount >= MAX_DYING or Effects.isSlow()) then
-		model:Destroy()
-		return
-	end
-	monster.gui:Destroy()
-	local start = model:GetPivot()
-	local list = Squash.capture(model)
-	local side = if monster.id % 2 == 0 then 1 else -1
-	dying[model] = true
-	dyingCount += 1
-	Effects.animate(if boss then 1.3 else 0.4, function(a)
-		if not dying[model] then
-			return false
-		end
-		if a >= 1 then
-			dying[model] = nil
-			dyingCount -= 1
-			model:Destroy()
-		elseif boss then
-			local shake = math.sin(a * 60) * (1 - a) * 0.6
-			local fall = math.max(0, a - 0.4) / 0.6
-			local size = 1 - fall ^ 3 * 0.85
-			Squash.apply(
-				list,
-				start * CFrame.new(shake, 0, 0) * CFrame.Angles(0, 0, side * fall * fall * 1.4),
-				size * (1 + fall * 0.2),
-				size
-			)
-		else
-			local size = 1 - a * a * 0.8
-			local pop = 1 + math.sin(math.min(a * 3, 1) * math.pi) * 0.45
-			Squash.apply(
-				list,
-				start
-					* CFrame.new(0, math.sin(a * math.pi * 0.8) * 4, a * 2.5)
-					* CFrame.Angles(a * 4, side * a * 3, side * a * 2),
-				size * pop,
-				size / pop
-			)
-		end
-		return true
-	end)
-end
-
--- quiet: vanish without the defeat animation
-function MonsterView.remove(id: number, quiet: boolean?)
+-- Shows a blow landing: the monster lights up and is knocked back from where it came.
+function MonsterView.hit(id: number, power: number, from: Vector3?)
 	local monster = monsters[id]
 	if not monster then
-		return nil
+		return
+	end
+	local now = Effects.clock()
+	if now - monster.hitAt < 0.08 then
+		return
+	end
+	monster.hitAt = now
+	monster.hitPower = power
+	monster.hitFrom = from
+	monster.flashed = true
+	flash(monster, true)
+end
+
+-- how: see MonsterDeaths.play; nil removes the monster without any show.
+-- Returns what was removed and the seconds until the last blast of a boss.
+function MonsterView.remove(id: number, how: any?)
+	local monster = monsters[id]
+	if not monster then
+		return nil, 0
 	end
 	monsters[id] = nil
-	local position = monster.model:GetPivot().Position
-	lastPositions[id] = position
-	task.delay(1, function()
-		lastPositions[id] = nil
+	local target = describe(monster)
+	lastTargets[id] = target
+	task.delay(1.5, function()
+		if lastTargets[id] == target then
+			lastTargets[id] = nil
+		end
 	end)
-	if quiet then
+	MonsterStatus.clear(monster)
+	if not how then
 		monster.model:Destroy()
-	else
-		tumble(monster)
+		return target, 0
 	end
-	return monster, position
+	monster.gui:Destroy()
+	how.fire = how.fire or bit32.band(monster.flags, 4) ~= 0
+	return target, MonsterDeaths.play(monster, how)
+end
+
+local function readMonster(monster, data, offset, now)
+	monster.server = buffer.readu16(data, offset + 2) / 100
+	monster.seen = now
+	local flags = buffer.readu8(data, offset + 5)
+	local hp = buffer.readu8(data, offset + 4) / 255
+	if flags ~= monster.flags then
+		monster.flags = flags
+		MonsterStatus.apply(monster)
+	elseif hp == monster.hp then
+		return
+	end
+	-- the blow itself is shown by MonsterView.hit; this covers damage over time
+	if hp < monster.hp and Effects.clock() - monster.hitAt > HIT_PAUSE then
+		MonsterView.hit(monster.id, 0.25)
+	end
+	if hp < 1 then
+		monster.gui.Enabled = true
+	end
+	monster.hp = hp
+	HealthBar.set(monster.fill, hp, bit32.band(flags, SHIELDED) ~= 0)
 end
 
 function MonsterView.applySnapshot(data: buffer, runId: number)
@@ -280,24 +257,40 @@ function MonsterView.applySnapshot(data: buffer, runId: number)
 		local offset = 3 + (i - 1) * 6
 		local monster = monsters[buffer.readu16(data, offset)]
 		if monster then
-			monster.server = buffer.readu16(data, offset + 2) / 100
-			monster.flags = buffer.readu8(data, offset + 5)
-			monster.seen = now
-			local hp = buffer.readu8(data, offset + 4) / 255
-			if hp ~= monster.hp then
-				if hp < monster.hp and now - monster.hitAt > HIT_PAUSE then
-					monster.hitAt = now
-					monster.flashed = true
-					flash(monster, true)
-				end
-				monster.hp = hp
-				monster.fill.Size = UDim2.fromScale(0.94 * hp, 0.64)
-				if not monster.def.boss then
-					monster.fill.BackgroundColor3 = healthColor(hp)
-				end
-				monster.gui.Enabled = true
-			end
+			readMonster(monster, data, offset, now)
 		end
+	end
+end
+
+local function hitPose(monster, clock)
+	local t = (clock - monster.hitAt) / HIT_TIME
+	if t >= 0.35 then
+		flash(monster, false)
+	end
+	if t >= 1 then
+		monster.flashed = false
+		return CFrame.identity, Vector3.zero
+	end
+	local kick = math.sin(math.min(t * 1.6, 1) * math.pi) * monster.hitPower
+	if monster.def.boss then
+		kick *= 0.3
+	end
+	local push = Vector3.zero
+	if monster.hitFrom then
+		local away = (monster.model:GetPivot().Position - monster.hitFrom) * Vector3.new(1, 0, 1)
+		push = if away.Magnitude > 0.1 then away.Unit * kick * 1.1 else push
+	end
+	return CFrame.Angles(kick * 0.4, 0, 0), push
+end
+
+local function footstep(monster, s, position)
+	local step = math.floor(s / math.pi + 0.5)
+	if monster.step ~= step then
+		if monster.step then
+			MonsterMoments.footstep(position, monster.def.boss == "final")
+			Sound.play("stomp")
+		end
+		monster.step = step
 	end
 end
 
@@ -308,61 +301,89 @@ function MonsterView._place(monster, clock)
 	local look = if monster.look.Magnitude > 0.05 then monster.look else direction
 
 	local lift, tilt, swing = 0, CFrame.identity, 0
-	if bit32.band(monster.flags, 2) == 0 then
-		lift, tilt, swing = monster.gait(monster.dist * monster.stride + monster.phase)
+	local s = monster.dist * monster.stride + monster.phase
+	if bit32.band(monster.flags, HELD) == 0 then
+		lift, tilt, swing = monster.gait(s)
 	end
-
-	-- hit: jerk backwards, squash the body and flash it
+	local raise = nil
+	local act = monster.act
+	if act then
+		local a = (clock - act.at) / act.time
+		if a >= 1 then
+			monster.act = nil
+		else
+			local offset, arms = MonsterMotion.act(act.kind, math.max(a, 0), monster.height)
+			tilt *= offset
+			raise, swing = arms, swing * 0.3
+		end
+	end
+	local push = Vector3.zero
 	if monster.flashed then
-		local t = (clock - monster.hitAt) / HIT_TIME
-		local kick = if t < 1 then math.sin(t * math.pi) else 0
-		if monster.def.boss then
-			kick *= 0.35
-		end
-		tilt *= CFrame.Angles(kick * 0.35, 0, 0)
-		if t >= 0.4 then
-			flash(monster, false)
-		end
-		if t >= 1 then
-			monster.flashed = false
+		local jerk
+		jerk, push = hitPose(monster, clock)
+		tilt *= jerk
+	end
+	if monster.thrownAt then
+		local a = (clock - monster.thrownAt) / THROW_TIME
+		if a >= 1 then
+			monster.thrownAt = nil
+		else
+			lift += math.sin(a * math.pi) * 3.5
+			tilt *= CFrame.Angles(math.sin(a * math.pi) * 0.7, 0, 0)
 		end
 	end
 
 	local y = lift + (if monster.def.flying then Maps.FLY_HEIGHT else 0)
-	local frame = CFrame.lookAlong(origin + Vector3.new(x, y, z), look) * tilt
+	local ground = origin + Vector3.new(x, 0, z)
+	local frame = CFrame.lookAlong(ground + push + Vector3.new(0, y, 0), look) * tilt
 	monster.model:PivotTo(frame)
 	local flap = math.sin(clock * 14 + monster.phase) * 0.75
 	for _, joint in monster.joints do
 		local kind, side = joint.kind, joint.side
 		local turn = if kind == "Leg"
 			then CFrame.Angles(swing * side, 0, 0)
-			elseif kind == "Arm" then CFrame.Angles(0.15 - swing * side * 0.8, 0, 0)
+			elseif kind == "Arm" then CFrame.Angles(raise or 0.15 - swing * side * 0.8, 0, 0)
 			else CFrame.Angles(0, 0, -flap * side)
 		joint.model:PivotTo(frame * joint.rest * turn)
 	end
+	MonsterStatus.follow(monster, frame.Position, clock)
+	if monster.def.boss and not act then
+		footstep(monster, s, ground)
+	end
 end
 
-function MonsterView.step(dt: number, speed: number)
-	local clock = os.clock()
+local function advance(monster, dt, real, speed, clock)
+	-- Guess the movement between snapshots, then glide toward what the server says.
+	if bit32.band(monster.flags, HELD) == 0 then
+		local factor = if bit32.band(monster.flags, SLOWED) ~= 0 then 0.7 else 1
+		if bit32.band(monster.flags, ENRAGED) ~= 0 and monster.def.enrage then
+			factor *= monster.def.enrage.speed
+		end
+		local pace = monster.def.speed * factor * speed
+		monster.server += pace * real
+		monster.dist += pace * dt
+	end
+	local gap = monster.server - monster.dist
+	if gap > SNAP_FORWARD or gap < -SNAP_BACK then
+		monster.dist = monster.server
+		return
+	end
+	if gap < -7 and not monster.thrownAt and not monster.def.boss then
+		monster.thrownAt = clock
+	end
+	monster.dist += gap * math.min(1, dt * 7)
+end
+
+function MonsterView.step(real: number, speed: number)
+	local clock = Effects.clock()
+	local dt = real * Effects.timeScale()
 	for id, monster in monsters do
 		-- Snapshots do arrive but this one is no longer in them. A frozen app or lost packets don't count.
 		if lastSnapshotAt - monster.seen > LOST_AFTER then
-			MonsterView.remove(id, true)
+			MonsterView.remove(id)
 			continue
 		end
-		-- Guess the movement between snapshots, then glide toward what the server says.
-		if bit32.band(monster.flags, 2) == 0 then
-			local factor = if bit32.band(monster.flags, 1) ~= 0 then 0.7 else 1
-			local moved = monster.def.speed * factor * speed * dt
-			monster.server += moved
-			monster.dist += moved
-		end
-		local gap = monster.server - monster.dist
-		if math.abs(gap) > SNAP_DISTANCE then
-			monster.dist = monster.server
-		else
-			monster.dist += gap * math.min(1, dt * 7)
-		end
+		advance(monster, dt, real, speed, clock)
 		MonsterView._place(monster, clock)
 	end
 end

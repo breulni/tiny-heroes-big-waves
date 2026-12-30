@@ -1,83 +1,129 @@
 -- Daily reward (7 day cycle) and the quest of the day.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Api = require(script.Parent.Parent.Api)
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Daily = require(Shared.config.Daily)
 local Store = require(script.Parent.Parent.Store)
 local Sound = require(script.Parent.Parent.world.Sound)
-local Kit = require(script.Parent.Kit)
-local Toast = require(script.Parent.Toast)
 local Icons = require(script.Parent.Icons)
-local Daily = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("config").Daily)
+local Kit = require(script.Parent.Kit)
+local Scene = require(script.Parent.Scene)
+local ScreenUtil = require(script.Parent.ScreenUtil)
+local Toast = require(script.Parent.Toast)
 
 local DailyScreen = {}
 
-local root, gui, panel, content
+local view
 
-local function claim(action)
-	local ok, result = Api.request(action)
+local function claim(action: string)
+	local ok, result = ScreenUtil.request(action)
 	if ok then
 		Sound.play("reward")
 		Toast.show(
 			if type(result) == "table" and result.stars then `+{result.stars} stars!` else "Claimed!",
 			Kit.colors.green
 		)
-	else
-		Sound.play("error")
-		Toast.show(tostring(result), Kit.colors.red)
 	end
 end
 
-local function dayCard(i, today, canClaim)
+local function dayCard(i: number, today: number, canClaim: boolean)
 	local isToday = i == today
 	local done = i < today or (isToday and not canClaim)
-	local frame = Kit.make("Frame", {
-		BackgroundColor3 = if isToday then Kit.colors.gold else Kit.colors.paperDark,
-		Position = UDim2.fromOffset((i - 1) * 144, 6),
-		Size = UDim2.fromOffset(134, 180),
-		Parent = content,
-	}, { Kit.corner(16), Kit.stroke(nil, if isToday then 6 else 2) })
-	Kit.label({
-		Text = `Day {i}`,
-		FontFace = Kit.fontBold,
-		TextSize = 24,
-		Position = UDim2.fromOffset(0, 10),
-		Parent = frame,
+	local days = #Daily.REWARDS
+	local ready = isToday and canClaim
+	local card = ScreenUtil.card({
+		Name = "Day" .. i,
+		Position = UDim2.new((i - 1) / days, (i - 1) * 1.5, 0, if ready then 0 else 12),
+		Size = UDim2.new(1 / days, -9, 0, if ready then 210 else 186),
+		ClipsDescendants = true,
+		Parent = view.content,
+	}, if ready then Kit.colors.gold elseif done then nil else Kit.colors.edge, ready)
+	if not done then
+		Scene.image("glow", {
+			Position = UDim2.new(0.5, 0, 0, 84),
+			Size = UDim2.fromOffset(260, 220),
+			ImageColor3 = Kit.colors.gold,
+			ImageTransparency = if ready then 0.25 else 0.8 - i * 0.05,
+			Parent = card,
+		})
+	end
+	ScreenUtil.line({
+		Text = if isToday then "Today" else `Day {i}`,
+		TextSize = 25,
+		TextColor3 = if ready then Kit.colors.white else Kit.colors.muted,
+		Position = UDim2.fromOffset(4, 8),
+		Size = UDim2.new(1, -8, 0, 32),
+		Parent = card,
 	})
-	Icons.create("star", if isToday then 62 else 54, {
+	-- Later days pay more, and their star shows it.
+	Icons.create(if done then "check" else "star", if done then 46 else 50 + i * 3, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0, 72),
-		Parent = frame,
+		Position = UDim2.new(0.5, 0, 0, 86),
+		Parent = card,
 	})
-	Kit.label({
-		Text = tostring(Daily.REWARDS[i]),
-		FontFace = Kit.fontBold,
-		TextSize = 36,
-		Position = UDim2.fromOffset(0, 100),
-		Size = UDim2.new(1, 0, 0, 40),
-		Parent = frame,
+	ScreenUtil.line({
+		Text = if done then "Claimed" else tostring(Daily.REWARDS[i]),
+		TextSize = if done then 23 else 44,
+		TextColor3 = if done then Kit.colors.muted else Kit.colors.text,
+		Position = UDim2.fromOffset(4, 128),
+		Size = UDim2.new(1, -8, 0, 48),
+		Parent = card,
 	})
-	local status = Kit.make("Frame", {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 0, 1, -38),
-		Size = UDim2.new(1, 0, 0, 28),
-		Parent = frame,
+end
+
+local function questCard(quest)
+	local complete = quest.progress >= quest.goal
+	local card = ScreenUtil.card({
+		Name = "Quest",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, -6),
+		Size = UDim2.new(1, 0, 0, 150),
+		Parent = view.content,
+	}, Kit.colors.crystal, complete and not quest.claimed)
+	ScreenUtil.line({
+		Text = quest.text,
+		TextSize = 34,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(22, 14),
+		Size = UDim2.new(1, -460, 0, 46),
+		Parent = card,
 	})
-	if done then
-		Icons.row(
-			{ Size = UDim2.fromScale(1, 1), Parent = status },
-			"check",
-			24,
-			{ Text = "Claimed", TextSize = 20 }
-		)
-	elseif isToday then
-		Kit.label({ Text = "Today", TextSize = 20, Parent = status })
+	Icons.row(
+		{ Position = UDim2.new(1, -420, 0, 14), Size = UDim2.fromOffset(130, 46), Parent = card },
+		"star",
+		40,
+		{ Text = `+{quest.stars}`, FontFace = Kit.fontBold, TextSize = 34, TextColor3 = Kit.colors.gold }
+	)
+	local _, set = Kit.bar(
+		{ Position = UDim2.fromOffset(22, 84), Size = UDim2.new(1, -310, 0, 40), Parent = card },
+		Kit.colors.blue
+	)
+	set(quest.progress / math.max(quest.goal, 1), `{math.min(quest.progress, quest.goal)} / {quest.goal}`)
+	local button = Kit.button({
+		Name = "ClaimQuest",
+		Text = "CLAIM",
+		Color = Kit.colors.orange,
+		TextSize = 32,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -20, 0.5, 0),
+		Size = UDim2.fromOffset(240, 100),
+		Parent = card,
+	}, function()
+		claim("claimQuest")
+	end)
+	if quest.claimed then
+		Kit.setButton(button, "Done today", Kit.colors.gray, false)
+	elseif not complete then
+		Kit.setButton(button, "Quest of the day", Kit.colors.gray, false)
+	end
+	if not complete or quest.claimed then
+		button.TextSize = 24
 	end
 end
 
 local function render()
-	Kit.clear(content)
+	Kit.clear(view.content)
 	local profile = Store.get("profile")
 	if not profile then
-		Kit.label({ Text = "Loading...", Parent = content })
+		Kit.label({ Text = "Loading...", Parent = view.content })
 		return
 	end
 	local daily = profile.daily
@@ -85,100 +131,27 @@ local function render()
 		dayCard(i, daily.day, daily.canClaim)
 	end
 	local button = Kit.button({
-		Text = "Claim reward",
-		Color = Kit.colors.green,
+		Name = "ClaimDaily",
+		Text = "CLAIM TODAY'S STARS",
+		Color = Kit.colors.orange,
+		TextSize = 36,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 200),
-		Size = UDim2.fromOffset(300, 86),
-		Parent = content,
+		Position = UDim2.new(0.5, 0, 0, 228),
+		Size = UDim2.fromOffset(460, 96),
+		Parent = view.content,
 	}, function()
 		claim("claimDaily")
 	end)
 	if not daily.canClaim then
-		Kit.setButton(button, "Come back tomorrow", Kit.colors.gray, false)
+		button.TextSize = 27
+		Kit.setButton(button, "Come back tomorrow for more", Kit.colors.gray, false)
 	end
-
-	local quest = profile.quest
-	local box = Kit.make("Frame", {
-		BackgroundColor3 = Kit.colors.paperDark,
-		Position = UDim2.fromOffset(0, 296),
-		Size = UDim2.new(1, 0, 0, 140),
-		Parent = content,
-	}, { Kit.corner(16), Kit.stroke(nil, 2) })
-	Kit.label({
-		Text = `Daily quest: {quest.text}`,
-		FontFace = Kit.fontBold,
-		TextSize = 26,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(20, 14),
-		Size = UDim2.new(1, -300, 0, 40),
-		Parent = box,
-	})
-	Kit.label({
-		Text = "Reward:",
-		TextSize = 22,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Position = UDim2.fromOffset(20, 52),
-		Size = UDim2.fromOffset(92, 28),
-		Parent = box,
-	})
-	Icons.row(
-		{ Position = UDim2.fromOffset(112, 52), Size = UDim2.fromOffset(160, 28), Parent = box },
-		"star",
-		28,
-		{ Text = tostring(quest.stars), FontFace = Kit.fontBold, TextSize = 22 },
-		Enum.HorizontalAlignment.Left
-	)
-	local _, set = Kit.bar(
-		{ Position = UDim2.fromOffset(20, 92), Size = UDim2.new(1, -300, 0, 32), Parent = box },
-		Kit.colors.blue
-	)
-	set(quest.progress / math.max(quest.goal, 1), `{math.min(quest.progress, quest.goal)} / {quest.goal}`)
-	local questButton = Kit.button({
-		Text = "Claim",
-		Color = Kit.colors.green,
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -20, 0.5, 0),
-		Size = UDim2.fromOffset(230, 86),
-		Parent = box,
-	}, function()
-		claim("claimQuest")
-	end)
-	if quest.claimed then
-		Kit.setButton(questButton, "Claimed", Kit.colors.gray, false)
-		Icons.onButton(questButton, "check", 30)
-	elseif quest.progress < quest.goal then
-		Kit.setButton(questButton, "In progress", Kit.colors.gray, false)
-	end
-end
-
-local function update()
-	local open = Store.get("screen") == "Daily" and Store.get("run") == nil
-	if open == gui.Enabled then
-		return
-	end
-	if open then
-		render()
-		Kit.popIn(panel)
-	end
-	gui.Enabled = open
+	questCard(profile.quest)
 end
 
 function DailyScreen.start()
-	root, gui = Kit.screen("Daily", 10)
-	gui.Enabled = false
-	Kit.backdrop({ Parent = root })
-	content, panel = Kit.panel(root, "Daily Rewards", Vector2.new(1038, 520), function()
-		Store.set("screen", nil)
-	end, Kit.colors.green)
-
-	Store.observe("screen", update)
-	Store.observe("run", update)
-	Store.observe("profile", function()
-		if gui.Enabled then
-			render()
-		end
-	end)
+	view = ScreenUtil.stage("Daily", "Daily Spoils", Kit.colors.gold, true)
+	view.start(render)
 end
 
 return DailyScreen

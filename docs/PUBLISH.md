@@ -1,87 +1,88 @@
-# Publiceren — Tiny Heroes, Big Waves
+# Publiceren
 
 Voor de eigenaar. Jij publiceert zelf. Teksten in het Engels kun je zo plakken.
 Gecontroleerd op 30 december 2026. **[niet geverifieerd]** = niet in de officiële documentatie teruggevonden; kijk even wat je scherm zegt. Roblox verplaatst menu's vaak.
 
 ## 1. Winkelteksten
 
-**Titel** (max. 50 tekens)
+**Titel** (max. 50 tekens). De huidige naam past niet meer bij de duistere stijl. Kies er een; zoek hem eerst op in Roblox om te zien of hij nog vrij is.
 
 ```
-Tiny Heroes, Big Waves
+Hold the Gate: Become the Hero [TD]
 ```
 
 Alternatieven:
 
 ```
+Doomgate: Become the Hero [TD]
+```
+```
+Dread Horde TD: Become Your Heroes
+```
+```
 Tiny Heroes, Big Waves [Tower Defense]
-```
-```
-Tiny Heroes: Stop the Big Waves
 ```
 
 **Beschrijving** (onder 1000 tekens; de limiet zelf is [niet geverifieerd])
 
 ```
-Collect tiny heroes, place them along the path, and stop giant waves of monsters. Every hero evolves!
+Place your heroes. Then BECOME them.
 
-🛡️ 8 heroes, each with a job and a special attack: a baker, a fisher, a bee keeper, a blacksmith, a gardener, a pirate, a wizard and a baby dragon
-✨ Upgrade during a run and evolve your heroes into giant Champions
-🗺️ 3 maps: Sunny Village, Frozen Harbor and Volcano Path
-🔥 Normal, Hard and Nightmare difficulty
-🤝 Play solo or co-op with up to 4 players
+Hold the path against the horde, jump into any hero you placed, and fight in the middle of the battle.
+
+⚔️ 8 heroes with 4 forms each: from Oven Hand to Oven Titan, from Hatchling to Sky Tyrant
+👑 Become your hero: walk, strike, and dodge the slam of a giant boss
+🔮 Choose a relic between waves, every run plays differently
+🗺️ 4 maps: Duskfall Village, Frostbreak Harbor, Dragonfire Pass and The Shattered Crown
+🔥 Normal, Hard and Nightmare
+🤝 Solo or co-op with up to 4 players, bonus stars for playing together
 ♾️ Endless mode with a weekly leaderboard
-🎁 Daily rewards, daily quests and a season pass
 
-Summon new heroes with stars you earn by playing. Summon chances are always shown in the game, with a guaranteed Epic or better after a long streak without one. Stars can also be bought with Robux; summons are random. Paid random items are unavailable in some regions.
-
-Can you protect the crystal?
+Your first summon is free after your first run. Summon chances are always shown in the game, with a guaranteed Epic or better after a long streak without one. Stars can also be bought with Robux; summons are random. Paid random items are unavailable in some regions.
 ```
 
 **Genre:** Strategy, subgenre Tower Defense (kies wat de keuzelijst biedt; exacte namen [niet geverifieerd]).
-
-**Tags:** Roblox heeft voor zover bekend geen vrij tagveld [niet geverifieerd]. Als er toch een is: `tower defense`, `strategy`, `co-op`, `heroes`, `collect`, `waves`.
 
 Beloof nergens seizoenshelden: die komen later.
 
 ## 2. Icoon en thumbnails
 
 Formaten: icoon vierkant, minstens 512×512. Thumbnails 1920×1080 (16:9), onder 3 MB, jpg of png.
-Controleer na het genereren de tekst op spelfouten en of niets op een bekend personage lijkt. Een echte screenshot-achtige stijl helpt: als het plaatje veel mooier is dan de game, haken spelers snel af.
+Controleer de tekst op spelfouten en of niets op een bekend personage lijkt. Zonder eigen thumbnail toont Roblox een standaardbeeld: niet publiceren voor er minstens drie klaar zijn.
 
 Plak deze stijlregel achter elke prompt:
 
 ```
-Style: cute chunky low-poly toy figures built from simple blocks, cylinders and balls, big round heads, oval black eyes with a white glint, round mitten hands, short blocky boots, no fingers, bright saturated colors, high contrast, soft studio lighting. Original characters only, no logos, no watermark, not anime, not resembling any existing game or franchise.
+Style: stylized dark heroic fantasy game art, chunky readable shapes, hand-painted textures, dark metal and gold, one strong light source, glowing eyes and embers, deep shadows, high contrast, dramatic low camera. No blood, no gore. Original characters only, no logos, no watermark, not anime, not resembling any existing game or franchise.
 ```
 
 **Icoon** (geen tekst)
 
 ```
-Square game icon, extreme close-up of Baker Bram, a tiny cheerful baker: red body, white apron, tall white chef hat, holding a golden-orange loaf of bread raised like a weapon, determined grin. Behind him a huge violet blob monster with big eyes and one little fang looms and fills the background. Bright blue sky. One clear face, readable at thumbnail size. No text.
+Square game icon, extreme close-up of Berta Forgebreaker, a battle-scarred blacksmith in heavy dark iron armor with glowing orange forge cracks, orange-red hair, raising a massive glowing hammer straight at the viewer. Behind her the silhouette of a horde with glowing eyes. One clear face, readable at thumbnail size. No text.
 ```
 
-**Thumbnail 1 — BIG WAVES!**
+**Thumbnail 1: BECOME THE HERO**
 
 ```
-Wide 16:9. One tiny hero, Blacksmith Berta (blue outfit, brown leather apron, bright orange-red hair, cyan goggles on her forehead, oversized steel hammer), stands with her back foot braced, holding the hammer like a shield against an enormous wave of monsters ten times her size: violet blobs, fast orange long-eared critters, walking tree stumps with red mushrooms on their heads. Green grass, dirt path, blue sky. Huge bold text "BIG WAVES!" at the top, white with thick dark outline.
+Wide 16:9. Camera low behind the back of a single armored hero with a glowing hammer, standing alone on a dirt road at dusk. In front of him a colossal moss-covered monster with antlers and glowing green eyes, twenty times his size, and a horde around its feet. Huge bold text "BECOME THE HERO".
 ```
 
-**Thumbnail 2 — EVOLVE THEM!**
+**Thumbnail 2: FINAL FORM**
 
 ```
-Wide 16:9, split growth from left to right. Left: Dragon Pup Dodo as a small chubby orange baby dragon with cream belly, teal wings and a piece of white eggshell on its head. Arrow of golden light. Right: the same dragon fully evolved and giant, orange with cream belly, big spread teal wings, golden horns, glowing yellow flame in its mouth, standing on a glowing ring. Dramatic golden light burst between them. Huge bold text "EVOLVE THEM!".
+Wide 16:9. Left: a small orange dragon hatchling on a rock. Right, filling two thirds: the same dragon as a gigantic armored sky tyrant with black horns, spread wings and white-hot fire in its mouth. A burst of golden light between them. Huge bold text "FINAL FORM".
 ```
 
-**Thumbnail 3 — STOP THE BOSS!**
+**Thumbnail 3: HOLD THE GATE**
 
 ```
-Wide 16:9. A row of tiny heroes along a winding dirt path, seen from behind and slightly above: Fisher Finn (yellow outfit and bucket hat, teal boots, fishing rod with red float), Bee Keeper Bea (orange and honey-yellow, wide brimmed hat with dark netting, little striped bees around her), Pirate Pip (crimson outfit, dark three-cornered hat, eyepatch, small iron cannon), Wizard Wisp (floating purple robe and hood, dark face with glowing cyan eyes, cyan magic orb firing lightning), Gardener Gwen (green outfit, leafy green hair, pink flower, blue watering can). On the horizon a gigantic old boss monster: plum-colored body, teal mossy shell with mushrooms, white beard, small golden crown. Huge bold text "STOP THE BOSS!".
+Wide 16:9, seen from slightly above. A glowing blue crystal in a ruined throne hall, five heroes in a ring around it with their backs to it: a baker with a burning oven on his back, a harpooner, a pirate with an iron cannon, a hooded storm caller with lightning, a thorn witch. From three broken gates hordes with glowing eyes pour in. Huge bold text "HOLD THE GATE".
 ```
 
 Uploaden (Creator Dashboard → je game → **Configure → Places** → de startplace):
 - **Icon** → Image → Change → Save Changes.
-- **Thumbnails** → upload alle drie. Vanaf 2 actieve kan Roblox zelf testen welke beter werkt ("personalization", 2 tot 5).
+- **Thumbnails** → upload ze alle drie. Vanaf 2 actieve kan Roblox zelf testen welke beter werkt ("personalization", 2 tot 5).
 
 THUMBNAIL.md wil elke variant een week meten: dat kan ook handmatig.
 
@@ -89,7 +90,7 @@ THUMBNAIL.md wil elke variant een week meten: dat kan ook handmatig.
 
 ### 3.1 Je account
 - [ ] Kijk op https://create.roblox.com/settings/eligibility/publishing-permissions wat je account mag.
-- [ ] Voor **alle leeftijden** (nodig: onze spelers zijn vooral jong) vraagt Roblox nu: leeftijds-/ID-verificatie (18+: identiteitsbewijs), 2-stapsverificatie, account in goede staat, en twee maanden op rij Roblox Plus of Premium **of** een terugbetaalbare publicatiekost van 1000 Robux. De game moet ook de Kids/Select-keuring halen en de score Minimal, Mild of Moderate krijgen. Zonder dit bereik je alleen 16+ en vertrouwde vrienden.
+- [ ] Voor **alle leeftijden** (nodig: onze spelers zijn vooral jong) vraagt Roblox nu: leeftijds-/ID-verificatie (18+: identiteitsbewijs), 2-stapsverificatie, account in goede staat, en twee maanden op rij Roblox Plus of Premium **of** een terugbetaalbare publicatiekost van 1000 Robux. Daarnaast moeten ongeveer 100 betrokken spelers de game gespeeld hebben voor hij onder 16 zichtbaar wordt; begin dus met 16+ en vrienden. De game moet ook de Kids/Select-keuring halen en de score Minimal, Mild of Moderate krijgen. Zonder dit bereik je alleen 16+ en vertrouwde vrienden.
 
 ### 3.2 Place opslaan (privé)
 - [ ] Zorg dat de laatste code uit de repo via Rojo in Place1 staat (vraag het Claude als je twijfelt).
@@ -105,7 +106,7 @@ THUMBNAIL.md wil elke variant een week meten: dat kan ook handmatig.
 
 ### 3.4 Vragenlijst inhoud (Maturity & Compliance)
 **Publish settings → Content ratings → Get a rating.** Naam, beschrijving en genre moeten eerst ingevuld zijn. Zonder score kan niemand spelen. Eerlijk invullen:
-- [ ] Geweld: licht, cartoonesk, geen bloed.
+- [ ] Geweld: fantasy, tegen monsters, geen bloed. Verwacht Mild of Moderate.
 - [ ] Digitale aankopen: **ja**.
 - [ ] **Betaalde willekeurige items: JA.** Sterren zijn met Robux te koop en worden voor willekeurige summons gebruikt; ook trait-reroll is willekeurig. Kansen staan in de game, en de game verbergt dit voor spelers in beperkte regio's (PolicyService).
 - [ ] Ruilen van items met andere spelers: nee. Geen gokken, geen vrije teksten van spelers, geen reclame.
@@ -128,14 +129,14 @@ Plak elk ID in `src/shared/config/Products.luau`, in plaats van de `0`. Of stuur
 | PremiumPass | Premium Pass | **developer product** | 499 | Unlocks the premium track this season: skins and stars. | `defs.PremiumPass` |
 | DoubleStars | 2x Stars | **game pass** | 299 | Double stars from every run, forever. | `defs.DoubleStars` |
 | TeamSlot | Extra Team Slot | **game pass** | 199 | Bring 6 heroes instead of 5. | `defs.TeamSlot` |
-| Skin_BramChocolate | Chocolate Bram | developer product | 99 | Cosmetic skin for Baker Bram. No extra power. | `SKIN_IDS.BramChocolate` |
-| Skin_FinnCoral | Coral Finn | developer product | 99 | Cosmetic skin for Fisher Finn. No extra power. | `SKIN_IDS.FinnCoral` |
-| Skin_BeaMidnight | Midnight Bea | developer product | 99 | Cosmetic skin for Bee Keeper Bea. No extra power. | `SKIN_IDS.BeaMidnight` |
-| Skin_BertaCopper | Copper Berta | developer product | 99 | Cosmetic skin for Blacksmith Berta. No extra power. | `SKIN_IDS.BertaCopper` |
-| Skin_GwenAutumn | Autumn Gwen | developer product | 149 | Cosmetic skin for Gardener Gwen. No extra power. | `SKIN_IDS.GwenAutumn` |
-| Skin_PipGhost | Ghost Ship Pip | developer product | 149 | Cosmetic skin for Pirate Pip. No extra power. | `SKIN_IDS.PipGhost` |
-| Skin_WispSunset | Sunset Wisp | developer product | 199 | Cosmetic skin for Wizard Wisp. No extra power. | `SKIN_IDS.WispSunset` |
-| Skin_DodoFrost | Frost Dodo | developer product | 399 | Cosmetic skin for Dragon Pup Dodo. No extra power. | `SKIN_IDS.DodoFrost` |
+| Skin_BramChocolate | Rustclad Bram | developer product | 99 | Cosmetic skin for Bram Blackoven. No extra power. | `SKIN_IDS.BramChocolate` |
+| Skin_FinnCoral | Coral Finn | developer product | 99 | Cosmetic skin for Finn Deephook. No extra power. | `SKIN_IDS.FinnCoral` |
+| Skin_BeaMidnight | Midnight Bea | developer product | 99 | Cosmetic skin for Bea Hivemother. No extra power. | `SKIN_IDS.BeaMidnight` |
+| Skin_BertaCopper | Copper Berta | developer product | 99 | Cosmetic skin for Berta Forgebreaker. No extra power. | `SKIN_IDS.BertaCopper` |
+| Skin_GwenAutumn | Autumn Gwen | developer product | 149 | Cosmetic skin for Gwen Thornveil. No extra power. | `SKIN_IDS.GwenAutumn` |
+| Skin_PipGhost | Ghost Ship Pip | developer product | 149 | Cosmetic skin for Pip Blackpowder. No extra power. | `SKIN_IDS.PipGhost` |
+| Skin_WispSunset | Sunset Wisp | developer product | 199 | Cosmetic skin for Wisp Stormcaller. No extra power. | `SKIN_IDS.WispSunset` |
+| Skin_DodoFrost | Frostwing | developer product | 399 | Cosmetic skin for Cinderwing. No extra power. | `SKIN_IDS.DodoFrost` |
 | Skin_CrystalRuby | Ruby Crystal | developer product | 99 | Cosmetic crystal color. | `SKIN_IDS.CrystalRuby` |
 | Skin_CrystalEmerald | Emerald Crystal | developer product | 99 | Cosmetic crystal color. | `SKIN_IDS.CrystalEmerald` |
 | Skin_CrystalGolden | Golden Crystal | developer product | 199 | Cosmetic crystal color. | `SKIN_IDS.CrystalGolden` |

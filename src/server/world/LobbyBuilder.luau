@@ -180,7 +180,12 @@ local function ground(model)
 	drum(model, flat, SPAWN.X, 0.13, SPAWN.Z, 9.4, 0.1, CRYSTAL, Material.Neon)
 	drum(model, flat, SPAWN.X, 0.15, SPAWN.Z, 9, 0.1, SLAB, Material.Slate)
 
-	light(ghost(model, "SpawnLight", Vector3.one, CFrame.new(SPAWN) + Vector3.new(0, 9, 0)), FIRE, 26, 0.6)
+	light(
+		ghost(model, "SpawnLight", Vector3.one, CFrame.new(SPAWN) + Vector3.new(0, 9, 0)),
+		rgb(130, 160, 255),
+		28,
+		0.8
+	)
 
 	-- the terrace of the portal, three steps up
 	for i = 1, 3 do
@@ -367,7 +372,7 @@ local function dressing(model)
 	for _, side in { -1, 1 } do
 		brazier(model, side * 11, 0, 8.6, 1.4)
 		brazier(model, side * 11, 0, -16.5, 1.4)
-		for _, z in { 21, -7, -17 } do
+		for _, z in { -7, -17 } do
 			prop(model, "Banner", facing(side * 24, 0, z, 0, z + 40), 2.5)
 		end
 		prop(model, "DarkPine", CFrame.new(side * 40, 0, 26), 1.3)
@@ -391,16 +396,17 @@ local function horizon(model)
 			prop(model, "Pillar", CFrame.new(side * 9, 0, z) * CFrame.Angles(0, rad(z * 7), 0), 1.3)
 		end
 	end
-	-- the great keep between two lesser ones, joined by curtain walls
-	prop(model, "Citadel", CFrame.new(0, 6, -128) * CFrame.Angles(0, rad(180), 0), 1.5)
+	-- the citadel stands free behind the portal: nothing may block the view from the spawn
+	prop(model, "Citadel", CFrame.new(0, 2, -128) * CFrame.Angles(0, rad(180), 0), 1.55)
 	for _, side in { -1, 1 } do
-		prop(model, "Citadel", facing(side * 64, 0, -146, side * 20, 60), 1.2)
-		block(model, flat, side * 52, 10, -132, 46, 32, 8, STONE, Material.Cobblestone)
-		for i = 0, 3 do
-			block(model, flat, side * (36 + i * 10), 28, -132, 6, 4, 8, STONE, Material.Cobblestone)
+		prop(model, "Citadel", facing(side * 37, -8, -134, side * 14, 60), 0.85)
+		prop(model, "Citadel", facing(side * 66, -14, -146, side * 20, 60), 0.7)
+		block(model, flat, side * 52, 6, -140, 60, 24, 6, DARK, Material.Cobblestone)
+		for i = 0, 5 do
+			block(model, flat, side * (27 + i * 10), 19.5, -140, 5, 3, 6, DARK, Material.Cobblestone)
 		end
 	end
-	light(ghost(model, "GateLight", Vector3.one, CFrame.new(0, 40, -84)), GOLD, 60, 1.6)
+	light(ghost(model, "GateLight", Vector3.one, CFrame.new(0, 34, -92)), GOLD, 60, 2)
 	-- the crag under the citadel and the mountains around the valley
 	for _, crag in
 		{
@@ -433,11 +439,11 @@ local function horizon(model)
 	})
 	local embers = ghost(model, "Embers", Vector3.new(70, 1, 84), CFrame.new(0, 1, 0))
 	emitter(embers, {
-		Texture = "rbxasset://textures/particles/sparkles_main.dds",
+		Texture = "rbxasset://textures/particles/forcefield_glow_main.dds",
 		Color = ColorSequence.new(rgb(255, 190, 90), rgb(255, 90, 30)),
 		LightEmission = 1,
 		Brightness = 3,
-		Size = NumberSequence.new(0.34, 0.1),
+		Size = NumberSequence.new(0.26, 0.1),
 		Transparency = fade(0),
 		Lifetime = NumberRange.new(5, 8),
 		Rate = 18,

@@ -1,4 +1,4 @@
--- The always-on lobby overlay: currencies, menu buttons, the big PLAY button and the forming party.
+-- The always-on lobby overlay: one big PLAY button, everything else small, and the forming party.
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Balance = require(Shared.config.Balance)
@@ -6,21 +6,26 @@ local BattlePass = require(Shared.config.BattlePass)
 local Difficulties = require(Shared.config.Difficulties)
 local Heroes = require(Shared.config.Heroes)
 local Maps = require(Shared.config.Maps)
+local Progress = require(Shared.Progress)
 local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
-local Kit = require(script.Parent.Kit)
-local ScreenUtil = require(script.Parent.ScreenUtil)
 local Icons = require(script.Parent.Icons)
+local Invite = require(script.Parent.Invite)
+local Kit = require(script.Parent.Kit)
+local MapArt = require(script.Parent.MapArt)
+local Scene = require(script.Parent.Scene)
+local ScreenUtil = require(script.Parent.ScreenUtil)
 
 local LobbyMenu = {}
 
+-- `later` buttons only appear once the first run is finished, so a new player sees one clear choice.
 local BUTTONS = {
-	{ screen = "Team", color = Kit.colors.blue },
-	{ screen = "Summon", color = Kit.colors.purple },
-	{ screen = "Shop", color = Kit.colors.orange },
-	{ screen = "Daily", color = Kit.colors.green },
-	{ screen = "Pass", color = Kit.colors.gold },
-	{ screen = "Endless", color = Kit.colors.red },
+	{ screen = "Team", text = "Heroes" },
+	{ screen = "Summon", text = "Summon" },
+	{ screen = "Daily", text = "Daily" },
+	{ screen = "Shop", text = "Shop", later = true },
+	{ screen = "Pass", text = "Pass", later = true },
+	{ screen = "Endless", text = "Endless", later = true },
 }
 
 local function canUnlockChampion(profile): boolean
@@ -57,45 +62,37 @@ local function canClaimPass(pass): boolean
 	return false
 end
 
+-- A dot only where something is really waiting to be taken.
 local function attention(profile): { [string]: boolean }
 	local quest = profile.quest
 	return {
 		Team = canUnlockChampion(profile),
-		Summon = (profile.stars or 0) >= Rarities.SUMMON_COST,
+		Summon = (profile.stars or 0) >= Rarities.SUMMON_COST or (profile.freeSummons or 0) > 0,
 		Daily = (profile.daily and profile.daily.canClaim == true)
 			or (quest ~= nil and not quest.claimed and (quest.progress or 0) >= (quest.goal or math.huge)),
 		Pass = canClaimPass(profile.pass),
 	}
 end
 
-local function currency(parent: Instance, x: number, icon: string): TextLabel
-	local pill = Kit.make("Frame", {
-		Position = UDim2.fromOffset(x, 10),
-		Size = UDim2.fromOffset(190, 52),
-		BackgroundColor3 = Kit.colors.paper,
-		Parent = parent,
-	}, {
-		Kit.corner(26),
-		Kit.stroke(),
-		Kit.make("UIGradient", {
-			Rotation = 90,
-			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(232, 222, 200)),
-		}),
-	})
-	Icons.create(icon, 42, {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 8, 0.5, 0),
-		Parent = pill,
-	})
-	return Kit.label({
-		Text = "",
-		FontFace = Kit.fontBold,
-		TextSize = 24,
-		Position = UDim2.fromOffset(56, 0),
-		Size = UDim2.new(1, -64, 1, 0),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Parent = pill,
-	})
+local function runsOf(profile): number
+	return profile and profile.stats and profile.stats.runs or 0
+end
+
+-- The next battle that is not won yet, for the line above PLAY.
+local function nextBattle(profile): string
+	local wins = profile and profile.wins or {}
+	for _, difficultyId in Difficulties.ORDER do
+		for _, mapId in Maps.ORDER do
+			local won = wins[mapId] and wins[mapId][difficultyId]
+			if not won and Progress.isUnlocked(wins, mapId, difficultyId) then
+				local name = Maps.defs[mapId].name
+				return if difficultyId == Difficulties.ORDER[1]
+					then name
+					else `{name}, {Difficulties.defs[difficultyId].name}`
+			end
+		end
+	end
+	return "Endless"
 end
 
 local function findParty(lobby)
@@ -110,169 +107,254 @@ local function findParty(lobby)
 	return nil
 end
 
+local function memberCell(panel: Frame, index: number, member, leader: number)
+	local cell = ScreenUtil.card({
+		Position = UDim2.fromOffset(18 + (index - 1) * 152, 62),
+		Size = UDim2.fromOffset(142, 124),
+		Parent = panel,
+	}, if member then Kit.colors.crystal else nil)
+	if not member then
+		Kit.label({
+			Text = "Open spot",
+			TextSize = 21,
+			TextColor3 = Kit.colors.muted,
+			Size = UDim2.fromScale(1, 1),
+			Parent = cell,
+		})
+		return
+	end
+	Kit.make("ImageLabel", {
+		BackgroundTransparency = 1,
+		Image = `rbxthumb://type=AvatarHeadShot&id={math.max(member.userId, 1)}&w=150&h=150`,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 6),
+		Size = UDim2.fromOffset(80, 80),
+		Parent = cell,
+	})
+	Kit.label({
+		Text = member.name,
+		FontFace = Kit.fontBold,
+		TextSize = 21,
+		TextColor3 = if member.userId == leader then Kit.colors.gold else Kit.colors.text,
+		TextWrapped = false,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Position = UDim2.new(0, 6, 1, -34),
+		Size = UDim2.new(1, -12, 0, 30),
+		Parent = cell,
+	})
+end
+
 local function renderParty(panel: Frame, party)
 	Kit.clear(panel)
 	local map = Maps.get(party.mapId)
 	local difficulty = Difficulties.defs[party.difficultyId]
 	local mode = if party.mode == "endless" then "Endless" else (difficulty and difficulty.name or "")
-	Kit.label({
-		Text = `{map and map.name or "?"} - {mode}`,
-		FontFace = Kit.fontBold,
-		TextSize = 28,
-		Position = UDim2.fromOffset(0, 10),
-		Size = UDim2.new(1, 0, 0, 36),
+	Kit.title({
+		Text = `{map and map.name or "?"}, {mode}`,
+		TextSize = 32,
+		Position = UDim2.fromOffset(18, 10),
+		Size = UDim2.new(1, -36, 0, 44),
 		Parent = panel,
 	})
 	for i = 1, Balance.MAX_PLAYERS_PER_RUN do
-		local member = party.members[i]
-		local cell = ScreenUtil.card({
-			Position = UDim2.fromOffset(16 + ((i - 1) % 2) * 268, 52 + math.floor((i - 1) / 2) * 44),
-			Size = UDim2.fromOffset(260, 38),
-			Parent = panel,
-		})
-		local text = "Empty spot"
-		if member then
-			text = member.name .. (if member.userId == party.leader then " (leader)" else "")
-		end
-		Kit.label({
-			Text = text,
-			TextSize = 19,
-			Size = UDim2.fromScale(1, 1),
-			TextWrapped = false,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			TextTransparency = if member then 0 else 0.5,
-			Parent = cell,
-		})
+		memberCell(panel, i, party.members[i], party.leader)
 	end
-	local isLeader = party.leader == Players.LocalPlayer.UserId
-	if isLeader then
+	if party.leader == Players.LocalPlayer.UserId then
 		Kit.button({
-			Text = "Start",
-			Color = Kit.colors.green,
-			TextSize = 30,
-			Size = UDim2.fromOffset(330, 86),
-			Position = UDim2.fromOffset(16, 146),
+			Text = "MARCH",
+			Color = Kit.colors.orange,
+			TextSize = 38,
+			Size = UDim2.fromOffset(294, 88),
+			Position = UDim2.fromOffset(18, 200),
 			Parent = panel,
 		}, function()
 			ScreenUtil.request("startParty")
 		end)
 	else
 		Kit.label({
-			Text = "Waiting for the leader to start...",
-			Position = UDim2.fromOffset(16, 146),
-			Size = UDim2.fromOffset(330, 86),
+			Text = "Waiting for the leader to march...",
+			TextSize = 23,
+			TextColor3 = Kit.colors.muted,
+			Position = UDim2.fromOffset(18, 200),
+			Size = UDim2.fromOffset(294, 88),
 			Parent = panel,
 		})
 	end
 	Kit.button({
-		Text = "Leave",
-		Color = Kit.colors.red,
-		Size = UDim2.fromOffset(182, 86),
-		Position = UDim2.fromOffset(362, 146),
+		Text = "INVITE",
+		Color = Kit.colors.blue,
+		TextSize = 26,
+		Size = UDim2.fromOffset(146, 88),
+		Position = UDim2.fromOffset(322, 200),
+		Parent = panel,
+	}, Invite.open)
+	Kit.button({
+		Text = "LEAVE",
+		Color = Kit.colors.paperDark,
+		TextSize = 26,
+		Size = UDim2.fromOffset(140, 88),
+		Position = UDim2.fromOffset(478, 200),
 		Parent = panel,
 	}, function()
 		ScreenUtil.request("leaveParty")
 	end)
 end
 
+local function menuButton(root: Instance, entry): (TextButton, Frame)
+	local button = Kit.button({
+		Name = entry.screen,
+		Text = entry.text,
+		Color = Kit.colors.paperDark,
+		TextColor3 = Kit.colors.text,
+		TextSize = 24,
+		TextYAlignment = Enum.TextYAlignment.Bottom,
+		Size = UDim2.fromOffset(140, 86),
+		Visible = false,
+		Parent = root,
+	}, function()
+		ScreenUtil.go(entry.screen)
+	end)
+	Kit.make("UIPadding", { PaddingBottom = UDim.new(0, 9), Parent = button })
+	Icons.create(string.lower(entry.screen), 38, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		Parent = button,
+	}, Kit.colors.gold)
+	return button, ScreenUtil.dot(button)
+end
+
+local function play()
+	local profile = Store.get("profile")
+	if not profile then
+		return
+	end
+	if runsOf(profile) == 0 then
+		-- First visit: straight into the game, no menus.
+		ScreenUtil.request("createParty", {
+			mapId = Maps.ORDER[1],
+			difficultyId = Difficulties.ORDER[1],
+			mode = "story",
+			privacy = "open",
+			solo = true,
+		})
+	else
+		ScreenUtil.go("Play")
+	end
+end
+
 function LobbyMenu.start()
 	local root, gui = Kit.screen("LobbyMenu", 1)
+	local purse = ScreenUtil.purse(root, UDim2.fromOffset(18, 12), true)
+	purse.AnchorPoint = Vector2.zero
+	purse.UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 
-	local stars = currency(root, 12, "star")
-	local tickets = currency(root, 214, "ticket")
-
-	local dots = {}
-	for i, entry in BUTTONS do
-		local button = Kit.button({
-			Name = entry.screen,
-			Text = entry.screen,
-			Color = entry.color,
-			TextSize = 26,
-			TextYAlignment = Enum.TextYAlignment.Bottom,
-			Size = UDim2.fromOffset(140, 86),
-			Position = UDim2.fromOffset(12 + ((i - 1) % 2) * 150, 72 + math.floor((i - 1) / 2) * 94),
-			Parent = root,
-		}, function()
-			Store.set("screen", entry.screen)
-		end)
-		Kit.make("UIPadding", { PaddingBottom = UDim.new(0, 10), Parent = button })
-		Icons.create(string.lower(entry.screen), 42, {
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 7),
-			Parent = button,
-		})
-		dots[entry.screen] = ScreenUtil.dot(button)
+	local buttons, dots = {}, {}
+	for _, entry in BUTTONS do
+		buttons[entry.screen], dots[entry.screen] = menuButton(root, entry)
 	end
 
-	-- The holder breathes, so the button keeps its own scale for pressing.
-	local playHolder = Kit.make("Frame", {
-		Name = "PlayHolder",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(360, 116),
+	-- Low light under the call to action, so it stands out against any part of the lobby.
+	local dock = ScreenUtil.box({
+		Name = "Dock",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -20),
+		Position = UDim2.new(0.5, 0, 1, -18),
+		Size = UDim2.fromOffset(400, 190),
 		Parent = root,
 	})
-	Kit.pulse(playHolder, 1.05)
-	local play = Kit.button({
+	local glow = Scene.image("glow", {
+		Position = UDim2.new(0.5, 0, 1, -62),
+		Size = UDim2.fromOffset(980, 420),
+		ImageColor3 = Kit.colors.orange,
+		ImageTransparency = 0.5,
+		ZIndex = 0,
+		Parent = dock,
+	})
+	Scene.loop(glow, 1.4, { ImageTransparency = 0.72 }, true)
+	local goal = Kit.title({
+		Text = "",
+		TextSize = 27,
+		TextWrapped = false,
+		Position = UDim2.fromOffset(-100, 8),
+		Size = UDim2.new(1, 200, 0, 36),
+		Parent = dock,
+	})
+	-- The holder breathes, so the button keeps its own scale for pressing.
+	local playHolder = ScreenUtil.box({
+		Name = "PlayHolder",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 1, -66),
+		Size = UDim2.fromOffset(400, 132),
+		Parent = dock,
+	})
+	Kit.pulse(playHolder, 1.035)
+	Kit.button({
 		Name = "Play",
 		Text = "PLAY",
-		Color = Kit.colors.green,
-		TextSize = 56,
+		Color = Kit.colors.orange,
+		TextSize = 76,
 		Size = UDim2.fromScale(1, 1),
 		Parent = playHolder,
-	}, function()
-		local profile = Store.get("profile")
-		if not profile then
-			return
-		end
-		if profile.stats and profile.stats.runs == 0 then
-			-- First visit: straight into the game, no menus.
-			ScreenUtil.request("createParty", {
-				mapId = "SunnyVillage",
-				difficultyId = "Normal",
-				mode = "story",
-				privacy = "open",
-				solo = true,
-			})
-		else
-			Store.set("screen", "Play")
-		end
-	end)
-	Icons.onButton(play, "play", 56).Position += UDim2.fromOffset(52, 0)
+	}, play)
+
+	local invite = Kit.button({
+		Name = "Invite",
+		Text = "INVITE\nFRIENDS",
+		Color = Kit.colors.paperDark,
+		TextSize = 23,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0.5, 222, 1, -18),
+		Size = UDim2.fromOffset(150, 86),
+		Visible = false,
+		Parent = root,
+	}, Invite.open)
+	local canInvite = false
 
 	local partyPanel = Kit.make("Frame", {
 		Name = "Party",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -12),
-		Size = UDim2.fromOffset(560, 244),
+		Position = UDim2.new(0.5, 0, 1, -14),
+		Size = UDim2.fromOffset(636, 304),
 		BackgroundColor3 = Kit.colors.paper,
+		BackgroundTransparency = 0.05,
 		Active = true,
 		Visible = false,
 		Parent = root,
-	}, { Kit.corner(20), Kit.stroke(nil, 4) })
+	}, { Kit.corner(8), Kit.stroke(Kit.colors.edge, 3) })
 
-	Store.observe("profile", function(profile)
-		stars.Text = `{profile and profile.stars or 0} stars`
-		tickets.Text = `{profile and profile.luckyTickets or 0} tickets`
-		local wanted = if profile then attention(profile) else {}
-		for screen, dot in dots do
-			dot.Visible = wanted[screen] == true
-		end
-	end)
-	Store.observe("lobby", function(lobby)
-		local party = findParty(lobby)
+	local function update()
+		local profile, party = Store.get("profile"), findParty(Store.get("lobby"))
+		dock.Visible = party == nil
 		partyPanel.Visible = party ~= nil
-		playHolder.Visible = party == nil
+		invite.Visible = canInvite and party == nil
 		if party then
 			renderParty(partyPanel, party)
 		end
-	end)
+		local wanted = if profile then attention(profile) else {}
+		local index = 0
+		for _, entry in BUTTONS do
+			local button = buttons[entry.screen]
+			button.Visible = profile ~= nil and (not entry.later or runsOf(profile) > 0)
+			dots[entry.screen].Visible = wanted[entry.screen] == true
+			if button.Visible then
+				button.Position = UDim2.fromOffset(12 + (index % 2) * 150, 72 + index // 2 * 94)
+				index += 1
+			end
+		end
+		goal.Text = if not profile then "" else `Next battle: {nextBattle(profile)}`
+		glow.ImageColor3 =
+			Kit.colors.orange:Lerp(MapArt.COLORS[Progress.furthestMap(profile and profile.wins)], 0.4)
+	end
+	Store.observe("profile", update)
+	Store.observe("lobby", update)
 	Store.observe("run", function(run)
 		gui.Enabled = run == nil
 		if run and Store.get("screen") then
 			ScreenUtil.close()
 		end
+	end)
+	task.spawn(function()
+		canInvite = Invite.allowed()
+		update()
 	end)
 end
 

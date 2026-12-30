@@ -1,6 +1,7 @@
 -- Turns what happened in a run into stars, experience, wins and quest progress. Pure except for the inputs.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local BattlePass = require(Shared.config.BattlePass)
+local Maps = require(Shared.config.Maps)
 local Progress = require(Shared.Progress)
 local Daily = require(script.Parent.Daily)
 local PassTrack = require(script.Parent.PassTrack)
@@ -23,6 +24,10 @@ local function payStars(data, flags, sim, userId)
 	if not player.counted then
 		player.counted = true
 		data.stats.runs += 1
+		-- Win or lose, the first run always ends with a new hero.
+		if data.stats.runs == 1 then
+			data.freeSummons += 1
+		end
 	end
 	if sim.mode == "endless" then
 		data.stats.bestEndless = math.max(data.stats.bestEndless, player.wavesPresent)
@@ -41,6 +46,38 @@ local function copyWins(wins)
 		copy[mapId] = table.clone(won)
 	end
 	return copy
+end
+
+-- Everyone who played, best damage first, for the result screen.
+local function team(sim)
+	local list = {}
+	for _, member in sim.players do
+		if member.present or member.wavesPresent > 0 then
+			table.insert(list, {
+				userId = member.userId,
+				name = member.name,
+				damage = math.floor(member.damage),
+				kills = member.kills,
+			})
+		end
+	end
+	table.sort(list, function(a, b)
+		return if a.damage ~= b.damage then a.damage > b.damage else a.userId < b.userId
+	end)
+	return list
+end
+
+-- The next map in order, when this run opened it.
+local function nextMap(sim, winsBefore, winsAfter)
+	local id = Maps.ORDER[(table.find(Maps.ORDER, sim.mapId) or 0) + 1]
+	if
+		id
+		and not Progress.isUnlocked(winsBefore, id, "Normal")
+		and Progress.isUnlocked(winsAfter, id, "Normal")
+	then
+		return id
+	end
+	return nil
 end
 
 -- Applies the end of a run for one player and returns the result screen data.
@@ -71,6 +108,11 @@ function Rewards.finish(data, flags, sim, userId, today)
 		stars = stars,
 		luckyTickets = reward.luckyTickets,
 		newBest = data.stats.bestEndless > bestBefore,
+		nextMap = nextMap(sim, winsBefore, data.wins),
+		team = team(sim),
+		relics = table.clone(sim.relicList),
+		freeSummon = data.freeSummons > 0,
+		wavesShort = if won or not sim.totalWaves then nil else sim.totalWaves - sim.cleared,
 		unlocked = if #unlocked > 0 then table.concat(unlocked, ", ") else nil,
 		stats = { kills = player.kills, damage = math.floor(player.damage), placed = player.placed },
 	}

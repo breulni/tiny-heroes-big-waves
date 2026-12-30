@@ -1,186 +1,213 @@
--- Small icons drawn from frames, so the game needs no uploaded images. All parts use scale, so any size works.
+-- Draws the icons of IconArt from small rotated frames, so the game needs no uploaded images. Everything is a
+-- fraction of the icon's box, so any size works. A polygon becomes right triangles, using one triangle image
+-- that ships with Roblox.
 local Kit = require(script.Parent.Kit)
+local IconArt = require(script.Parent.IconArt)
 
 local Icons = {}
 
-local ink = Kit.colors.ink
-local white = Kit.colors.white
+local TRIANGLE = "rbxasset://textures/ui/InspectMenu/gr-item-selector-triangle@2x.png" -- right angle at the top right
+local GRID = 64
+local OUTLINE = 2.5
+local OVERLAP = 0.7 -- grid units; hides the hairline between two triangles
+local RING_STEPS = 16
+local WARM = Color3.fromRGB(255, 246, 224)
 
--- x, y is the centre and everything is a fraction of the icon. round 0.5 makes a circle.
-local function part(parent, x, y, w, h, color, round: number?, rotation: number?): Frame
-	return Kit.make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(x, y),
-		Size = UDim2.fromScale(w, h),
-		Rotation = rotation or 0,
-		BackgroundColor3 = color,
-		Parent = parent,
-	}, if round then { Kit.make("UICorner", { CornerRadius = UDim.new(round, 0) }) } else nil)
+-- A piece is { image or round frame, x, y, width, height, rotation }, all but the rotation as fraction of the box.
+type Piece = { any }
+type Layer = { tone: string, pieces: { Piece }, outline: { Piece }? }
+
+local function cross(a, b, c)
+	return (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)
 end
 
-local function outline(frame: Frame, size: number, color: Color3?)
-	Kit.stroke(color or ink, math.max(1.5, size / 16)).Parent = frame
+local function add(pieces, triangle, center, width, height, rotation)
+	table.insert(
+		pieces,
+		{ triangle, center.X / GRID, center.Y / GRID, width / GRID, height / GRID, math.deg(rotation) }
+	)
 end
 
-local function ring(parent, x, y, w, h, color, size)
-	local frame = part(parent, x, y, w, h, color, 0.5)
-	frame.BackgroundTransparency = 1
-	Kit.stroke(color, math.max(2, size * 0.11)).Parent = frame
-end
-
--- Half of a turned square: a triangle pointing right, or left with rotation 135.
-local function triangle(parent, x, y, side, color, rotation: number?)
-	local frame = part(parent, x, y, side, side, color, nil, 45)
-	Kit.make("UIGradient", {
-		Rotation = rotation or -45,
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.499, 1),
-			NumberSequenceKeypoint.new(0.5, 0),
-			NumberSequenceKeypoint.new(1, 0),
-		}),
-		Parent = frame,
-	})
-end
-
-local draw: { [string]: (Frame, number, Color3?) -> () } = {}
-
-function draw.coin(box, size, color)
-	local disc = part(box, 0.5, 0.5, 0.92, 0.92, color or Kit.colors.gold, 0.5)
-	outline(disc, size)
-	local face = part(disc, 0.5, 0.5, 0.56, 0.56, Color3.fromRGB(255, 221, 110), 0.5)
-	outline(face, size, Color3.fromRGB(214, 146, 24))
-end
-
--- A thick pentagram with a filled middle.
-function draw.star(box, _, color)
-	color = color or Color3.fromRGB(255, 176, 24)
-	for k = 0, 4 do
-		local angle = math.rad(-90 + 72 * (k + 1))
-		part(
-			box,
-			0.5 + math.cos(angle) * 0.142,
-			0.53 + math.sin(angle) * 0.142,
-			0.84,
-			0.12,
-			color,
-			nil,
-			math.deg(angle) + 90
-		)
+local function rightTriangle(pieces, p, corner, q)
+	-- The image can only be turned, not flipped, so the legs have to follow each other clockwise.
+	if cross(p, corner, q) < 0 then
+		p, q = q, p
 	end
-	part(box, 0.5, 0.53, 0.42, 0.42, color, 0.5)
+	local along = corner - p
+	local width, height = along.Magnitude, (q - corner).Magnitude
+	if width > 0.05 and height > 0.05 then
+		add(pieces, true, (p + q) / 2, width + OVERLAP, height + OVERLAP, math.atan2(along.Y, along.X))
+	end
 end
 
-function draw.ticket(box, size, color)
-	local body = part(box, 0.5, 0.5, 0.94, 0.62, color or Kit.colors.green, 0.2, -18)
-	outline(body, size)
-	part(body, 0.7, 0.5, 0.07, 0.66, white)
-	part(body, 0.36, 0.5, 0.28, 0.42, Kit.colors.gold, 0.5)
+-- Any triangle is two right ones, split at the foot of the height on its longest side.
+local function triangle(pieces, a, b, c)
+	local ab, bc, ca = (b - a).Magnitude, (c - b).Magnitude, (a - c).Magnitude
+	if bc >= ab and bc >= ca then
+		a, b, c = b, c, a
+	elseif ca >= ab and ca >= bc then
+		a, b, c = c, a, b
+	end
+	local side = b - a
+	local foot = a + side * ((c - a):Dot(side) / side:Dot(side))
+	rightTriangle(pieces, a, foot, c)
+	rightTriangle(pieces, c, foot, b)
 end
 
-function draw.heart(box, _, color)
-	color = color or Kit.colors.red
-	part(box, 0.5, 0.56, 0.5, 0.5, color, nil, 45)
-	part(box, 0.323, 0.383, 0.5, 0.5, color, 0.5)
-	part(box, 0.677, 0.383, 0.5, 0.5, color, 0.5)
+-- Cuts ears off the polygon until nothing is left.
+local function fill(pieces, points)
+	points = table.clone(points)
+	local area = 0
+	for i, p in points do
+		local q = points[i % #points + 1]
+		area += p.X * q.Y - q.X * p.Y
+	end
+	local sign = if area < 0 then -1 else 1
+	while #points > 3 do
+		local cut
+		for i, tip in points do
+			local before, after = points[(i - 2) % #points + 1], points[i % #points + 1]
+			if cross(before, tip, after) * sign <= 0 then
+				continue
+			end
+			local free = true
+			for _, other in points do
+				if
+					other ~= before
+					and other ~= tip
+					and other ~= after
+					and cross(before, tip, other) * sign > 0
+					and cross(tip, after, other) * sign > 0
+					and cross(after, before, other) * sign > 0
+				then
+					free = false
+					break
+				end
+			end
+			if free then
+				triangle(pieces, before, tip, after)
+				cut = i
+				break
+			end
+		end
+		table.remove(points, cut or 1)
+	end
+	triangle(pieces, points[1], points[2], points[3])
 end
 
-function draw.team(box, _, color)
-	color = color or white
-	part(box, 0.68, 0.3, 0.3, 0.3, color, 0.5)
-	part(box, 0.72, 0.68, 0.42, 0.34, color, 0.4)
-	part(box, 0.34, 0.34, 0.38, 0.38, color, 0.5)
-	local body = part(box, 0.34, 0.76, 0.56, 0.4, color, 0.4)
-	Kit.stroke(ink, 2).Parent = body
+local function disc(pieces, center, radius)
+	add(pieces, false, center, radius * 2, radius * 2, 0)
 end
 
-function draw.summon(box, _, color)
-	color = color or white
-	part(box, 0.42, 0.56, 0.18, 0.86, color, 0.5)
-	part(box, 0.42, 0.56, 0.86, 0.18, color, 0.5)
-	part(box, 0.42, 0.56, 0.38, 0.38, color, nil, 45)
-	part(box, 0.82, 0.18, 0.24, 0.24, Kit.colors.gold, nil, 45)
+local function line(pieces, points, width)
+	for i = 2, #points do
+		local side = points[i] - points[i - 1]
+		local middle = (points[i] + points[i - 1]) / 2
+		add(pieces, false, middle, side.Magnitude + width, width, math.atan2(side.Y, side.X))
+	end
 end
 
-function draw.shop(box, size, color)
-	color = color or white
-	ring(box, 0.5, 0.34, 0.38, 0.44, color, size)
-	part(box, 0.5, 0.64, 0.82, 0.6, color, 0.2)
+local function circle(center, radius)
+	local points = {}
+	for i = 0, RING_STEPS do
+		local angle = 2 * math.pi * i / RING_STEPS
+		points[i + 1] = center + Vector2.new(math.cos(angle), math.sin(angle)) * radius
+	end
+	return points
 end
 
-function draw.daily(box, _, color)
-	color = color or white
-	part(box, 0.35, 0.2, 0.28, 0.22, color, 0.5, 25)
-	part(box, 0.65, 0.2, 0.28, 0.22, color, 0.5, -25)
-	part(box, 0.5, 0.68, 0.74, 0.52, color, 0.1)
-	part(box, 0.5, 0.39, 0.9, 0.2, color, 0.2)
-	part(box, 0.5, 0.6, 0.16, 0.66, Kit.colors.gold)
+local function parse(text: string): Layer
+	local words = string.split(text, " ")
+	local verb, tone = words[1], words[2]
+	local points, numbers = {}, {}
+	for i = 3, #words do
+		local x, y = string.match(words[i], "^(.+),(.+)$")
+		if x then
+			table.insert(points, Vector2.new(tonumber(x) :: number, tonumber(y) :: number))
+		else
+			table.insert(numbers, tonumber(words[i]) :: number)
+		end
+	end
+	local pieces, outline = {}, nil
+	local kind = string.lower(verb)
+	if verb ~= kind then
+		outline = {}
+	end
+	if kind == "fill" then
+		fill(pieces, points)
+		if outline then
+			table.insert(points, points[1])
+			line(outline, points, OUTLINE * 2)
+		end
+	elseif kind == "disc" then
+		disc(pieces, points[1], numbers[1])
+		if outline then
+			disc(outline, points[1], numbers[1] + OUTLINE)
+		end
+	else
+		if kind == "ring" then
+			points = circle(points[1], numbers[2])
+		end
+		line(pieces, points, numbers[1])
+		if outline then
+			line(outline, points, numbers[1] + OUTLINE * 2)
+		end
+	end
+	return { tone = tone, pieces = pieces, outline = outline }
 end
 
-function draw.pass(box, size, color)
-	part(box, 0.34, 0.72, 0.22, 0.52, Kit.colors.red, nil, 28)
-	part(box, 0.66, 0.72, 0.22, 0.52, Kit.colors.blue, nil, -28)
-	local medal = part(box, 0.5, 0.4, 0.7, 0.7, color or white, 0.5)
-	outline(medal, size)
-	part(medal, 0.5, 0.5, 0.42, 0.42, Kit.colors.gold, 0.5)
+local parsed: { [string]: { Layer } } = {}
+local function layersOf(name: string): { Layer }
+	local layers = parsed[name]
+	if not layers then
+		layers = {}
+		for i, text in IconArt.icons[name][2] do
+			layers[i] = parse(text)
+		end
+		parsed[name] = layers
+	end
+	return layers
 end
 
-function draw.endless(box, size, color)
-	ring(box, 0.28, 0.5, 0.36, 0.36, color or white, size)
-	ring(box, 0.72, 0.5, 0.36, 0.36, color or white, size)
+local palette = {}
+for tone, hex in IconArt.PALETTE do
+	palette[tone] = Color3.fromHex(hex)
 end
 
-function draw.play(box, _, color)
-	triangle(box, 0.3, 0.5, 0.66, color or white)
+local MIDDLE = Vector2.new(0.5, 0.5)
+local function draw(box, pieces: { Piece }, color)
+	for _, piece in pieces do
+		local size = UDim2.fromScale(piece[4], piece[5])
+		local position = UDim2.fromScale(piece[2], piece[3])
+		if piece[1] then
+			Kit.make("ImageLabel", {
+				AnchorPoint = MIDDLE,
+				Position = position,
+				Size = size,
+				Rotation = piece[6],
+				BackgroundTransparency = 1,
+				Image = TRIANGLE,
+				ImageColor3 = color,
+				Parent = box,
+			})
+		else
+			Kit.make("Frame", {
+				AnchorPoint = MIDDLE,
+				Position = position,
+				Size = size,
+				Rotation = piece[6],
+				BackgroundColor3 = color,
+				Parent = box,
+			}, { Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0) }) })
+		end
+	end
 end
 
-function draw.speed(box, _, color)
-	triangle(box, 0.14, 0.5, 0.52, color or white)
-	triangle(box, 0.52, 0.5, 0.52, color or white)
+function Icons.has(name: string): boolean
+	return IconArt.icons[name] ~= nil
 end
 
-function draw.leave(box, size, color)
-	color = color or white
-	local door = part(box, 0.32, 0.5, 0.42, 0.78, color, 0.1)
-	door.BackgroundTransparency = 1
-	Kit.stroke(color, math.max(2, size * 0.1)).Parent = door
-	part(box, 0.58, 0.5, 0.42, 0.16, color)
-	triangle(box, 0.72, 0.5, 0.34, color)
-end
-
-function draw.lock(box, size, color)
-	color = color or Kit.colors.gold
-	ring(box, 0.5, 0.33, 0.4, 0.46, color, size)
-	local body = part(box, 0.5, 0.67, 0.76, 0.54, color, 0.2)
-	outline(body, size)
-	part(body, 0.5, 0.5, 0.2, 0.38, ink, 0.5)
-end
-
--- A speaker with sound waves; muted shows a red bar through it.
-local function speaker(box, color)
-	part(box, 0.16, 0.5, 0.24, 0.36, color, 0.2)
-	triangle(box, 0.36, 0.5, 0.56, color, 135)
-end
-
-function draw.sound(box, _, color)
-	color = color or white
-	speaker(box, color)
-	part(box, 0.66, 0.5, 0.09, 0.34, color, 0.5)
-	part(box, 0.86, 0.5, 0.09, 0.64, color, 0.5)
-end
-
-function draw.muted(box, _, color)
-	speaker(box, color or white)
-	part(box, 0.5, 0.5, 1.05, 0.14, Kit.colors.red, 0.5, 45)
-end
-
-function draw.check(box, _, color)
-	color = color or Kit.colors.green
-	part(box, 0.28, 0.6, 0.4, 0.2, color, 0.4, 45)
-	part(box, 0.6, 0.5, 0.74, 0.2, color, 0.4, -48)
-end
-
--- props are Frame properties (Position, AnchorPoint, ZIndex, Parent, ...).
+-- props are Frame properties (Position, AnchorPoint, ZIndex, Parent, ...). color replaces the main colour.
 function Icons.create(name: string, size: number, props: Kit.Props?, color: Color3?): Frame
 	local p: Kit.Props = { Name = "Icon", BackgroundTransparency = 1, Size = UDim2.fromOffset(size, size) }
 	local parent
@@ -192,7 +219,14 @@ function Icons.create(name: string, size: number, props: Kit.Props?, color: Colo
 		end
 	end
 	local box = Kit.make("Frame", p)
-	draw[name](box, size, color)
+	local main = color or Color3.fromHex(IconArt.icons[name][1])
+	local tones = { m = main, l = main:Lerp(WARM, 0.35), d = main:Lerp(Kit.colors.ink, 0.42) }
+	for _, layer in layersOf(name) do
+		if layer.outline then
+			draw(box, layer.outline, Kit.colors.ink)
+		end
+		draw(box, layer.pieces, tones[layer.tone] or palette[layer.tone])
+	end
 	box.Parent = parent
 	return box
 end

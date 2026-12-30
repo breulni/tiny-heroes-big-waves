@@ -64,3 +64,17 @@ nog dicht, dan staat er een model `Seal` met attribuut `Path` voor dat de client
 Resultaat (`result`): zoals voorheen plus `nextMap` (id van de net vrijgespeelde kaart of nil), `team` = lijst `{ name, userId, damage, kills }`,
 `relics`, `freeSummon` (true als er een gratis gegarandeerd nieuwe held klaarstaat), `wavesShort`.
 `profile.freeSummons` = aantal gratis oproepen met gegarandeerd een nieuwe held: `Api.request("summon", { free = true })`.
+
+## De twist: BECOME your heroes
+Eén zin: "Place your heroes. Then BECOME them." Een speler neemt een eigen geplaatste held over, loopt er zelf mee rond over de hele
+arena, slaat met STRIKE en ontwijkt de klap van een baas. De server bepaalt alles; de client stuurt alleen een richting.
+- `Api.request("possess", { towerId = id })`, `Api.request("release", {})`, `Api.request("strike", {})`.
+- `towers[id].driver` = userId of nil. `run.strikeIn` staat niet in de stand: na een gelukte strike is de volgende pas na
+  `Balance.STRIKE_COOLDOWN` seconden mogelijk.
+- Events: `possess` {tower, user}, `release` {tower, user}, `strike` {tower, x, z, radius, targets}, `windup` {id, radius, time} (de
+  baas haalt uit voor een slam: toon een rode cirkel op de grond, wie eruit loopt ontwijkt de klap).
+- `client/world/Possess.luau` (hoofdsessie) doet besturing, camera en positie: `Possess.active()` -> towerId of nil,
+  `Possess.start(towerId)`, `Possess.stop()`, `Possess.frame(towerId)` -> CFrame, isMoving of nil voor elke bestuurde held (ook die van
+  teamgenoten). Store-sleutel `possess` = towerId van je eigen held of nil, voor de HUD.
+- Knoppen (hud): "BECOME" als grote gouden knop in TowerPanel, en tijdens besturen rechtsonder STRIKE, de special van de held, WAR CRY
+  en een kleine LEAVE; de heldenbalk verdwijnt dan. Links onder blijft vrij voor de duimstick.

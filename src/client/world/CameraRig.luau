@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local Maps = require(game:GetService("ReplicatedStorage").Shared.config.Maps)
+local Shake = require(script.Parent.Shake)
 
 local CameraRig = {}
 
@@ -12,6 +13,7 @@ local FOV = 45
 local PITCH = math.rad(54)
 local MAX_ZOOM = 3
 local active, overview = false, true
+local held = false -- Possess has the camera
 local origin = Vector3.zero
 local zoom, pan = 1, Vector2.zero
 local dragging: InputObject? = nil
@@ -21,6 +23,11 @@ local pinchStart = 1
 -- keeps its own angle and picks up ours when it takes over again.
 local LOBBY_FRAMES = 12
 local lobbyFrames = 0
+-- Moving the view over a short time instead of cutting: { from = CFrame, fov, at, time }
+local glide: any = nil
+-- The camera leaves its post to look at something: { at, time, getFrame, height }
+local swoop: any = nil
+local SWOOP_IN, SWOOP_OUT, SWOOP_FOV = 0.55, 0.6, 52
 
 -- Free space the HUD needs, as share of the screen: sides, top bar, hero bar.
 local HUD_SHIFT = 5 -- studs
@@ -103,21 +110,71 @@ local function faceLobby(camera: Camera)
 	end
 end
 
+local function overviewFrame()
+	local distance = fitted.distance / zoom
+	local target = origin + Vector3.new(fitted.centerX + pan.X, 0, fitted.centerZ + pan.Y)
+	local eye = target + Vector3.new(0, math.sin(PITCH), math.cos(PITCH)) * distance
+	return CFrame.lookAt(eye, target), distance
+end
+
+local function smooth(a)
+	a = math.clamp(a, 0, 1)
+	return a * a * (3 - 2 * a)
+end
+
+local function endSwoop()
+	if swoop then
+		swoop = nil
+		local camera = workspace.CurrentCamera
+		glide = { from = camera.CFrame, fov = camera.FieldOfView, at = os.clock(), time = SWOOP_OUT }
+	end
+end
+
+-- Low in front of the monster, looking up at it with the gate behind.
+local function swoopFrame(home, distance)
+	local spot = swoop.getFrame()
+	local passed = os.clock() - swoop.at
+	if not spot or passed > swoop.time then
+		endSwoop()
+		return home, distance, FOV
+	end
+	local height = swoop.height
+	local eye = spot * Vector3.new(-height * 0.7 - 2, height * 0.42 + 1.5, -height * 1.7 - 9)
+	local close = CFrame.lookAt(eye, spot.Position + Vector3.new(0, height * 0.55, 0))
+	local a = smooth(passed / SWOOP_IN)
+	return home:Lerp(close, a), distance + (30 - distance) * a, FOV + (SWOOP_FOV - FOV) * a
+end
+
 local function update()
 	local camera = workspace.CurrentCamera
 	if camera and not active and lobbyFrames > 0 then
 		faceLobby(camera)
 	end
-	if not active or not overview or not camera then
+	if held or not active or not camera then
+		return
+	end
+	if not overview then
+		camera.CFrame *= Shake.offset(24)
 		return
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.FieldOfView = FOV
 	fit(camera.ViewportSize)
-	local distance = fitted.distance / zoom
-	local target = origin + Vector3.new(fitted.centerX + pan.X, 0, fitted.centerZ + pan.Y)
-	camera.CFrame =
-		CFrame.lookAt(target + Vector3.new(0, math.sin(PITCH), math.cos(PITCH)) * distance, target)
+	local frame, distance = overviewFrame()
+	local fov = FOV
+	if swoop then
+		frame, distance, fov = swoopFrame(frame, distance)
+	end
+	if glide then
+		local a = (os.clock() - glide.at) / glide.time
+		if a >= 1 then
+			glide = nil
+		else
+			frame = glide.from:Lerp(frame, smooth(a))
+			fov = glide.fov + (fov - glide.fov) * smooth(a)
+		end
+	end
+	camera.FieldOfView = fov
+	camera.CFrame = frame * Shake.offset(distance)
 end
 
 local function setZoom(value)
@@ -127,13 +184,14 @@ end
 
 -- Thumbstick and jump button only take up space while looking at the whole map.
 local function updateControls()
-	GuiService.TouchControlsEnabled = not (active and overview)
+	GuiService.TouchControlsEnabled = held or not (active and overview)
 end
 
 function CameraRig.enter(arenaOrigin: Vector3, mapId: string)
 	measure(Maps.defs[mapId])
 	origin, active, overview = arenaOrigin, true, true
 	lobbyFrames = 0
+	glide, swoop = nil, nil
 	zoom, pan = 1, Vector2.zero
 	update()
 	updateControls()
@@ -141,6 +199,7 @@ end
 
 function CameraRig.exit()
 	active = false
+	glide, swoop = nil, nil
 	lobbyFrames = LOBBY_FRAMES
 	updateControls()
 	local camera = workspace.CurrentCamera
@@ -149,6 +208,7 @@ function CameraRig.exit()
 end
 
 function CameraRig.toggle(): boolean
+	glide, swoop = nil, nil
 	overview = not overview
 	updateControls()
 	if not overview then
@@ -159,8 +219,34 @@ function CameraRig.toggle(): boolean
 	return overview
 end
 
+-- While a player is a hero, Possess moves the camera. Letting go gives back the view they had.
+function CameraRig.hold(on: boolean)
+	held = on
+	dragging, swoop, glide = nil, nil, nil
+	updateControls()
+	if not on and active and overview then
+		local camera = workspace.CurrentCamera
+		glide = { from = camera.CFrame, fov = camera.FieldOfView, at = os.clock(), time = 0.7 }
+	end
+	if not on and active and not overview then
+		workspace.CurrentCamera.FieldOfView = 70
+	end
+end
+
+-- Flies to something for a moment and back; any touch ends it. getFrame returns where it is and which way it looks.
+-- Never takes the camera from someone who is using it.
+function CameraRig.swoop(getFrame: () -> CFrame?, height: number, seconds: number)
+	if not CameraRig.isOverview() or dragging or swoop then
+		return
+	end
+	swoop = { at = os.clock(), time = seconds, getFrame = getFrame, height = height }
+end
+
+CameraRig.shake = Shake.add
+CameraRig.offset = Shake.offset
+
 function CameraRig.isOverview()
-	return active and overview
+	return active and overview and not held
 end
 
 function CameraRig.start()
@@ -170,6 +256,7 @@ function CameraRig.start()
 	RunService:BindToRenderStep("RunCamera", Enum.RenderPriority.Camera.Value + 1, update)
 	-- Raw pointer drags are not an action with a key, so they stay on UserInputService.
 	UserInputService.InputBegan:Connect(function(input, processed)
+		endSwoop()
 		if processed or not CameraRig.isOverview() then
 			return
 		end
@@ -185,6 +272,7 @@ function CameraRig.start()
 			return
 		end
 		if input.UserInputType == Enum.UserInputType.MouseWheel and not processed then
+			endSwoop()
 			setZoom(zoom * (1 + input.Position.Z * 0.15))
 		elseif
 			dragging
@@ -207,6 +295,7 @@ function CameraRig.start()
 		end
 	end)
 	UserInputService.TouchPinch:Connect(function(_, scale, _, state)
+		endSwoop()
 		if not CameraRig.isOverview() then
 			return
 		end

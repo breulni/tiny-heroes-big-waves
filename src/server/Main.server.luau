@@ -61,7 +61,22 @@ end
 
 -- Run actions ---------------------------------------------------------------------------------
 
-for _, name in { "place", "upgrade", "sell", "special", "overdrive", "startWave", "setSpeed", "again" } do
+local RUN_ACTIONS = {
+	"place",
+	"upgrade",
+	"sell",
+	"special",
+	"target",
+	"overdrive",
+	"relic",
+	"possess",
+	"release",
+	"strike",
+	"startWave",
+	"setSpeed",
+	"again",
+}
+for _, name in RUN_ACTIONS do
 	Router.on(name, function(player, payload)
 		return RunHost.action(player, name, payload)
 	end)
@@ -190,15 +205,19 @@ local function withData(action, handler)
 end
 
 withData("summon", function(data, payload, _, player)
-	local ok, result = Summon.roll(data, payload.lucky == true, rng)
+	local ok, result
+	if payload.free == true then
+		ok, result = Summon.free(data, rng)
+	else
+		ok, result = Summon.roll(data, payload.lucky == true, rng)
+	end
 	if ok then
 		Analytics.onboarding(player, "Summoned")
-		Analytics.event(
-			player,
-			"Summon",
-			1,
-			{ result.rarity, result.heroId, if result.pity then "pity" else "normal" }
-		)
+		Analytics.event(player, "Summon", 1, {
+			result.rarity,
+			result.heroId,
+			if result.free then "free" elseif result.pity then "pity" else "normal",
+		})
 	end
 	return ok, result
 end)
