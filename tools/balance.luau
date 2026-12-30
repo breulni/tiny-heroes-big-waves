@@ -33,7 +33,11 @@ local function run(o)
 	local mapId, difficulty, players, team = o.map, o.difficulty, o.players or 1, o.team
 	local useSpecials, champions, speed = o.specials ~= false, o.champions, o.speed or 1
 	Difficulties.defs[difficulty].hp = BASE[difficulty] * (o.hp or 1)
-	local sim = RunSim.new(mapId, difficulty, o.mode or "story")
+	local seed = 7
+	local sim = RunSim.new(mapId, difficulty, o.mode or "story", function()
+		seed = seed * 16807 % 2147483647
+		return seed / 2147483647
+	end)
 	for p = 1, players do
 		local heroes = {}
 		for _, id in team do
@@ -106,6 +110,11 @@ local function run(o)
 						sim:special(tower.owner, tower.id)
 						break
 					end
+				end
+			end
+			if sim.relicChoice then
+				for p = 1, players do
+					sim:chooseRelic(p, 1)
 				end
 			end
 			if sim.phase == "prep" and sim.wave == 1 and count >= 2 then
@@ -191,8 +200,8 @@ else
 			{ map = "SunnyVillage", difficulty = "Normal", team = STARTERS, specials = false },
 		},
 		{
-			"SV Normal starters, 1.25x",
-			{ map = "SunnyVillage", difficulty = "Normal", team = STARTERS, speed = 1.25 },
+			"SV Normal starters, 1.5x",
+			{ map = "SunnyVillage", difficulty = "Normal", team = STARTERS, speed = 1.5 },
 		},
 		{
 			"SV Normal starters, 2 players",
@@ -221,6 +230,18 @@ else
 		{
 			"FH Nightmare gold team",
 			{ map = "FrozenHarbor", difficulty = "Nightmare", team = GOLD, champions = true },
+		},
+		{
+			"SC Normal full team",
+			{ map = "ShatteredCrown", difficulty = "Normal", team = FULL, champions = true },
+		},
+		{
+			"SC Hard gold team",
+			{ map = "ShatteredCrown", difficulty = "Hard", team = GOLD, champions = true },
+		},
+		{
+			"SC Nightmare gold team",
+			{ map = "ShatteredCrown", difficulty = "Nightmare", team = GOLD, champions = true },
 		},
 		{ "VP Normal starters", { map = "VolcanoPath", difficulty = "Normal", team = STARTERS } },
 		{ "VP Normal mid team", { map = "VolcanoPath", difficulty = "Normal", team = MID } },

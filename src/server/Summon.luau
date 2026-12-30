@@ -2,6 +2,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Heroes = require(Shared.config.Heroes)
 local Rarities = require(Shared.config.Rarities)
+local Balance = require(Shared.config.Balance)
 
 local Summon = {}
 
@@ -34,6 +35,57 @@ local function pick(odds, allowed, rng)
 	return last
 end
 
+-- The heroes a free summon can give: always a new one, from the lowest rarity that still has one.
+function Summon.freePool(data)
+	for _, rarity in Rarities.ORDER do
+		local pool = {}
+		for _, heroId in byRarity[rarity] or {} do
+			if not data.heroes[heroId] then
+				table.insert(pool, heroId)
+			end
+		end
+		if #pool > 0 then
+			return pool, rarity
+		end
+	end
+	return {}, nil
+end
+
+local function give(data, heroId)
+	data.heroes[heroId] = { copies = 0, champion = false }
+	-- An empty spot in the team is filled right away, so the new hero is there in the next run.
+	if #data.team < Balance.TEAM_SIZE and not table.find(data.team, heroId) then
+		table.insert(data.team, heroId)
+		return true
+	end
+	return false
+end
+
+function Summon.free(data, rng)
+	if data.freeSummons < 1 then
+		return false, "No free summon left."
+	end
+	local pool, rarity = Summon.freePool(data)
+	data.freeSummons -= 1
+	if not rarity then
+		data.stars += Rarities.SUMMON_COST
+		return false, "You own every hero, so you got the stars instead."
+	end
+	local heroId = pool[math.min(math.floor(rng() * #pool) + 1, #pool)]
+	local joined = give(data, heroId)
+	data.summons += 1
+	return true,
+		{
+			heroId = heroId,
+			rarity = rarity,
+			isNew = true,
+			refund = 0,
+			pity = false,
+			free = true,
+			joined = joined,
+		}
+end
+
 -- rng() returns a number in [0, 1)
 function Summon.roll(data, lucky, rng)
 	if data.stars < Rarities.SUMMON_COST then
@@ -58,7 +110,7 @@ function Summon.roll(data, lucky, rng)
 	local result = { heroId = heroId, rarity = rarity, isNew = false, refund = 0, pity = pity }
 	local owned = data.heroes[heroId]
 	if not owned then
-		data.heroes[heroId] = { copies = 0, champion = false }
+		result.joined = give(data, heroId)
 		result.isNew = true
 	elseif owned.champion or owned.copies >= Rarities.defs[rarity].copies then
 		-- Nothing left to use the copy for, so it turns into stars.

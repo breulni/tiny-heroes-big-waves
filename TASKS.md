@@ -44,3 +44,14 @@ Geen dagindeling. Werk door tot de game lanceerbaar is. Taken met [parallel] del
 - [ ] [model: sonnet, effort: low] [parallel] Klaarzetten voor publicatie: titel, beschrijving, icoon en thumbnail volgens THUMBNAIL.md. Publiceren doet de eigenaar zelf. *(Teksten, stappenplan en beeldprompts staan in docs/PUBLISH.md. De beelden zelf moeten nog gemaakt worden.)*
 - [x] [model: opus, effort: high] Laatste multiplayer-stresstest: vol team van 4 op Nightmare en endless, spelers die joinen en vertrekken op de slechtste momenten, run afmaken zonder vastlopende staat of errors.
 - [x] [model: sonnet, effort: medium] Eindplaytest en LOG.md: wat getest is, wat nog niet, bekende zwakke plekken, advies voor de eerste update na launch, bijvoorbeeld eerste seizoensheld.
+
+## Fase 6: stoer, sneller, en word je held
+Aanleiding: de test van de eigenaar ("te kinderachtig", "sneller", "de waves duren te lang", "map 1 is heel easy", "we zoeken Roblox hits").
+- [x] [model: opus, effort: high] Onderzoek naar wat op Roblox werkt; conclusies in GAME.md.
+- [x] [model: opus, effort: high] Serverlogica: kortere maps, relieken, monsterkrachten, doelkeuze, War Cry, Last Stand, BECOME, gratis eerste held, co-op-bonus.
+- [ ] [model: opus, effort: medium] [parallel] 3D-modellen voor helden, monsters en decor.
+- [ ] [model: opus, effort: medium] [parallel] Vier arena's en lobby in de nieuwe stijl.
+- [ ] [model: opus, effort: medium] [parallel] Interface: gevechtsscherm, wereldkaart, resultaat, summon, relieken.
+- [ ] [model: opus, effort: medium] [parallel] Effecten, camera, geluid, heldbesturing.
+- [ ] [model: opus, effort: high] Samenvoegen, playtest op pc, telefoon en tablet, co-op- en stresstest.
+- [ ] [model: sonnet, effort: low] Docs, publicatieteksten, screenshots, testbestand.

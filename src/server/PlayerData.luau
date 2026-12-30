@@ -20,6 +20,7 @@ function PlayerData.template()
 		version = 1,
 		stars = Balance.STARTING_STARS,
 		luckyTickets = 0,
+		freeSummons = 0, -- each one is a guaranteed new hero
 		rerollTokens = 0,
 		pity = 0,
 		summons = 0,

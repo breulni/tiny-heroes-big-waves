@@ -1,48 +1,58 @@
 # Tiny Heroes, Big Waves — ontwerp
 
-## Hook
-Collect tiny heroes, place them along the path, and stop giant waves of monsters. Every hero evolves.
+*Fase 6 (30 december 2026): na de eerste test door de eigenaar ("te kinderachtig", "sneller", "de waves duren te lang") omgebouwd van schattig naar duistere heroïsche fantasy. Wat hieronder staat is de huidige versie.*
 
-Verzamel schattige mini-helden met eigen beroepen, zet ze langs het pad en houd steeds grotere golven monsters tegen. Elke held evolueert zichtbaar, van kleine helper tot reusachtige kampioen.
+## Hook
+**Place your heroes. Then BECOME them.**
+
+Je zet helden langs het pad zoals in elke tower defense, maar op elk moment kruip je in één van hen: je loopt zelf rond over het slagveld, slaat monsters terug en ontwijkt de klap van de eindbaas. Dat is de ene zin die op de thumbnail te zien moet zijn. "Fantasy tower defense" alleen is geen reden om te klikken: zie het onderzoek onderaan.
 
 ## Kernloop
-1. Kies een map en moeilijkheid, solo of co-op met 2 tot 4 spelers.
-2. Plaats helden langs het pad met munten die je tijdens de run verdient.
-3. Golven monsters lopen het pad af naar je kristal. Helden vallen automatisch aan, jij plaatst, upgrade en activeert speciale aanvallen op het juiste moment.
-4. Versla golven, verdien munten en sterren, upgrade helden tijdens de run en evolueer ze bij mijlpalen.
-5. Na de laatste golf: beloningen, nieuwe helden ontgrendelen via summon met gratis valuta, team verbeteren en de volgende map of moeilijkheid aan.
+1. Kies een map op de wereldkaart en een moeilijkheid, solo of co-op met 2 tot 4 spelers.
+2. Plaats helden langs het pad met munten uit de run. Ze vallen vanzelf aan.
+3. **BECOME**: word één van je helden. Lopen, STRIKE, de speciale aanval, en WAR CRY die het hele team versnelt.
+4. Na golf 3, 7, 11 en 15 kiest iedereen één van drie **relieken**, zodat elke run anders loopt.
+5. Na de laatste golf: sterren, een nieuwe map en na je eerste run een gratis held.
 
-Een run duurt 12 tot 18 minuten. Dat is bewust boven de 10 minuten, zodat een volledige run telt voor Creator Rewards en spelers een reden hebben om de run af te maken.
+Een run op map 1 duurt 5 tot 7 minuten, op de latere maps 10 tot 12. De oude 12 tot 18 minuten waren te lang: de gemiddelde Roblox-sessie is ongeveer 10 minuten.
 
 ## Helden, origineel, geen franchise
-Acht helden bij launch, elk een beroep of monster met eigen rol, lage poly stijl zodat nieuwe helden goedkoop te maken zijn:
-- **Baker Bram**, gooit broden, traag maar grote schade in een gebied.
-- **Fisher Finn**, trekt monsters terug met zijn hengel, vertraging.
-- **Bee Keeper Bea**, bijen zwermen over meerdere monsters.
-- **Blacksmith Berta**, snelle hamerslagen, bonus tegen bepantserde monsters.
-- **Gardener Gwen**, wortels houden monsters vast op het pad.
-- **Pirate Pip**, kanon met lange reikwijdte, traag herladen.
-- **Wizard Wisp**, kettingbliksem tussen monsters.
-- **Dragon Pup Dodo**, zeldzaam, vuuradem in een kegel, evolueert tot echte draak.
+Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zichtbaar groter en gevaarlijker.
 
-Zeldzaamheid: common, rare, epic, legendary. Evolutie in drie stappen per held, zichtbaar groter en met nieuwe aanval. Geen bestaande personages, geen anime, geen verwijzingen naar andere games.
+| Held | Rol | Zeldzaamheid | Laatste vorm |
+|---|---|---|---|
+| Bram Blackoven | brandende broden, schade in een gebied | common | Oven Titan |
+| Finn Deephook | harpoen, trekt terug en vertraagt | common | Lord of the Abyss |
+| Bea Hivemother | gifzwermen over meerdere monsters | common | Queen of Venom |
+| Berta Forgebreaker | snelle hamer, sterk tegen pantser | common | Iron Colossus |
+| Gwen Thornveil | wortels houden monsters vast | rare | Wrath of the Wild |
+| Pip Blackpowder | kanon met lange reikwijdte | rare | Terror of the Tides |
+| Wisp Stormcaller | kettingbliksem | epic | Living Storm |
+| Cinderwing | vuuradem in een kegel | legendary | Sky Tyrant |
 
-## Maps en modi
-- **Map 1, Sunny Village**: één pad, zachte golven, leert het spel.
-- **Map 2, Frozen Harbor**: twee paden die samenkomen, snelle monsters op ijs.
-- **Map 3, Volcano Path**: kort pad, bepantserde en vliegende monsters.
-- Moeilijkheden: Normal, Hard, Nightmare. Hogere moeilijkheid geeft meer sterren en betere summon-kansen.
-- **Endless modus** na map 3 uitgespeeld: golven blijven groeien, leaderboard per week.
-- Co-op: 2 tot 4 spelers delen munten en kristal, elk plaatst eigen helden. Solo blijft volledig speelbaar, golven schalen mee.
+## Maps
+Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken onderweg extra poorten open, zodat monsters van meer kanten komen.
 
-## Balans eerste versie
-- Startmunten per run: 350. Held plaatsen kost 100 tot 450 afhankelijk van zeldzaamheid.
-- Upgrade tijdens run: niveau 2 kost 1,5x plaatsingsprijs, niveau 3 kost 2,5x, evolutie bij niveau 3 plus sterren.
-- Monsters: 20 golven per run, gezondheid groeit ongeveer 18% per golf, elke 5e golf een mini-baas, golf 20 een eindbaas.
-- Kristal: 20 levens, normaal monster kost 1, mini-baas 5, eindbaas alles.
-- Sterren per gewonnen run: Normal 30, Hard 60, Nightmare 120. Summon kost 50 sterren, kansen zichtbaar in de game: common 70%, rare 22%, epic 7%, legendary 1%. Pity: na 30 summons zonder epic of beter is de volgende gegarandeerd epic of beter.
-- Dagelijkse beloning en dagelijkse quest, bijvoorbeeld win 2 runs of versla een baas, geven sterren en een reden om terug te komen.
-- Actief spelen loont: speciale aanvallen handmatig timen geeft merkbaar voordeel, richtlijn tot ongeveer een derde extra effectiviteit, nooit zoveel dat rustig spelen zinloos voelt.
+| Map | Golven | Nieuw |
+|---|---|---|
+| Duskfall Village | 10 | één pad, leert het spel |
+| Frostbreak Harbor | 15 | twee paden, ijsschilden, zeer snelle monsters |
+| Dragonfire Pass | 20 | tweede poort halverwege, pantser, vliegers, monsters die in tweeën breken |
+| The Shattered Crown | 20 | drie kanten, doden die weer opstaan |
+
+- Monsterkrachten: schild, opstaan, splitsen, oproepen, grondklap die helden verlamt (rode cirkel: loop eruit), razernij.
+- **Last Stand** op Normal en Hard: één keer per run, bij 5 levens, gooit het kristal alles terug.
+- Moeilijkheden: Normal, Hard, Nightmare. **Endless** wisselt per week van map en heeft een weekranglijst.
+- Co-op: munten en kristal gedeeld, 10% extra sterren per teamgenoot die minstens de helft meespeelt.
+
+## Balans
+Alle getallen staan in `src/shared/config`. `lune run tools/balance matrix` speelt elke map met een bot die niet zelf vecht.
+- Startmunten 350. Niveau 2 kost 1,5x en niveau 3 kost 2,5x de plaatsingsprijs, de laatste vorm 3,5x.
+- Kristal 20 levens: gewoon monster 1, mini-baas (elke 5e golf) 5, eindbaas alles.
+- Richtlijn map 1, Normal, solo met starthelden: wie speciale aanvallen gebruikt wint met rond de 15 levens, wie ze vergeet wint met 2. De oude versie was volgens de eigenaar te makkelijk.
+- Sterren per gewonnen run van 15 golven: Normal 30, Hard 60, Nightmare 120, kortere maps naar verhouding minder. Verloren run: tot 60% naar verhouding van de gehaalde golven.
+- Summon kost 50 sterren, kansen zichtbaar in de game: common 70%, rare 22%, epic 7%, legendary 1%. Pity: na 30 summons zonder epic of beter is de volgende gegarandeerd epic of beter.
+- Actief spelen loont merkbaar, rustig spelen blijft mogelijk.
 
 ## Verdienmodel, geen pay-to-win
 Alles is gratis haalbaar, betalen versnelt of versiert alleen.
@@ -57,17 +67,21 @@ Alles is gratis haalbaar, betalen versnelt of versiert alleen.
 Geen betaalde held die gratis onbereikbaar is, geen kansen verbergen, geen trading van helden tegen Robux.
 
 ## Dagelijkse terugkeer en sessies
-- Dagelijkse beloning die oploopt tot dag 7.
-- Dagelijkse quest en wekelijkse endless-leaderboard.
+- Dagelijkse beloning die oploopt tot dag 7, dagelijkse quest, wekelijkse endless-ranglijst.
 - Seizoensheld elke maand, oude seizoenshelden komen later in de gewone summon.
-- Run van 12 tot 18 minuten plus team- en summon-tijd maakt sessies van 15 tot 25 minuten normaal.
+- Twee runs plus team- en summon-tijd geven een sessie van 15 tot 25 minuten.
+
+## Wat het onderzoek zegt (30 december 2026)
+- Bestaande tower defense met alleen "fantasy" blijft klein: de best vergelijkbare game piekte op ongeveer 3.700 gelijktijdige spelers en zakte naar 1.300. Een draai die je in één zin en één beeld snapt, groeide in drie weken van 0 naar 54.000.
+- Originele tower defenses houden na hun piek 5.000 tot 17.000 spelers over. Realistisch goed resultaat voor ons: 1.000 tot 5.000. Een hit is mogelijk, niet waarschijnlijk.
+- De eerste minuten beslissen: actie binnen 20 seconden, eerste evolutie binnen 3 minuten, geen lange uitleg, 2x snelheid gratis, goed te spelen op een gsm.
+- Roblox kijkt naar doorspelen, snel vertrek (onder 1 en 3 minuten), speeldagen in vier weken en samen spelen.
+- Nieuwe games zijn eerst alleen voor 16+. Voor jongere spelers moet de eigenaar zich verifiëren en moeten genoeg betrokken spelers de game gespeeld hebben. Zie `docs/PUBLISH.md`.
+- Bewust niet gebouwd: ruilen, PvP, clans, een AFK-kamer, kansen van 0,01%.
 
 ## Mijlpalen
-1. Fase 1: één map, pad, golven, plaatsing, vier helden, winnen en verliezen.
-2. Fase 2: acht helden, summon met kansen en pity, upgrades en evolutie, opslag.
-3. Fase 3: drie maps, moeilijkheden, co-op tot 4 spelers, endless.
-4. Fase 4: shop, battle pass basis, dagelijkse beloning en quest, graphics en mobiele UI.
-5. Fase 5: lanceerbaar, lobby, private servers, publicatie klaarzetten door eigenaar.
+1. Fase 1 tot 5: kernspel, helden en opslag, maps en co-op, shop en dagelijkse beloning, lanceerbaar. Af.
+2. Fase 6: stoere stijl, kortere runs, BECOME, relieken, monsterkrachten, vierde map.
 
 ## Stopcriteria na launch
 - Dag 7: bounce onder 60 seconden en retentie dag 1 bekijken. Dag 1 onder 5% en sessie onder 5 minuten betekent kernloop stuk, één keer groot fixen, anders stoppen. Dag 1 vanaf 10% is mediaan, vanaf 15% sterk, dan pas ads overwegen.
