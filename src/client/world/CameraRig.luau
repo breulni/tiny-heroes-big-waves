@@ -105,8 +105,8 @@ local function faceLobby(camera: Camera)
 	if rootPart then
 		lobbyFrames -= 1
 		camera.CameraType = if lobbyFrames > 0 then Enum.CameraType.Scriptable else Enum.CameraType.Custom
-		local focus = rootPart.Position + Vector3.new(0, 2, 0)
-		camera.CFrame = CFrame.lookAt(focus + Vector3.new(0, 4, 14), focus)
+		local focus = rootPart.Position + Vector3.new(0, 3.5, 0)
+		camera.CFrame = CFrame.lookAt(focus + Vector3.new(0, 0.8, 14), focus)
 	end
 end
 

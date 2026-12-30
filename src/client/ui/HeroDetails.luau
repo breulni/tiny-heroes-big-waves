@@ -133,13 +133,14 @@ local function half(body: Frame, index: number, title: string, note: string): Fr
 		Size = UDim2.new(1, -24, 0, 30),
 		Parent = card,
 	})
-	left({
+	Kit.label({
 		Text = note,
-		FontFace = Kit.font,
 		TextSize = 20,
 		TextColor3 = Kit.colors.muted,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
 		Position = UDim2.fromOffset(12, 36),
-		Size = UDim2.new(1, -24, 0, 42),
+		Size = UDim2.new(1, -24, 0, 54),
 		Parent = card,
 	})
 	return card
@@ -157,7 +158,7 @@ local function renderTrait(body: Frame, profile, hero)
 		TextSize = 25,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 10, 1, -10),
-		Size = UDim2.new(1, -20, 0, 76),
+		Size = UDim2.new(1, -20, 0, 70),
 		Parent = card,
 	}, function()
 		ScreenUtil.request("rerollTrait", { heroId = hero.id })
@@ -192,7 +193,7 @@ local function renderSkins(body: Frame, profile, hero)
 			TextSize = 21,
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new((i - 1) / #options, 10, 1, -10),
-			Size = UDim2.new(1 / #options, -20, 0, 76),
+			Size = UDim2.new(1 / #options, -20, 0, 70),
 			Parent = card,
 		}, function()
 			if not isSelected then

@@ -1,4 +1,4 @@
--- Lighting and music per map, and the small motions that make the diorama feel alive.
+-- Lighting and music per map, and the small motions that make the world feel alive.
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
@@ -14,6 +14,8 @@ local RANGE = 500
 local BOB_PACE = 1.8
 
 local movers = {}
+-- what a place changed and the value before, so its extras (exposure, stars) do not leak into the next place
+local touched = {}
 
 local function effect(class)
 	local instance = Lighting:FindFirstChildOfClass(class)
@@ -29,9 +31,18 @@ function Ambience.apply(place: string)
 	if not preset then
 		return
 	end
+	for instance, values in touched do
+		for key, value in values do
+			instance[key] = value
+		end
+	end
+	table.clear(touched)
 	local function copy(instance, values)
+		local before = {}
+		touched[instance] = before
 		for key, value in values or {} do
 			local ok, err = pcall(function()
+				before[key] = instance[key]
 				instance[key] = value
 			end)
 			if not ok then
@@ -43,6 +54,7 @@ function Ambience.apply(place: string)
 	copy(effect("Atmosphere"), preset.Atmosphere)
 	copy(effect("ColorCorrectionEffect"), preset.ColorCorrection)
 	copy(effect("BloomEffect"), preset.Bloom)
+	copy(effect("Sky"), preset.Sky)
 	-- Depth of field blurs the overview camera.
 	local blur = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
 	if blur then
@@ -72,21 +84,22 @@ local function followGem(model)
 end
 
 local function add(model)
-	local hub = model.PrimaryPart
-	if not hub or movers[model] then
+	if movers[model] then
 		return
 	end
+	-- without a PrimaryPart it turns around its own pivot
+	local home = if model.PrimaryPart then model.PrimaryPart.CFrame else model:GetPivot()
 	local mover = {
 		kind = model:GetAttribute("Motion"),
 		speed = model:GetAttribute("Speed") or 1,
 		amplitude = model:GetAttribute("Amplitude") or 0,
 		axis = model:GetAttribute("Axis") or Vector3.yAxis,
-		home = hub.CFrame,
+		home = home,
 		parts = {},
 		offsets = {},
 		targets = {},
 		-- so that neighbours do not move in step
-		phase = (hub.Position.X + hub.Position.Z) % 6.28,
+		phase = (home.X + home.Z) % 6.28,
 		paint = followGem(model),
 	}
 	for _, part in model:GetDescendants() do
