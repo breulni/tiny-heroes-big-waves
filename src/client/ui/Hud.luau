@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Balance = require(Shared.config.Balance)
@@ -422,10 +423,9 @@ local function refreshPlayers(current)
 	ui.players.Text = table.concat(names, "\n")
 end
 
--- Phones keep the bottom right corner for the jump button, so the wave controls move up there.
+-- While walking on a phone the jump button needs the bottom right corner, so the wave controls move up.
 local function layoutControls()
-	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	if touch then
+	if Store.get("walking") and UserInputService.PreferredInput == Enum.PreferredInput.Touch then
 		ui.start.Position = UDim2.new(1, -12, 1, -352)
 		ui.speed.Position = UDim2.new(1, -274, 1, -352)
 	else
@@ -524,6 +524,20 @@ local function onRun(current)
 end
 
 local function buildTop()
+	-- The middle of the Roblox top bar is free, so the wave and crystal go up there and leave the map alone.
+	local middle = Kit.make("Frame", {
+		Name = "Top",
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 110),
+		Parent = root,
+	})
+	local function lift()
+		local inset = GuiService.TopbarInset.Height
+		middle.Position = UDim2.fromOffset(0, -math.max(inset - 6, 0) / root.UIScale.Scale)
+	end
+	lift()
+	root.UIScale:GetPropertyChangedSignal("Scale"):Connect(lift)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(lift)
 	ui.wave = Kit.title({
 		Text = "",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -531,14 +545,14 @@ local function buildTop()
 		Size = UDim2.fromOffset(250, 40),
 		BackgroundColor3 = Kit.colors.ink,
 		BackgroundTransparency = 0.25,
-		Parent = root,
+		Parent = middle,
 	})
 	Kit.corner(20).Parent = ui.wave
 	local livesBar, setLives = Kit.bar({
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 46),
 		Size = UDim2.fromOffset(300, 30),
-		Parent = root,
+		Parent = middle,
 	}, Kit.colors.red)
 	ui.livesBar = livesBar
 	ui.setLives = setLives
@@ -548,7 +562,7 @@ local function buildTop()
 		Position = UDim2.new(0.5, -154, 0, 61),
 		Size = UDim2.fromOffset(46, 46),
 		ZIndex = 3,
-		Parent = root,
+		Parent = middle,
 	}, { Kit.corner(23), Kit.stroke() })
 	Icons.create("heart", 34, { Position = UDim2.fromOffset(6, 7), Parent = badge })
 	ui.prep = Kit.title({
@@ -557,7 +571,7 @@ local function buildTop()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 80),
 		Size = UDim2.fromOffset(300, 28),
-		Parent = root,
+		Parent = middle,
 	})
 
 	local purse = Kit.make("Frame", {
@@ -616,7 +630,7 @@ local function buildTop()
 		Text = "",
 		TextSize = 38,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 114),
+		Position = UDim2.new(0.5, 0, 0, 70),
 		Size = UDim2.fromOffset(520, 70),
 		BackgroundTransparency = 0.05,
 		Visible = false,
@@ -773,6 +787,7 @@ function Hud.start()
 		refreshSelection()
 	end)
 	Store.observe("selection", refreshSelection)
+	Store.observe("walking", layoutControls)
 
 	task.spawn(function()
 		while true do

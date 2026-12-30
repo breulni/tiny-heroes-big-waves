@@ -15,7 +15,7 @@ local upgraded = false
 
 -- Each spot sits next to what it points at, matching the Hud layout.
 local function spot(name)
-	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local touch = Store.get("walking") and UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	if name == "bar" then
 		return Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -150), false
 	elseif name == "map" then
@@ -117,7 +117,7 @@ function Tutorial.start()
 		):Play()
 	end
 
-	for _, key in { "profile", "run", "selection", "result" } do
+	for _, key in { "profile", "run", "selection", "result", "walking" } do
 		Store.observe(key, update)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(update)
