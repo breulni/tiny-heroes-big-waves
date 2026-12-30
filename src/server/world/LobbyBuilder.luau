@@ -624,6 +624,8 @@ function LobbyBuilder.build()
 	spawn.TopSurface = Enum.SurfaceType.Smooth
 	spawn.Parent = model
 
+	-- Never streamed out: the client hangs its hero statues and prompts in here, and those would not come back.
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	model.WorldPivot = CFrame.new()
 	return model
 end

@@ -216,13 +216,10 @@ return function(t)
 		data.heroes.BakerBram.trait, data.heroes.BakerBram.skin = "Strong", "BramChocolate"
 		PlayerData.setTeam(data, { "BakerBram" })
 		local loadout = PlayerData.loadout(data)
-		expect.deepEqual(
-			loadout,
-			{
-				team = { "BakerBram" },
-				heroes = { BakerBram = { champion = true, trait = "Strong", skin = "BramChocolate" } },
-			}
-		)
+		expect.deepEqual(loadout, {
+			team = { "BakerBram" },
+			heroes = { BakerBram = { champion = true, trait = "Strong", skin = "BramChocolate" } },
+		})
 		loadout.team[2] = "PiratePip"
 		loadout.heroes.BakerBram.champion = false
 		expect.equal(#data.team, 1)
