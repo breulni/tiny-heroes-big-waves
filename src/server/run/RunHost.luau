@@ -143,12 +143,13 @@ end
 function RunHost.start(party)
 	local arenaIndex = 1
 	while usedArenas[arenaIndex] do arenaIndex += 1 end
-	usedArenas[arenaIndex] = true
 	local origin = Vector3.new((arenaIndex - 1) * Maps.ARENA_SPACING, 0, ARENA_ROW_Z)
 	local run = {
 		id = nextRunId, party = party, arenaIndex = arenaIndex, origin = origin,
 		arena = buildArena(party.mapId, origin), sim = newSim(party), members = {}, accumulator = 0, tick = 0, lastPush = 0,
+		week = Leaderboard.week(),
 	}
+	usedArenas[arenaIndex] = true -- only now, so a failed build never blocks an arena
 	nextRunId += 1
 	runs[run.id] = run
 	party.state, party.wave, party.runId = "running", 1, run.id
@@ -168,6 +169,7 @@ function RunHost.join(party, player: Player)
 end
 
 local function destroy(run)
+	if runs[run.id] ~= run then return end -- two players disconnecting together both end up here
 	runs[run.id] = nil
 	usedArenas[run.arenaIndex] = nil
 	run.arena:Destroy()
@@ -182,14 +184,11 @@ function RunHost.leave(player: Player, disconnected: boolean?)
 	-- Raises for a player who already disconnected, and Roblox forgets those by itself.
 	if not disconnected then run.arena:RemovePersistentPlayer(player) end
 	local simPlayer = run.sim.players[player.UserId]
-	local data = Profiles.get(player)
+	local data, flags = Profiles.get(player)
 	if data and simPlayer and not run.finished and simPlayer.wavesPresent > 0 then
-		data.stats.runs += 1
-		-- Leaving an endless run is a normal way to end it, so the score still counts.
-		if run.sim.mode == "endless" then
-			data.stats.bestEndless = math.max(data.stats.bestEndless, simPlayer.wavesPresent)
-			Leaderboard.submit(player.UserId, simPlayer.wavesPresent)
-		end
+		local stars = Rewards.leave(data, flags, run.sim, player.UserId)
+		Analytics.stars(player, stars, data.stars, "Run")
+		if run.sim.mode == "endless" then Leaderboard.submit(player.UserId, simPlayer.wavesPresent, run.week) end
 		Profiles.changed(player)
 		Analytics.event(player, "RunLeft", run.sim.wave, { run.sim.mapId, run.sim.difficultyId, tostring(run.sim:playerCount()) })
 	end
@@ -204,12 +203,16 @@ end
 
 function RunHost.again(run)
 	if not run.sim:isOver() then return false, "The run is still going." end
+	if run.sim.mode == "endless" and run.party.mapId ~= Leaderboard.map() then
+		return false, "A new week, a new map! Start again from the lobby."
+	end
 	local id = nextRunId
 	nextRunId += 1
 	runs[run.id] = nil
 	run.id = id
 	runs[id] = run
 	run.sim = newSim(run.party)
+	run.week = Leaderboard.week()
 	run.finished = false
 	run.party.state, run.party.wave, run.party.runId = "running", 1, id
 	paintCrystal(run)
@@ -227,7 +230,7 @@ local function finish(run)
 		local data, flags = Profiles.get(player)
 		if data and sim.players[player.UserId] then
 			local result = Rewards.finish(data, flags, sim, player.UserId, today)
-			if sim.mode == "endless" then Leaderboard.submit(player.UserId, sim.players[player.UserId].wavesPresent) end
+			if sim.mode == "endless" then Leaderboard.submit(player.UserId, sim.players[player.UserId].wavesPresent, run.week) end
 			Profiles.changed(player)
 			Net.push(player, "result", result)
 			Analytics.stars(player, result.stars, data.stars, "Run")
@@ -247,7 +250,9 @@ local function handleEvents(run, events)
 			today = today or Profiles.today()
 			for _, player in present(run) do
 				local data = Profiles.get(player)
-				if data then
+				local simPlayer = run.sim.players[player.UserId]
+				local credited = event.t == "death" or (simPlayer and simPlayer.creditedWave == event.wave)
+				if data and credited then
 					if event.t == "cleared" then
 						Rewards.waveCleared(data, today)
 						if event.wave == 1 then Analytics.onboarding(player, "ClearedWave1") end

@@ -18,7 +18,7 @@ end
 
 local function ownsPass(player, passId)
 	local ok, owns = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, passId)
-	return ok and owns
+	return ok and owns, ok
 end
 
 -- Policy and passes. Until the policy is known the player counts as restricted, the safe side.
@@ -34,9 +34,16 @@ function Shop.loadFlags(player: Player)
 		task.wait(attempt * 2)
 	end
 	for _, product in Products.defs do
-		if product.kind == "pass" and product.id > 0 and ownsPass(player, product.id) then
-			local _, flags = Profiles.get(player)
-			if flags then flags[product.flag] = true end
+		if product.kind == "pass" and product.id > 0 then
+			for attempt = 1, 4 do
+				local owns, answered = ownsPass(player, product.id)
+				local _, flags = Profiles.get(player)
+				if not flags then return end
+				if owns then flags[product.flag] = true end
+				-- Only a failed question is asked again; a paid pass must not vanish because of one error.
+				if answered then break end
+				task.wait(attempt * 3)
+			end
 		end
 	end
 	Profiles.changed(player)

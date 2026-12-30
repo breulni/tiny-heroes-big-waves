@@ -27,7 +27,7 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string)
 		totalWaves = if mode == "story" then Balance.WAVES else nil,
 		time = 0, speed = 1, phase = "prep", wave = 1, prepLeft = Balance.FIRST_PREP_TIME,
 		coins = 0, lives = Balance.LIVES, maxLives = Balance.LIVES,
-		players = {}, peakPlayers = 0,
+		players = {}, paidPlayers = 0, waveCoinFactor = 1,
 		towers = {}, slots = {}, monsters = {}, queue = {}, queueIndex = 1, waveTime = 0,
 		nextTowerId = 1, nextMonsterId = 1, coinRemainder = 0,
 		cleared = 0, bossKills = 0, kills = 0,
@@ -77,22 +77,39 @@ function RunSim:addPlayer(userId: number, name: string, loadout: Loadout)
 			wavesPresent = 0, damage = 0, kills = 0, placed = 0, specials = 0, evolved = 0,
 		}
 	end
-	-- Start coins only for a head count this run has not had before, so leaving and rejoining pays nothing.
-	local count = self:playerCount()
-	if count > self.peakPlayers then
-		self.peakPlayers = count
-		self.coins += if count == 1
-			then Balance.START_COINS
-			else math.floor(Balance.START_COINS * Balance.COOP_COIN_PER_PLAYER)
-	end
+	-- Before the first wave everyone brings start coins right away. Later joiners bring them when the next
+	-- wave starts, because then the monsters are stronger for them too.
+	if self:_beforeFirstWave() then self:_payStartCoins() end
 	self.dirty = true
 	return true
+end
+
+function RunSim:_beforeFirstWave()
+	return self.wave == 1 and self.phase == "prep"
+end
+
+local JOIN_COINS = math.floor(Balance.START_COINS * Balance.COOP_COIN_PER_PLAYER)
+
+-- Pays once per head count this run has reached, so leaving and rejoining earns nothing.
+function RunSim:_payStartCoins()
+	while self.paidPlayers < self:playerCount() do
+		self.paidPlayers += 1
+		self.coins += if self.paidPlayers == 1 then Balance.START_COINS else JOIN_COINS
+	end
 end
 
 function RunSim:removePlayer(userId: number)
 	local player = self.players[userId]
 	if player then
 		player.present = false
+		player.startedWave = false
+		-- Someone who leaves before the first wave takes the coins along; what was spent becomes a debt.
+		while self:_beforeFirstWave() and self.paidPlayers > math.max(self:playerCount(), 1) do
+			self.paidPlayers -= 1
+			local taken = math.min(self.coins, JOIN_COINS)
+			self.coins -= taken
+			self.coinRemainder -= JOIN_COINS - taken
+		end
 		self.dirty = true
 	end
 end
@@ -116,7 +133,7 @@ end
 
 function RunSim:_earn(amount)
 	local exact = amount + self.coinRemainder
-	local whole = math.floor(exact)
+	local whole = math.max(math.floor(exact), 0)
 	self.coinRemainder = exact - whole
 	self.coins += whole
 	self.light = true
@@ -212,6 +229,9 @@ end
 
 function RunSim:startWave()
 	if self.phase ~= "prep" then return false, "The wave is already running." end
+	self:_payStartCoins()
+	self.waveCoinFactor = self:_coinFactor()
+	for _, player in self.players do player.startedWave = player.present end
 	self.phase = "wave"
 	self.prepLeft = nil
 	self.queue = Waves.build(self.mapId, self.wave)
@@ -242,6 +262,9 @@ function RunSim:_spawn(entry)
 		id = self.nextMonsterId, kind = entry.monster, def = def, pathIndex = entry.path, path = self.paths[entry.path],
 		dist = 0, hp = hp, maxHp = hp, armor = def.armor, flying = def.flying == true, boss = def.boss,
 		slow = 0, slowUntil = 0, heldUntil = 0, holdImmuneUntil = 0, pullImmuneUntil = 0, burn = 0, burnUntil = 0,
+		pulled = 0, shortHoldImmuneUntil = 0, strongHoldImmuneUntil = 0, strongPullImmuneUntil = 0,
+		-- Fixed at spawn together with the health, so the reward always matches the strength.
+		coinFactor = self:_coinFactor(),
 	}
 	self.nextMonsterId = self.nextMonsterId % 65535 + 1
 	self:_locate(monster)
@@ -256,7 +279,7 @@ function RunSim:_kill(monster, tower)
 	local owner = self.players[tower.owner]
 	if owner then owner.kills += 1 end
 	local coins = self:_earn(
-		(Balance.BOUNTY_BASE + Balance.BOUNTY_PER_WAVE * self.wave) * monster.def.bounty * self:_coinFactor()
+		(Balance.BOUNTY_BASE + Balance.BOUNTY_PER_WAVE * self.wave) * monster.def.bounty * monster.coinFactor
 	)
 	self:_event({ t = "death", id = monster.id, coins = coins, boss = monster.boss })
 end
@@ -280,14 +303,18 @@ end
 function RunSim:_waveCleared()
 	self.cleared = self.wave
 	for _, player in self.players do
-		if player.present then player.wavesPresent += 1 end
+		-- Only whole waves count, not dropping in just before the end.
+		if player.present and player.startedWave then
+			player.wavesPresent += 1
+			player.creditedWave = self.wave
+		end
 	end
 	self:_event({ t = "cleared", wave = self.wave })
 	if self.totalWaves and self.wave >= self.totalWaves then
 		self:_finish("won")
 		return
 	end
-	self:_earn((Balance.WAVE_BONUS_BASE + Balance.WAVE_BONUS_PER_WAVE * self.wave) * self:_coinFactor())
+	self:_earn((Balance.WAVE_BONUS_BASE + Balance.WAVE_BONUS_PER_WAVE * self.wave) * self.waveCoinFactor)
 	self.wave += 1
 	self.phase = "prep"
 	self.prepLeft = Balance.PREP_TIME
@@ -367,7 +394,8 @@ end
 function RunSim:reward(userId)
 	local player = self.players[userId]
 	local none = { stars = 0, luckyTickets = 0, wavesPresent = 0, share = 0 }
-	if not player or not self:isOver() then return none end
+	-- Endless has no finish line, so its reward also counts when leaving halfway.
+	if not player or (self.mode == "story" and not self:isOver()) then return none end
 	local present = player.wavesPresent
 	if self.mode == "endless" then
 		return { stars = math.min(math.floor(present * 1.5), ENDLESS_MAX_STARS), luckyTickets = 0, wavesPresent = present, share = 1 }

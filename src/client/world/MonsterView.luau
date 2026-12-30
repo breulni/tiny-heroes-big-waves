@@ -8,7 +8,7 @@ local MonsterModels = require(Shared.models.MonsterModels)
 
 local MonsterView = {}
 
-local LOST_AFTER = 1.5 -- seconds without a snapshot before a monster is removed
+local LOST_AFTER = 1.5 -- seconds missing from the snapshots before a monster is removed
 local SNAP_DISTANCE = 10
 local SCALE = 1.3 -- normal monsters are drawn larger than built, so they read well on a phone
 
@@ -16,6 +16,7 @@ local folder: Folder
 local origin = Vector3.zero
 local paths = {}
 local monsters = {}
+local lastSnapshotAt = 0
 local lastPositions = {} -- where recently removed monsters were, for effects that arrive in the same batch
 
 local templates = {}
@@ -109,6 +110,7 @@ end
 function MonsterView.applySnapshot(data: buffer, runId: number)
 	if buffer.len(data) < 3 or buffer.readu16(data, 0) ~= runId % 65536 then return end
 	local now = os.clock()
+	lastSnapshotAt = now
 	for i = 1, buffer.readu8(data, 2) do
 		local offset = 3 + (i - 1) * 6
 		local monster = monsters[buffer.readu16(data, offset)]
@@ -149,7 +151,8 @@ end
 function MonsterView.step(dt: number, speed: number)
 	local clock = os.clock()
 	for id, monster in monsters do
-		if clock - monster.seen > LOST_AFTER then
+		-- Snapshots do arrive but this one is no longer in them. A frozen app or lost packets don't count.
+		if lastSnapshotAt - monster.seen > LOST_AFTER then
 			MonsterView.remove(id)
 			continue
 		end

@@ -1,11 +1,11 @@
 -- Studio multiplayer test, server half: drives real clients through co-op scenarios and checks the server state.
--- Started by StudioTestService:ExecuteMultiplayerTestAsync(3, "coop"); does nothing in a normal playtest.
+-- Started by StudioTestService:ExecuteMultiplayerTestAsync(n, "coop" | "stress"); does nothing in a normal playtest.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local StudioTestService = game:GetService("StudioTestService")
 local ok, args = pcall(function() return StudioTestService:GetTestArgs() end)
-if not ok or args ~= "coop" then return end
+if not ok or (args ~= "coop" and args ~= "stress") then return end
 
 local channel = Instance.new("RemoteFunction")
 channel.Name = "TestChannel"
@@ -172,8 +172,91 @@ local function scenarios()
 	check("no server errors", #serverErrors == 0, serverErrors[1])
 end
 
+-- Four players with evolved heroes on Nightmare and then endless, at high speed, while people keep
+-- leaving and coming back at random moments. The run must always end and never raise an error.
+local function stress()
+	local Heroes = require(ReplicatedStorage.Shared.config.Heroes)
+	check("four clients loaded", ready(4))
+	task.wait(2)
+	local list = Players:GetPlayers()
+	local TEAM = { "FisherFinn", "BlacksmithBerta", "PiratePip", "WizardWisp", "DragonPupDodo" }
+	for _, player in list do
+		local data = Profiles.get(player)
+		for _, heroId in Heroes.ORDER do data.heroes[heroId] = { copies = 0, champion = true } end
+		data.team = table.clone(TEAM)
+		data.wins = {
+			SunnyVillage = { Normal = true, Hard = true }, FrozenHarbor = { Normal = true, Hard = true }, VolcanoPath = { Normal = true, Hard = true },
+		}
+	end
+	local random = Random.new(7)
+	workspace:SetAttribute("TestSpeed", 14)
+
+	local function play(label, choice, limit)
+		check(label .. ": created", request(list[1], "createParty", choice))
+		task.wait(0.3)
+		local run
+		local partyId = choice.expectId
+		for i = 2, 4 do check(label .. ": join " .. i, request(list[i], "joinParty", { partyId = partyId })) end
+		check(label .. ": started", request(list[1], "startParty"))
+		run = RunHost.of(list[1].UserId)
+		local started, leaves, joins, count = os.clock(), 0, 0, 0
+		while not run.finished and os.clock() - started < limit do
+			task.wait(0.12)
+			local sim = run.sim
+			for _, player in list do
+				if RunHost.of(player.UserId) ~= run then
+					if random:NextNumber() < 0.15 and request(player, "joinParty", { partyId = partyId }) then joins += 1 end
+					continue
+				end
+				if random:NextNumber() < 0.008 and sim:playerCount() > 1 then
+					if request(player, "leaveRun") then leaves += 1 end
+					continue
+				end
+				local towers = 0
+				local cheapest
+				for _, tower in sim.towers do
+					towers += 1
+					if sim:canControl(player.UserId, tower) then
+						if sim.time >= tower.specialAt and #sim.monsters > 2 and random:NextNumber() < 0.5 then
+							task.spawn(request, player, "special", { towerId = tower.id })
+						end
+						if tower.level < 4 and (not cheapest or tower.level < cheapest.level) then cheapest = tower end
+					end
+				end
+				if towers < math.min(6 + sim.wave, #sim.map.slots) then
+					local slot = random:NextInteger(1, #sim.map.slots)
+					if not sim.slots[slot] and request(player, "place", { heroId = TEAM[towers % #TEAM + 1], slot = slot }) then count += 1 end
+				elseif cheapest then
+					request(player, "upgrade", { towerId = cheapest.id })
+				end
+				if sim.phase == "prep" and run.party.leader == player.UserId and towers >= 4 then request(player, "startWave") end
+			end
+			for id, tower in run.sim.towers do
+				if run.sim.slots[tower.slot] ~= id then check(label .. ": slot table intact", false, id) end
+			end
+		end
+		check(label .. ": run ended by itself", run.finished == true, `{run.sim.phase} wave {run.sim.wave}, {leaves} leaves, {joins} rejoins, {count} heroes`)
+		check(label .. ": coins never negative", run.sim.coins >= 0, run.sim.coins)
+		task.wait(0.5)
+		for _, player in list do
+			if RunHost.of(player.UserId) then request(player, "leaveRun") end
+		end
+		check(label .. ": cleaned up", waitUntil(5, function() return RunHost.count() == 0 end))
+		task.wait(3)
+	end
+	play("nightmare", { mapId = "SunnyVillage", difficultyId = "Nightmare", mode = "story", privacy = "open", expectId = 1 }, 100)
+	play("endless", { mode = "endless", privacy = "open", expectId = 2 }, 150)
+	for _, player in list do
+		local result = report(player)
+		check("no client errors for " .. player.Name, #result.errors == 0, result.errors[1])
+		local data = Profiles.get(player)
+		check("stars are whole and positive", data.stars >= 0 and data.stars % 1 == 0, data.stars)
+	end
+	check("no server errors", #serverErrors == 0, serverErrors[1])
+end
+
 task.spawn(function()
-	local finished, err = xpcall(scenarios, debug.traceback)
+	local finished, err = xpcall(if args == "stress" then stress else scenarios, debug.traceback)
 	if not finished then check("scenario crashed", false, err) end
 	table.insert(lines, 1, string.format("%d checks, %d failed", #lines, failures))
 	StudioTestService:EndTest(table.concat(lines, "\n"))

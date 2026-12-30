@@ -65,8 +65,11 @@ function handlers.leak(event, run)
 end
 
 function handlers.place(event)
-	local position = HeroView.position(event.tower)
-	if position then Effects.place(position) end
+	-- The new hero arrives with the state push right after this event.
+	task.delay(0.15, function()
+		local position = HeroView.position(event.tower)
+		if position then Effects.place(position) end
+	end)
 	Sound.play("place")
 end
 

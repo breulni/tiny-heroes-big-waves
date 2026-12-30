@@ -4,6 +4,12 @@ local Combat = {}
 local BOSS_CONTROL = 0.35 -- share of root, stun and pull that still works on bosses
 local HOLD_IMMUNITY = 2 -- seconds without a new root or stun, so nobody can be locked forever
 local PULL_IMMUNITY = 2.5
+local PULL_LIMIT = 70 -- studs one monster can be dragged back in total, so it always arrives in the end
+local SHORT_HOLD = 0.3 -- flinches from normal attacks; they have their own immunity so they never block real holds
+local SHORT_HOLD_IMMUNITY = 1.2
+-- Specials push through the normal immunity, but have a longer one of their own.
+local STRONG_HOLD_IMMUNITY = 6
+local STRONG_PULL_IMMUNITY = 9
 
 function Combat.canHit(def, monster)
 	return def.hitsAir or not monster.flying
@@ -60,17 +66,28 @@ function Combat.damage(sim, tower, monster, amount, stats)
 	if monster.hp <= 0 then sim:_kill(monster, tower) end
 end
 
-function Combat.hold(sim, monster, seconds)
-	if seconds <= 0 or sim.time < monster.holdImmuneUntil then return end
+function Combat.hold(sim, monster, seconds, strong)
+	local now = sim.time
 	if monster.boss then seconds *= BOSS_CONTROL end
-	monster.heldUntil = sim.time + seconds
+	if not strong and seconds < SHORT_HOLD then
+		if now < monster.shortHoldImmuneUntil then return end
+		monster.heldUntil = math.max(monster.heldUntil, now + seconds)
+		monster.shortHoldImmuneUntil = now + SHORT_HOLD_IMMUNITY
+		return
+	end
+	if now < (if strong then monster.strongHoldImmuneUntil else monster.holdImmuneUntil) then return end
+	monster.heldUntil = math.max(monster.heldUntil, now + seconds)
+	if strong then monster.strongHoldImmuneUntil = monster.heldUntil + STRONG_HOLD_IMMUNITY end
 	monster.holdImmuneUntil = monster.heldUntil + HOLD_IMMUNITY
 end
 
-function Combat.pull(sim, monster, studs, force)
-	if not force and sim.time < monster.pullImmuneUntil then return end
+function Combat.pull(sim, monster, studs, strong)
+	if sim.time < (if strong then monster.strongPullImmuneUntil else monster.pullImmuneUntil) then return end
+	if strong then monster.strongPullImmuneUntil = sim.time + STRONG_PULL_IMMUNITY end
 	if monster.boss then studs *= BOSS_CONTROL end
-	monster.dist = math.max(0, monster.dist - studs)
+	studs = math.min(studs, PULL_LIMIT - monster.pulled, monster.dist)
+	monster.pulled += studs
+	monster.dist -= studs
 	monster.pullImmuneUntil = sim.time + PULL_IMMUNITY
 	sim:_locate(monster)
 end
@@ -97,6 +114,7 @@ local function hit(sim, tower, monster, stats, factor)
 	if stats.slow then Combat.slow(sim, monster, stats.slow, stats.slowTime) end
 	if stats.root then Combat.hold(sim, monster, stats.root) end
 	if stats.stun then Combat.hold(sim, monster, stats.stun) end
+	if stats.strongHold then Combat.hold(sim, monster, stats.strongHold, true) end
 	if stats.burn then Combat.burn(sim, tower, monster, stats.burn, stats.burnTime) end
 	Combat.damage(sim, tower, monster, stats.damage * factor, stats)
 end
@@ -199,12 +217,11 @@ function specials.QueensSwarm(sim, tower, candidates)
 end
 
 function specials.AnvilDrop(sim, tower, candidates)
-	return forAll(sim, tower, candidates, { stun = 2 }, 16, 2)
+	return forAll(sim, tower, candidates, { strongHold = 2 }, 16, 2)
 end
 
 function specials.BrambleWall(sim, tower, candidates)
-	for _, monster in candidates do monster.holdImmuneUntil = 0 end
-	return forAll(sim, tower, candidates, { root = 3 }, 3)
+	return forAll(sim, tower, candidates, { strongHold = 3 }, 3)
 end
 
 function specials.Broadside(sim, tower, candidates)

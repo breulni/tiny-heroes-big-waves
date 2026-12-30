@@ -8,6 +8,7 @@ local Leaderboard = {}
 local REFRESH = 60
 local TOP = 25
 local cache = { week = -1, at = -math.huge, entries = {} }
+local reading = false
 local names = {}
 local sessionScores = {} -- also shown when data stores are unavailable (Studio, outages)
 
@@ -28,15 +29,15 @@ local function nameOf(userId)
 		local player = Players:GetPlayerByUserId(userId)
 		local ok, name = true, player and player.Name
 		if not name then ok, name = pcall(Players.GetNameFromUserIdAsync, Players, userId) end
-		if not ok then return "Player" end
+		if not ok or not name then return "Player" end
 		names[userId] = name
 	end
 	return names[userId]
 end
 
-function Leaderboard.submit(userId: number, waves: number)
+-- week is the week in which the run started, so a run over midnight counts for the map it was played on.
+function Leaderboard.submit(userId: number, waves: number, week: number)
 	if waves < 1 then return end
-	local week = Leaderboard.week()
 	sessionScores[week] = sessionScores[week] or {}
 	sessionScores[week][userId] = math.max(sessionScores[week][userId] or 0, waves)
 	task.spawn(function()
@@ -51,9 +52,10 @@ end
 
 function Leaderboard.top()
 	local week = Leaderboard.week()
+	-- Simultaneous requests share one read.
+	while reading do task.wait(0.1) end
 	if cache.week == week and os.clock() - cache.at < REFRESH then return week, cache.entries end
-	-- Set first, so simultaneous requests share one read.
-	cache.week, cache.at = week, os.clock()
+	reading = true
 	local scores = table.clone(sessionScores[week] or {})
 	pcall(function()
 		for _, entry in store(week):GetSortedAsync(false, TOP):GetCurrentPage() do
@@ -73,7 +75,8 @@ function Leaderboard.top()
 			entries[rank].name = nameOf(entries[rank].userId)
 		end
 	end
-	cache.entries = entries
+	cache.week, cache.at, cache.entries = week, os.clock(), entries
+	reading = false
 	return week, entries
 end
 

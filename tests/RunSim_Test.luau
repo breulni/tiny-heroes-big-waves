@@ -184,6 +184,45 @@ return function(t)
 		sim:addPlayer(3, "P3", loadout())
 		expect.equal(sim.coins, coins)
 	end)
+	t.test("start coins of friends who leave before wave 1 go away, even when spent", function()
+		local sim = newRun(4)
+		expect.equal(sim.coins, 350 + 3 * 227)
+		for id = 2, 4 do sim:removePlayer(id) end
+		expect.equal(sim.coins, 350)
+		sim = newRun(2)
+		sim.coins = 0 -- everything spent
+		sim:removePlayer(2)
+		sim:_earn(200)
+		expect.equal(sim.coins, 0)
+		sim:_earn(100)
+		expect.equal(sim.coins, 73)
+	end)
+	t.test("late joiners bring their coins with the next wave", function()
+		local sim = newRun(1)
+		sim:startWave()
+		sim:addPlayer(2, "P2", loadout())
+		expect.equal(sim.coins, 350)
+		sim.phase, sim.wave = "prep", 2
+		sim:startWave()
+		expect.equal(sim.coins, 577)
+	end)
+	t.test("bounties match the head count at spawn, not at the kill", function()
+		local sim = newRun(1)
+		local m = monster(sim, "Blobbin", 5)
+		for id = 2, 4 do sim:addPlayer(id, "P" .. id, loadout()) end
+		local solo = newRun(1)
+		local n = monster(solo, "Blobbin", 5)
+		expect.equal(m.coinFactor, n.coinFactor)
+	end)
+	t.test("only a whole wave counts as presence", function()
+		local sim = newRun(1)
+		sim:startWave()
+		sim:addPlayer(2, "P2", loadout())
+		sim.queue, sim.monsters = {}, {}
+		sim:step(0.1)
+		expect.equal(sim.players[1].wavesPresent, 1)
+		expect.equal(sim.players[2].wavesPresent, 0)
+	end)
 	t.test("a run holds four players and nobody twice", function()
 		local sim = newRun(4)
 		expect.falsy(sim:addPlayer(5, "P5", loadout()))
@@ -197,6 +236,7 @@ return function(t)
 		expect.falsy(sim:sell(1, id))
 		expect.falsy(sim:upgrade(1, id))
 		sim:removePlayer(2)
+		sim.coins = 1000
 		expect.falsy(sim:upgrade(2, id))
 		expect.truthy(sim:upgrade(1, id))
 		monster(sim, "Blobbin", 8, 1e6)
@@ -256,11 +296,15 @@ return function(t)
 		sim.players[1].loadout = loadout({ "GardenerGwen" })
 		sim.coins = 1e6
 		for slot = 1, #sim.map.slots do
-			local _, id = sim:place(1, if slot % 2 == 0 then "FisherFinn" else "GardenerGwen", slot)
+			local _, id = sim:place(1, ({ "FisherFinn", "GardenerGwen", "BlacksmithBerta", "BakerBram" })[slot % 4 + 1], slot)
 			for _ = 1, 3 do sim:upgrade(1, id) end
 		end
 		local m = monster(sim, "Blobbin", 0, 1e12)
-		run(sim, 400)
+		for _ = 1, 600 do
+			for id in sim.towers do sim:special(1, id) end
+			run(sim, 1)
+			if m.gone then break end
+		end
 		expect.truthy(m.gone)
 	end)
 	t.test("every special of every hero and form runs without errors", function()

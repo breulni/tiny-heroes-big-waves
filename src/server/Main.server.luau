@@ -70,6 +70,22 @@ end)
 
 -- Party actions -------------------------------------------------------------------------------
 
+-- Answers are remembered for a while: friendships rarely change and the lookup is rate limited by Roblox.
+local friendCache = {}
+local function isFriend(player: Player, leaderId: number): boolean
+	local known = friendCache[player]
+	if not known then
+		known = {}
+		friendCache[player] = known
+	end
+	if not known[leaderId] or os.clock() - known[leaderId].at > 60 then
+		local ok, friends = pcall(player.IsFriendsWithAsync, player, leaderId)
+		if not ok then return false end
+		known[leaderId] = { friends = friends, at = os.clock() }
+	end
+	return known[leaderId].friends
+end
+
 Router.on("createParty", function(player, payload)
 	local data = Profiles.get(player)
 	if not data then return false, "Your save is still loading." end
@@ -92,12 +108,11 @@ Router.on("createParty", function(player, payload)
 	if payload.solo == true then RunHost.start(party) end
 	lobbyDirty = true
 	return true
-end)
+end, true)
 Router.on("joinParty", function(player, payload)
 	if not Profiles.get(player) then return false, "Your save is still loading." end
-	local party, message = parties:join(player.UserId, player.DisplayName, payload.partyId, function(leaderId, userId)
-		local ok, friends = pcall(player.IsFriendsWithAsync, player, leaderId)
-		return leaderId == userId or (ok and friends)
+	local party, message = parties:join(player.UserId, player.DisplayName, payload.partyId, function(leaderId)
+		return isFriend(player, leaderId)
 	end)
 	if not party then return false, message end
 	lobbyDirty = true
@@ -113,7 +128,7 @@ Router.on("joinParty", function(player, payload)
 		end
 	end
 	return true
-end)
+end, true)
 Router.on("leaveParty", function(player)
 	if not parties:of(player.UserId) then return false, "You are not in a party." end
 	leaveEverything(player)
@@ -125,7 +140,7 @@ Router.on("startParty", function(player)
 	if party.leader ~= player.UserId then return false, "Only the party leader can start." end
 	RunHost.start(party)
 	return true
-end)
+end, true)
 
 -- Collection, daily and shop ------------------------------------------------------------------
 
@@ -192,8 +207,11 @@ Router.start()
 Players.PlayerAdded:Connect(onPlayer)
 for _, player in Players:GetPlayers() do task.spawn(onPlayer, player) end
 Players.PlayerRemoving:Connect(function(player)
-	leaveEverything(player, true)
+	-- Whatever goes wrong while cleaning up, the save must always be released.
+	local ok, err = pcall(leaveEverything, player, true)
+	if not ok then warn(err) end
 	Profiles.unload(player)
+	friendCache[player] = nil
 end)
 RunHost.startLoop()
 
