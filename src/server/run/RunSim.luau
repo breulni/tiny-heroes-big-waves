@@ -31,7 +31,8 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string)
 		towers = {}, slots = {}, monsters = {}, queue = {}, queueIndex = 1, waveTime = 0,
 		nextTowerId = 1, nextMonsterId = 1, coinRemainder = 0,
 		cleared = 0, bossKills = 0, kills = 0,
-		events = {}, dirty = true,
+		-- dirty: structure changed, send everything. light: only coins or lives changed.
+		events = {}, dirty = true, light = false,
 		map = map, paths = {},
 	}, RunSim)
 	for i, points in map.paths do self.paths[i] = PathMath.compile(points) end
@@ -118,7 +119,7 @@ function RunSim:_earn(amount)
 	local whole = math.floor(exact)
 	self.coinRemainder = exact - whole
 	self.coins += whole
-	self.dirty = true
+	self.light = true
 	return whole
 end
 
@@ -257,14 +258,14 @@ function RunSim:_kill(monster, tower)
 	local coins = self:_earn(
 		(Balance.BOUNTY_BASE + Balance.BOUNTY_PER_WAVE * self.wave) * monster.def.bounty * self:_coinFactor()
 	)
-	self:_event({ t = "death", id = monster.id, coins = coins })
+	self:_event({ t = "death", id = monster.id, coins = coins, boss = monster.boss })
 end
 
 function RunSim:_leak(monster)
 	monster.gone = true
 	monster.hp = 0
 	self.lives = math.max(0, self.lives - monster.def.leak)
-	self.dirty = true
+	self.light = true
 	self:_event({ t = "leak", id = monster.id })
 end
 
