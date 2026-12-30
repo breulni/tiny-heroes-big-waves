@@ -98,8 +98,8 @@ function HeroStrikes.play(
 		local size = Fx.rand(0.8, 1.25)
 		Fx.spike(
 			spot + out * radius * 0.62,
-			2.6 * size,
-			2 * size,
+			3.6 * size,
+			1.4 * size,
 			C(66, 60, 64),
 			Mat.Slate,
 			0.55,

@@ -15,7 +15,7 @@ local SlotView = {}
 
 local origin = Vector3.zero
 local slots = {}
-local boards = {}
+local boards, lights = {}, {}
 local ring: Part? = nil
 
 function SlotView.position(index: number): Vector3
@@ -98,13 +98,17 @@ local function addBoard(index)
 	end)
 	board.Enabled = false
 	boards[index] = board
+	local light = GroundRing.create("SlotLight", Kit.colors.gold, 1.5)
+	GroundRing.place(light, position + Vector3.new(0, 0.15, 0), 3.4)
+	lights[index] = light
 end
 
 function SlotView.reset(mapId: string?, arenaOrigin: Vector3?)
-	for _, board in boards do
+	for index, board in boards do
 		board:Destroy()
+		lights[index]:Destroy()
 	end
-	boards = {}
+	boards, lights = {}, {}
 	SlotView.ring(nil)
 	if not mapId then
 		return
@@ -118,7 +122,9 @@ end
 -- placing = the player holds a hero; taken = set of slot indices that are in use.
 function SlotView.show(placing: boolean, taken: { [number]: boolean })
 	for index, board in boards do
-		board.Enabled = placing and not taken[index]
+		local free = placing and not taken[index]
+		board.Enabled = free
+		lights[index].Parent = if free then Effects.folder() else nil
 	end
 end
 

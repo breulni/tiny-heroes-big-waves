@@ -53,8 +53,6 @@ local function build(name)
 		emitter.Size = sized(look, 1)
 		emitter.Orientation = look.orientation or Enum.ParticleOrientation.FacingCamera
 		emitter.EmissionDirection = Enum.NormalId.Front
-		-- drawn a little toward the camera, or the ground cuts fire and smoke off in a straight line
-		emitter.ZOffset = look.front or 0
 		if look.turn then
 			emitter.Rotation = NumberRange.new(0, 360)
 		end
@@ -101,6 +99,8 @@ local function take(name, color, scale)
 	if item.scale ~= scale then
 		item.scale = scale
 		item.emitter.Size = sized(look, scale)
+		-- drawn a little toward the camera, or the ground cuts fire and smoke off in a straight line
+		item.emitter.ZOffset = (look.front or 0) * scale
 		if look.speed then
 			local fast = math.sqrt(scale)
 			item.emitter.Speed = NumberRange.new(look.speed[1] * fast, look.speed[2] * fast)

@@ -53,20 +53,23 @@ function Fx.beam(
 	end)
 end
 
--- Jagged lightning, drawn twice with a different shape so it flickers.
+-- Jagged lightning: thin and white hot, drawn twice with a different shape so it flickers.
 function Fx.bolt(from: Vector3, to: Vector3, width: number, color: Color3, duration: number, delay: number?)
+	local slow = Effects.isSlow()
 	local distance = (to - from).Magnitude
-	local pieces = if Effects.isSlow() then 3 else math.clamp(math.floor(distance / 3.5), 3, 6)
-	local reach = math.min(distance * 0.13, 2.4)
-	for strike = 0, if Effects.isSlow() then 0 else 1 do
+	local pieces = if slow then 3 else math.clamp(math.floor(distance / 2.4), 3, 9)
+	local reach = math.min(distance * 0.1, 1.5)
+	local core = color:Lerp(Color3.new(1, 1, 1), 0.7)
+	for strike = 0, if slow then 0 else 1 do
 		local previous = from
 		local at = (delay or 0) + strike * duration * 0.45
 		for i = 1, pieces do
 			local point = from:Lerp(to, i / pieces)
 			if i < pieces then
-				point += V3(rand(-reach, reach), rand(-reach, reach), rand(-reach, reach))
+				point += V3(rand(-reach, reach), rand(-reach, reach) * 0.6, rand(-reach, reach))
 			end
-			Fx.beam(previous, point, width * (if strike == 0 then 1 else 0.55), color, duration * 0.6, at)
+			local thick = width * (if strike == 0 then 0.6 else 0.35)
+			Fx.beam(previous, point, thick, core, duration * 0.6, at)
 			previous = point
 		end
 	end
@@ -252,26 +255,28 @@ function Fx.spike(
 	end
 end
 
--- Thorned root: a dark curved stem of three pieces with a thorn on top.
+-- Thorned root: a dark stem that tapers and curls, with a glowing thorn at the end.
 function Fx.root(position: Vector3, height: number, width: number, hold: number, delay: number?, tip: Color3?)
 	local yaw = ANG(0, math.random() * 6, 0)
-	local bend = rand(0.28, 0.5)
+	local bend = rand(0.22, 0.42)
 	local total = 0.14 + hold + 0.3
-	local pieces = if Effects.isSlow() then 2 else 3
+	local pieces = if Effects.isSlow() then 2 else 4
 	local length = height / pieces
 	for i = 1, pieces do
 		local last = i == pieces
-		local thick = width * (1 - (i - 1) * 0.24)
-		local color = if last then tip or C(96, 150, 52) else C(52, 38, 30)
-		emit(delay or 0, total, if last then "Wedge" else "Block", color, Enum.Material.Wood, function(p, a)
+		local thick = width * (1 - (i - 1) / pieces * 0.8) * 1.3
+		local color = if last then tip or C(96, 150, 52) else C(58, 40, 34):Lerp(C(26, 18, 20), i / pieces)
+		emit(delay or 0, total, "Egg", color, if last then Neon else Enum.Material.Wood, function(p, a)
 			local t = a * total
 			local grow = math.min(t / 0.14, 1) * math.min((total - t) / 0.3, 1)
 			local sway = math.sin(t * 7 + i) * 0.05
 			local cf = CF(position - V3(0, height * (1 - grow), 0)) * yaw
-			for _ = 1, i - 1 do
-				cf *= CF(0, length, 0) * ANG(bend + sway, 0, 0)
+			for step = 1, i - 1 do
+				cf *= CF(0, length, 0) * ANG(bend + step * 0.1 + sway, 0, 0)
 			end
-			p.Size = V3(thick, length * 1.15, thick)
+			p.Size = if last
+				then V3(thick * 0.8, length * 1.5, thick * 0.8)
+				else V3(thick, length * 1.9, thick)
 			p.CFrame = cf * CF(0, length / 2, 0)
 			p.Transparency = 0
 		end)
@@ -289,19 +294,20 @@ function Fx.tentacle(
 	duration: number,
 	delay: number?
 )
-	local pieces = if Effects.isSlow() then 4 else 7
+	local pieces = if Effects.isSlow() then 5 else 9
 	local aim = V3(target.X - base.X, 0, target.Z - base.Z)
 	local yaw = if aim.Magnitude > 0.1 then CFrame.lookAlong(Vector3.zero, aim) else CFrame.identity
 	local length = height / pieces
 	for i = 1, pieces do
-		local thick = width * (1 - (i - 1) / pieces * 0.75)
-		local bright = i % 2 == 0
+		local along = (i - 1) / (pieces - 1)
+		local thick = width * (1.15 - along * 0.95)
+		local last = i == pieces
 		emit(
 			delay or 0,
 			duration,
-			"Cylinder",
-			if bright then glow else color,
-			if bright then Neon else Enum.Material.Slate,
+			"Egg",
+			if last then glow else color:Lerp(glow, along * 0.35),
+			if last then Neon else Enum.Material.SmoothPlastic,
 			function(p, a)
 				local rise = math.sin(math.min(a / 0.3, 1) * math.pi / 2) * math.min((1 - a) / 0.25, 1)
 				-- first leaning back, then whipping forward
@@ -311,17 +317,13 @@ function Fx.tentacle(
 				local cf = CF(base - V3(0, height * (1 - rise), 0)) * yaw
 				for step = 1, i - 1 do
 					cf *= CF(0, length, 0) * ANG(
-						-curl + math.sin(a * 14 + step) * 0.06,
+						-curl * (0.45 + step / pieces * 1.3) + math.sin(a * 14 + step) * 0.06,
 						0,
 						math.sin(a * 9 + step * 0.8) * 0.12
 					)
 				end
-				p.Size = V3(
-					length * (if bright then 0.35 else 1.25),
-					thick * (if bright then 1.08 else 1),
-					thick * (if bright then 1.08 else 1)
-				)
-				p.CFrame = cf * CF(0, length / 2, 0) * UPRIGHT
+				p.Size = V3(thick, length * 1.9, thick)
+				p.CFrame = cf * CF(0, length / 2, 0)
 				p.Transparency = 0
 			end
 		)

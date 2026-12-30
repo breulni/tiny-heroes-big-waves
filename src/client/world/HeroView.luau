@@ -93,6 +93,25 @@ local function facing(slot)
 	return CFrame.new(SlotView.position(slot)) * CFrame.Angles(0, math.pi, 0)
 end
 
+-- The shards around a champion become small sparks that draw a ribbon of light.
+local function ribbons(orbit)
+	for _, shard in orbit:GetChildren() do
+		if shard:IsA("BasePart") then
+			shard.Size = Vector3.new(0.2, 0.55, 0.2)
+			local top, bottom = Instance.new("Attachment"), Instance.new("Attachment")
+			top.Position, bottom.Position = Vector3.new(0, 0.3, 0), Vector3.new(0, -0.3, 0)
+			local trail = Instance.new("Trail")
+			trail.Attachment0, trail.Attachment1 = top, bottom
+			trail.Color = ColorSequence.new(shard.Color)
+			trail.Transparency = NumberSequence.new(0.35, 1)
+			trail.WidthScale = NumberSequence.new(1, 0)
+			trail.Lifetime = 0.9
+			trail.LightEmission, trail.LightInfluence, trail.FaceCamera = 1, 0, true
+			top.Parent, bottom.Parent, trail.Parent = shard, shard, shard
+		end
+	end
+end
+
 local JOINTS = { "ArmR", "WingL", "WingR", "Orbit" }
 
 local function buildModel(view, tower, pop: string?)
@@ -124,7 +143,19 @@ local function buildModel(view, tower, pop: string?)
 		if item:IsA("Part") and item.Shape == Enum.PartType.Cylinder then
 			item.Transparency = if tower.driver then 1 else item.Transparency
 			table.insert(view.rings, { part = item, rest = cframe:ToObjectSpace(item.CFrame) })
+			-- a champion stands on dark stone with a ring of light, not on a glowing plate
+			if item.Material == Enum.Material.Neon then
+				local light = GroundRing.create("Light", item.Color, 1.6)
+				GroundRing.place(light, item.Position + Vector3.new(0, 0.16, 0), item.Size.Y * 0.5)
+				light.Parent = if tower.driver then nil else model
+				table.insert(view.rings, { part = light, rest = cframe:ToObjectSpace(light.CFrame) })
+				item.Material, item.Color = Enum.Material.Slate, Color3.fromRGB(26, 22, 28)
+			end
 		end
+	end
+	local orbit = view.joints.Orbit
+	if orbit and not Effects.isSlow() then
+		ribbons(orbit.model)
 	end
 	local arm = view.joints.ArmR
 	view.hanging = arm ~= nil and HeroMotion.hangs(arm.model, cframe, view.height)

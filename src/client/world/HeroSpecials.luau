@@ -21,11 +21,13 @@ local specials = {}
 
 local function warning(ground, radius, color, seconds)
 	Bursts.at("rune", ground + LIFT, color, radius)
-	Effects.emit(0, seconds, "Cylinder", color, Mat.Neon, function(p, a)
-		local d = radius * 2 * a
-		p.Size = V3(0.08, d, d)
-		p.CFrame = CF(ground + V3(0, 0.34, 0)) * ANG(0, 0, math.pi / 2)
-		p.Transparency = 0.85 - 0.25 * a
+	Effects.emit(0, seconds, "Plate", color, nil, function(p, a)
+		local d = radius * (0.8 + 1.8 * a)
+		p.Size = V3(d, 0.05, d)
+		p.CFrame = CF(ground + V3(0, 0.5, 0))
+		p.Decal.Texture = "rbxasset://textures/particles/explosion01_implosion_main.dds"
+		p.Decal.Color3 = color
+		p.Decal.Transparency = 0.5 - 0.4 * a
 	end)
 end
 
@@ -119,8 +121,8 @@ function specials.QueensSwarm(ctx)
 		Effects.emit(i * 0.03, seconds, "Streak", C(20, 15, 12), Mat.SmoothPlastic, function(p, a)
 			if not ready then
 				ready = true
-				p.Size = V3(0.9, 0.9, 0.9)
-				p.Top.Position, p.Bottom.Position = V3(0, 0.45, 0), V3(0, -0.45, 0)
+				p.Size = V3(0.45, 0.45, 0.45)
+				p.Top.Position, p.Bottom.Position = V3(0, 0.3, 0), V3(0, -0.3, 0)
 				p.Trail.Color = ColorSequence.new(GOLD, C(120, 60, 10))
 				p.Trail.Lifetime = 0.32
 			end

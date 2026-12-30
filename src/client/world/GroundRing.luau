@@ -4,7 +4,7 @@ local GroundRing = {}
 local LINE = "rbxasset://textures/particles/forcefield_vortex_main.dds"
 local CANVAS = 512
 -- strokes in canvas pixels, from the bright line to the soft inner glow
-local STROKES = { { 5, 0 }, { 14, 0.6 }, { 34, 0.82 }, { 70, 0.92 } }
+local STROKES = { { 4, 0 }, { 11, 0.55 }, { 22, 0.8 }, { 38, 0.88 }, { 58, 0.92 }, { 84, 0.95 } }
 
 local function stroke(parent, width, transparency, color)
 	-- a stroke grows outwards, so the frame shrinks to keep every outer edge on the same circle

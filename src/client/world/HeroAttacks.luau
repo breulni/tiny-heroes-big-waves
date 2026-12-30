@@ -68,18 +68,11 @@ function attacks.FisherFinn(ctx)
 		Fx.chain(total, 0.34 * s, C(70, 80, 96), TEAL, ctx.wind, function(a)
 			return from, tip(a)
 		end)
-		Effects.emit(
-			ctx.wind,
-			total,
-			"Wedge",
-			if ctx.champion then TEAL else STEEL,
-			if ctx.champion then Mat.Neon else Mat.Metal,
-			function(p, a)
-				p.Size = V3(0.5, 1.1, 2.4) * s
-				p.CFrame = CFrame.lookAt(tip(a), to + (to - from).Unit) * CFrame.Angles(0, math.pi, 0)
-				p.Transparency = 0
-			end
-		)
+		Effects.emit(ctx.wind, total, "Wedge", STEEL, Mat.Metal, function(p, a)
+			p.Size = V3(0.3, 0.8, 1.7) * s
+			p.CFrame = CFrame.lookAt(tip(a), to + (to - from).Unit) * CFrame.Angles(0, math.pi, 0)
+			p.Transparency = 0
+		end)
 		after(ctx.wind + out, function()
 			Bursts.at("splash", to, TEAL, 0.9 * s, nil, from - to)
 			Bursts.at("sparks", to, TEAL, 0.9 * s, 7, from - to)
