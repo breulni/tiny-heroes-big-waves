@@ -134,6 +134,21 @@ function MonsterKit:wing(name, shoulder, build)
 	self.parent = self.model
 end
 
+-- A pair of stubby feet; the walking tilt makes them look like steps.
+function MonsterKit:feet(color, dx, z, s)
+	for _, side in { -1, 1 } do
+		self:blob(V3(s, s * 0.6, s * 1.35), V3(side * dx, s * 0.28, z), color)
+	end
+end
+
+-- Glowing ring under a boss. Named so the client doesn't mistake it for the body.
+function MonsterKit:aura(color, diameter)
+	local p = self:cylinder(0.1, diameter, V3(0, 0.12, 0), color, nil, Enum.Material.Neon)
+	p.Name = "Aura"
+	p.Transparency = 0.45
+	p.CastShadow = false
+end
+
 function MonsterKit:finish()
 	self.model:SetAttribute("Height", math.floor(self.top * 10 + 0.5) / 10)
 	return self.model

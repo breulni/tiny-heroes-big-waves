@@ -10,11 +10,14 @@ local Api = require(script.Parent.Parent.Api)
 local Kit = require(script.Parent.Parent.ui.Kit)
 local Toast = require(script.Parent.Parent.ui.Toast)
 local Effects = require(script.Parent.Effects)
+local HeroMotion = require(script.Parent.HeroMotion)
+local Squash = require(script.Parent.Squash)
 local Sound = require(script.Parent.Sound)
 
 local HeroView = {}
 
-local SWING_TIME = 0.32
+local REST_AFTER = 5 -- seconds without attacking before a hero turns back to the camera
+local POPS = { place = 0.55, upgrade = 0.55, evolve = 1.5 }
 -- Models are drawn larger than built, so they read well on a phone.
 local SCALE = { 1.6, 1.5, 1.4, 1.2 }
 local folder: Folder
@@ -25,6 +28,9 @@ local towers = {} -- [towerId] = view
 local slotButtons = {}
 local ring: Part
 local placing = false
+local synced = false -- heroes that already stand when you join a run don't pop
+local lastStep = 0
+local frame = 0
 
 local function slotPosition(index)
 	return origin + Vector3.new(slots[index][1], 0.3, slots[index][2])
@@ -135,6 +141,7 @@ function HeroView.reset(mapId: string?, arenaOrigin: Vector3?)
 	end
 	slotButtons = {}
 	showRing(nil)
+	synced = false
 	if not mapId then
 		return
 	end
@@ -209,7 +216,7 @@ local function facing(slot)
 	return CFrame.new(slotPosition(slot)) * CFrame.Angles(0, math.pi, 0)
 end
 
-local function buildModel(view, tower)
+local function buildModel(view, tower, pop: string?)
 	local cframe = if view.model then view.cframe else facing(tower.slot)
 	if view.model then
 		view.model:Destroy()
@@ -219,9 +226,15 @@ local function buildModel(view, tower)
 	model:PivotTo(cframe)
 	model.Parent = folder
 	view.model, view.cframe, view.level, view.skin = model, cframe, tower.level, tower.skin
+	view.shown = cframe
 	view.height = (model:GetAttribute("Height") or 5) * SCALE[tower.level]
 	view.swing = model:FindFirstChild("Swing")
 	view.swingRest = view.swing and cframe:ToObjectSpace(view.swing:GetPivot())
+	view.orbit = model:FindFirstChild("Orbit")
+	view.orbitRest = view.orbit and cframe:ToObjectSpace(view.orbit:GetPivot())
+	view.pop = pop
+	view.popAt = os.clock()
+	view.squash = if pop then Squash.capture(model) else nil
 	view.board.Size = UDim2.fromScale(7.5, view.height + 1.5)
 	view.board.StudsOffsetWorldSpace = Vector3.new(0, view.height / 2, 0)
 end
@@ -236,7 +249,7 @@ function HeroView.sync(run)
 	for id, tower in run.towers do
 		local view = towers[id]
 		if not view then
-			view = { heroId = tower.heroId, slot = tower.slot, swingAt = -1 }
+			view = { heroId = tower.heroId, slot = tower.slot, swingAt = -100, phase = tower.slot * 1.7 }
 			view.board = billboard("Tower" .. id, slotPosition(tower.slot), UDim2.fromScale(7, 6), function()
 				local selection = Store.get("selection")
 				local same = selection and selection.kind == "tower" and selection.towerId == id
@@ -244,11 +257,16 @@ function HeroView.sync(run)
 				Sound.play("click")
 			end)
 			towers[id] = view
-			buildModel(view, tower)
+			buildModel(view, tower, if synced then "place" else nil)
 		elseif view.level ~= tower.level or view.skin ~= tower.skin then
-			buildModel(view, tower)
+			local pop = if view.level == tower.level
+				then nil
+				elseif tower.level == 4 then "evolve"
+				else "upgrade"
+			buildModel(view, tower, pop)
 		end
 	end
+	synced = true
 	HeroView.refreshSelection()
 end
 
@@ -257,7 +275,7 @@ function HeroView.position(id)
 	return view and view.cframe.Position, view
 end
 
--- Turns the hero to its target and starts the swing.
+-- Turns the hero to its target and starts the attack move.
 function HeroView.attack(id, target: Vector3?)
 	local view = towers[id]
 	if not view then
@@ -273,23 +291,95 @@ function HeroView.attack(id, target: Vector3?)
 	end
 end
 
+local function backOut(a)
+	local b = a - 1
+	return 1 + b * b * (2.7 * b + 1.7)
+end
+
+-- returns width, height, lift and spin of a pop at progress a
+local function popShape(kind, a)
+	if kind == "evolve" then
+		if a < 0.55 then
+			local rise = a / 0.55
+			local size = 0.55 + 0.7 * backOut(rise)
+			return size * 0.92, size * 1.1, math.sin(rise * math.pi / 2) * 6, rise * rise * math.pi * 4
+		elseif a < 0.68 then
+			local fall = (a - 0.55) / 0.13
+			return 1.05, 1.35, 6 * (1 - fall * fall), 0
+		end
+		local land = (a - 0.68) / 0.32
+		local wobble = math.cos(land * math.pi * 3) * (1 - land) ^ 2
+		return 1 + 0.4 * wobble, 1 - 0.35 * wobble, 0, 0
+	end
+	if a < 0.3 then
+		local fall = a / 0.3
+		local height = if kind == "place" then 7 * (1 - fall * fall) else 2.5 * math.sin(fall * math.pi)
+		return 0.8, 1.3, height, 0
+	end
+	local land = (a - 0.3) / 0.7
+	local wobble = math.cos(land * math.pi * 3) * (1 - land) ^ 2
+	return 1 + 0.35 * wobble, 1 - 0.35 * wobble, 0, 0
+end
+
+local function pose(view, now, dt)
+	view.shown = view.shown:Lerp(view.cframe, math.min(1, dt * 16))
+	local idle = now * 2.4 + view.phase
+	local breathe = math.sin(idle)
+	local move = HeroMotion.get(view.heroId)
+	local t = (now - view.swingAt) / move.time
+	local body, arm = CFrame.identity, CFrame.identity
+	if t <= 1 then
+		body, arm = move.pose(t)
+	elseif now - view.swingAt > REST_AFTER then
+		view.cframe = facing(view.slot)
+	end
+	local root = view.shown
+		* CFrame.new(0, 0.15 + 0.15 * breathe, 0)
+		* CFrame.Angles(0, 0, math.sin(idle * 0.5) * 0.05)
+		* body
+	view.model:PivotTo(root)
+	if view.swing then
+		view.swing:PivotTo(root * view.swingRest * CFrame.Angles(math.sin(idle - 1) * 0.07, 0, 0) * arm)
+	end
+	if view.orbit then
+		view.orbit:PivotTo(root * view.orbitRest * CFrame.Angles(0, now * 1.8, 0))
+	end
+end
+
+-- after a pop wrote the parts one by one, the sub models' pivots need putting back
+local function settle(view)
+	Squash.restore(view.squash, view.cframe)
+	view.squash, view.shown = nil, view.cframe
+	view.model.WorldPivot = view.cframe
+	if view.swing then
+		view.swing.WorldPivot = view.cframe * view.swingRest
+	end
+	if view.orbit then
+		view.orbit.WorldPivot = view.cframe * view.orbitRest
+	end
+end
+
 function HeroView.step()
 	local now = os.clock()
-	for _, view in towers do
-		local t = (now - view.swingAt) / SWING_TIME
-		if t <= 1 then
-			view.active = true
-			local kick = math.sin(t * math.pi)
-			view.model:PivotTo(view.cframe * CFrame.new(0, kick * 0.35, 0))
-			if view.swing then
-				view.swing:PivotTo(view.model:GetPivot() * view.swingRest * CFrame.Angles(-kick * 1.1, 0, 0))
+	local dt = math.min(now - lastStep, 0.1)
+	lastStep = now
+	frame += 1
+	Effects.frame(dt)
+	local slow = Effects.isSlow()
+	for id, view in towers do
+		if view.squash then
+			local a = (now - view.popAt) / POPS[view.pop]
+			if a < 1 then
+				local wide, tall, lift, spin = popShape(view.pop, a)
+				local root = view.cframe * CFrame.new(0, lift, 0) * CFrame.Angles(0, spin, 0)
+				Squash.apply(view.squash, root, wide, tall)
+				continue
 			end
-		elseif view.active then
-			view.active = false
-			view.model:PivotTo(view.cframe)
-			if view.swing then
-				view.swing:PivotTo(view.cframe * view.swingRest)
-			end
+			settle(view)
+		end
+		-- on a slow phone, resting heroes are animated every other frame
+		if not slow or now - view.swingAt < 1 or (frame + id) % 2 == 0 then
+			pose(view, now, if slow then dt * 2 else dt)
 		end
 	end
 end
