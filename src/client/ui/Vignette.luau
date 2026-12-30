@@ -89,7 +89,7 @@ end
 
 function Vignette.burn(seconds: number)
 	burning = true
-	local mine = show(Color3.fromRGB(255, 84, 24), 0.42, 0.25)
+	local mine = show(Color3.fromRGB(255, 84, 24), 0.54, 0.25)
 	if not GuiService.ReducedMotionEnabled then
 		for i, ember in embers do
 			task.delay(i * 0.07, rise, ember, i, mine)

@@ -96,13 +96,21 @@ local function build(index, heroId, skin)
 		Visible = false,
 		Parent = icon,
 	})
-	local cancel = Icons.create("close", 34, {
+	local cancel = Kit.make("Frame", {
+		BackgroundColor3 = Kit.colors.red,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 8, 0, -10),
+		Size = UDim2.fromOffset(34, 34),
 		ZIndex = 5,
 		Visible = false,
 		Parent = button,
-	}, Kit.colors.gold)
+	}, { Kit.corner(5), Kit.rim(2) })
+	Icons.create("close", 24, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		ZIndex = 6,
+		Parent = cancel,
+	})
 	HudKit.key(button, tostring(index), UDim2.fromOffset(12, 8))
 	return {
 		heroId = heroId,

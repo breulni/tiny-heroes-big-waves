@@ -7,6 +7,7 @@ local Relics = require(game:GetService("ReplicatedStorage").Shared.config.Relics
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
+local BossBar = require(script.Parent.BossBar)
 
 local Banner = {}
 
@@ -39,7 +40,7 @@ local function present(item)
 	local holder = Kit.make("Frame", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 62),
+		Position = UDim2.new(0.5, 0, 0, math.max(62, BossBar.bottom())),
 		Size = UDim2.fromOffset(900, height),
 		Parent = parent,
 	})
