@@ -29,7 +29,7 @@ Maps.defs = {
 	FrozenHarbor = {
 		name = "Frozen Harbor", index = 2,
 		blurb = "Two paths meet on the ice. Watch out for skaters.",
-		hpScale = 1.12,
+		hpScale = 0.92,
 		paths = {
 			{ { -70, -32 }, { -20, -32 }, { -20, 0 }, { 20, 0 }, { 20, -25 }, { 50, -25 }, { 50, 10 }, { 68, 10 } },
 			{ { -70, 32 }, { -20, 32 }, { -20, 0 }, { 20, 0 }, { 20, -25 }, { 50, -25 }, { 50, 10 }, { 68, 10 } },
@@ -46,7 +46,7 @@ Maps.defs = {
 	VolcanoPath = {
 		name = "Volcano Path", index = 3,
 		blurb = "A short path, thick armor and wings of ash.",
-		hpScale = 1.1,
+		hpScale = 1,
 		paths = {
 			{ { -65, -20 }, { -20, -20 }, { -20, 20 }, { 25, 20 }, { 25, -6 }, { 62, -6 } },
 		},

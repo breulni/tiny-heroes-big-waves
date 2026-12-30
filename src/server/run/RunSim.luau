@@ -1,0 +1,388 @@
+-- One run, simulated entirely on the server with plain tables. No Roblox instances, so it can be
+-- unit tested and balanced outside Studio. RunHost replicates the state and the events.
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Balance = require(Shared.config.Balance)
+local Heroes = require(Shared.config.Heroes)
+local Monsters = require(Shared.config.Monsters)
+local Maps = require(Shared.config.Maps)
+local Difficulties = require(Shared.config.Difficulties)
+local PathMath = require(Shared.PathMath)
+local HeroStats = require(Shared.HeroStats)
+local Waves = require(script.Parent.Waves)
+local Combat = require(script.Parent.Combat)
+
+local RunSim = {}
+RunSim.__index = RunSim
+
+local ENDLESS_MAX_STARS = 150
+
+export type Loadout = { team: { string }, heroes: { [string]: { champion: boolean?, trait: string?, skin: string? } } }
+
+function RunSim.new(mapId: string, difficultyId: string, mode: string)
+	local map = assert(Maps.get(mapId), "unknown map")
+	assert(Difficulties.defs[difficultyId], "unknown difficulty")
+	assert(mode == "story" or mode == "endless", "unknown mode")
+	local self = setmetatable({
+		mapId = mapId, difficultyId = difficultyId, mode = mode,
+		totalWaves = if mode == "story" then Balance.WAVES else nil,
+		time = 0, speed = 1, phase = "prep", wave = 1, prepLeft = Balance.FIRST_PREP_TIME,
+		coins = 0, lives = Balance.LIVES, maxLives = Balance.LIVES,
+		players = {}, peakPlayers = 0,
+		towers = {}, slots = {}, monsters = {}, queue = {}, queueIndex = 1, waveTime = 0,
+		nextTowerId = 1, nextMonsterId = 1, coinRemainder = 0,
+		cleared = 0, bossKills = 0, kills = 0,
+		events = {}, dirty = true,
+		map = map, paths = {},
+	}, RunSim)
+	for i, points in map.paths do self.paths[i] = PathMath.compile(points) end
+	return self
+end
+
+function RunSim:_event(event)
+	table.insert(self.events, event)
+end
+
+function RunSim:drainEvents()
+	local events = self.events
+	self.events = {}
+	return events
+end
+
+-- Players -------------------------------------------------------------------------------------
+
+function RunSim:playerCount()
+	local count = 0
+	for _, player in self.players do
+		if player.present then count += 1 end
+	end
+	return count
+end
+
+function RunSim:isOver()
+	return self.phase == "won" or self.phase == "lost"
+end
+
+function RunSim:addPlayer(userId: number, name: string, loadout: Loadout)
+	local existing = self.players[userId]
+	if existing and existing.present then return false, "Already in this run." end
+	if self:isOver() then return false, "This run is over." end
+	if self:playerCount() >= Balance.MAX_PLAYERS_PER_RUN then return false, "This run is full." end
+	if existing then
+		existing.present = true
+		existing.loadout = loadout
+	else
+		self.players[userId] = {
+			userId = userId, name = name, loadout = loadout, present = true,
+			wavesPresent = 0, damage = 0, kills = 0, placed = 0, specials = 0, evolved = 0,
+		}
+	end
+	-- Start coins only for a head count this run has not had before, so leaving and rejoining pays nothing.
+	local count = self:playerCount()
+	if count > self.peakPlayers then
+		self.peakPlayers = count
+		self.coins += if count == 1
+			then Balance.START_COINS
+			else math.floor(Balance.START_COINS * Balance.COOP_COIN_PER_PLAYER)
+	end
+	self.dirty = true
+	return true
+end
+
+function RunSim:removePlayer(userId: number)
+	local player = self.players[userId]
+	if player then
+		player.present = false
+		self.dirty = true
+	end
+end
+
+function RunSim:_present(userId)
+	local player = self.players[userId]
+	return if player and player.present then player else nil
+end
+
+-- A hero belongs to whoever placed it. Once that player is gone the team takes over.
+function RunSim:canControl(userId, tower)
+	return self:_present(userId) ~= nil and (tower.owner == userId or not self:_present(tower.owner))
+end
+
+-- Coins ---------------------------------------------------------------------------------------
+
+function RunSim:_coinFactor()
+	return Difficulties.defs[self.difficultyId].coins
+		* (1 + Balance.COOP_COIN_PER_PLAYER * (math.max(self:playerCount(), 1) - 1))
+end
+
+function RunSim:_earn(amount)
+	local exact = amount + self.coinRemainder
+	local whole = math.floor(exact)
+	self.coinRemainder = exact - whole
+	self.coins += whole
+	self.dirty = true
+	return whole
+end
+
+-- Player intentions ---------------------------------------------------------------------------
+
+function RunSim:place(userId, heroId, slotIndex)
+	local player = self:_present(userId)
+	if not player then return false, "You are not in this run." end
+	if self:isOver() then return false, "The run is over." end
+	local def = Heroes.get(heroId)
+	if not def or not table.find(player.loadout.team, heroId) or not player.loadout.heroes[heroId] then
+		return false, "That hero is not in your team."
+	end
+	local slot = type(slotIndex) == "number" and self.map.slots[slotIndex] or nil
+	if not slot then return false, "You can't place a hero there." end
+	if self.slots[slotIndex] then return false, "That spot is taken." end
+	local owned = player.loadout.heroes[heroId]
+	local cost = HeroStats.placeCost(heroId, owned.trait)
+	if self.coins < cost then return false, "Not enough coins." end
+
+	self.coins -= cost
+	local tower = {
+		id = self.nextTowerId, heroId = heroId, def = def, slot = slotIndex, x = slot[1], z = slot[2],
+		owner = userId, ownerName = player.name, level = 1, spent = cost,
+		trait = owned.trait, skin = owned.skin, champion = owned.champion == true,
+		stats = HeroStats.form(heroId, 1, owned.trait), timer = 0.3, damage = 0,
+		-- Half a cooldown at first, so selling and placing again is never faster.
+		specialAt = self.time + HeroStats.specialCooldown(heroId, owned.trait) / 2,
+	}
+	self.nextTowerId += 1
+	self.towers[tower.id] = tower
+	self.slots[slotIndex] = tower.id
+	player.placed += 1
+	self.dirty = true
+	self:_event({ t = "place", tower = tower.id })
+	return true, tower.id
+end
+
+function RunSim:_controlled(userId, towerId)
+	local tower = type(towerId) == "number" and self.towers[towerId] or nil
+	if not tower then return nil, "That hero is gone." end
+	if self:isOver() then return nil, "The run is over." end
+	if not self:canControl(userId, tower) then return nil, "That is not your hero." end
+	return tower
+end
+
+function RunSim:upgrade(userId, towerId)
+	local tower, message = self:_controlled(userId, towerId)
+	if not tower then return false, message end
+	local nextLevel = tower.level + 1
+	if nextLevel > Heroes.CHAMPION then return false, "Already fully evolved." end
+	if nextLevel == Heroes.CHAMPION and not tower.champion then
+		return false, "Unlock this Champion in the Team screen first."
+	end
+	local cost = HeroStats.upgradeCost(tower.heroId, tower.trait, nextLevel)
+	if self.coins < cost then return false, "Not enough coins." end
+	self.coins -= cost
+	tower.level = nextLevel
+	tower.spent += cost
+	tower.stats = HeroStats.form(tower.heroId, nextLevel, tower.trait)
+	if nextLevel == Heroes.CHAMPION then self.players[userId].evolved += 1 end
+	self.dirty = true
+	self:_event({ t = "upgrade", tower = tower.id, level = nextLevel })
+	return true
+end
+
+function RunSim:sell(userId, towerId)
+	local tower, message = self:_controlled(userId, towerId)
+	if not tower then return false, message end
+	self.towers[tower.id] = nil
+	self.slots[tower.slot] = nil
+	self.coins += math.floor(tower.spent * Balance.SELL_REFUND)
+	self.dirty = true
+	self:_event({ t = "sell", tower = tower.id })
+	return true
+end
+
+function RunSim:special(userId, towerId)
+	local tower, message = self:_controlled(userId, towerId)
+	if not tower then return false, message end
+	if self.time < tower.specialAt then return false, "Not ready yet." end
+	local targets = Combat.special(self, tower)
+	if not targets then return false, "No monsters in range." end
+	tower.specialAt = self.time + HeroStats.specialCooldown(tower.heroId, tower.trait)
+	self.players[userId].specials += 1
+	self.dirty = true
+	self:_event({ t = "special", tower = tower.id, targets = targets })
+	return true
+end
+
+function RunSim:startWave()
+	if self.phase ~= "prep" then return false, "The wave is already running." end
+	self.phase = "wave"
+	self.prepLeft = nil
+	self.queue = Waves.build(self.mapId, self.wave)
+	self.queueIndex = 1
+	self.waveTime = 0
+	self.dirty = true
+	self:_event({ t = "wave", wave = self.wave, kind = Waves.kind(self.wave) })
+	return true
+end
+
+function RunSim:setSpeed(speed)
+	if not table.find(Balance.SPEEDS, speed) then return false, "Unknown speed." end
+	self.speed = speed
+	self.dirty = true
+	return true
+end
+
+-- Simulation ----------------------------------------------------------------------------------
+
+function RunSim:_locate(monster)
+	monster.x, monster.z = PathMath.at(monster.path, monster.dist)
+end
+
+function RunSim:_spawn(entry)
+	local def = Monsters[entry.monster]
+	local hp = Waves.baseHp(self.mapId, self.difficultyId, self.wave, self:playerCount()) * def.hp
+	local monster = {
+		id = self.nextMonsterId, kind = entry.monster, def = def, pathIndex = entry.path, path = self.paths[entry.path],
+		dist = 0, hp = hp, maxHp = hp, armor = def.armor, flying = def.flying == true, boss = def.boss,
+		slow = 0, slowUntil = 0, heldUntil = 0, holdImmuneUntil = 0, pullImmuneUntil = 0, burn = 0, burnUntil = 0,
+	}
+	self.nextMonsterId = self.nextMonsterId % 65535 + 1
+	self:_locate(monster)
+	table.insert(self.monsters, monster)
+	self:_event({ t = "spawn", id = monster.id, kind = monster.kind, path = entry.path })
+end
+
+function RunSim:_kill(monster, tower)
+	monster.gone = true
+	self.kills += 1
+	if monster.boss then self.bossKills += 1 end
+	local owner = self.players[tower.owner]
+	if owner then owner.kills += 1 end
+	local coins = self:_earn(
+		(Balance.BOUNTY_BASE + Balance.BOUNTY_PER_WAVE * self.wave) * monster.def.bounty * self:_coinFactor()
+	)
+	self:_event({ t = "death", id = monster.id, coins = coins })
+end
+
+function RunSim:_leak(monster)
+	monster.gone = true
+	monster.hp = 0
+	self.lives = math.max(0, self.lives - monster.def.leak)
+	self.dirty = true
+	self:_event({ t = "leak", id = monster.id })
+end
+
+function RunSim:_finish(phase)
+	self.phase = phase
+	self.monsters = {}
+	self.queue = {}
+	self.dirty = true
+	self:_event({ t = "over", won = phase == "won" })
+end
+
+function RunSim:_waveCleared()
+	self.cleared = self.wave
+	for _, player in self.players do
+		if player.present then player.wavesPresent += 1 end
+	end
+	self:_event({ t = "cleared", wave = self.wave })
+	if self.totalWaves and self.wave >= self.totalWaves then
+		self:_finish("won")
+		return
+	end
+	self:_earn((Balance.WAVE_BONUS_BASE + Balance.WAVE_BONUS_PER_WAVE * self.wave) * self:_coinFactor())
+	self.wave += 1
+	self.phase = "prep"
+	self.prepLeft = Balance.PREP_TIME
+	self.dirty = true
+end
+
+function RunSim:_moveMonsters(dt)
+	for _, monster in self.monsters do
+		if self.time < monster.burnUntil then
+			Combat.damage(self, monster.burnTower, monster, monster.burn * dt, { pierce = 0.5 })
+		end
+		if monster.hp > 0 and self.time >= monster.heldUntil then
+			local factor = if self.time < monster.slowUntil then 1 - monster.slow else 1
+			monster.dist += monster.def.speed * factor * dt
+			if monster.dist >= monster.path.length then
+				self:_leak(monster)
+			else
+				self:_locate(monster)
+			end
+		end
+	end
+end
+
+function RunSim:_removeGone()
+	local alive = {}
+	for _, monster in self.monsters do
+		if not monster.gone then table.insert(alive, monster) end
+	end
+	self.monsters = alive
+end
+
+-- dt is real time; the run's speed setting is applied here.
+function RunSim:step(dt)
+	if self:isOver() then return end
+	dt *= self.speed
+	self.time += dt
+	if self.phase == "prep" then
+		self.prepLeft -= dt
+		if self.prepLeft <= 0 then self:startWave() end
+		return
+	end
+
+	self.waveTime += dt
+	while self.queueIndex <= #self.queue and self.queue[self.queueIndex].at <= self.waveTime do
+		self:_spawn(self.queue[self.queueIndex])
+		self.queueIndex += 1
+	end
+	self:_moveMonsters(dt)
+	self:_removeGone()
+	if self.lives <= 0 then
+		self:_finish("lost")
+		return
+	end
+	-- Fixed order (id) keeps the simulation deterministic.
+	for id = 1, self.nextTowerId - 1 do
+		local tower = self.towers[id]
+		if tower then
+			tower.timer -= dt
+			if tower.timer <= 0 then
+				local targets = Combat.attack(self, tower)
+				if targets then
+					tower.timer = math.max(tower.timer + tower.stats.interval, 0)
+					self:_event({ t = "attack", tower = id, targets = targets })
+				else
+					tower.timer = 0
+				end
+			end
+		end
+	end
+	self:_removeGone()
+	if self.queueIndex > #self.queue and #self.monsters == 0 then self:_waveCleared() end
+end
+
+-- Rewards -------------------------------------------------------------------------------------
+
+-- Stars and tickets for one player. Presence counts, so dropping in for the last wave pays little.
+function RunSim:reward(userId)
+	local player = self.players[userId]
+	local none = { stars = 0, luckyTickets = 0, wavesPresent = 0, share = 0 }
+	if not player or not self:isOver() then return none end
+	local present = player.wavesPresent
+	if self.mode == "endless" then
+		return { stars = math.min(math.floor(present * 1.5), ENDLESS_MAX_STARS), luckyTickets = 0, wavesPresent = present, share = 1 }
+	end
+	local difficulty = Difficulties.defs[self.difficultyId]
+	if self.phase == "won" then
+		local share = if present == 0 then 0 else math.min(1, (present + Balance.FULL_REWARD_JOIN_WAVE - 1) / self.totalWaves)
+		return {
+			stars = math.floor(difficulty.stars * share), luckyTickets = if share >= 0.5 then difficulty.luckyTickets else 0,
+			wavesPresent = present, share = share,
+		}
+	end
+	return {
+		stars = math.floor(difficulty.stars * Balance.LOSS_STAR_SHARE * present / self.totalWaves),
+		luckyTickets = 0, wavesPresent = present, share = present / self.totalWaves,
+	}
+end
+
+return RunSim

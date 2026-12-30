@@ -8,7 +8,7 @@ return {
 	WAVES = 20,
 	MINI_BOSS_EVERY = 5,
 	HP_GROWTH = 1.18,
-	BASE_HP = 60,
+	BASE_HP = 45,
 
 	-- Share of a solo run's value that every extra player adds.
 	COOP_HP_PER_PLAYER = 0.75,
@@ -18,12 +18,14 @@ return {
 	EVOLVE_COST = 3.5, -- times the placement cost, once the champion form is unlocked
 	SELL_REFUND = 0.5,
 
+	BOUNTY_BASE = 9,
+	BOUNTY_PER_WAVE = 0.7,
 	WAVE_BONUS_BASE = 40,
 	WAVE_BONUS_PER_WAVE = 6,
 
 	FIRST_PREP_TIME = 45,
-	PREP_TIME = 10,
-	SPEEDS = { 1, 1.5 },
+	PREP_TIME = 12,
+	SPEEDS = { 1, 1.25 },
 
 	TEAM_SIZE = 5,
 	MAX_TEAM_SIZE = 6,
