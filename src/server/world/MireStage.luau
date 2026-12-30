@@ -166,20 +166,51 @@ function Stage:fire(x, y, z, size, rate, from, to)
 	})
 end
 
--- items = { { key, x, z, yaw (0 faces the camera), scale, y } }; footprint[key] = { radius, height } at scale 1.
+-- Colour over the texture; works once the library holds a Skin for the mesh (see Dressing.TINT).
+local function paint(model, color)
+	for _, part in model:GetDescendants() do
+		local surface = part.Name == "Skin" and part:FindFirstChildOfClass("SurfaceAppearance")
+		if surface then
+			surface.Color = color
+			surface.Parent = part.Parent
+		end
+	end
+end
+
+local function stretch(model, factor)
+	local body = model:FindFirstChild("Body")
+	if body then
+		local height = body.Size.Y
+		body.Size *= Vector3.new(1, factor, 1)
+		body.CFrame += Vector3.new(0, height * (factor - 1) / 2, 0)
+	end
+end
+
+-- items = { { key, x, z, yaw (0 faces the camera), scale, y } }
+-- kinds[key] = { radius, height at scale 1, tall = how much the mesh is stretched upwards,
+--   other = { key, scale, colour } to use as long as the library misses this mesh }
 -- One that would cover the path or a pad is left out with a warning.
-function Stage:props(footprint, items)
-	local layout = self.ctx.layout
+function Stage:props(kinds, items)
+	local layout, parent = self.ctx.layout, self.ctx.parent
 	for _, item in items do
 		local key, x, z, yaw, scale, y = item[1], item[2], item[3], item[4] or 0, item[5] or 1, item[6]
-		local foot = footprint[key]
-		if not layout:isFree(x, z, foot[1] * scale, foot[2] * scale) then
+		local kind = kinds[key]
+		local shadow = kind[2] * scale > 6
+		local cf = Props.at(x, z, yaw + 180, y)
+		if not layout:isFree(x, z, kind[1] * scale, kind[2] * scale) then
 			warn(`{key} at {x},{z} does not fit`)
-		elseif Models.has("prop/" .. key) then
+		else
 			-- half the footprint: neighbours in a cluster may touch
-			layout:reserve(x, z, foot[1] * scale * 0.5)
-			local cf = Props.at(x, z, yaw + 180, y)
-			Models.place(self.ctx.parent, key, cf, scale, foot[2] * scale > 6)
+			layout:reserve(x, z, kind[1] * scale * 0.5)
+			local other = kind.other
+			if Models.has("prop/" .. key) then
+				local model = Models.place(parent, key, cf, scale, shadow)
+				if kind.tall then
+					stretch(model, kind.tall)
+				end
+			elseif other and Models.has("prop/" .. other[1]) then
+				paint(Models.place(parent, other[1], cf, scale * other[2], shadow), other[3])
+			end
 		end
 	end
 end

@@ -34,18 +34,22 @@ Theme.style = {
 
 local WATER = rgb(5, 12, 13)
 local SKY = rgb(84, 150, 122)
+local STEP = rgb(112, 124, 104)
 local WITCH = rgb(120, 255, 90)
 local TEAL = rgb(60, 230, 200)
 
-local FOOTPRINT = {
-	Mushrooms = { 2.4, 5 },
-	Rowboat = { 3.4, 3.5 },
-	SerpentIdol = { 3, 13 },
-	SunkenTemple = { 17, 24 },
-	SwampRocks = { 3.4, 5 },
-	SwampTree = { 3.6, 17 },
-	Totem = { 1.4, 9 },
-	WitchHut = { 5, 15 },
+local DAMP = rgb(150, 176, 140)
+
+-- see Stage:props
+local KINDS = {
+	Mushrooms = { 2.2, 6 },
+	Rowboat = { 3.4, 3.5, other = { "Cart", 0.9, DAMP } },
+	SerpentIdol = { 3, 13, other = { "Statue", 0.93, DAMP } },
+	SunkenTemple = { 17, 24, other = { "CastleRuin", 1.05, DAMP } },
+	SwampRocks = { 3.4, 5, other = { "Rubble", 1.4, DAMP } },
+	SwampTree = { 3.6, 17, other = { "DeadTree", 1.5, rgb(140, 150, 130) } },
+	Totem = { 1.4, 9, other = { "Pillar", 0.8, DAMP } },
+	WitchHut = { 5, 15, other = { "House1", 0.95, DAMP } },
 }
 
 local function water(parent, part)
@@ -97,7 +101,7 @@ local POOLS = {
 	-- the flooded market in front
 	{ 62, 42, 34 },
 	{ 82, 38, 28 },
-	{ 45, 47, 20 },
+	{ 42, 45, 25 },
 	{ 90, -22, 24 },
 }
 
@@ -152,7 +156,24 @@ function Theme.decorate(ctx)
 	-- and the moon, a path of light over the lake
 	stage:stain(24, -128, 130, 34, 88, rgb(150, 230, 180), 0.35, 1.2)
 	stage:stain(24, -118, 90, 12, 88, rgb(220, 255, 220), 0.4, 1.2)
-	stage:props(FOOTPRINT, Theme.props)
+	-- broad steps rise out of the water to the temple door
+	for i = 0, 1 do
+		local size = 34 - i * 6
+		local step = Props.block(
+			parent,
+			origin,
+			4,
+			0.2 + i * 0.7,
+			-62 - i * 3,
+			size,
+			1.2,
+			8,
+			STEP,
+			Enum.Material.Slate
+		)
+		step.CastShadow = false
+	end
+	stage:props(KINDS, Theme.props)
 
 	-- the banks sink into the lake without a hard line
 	for _, s in

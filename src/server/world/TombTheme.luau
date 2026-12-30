@@ -1,5 +1,6 @@
 -- Tombs of the Sun Kings: a road of war through a city the desert swallowed. The last light lies on the pyramid,
 -- stone kings still sit on their thrones, and between the bends lies what the robbers left behind.
+local Dressing = require(script.Parent.Dressing)
 local Props = require(script.Parent.Props)
 local Stage = require(script.Parent.MireStage)
 
@@ -34,24 +35,28 @@ Theme.style = {
 local GOLD = rgb(255, 196, 80)
 local FIRELIGHT = rgb(255, 140, 50)
 
-local FOOTPRINT = {
+local DRY = rgb(255, 214, 160)
+
+-- see Stage:props
+local KINDS = {
 	Barrels = { 2.2, 4 },
 	Brazier = { 1.4, 4.1 },
 	Cart = { 2.6, 5 },
-	DeadPalm = { 2, 14 },
-	DragonRibs = { 5, 6 },
-	Obelisk = { 2.2, 20 },
-	Pyramid = { 25, 34 },
-	Sarcophagus = { 3.6, 5 },
-	SandRocks = { 3.4, 5 },
-	SunColossus = { 6, 26 },
-	TombColumn = { 2.2, 14 },
-	TombRuin = { 7, 13 },
+	DeadPalm = { 2, 12.5 },
+	DragonRibs = { 5, 9.8 },
+	-- the mesh came out short and thick
+	Obelisk = { 2.5, 15, tall = 1.8 },
+	Pyramid = { 21, 34 },
+	SandRocks = { 3.4, 5, other = { "Rubble", 1.4, DRY } },
+	Sarcophagus = { 3.6, 5, other = { "Chest", 1.5, DRY } },
+	SunColossus = { 6, 26, other = { "KingStatue", 1.1, DRY } },
+	TombColumn = { 2.2, 14, other = { "Pillar", 1.25, DRY } },
+	TombRuin = { 7, 13, other = { "RuinArch", 1.5, DRY } },
 }
 
 Theme.props = {
 	-- the pyramid and the two kings who guard its stairs
-	{ "Pyramid", -14, -104, 0, 1.5, -1 },
+	{ "Pyramid", -14, -101, 0, 1.65, -1 },
 	{ "SunColossus", -52, -70, 18, 1.15 },
 	{ "SunColossus", 60, -74, -18, 1.15 },
 	{ "Obelisk", -34, -64, 0, 1.1 },
@@ -139,7 +144,12 @@ function Theme.decorate(ctx)
 		)
 		floor.CastShadow = false
 	end
-	stage:props(FOOTPRINT, Theme.props)
+	stage:props(KINDS, Theme.props)
+
+	-- what is left of the houses along the road
+	for _, w in { { 98, 62, -18, 12 }, { -18, 72, 8, 12 } } do
+		Dressing.wall(ctx, w[1], w[2], w[3], w[4], rgb(196, 160, 112))
+	end
 
 	-- wind: long pale drifts, darker hollows, and red earth where the road was dug out
 	local pale, hollow, clay = rgb(255, 222, 164), rgb(112, 74, 46), rgb(168, 88, 48)
