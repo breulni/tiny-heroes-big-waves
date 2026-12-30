@@ -15,8 +15,8 @@ Dressing.FOOTPRINT = {
 	Banner = { 1, 5.1 },
 	Barrels = { 2.2, 4 },
 	Brazier = { 1.4, 4.1 },
+	BurntTree = { 3, 11 },
 	Cart = { 2.6, 5 },
-	DarkOak = { 4.2, 13 },
 	DarkPine = { 3, 11.2 },
 	DeadTree = { 3, 14 },
 	Fence = { 1.6, 4 },
@@ -26,13 +26,12 @@ Dressing.FOOTPRINT = {
 	House2 = { 6.6, 12 },
 	IceSpikes = { 3.7, 7.7 },
 	Lighthouse = { 5.5, 21.5 },
-	Rocks = { 2.4, 5 },
+	RuinArch = { 4, 8 },
 	Shipwreck = { 5, 12.7 },
 	SnowPine = { 3, 9.2 },
 	SnowRocks = { 3, 5 },
 	Statue = { 2.8, 14 },
 	Tower = { 5, 13.6 },
-	WhaleBones = { 3.8, 6.4 },
 	Windmill = { 6.5, 20.6 },
 }
 
@@ -42,12 +41,13 @@ Dressing.TINT = {
 	Fence = rgb(140, 120, 110),
 	Graves = rgb(120, 118, 130),
 	HarborHouse = rgb(190, 190, 205),
-	SnowPine = rgb(170, 188, 215),
+	DarkPine = rgb(140, 128, 116),
+	SnowPine = rgb(190, 204, 226),
 }
 
-local function put(parent, key, cframe, scale, shadow)
+local function put(parent, key, cframe, scale, shadow, color)
 	local model = Models.place(parent, key, cframe, scale, shadow)
-	local tint = Dressing.TINT[key]
+	local tint = color or Dressing.TINT[key]
 	if tint then
 		for _, part in model:GetDescendants() do
 			local surface = part.Name == "Skin" and part:FindFirstChildOfClass("SurfaceAppearance")
@@ -82,12 +82,13 @@ function Dressing.props(ctx, items)
 	end
 end
 
--- Far crags and trees behind the playfield. No layout check, no shadow.
+-- Far trees, ruins and mountains, and things Scatter already checked. The same list with an own tint as 7th value.
+-- No layout check, no shadow.
 function Dressing.backdrop(ctx, items)
 	for _, item in items do
 		if Models.has("prop/" .. item[1]) then
 			local cf = Props.at(item[2], item[3], item[4], item[6] or 0)
-			put(ctx.parent, item[1], cf, item[5], false)
+			put(ctx.parent, item[1], cf, item[5], false, item[7])
 		end
 	end
 end
@@ -110,22 +111,22 @@ function Dressing.stain(ctx, x, z, width, depth, color, transparency, yaw)
 	return sheet
 end
 
--- Bare ground in another material. Turned slabs over each other give it a ragged outline.
-function Dressing.ground(ctx, x, z, width, depth, color, material)
+-- What is left of a house wall: courses of stone that crumble to one side.
+function Dressing.wall(ctx, x, z, yaw, length, color)
+	local base = Props.at(x, z, yaw)
 	for i = 0, 2 do
-		ctx.slabs = (ctx.slabs or 0) + 1
-		local yaw = (x * 7 + z * 3 + i * 61) % 180
-		local size = Vector3.new(width * (1 - i * 0.12), 0.1, depth * (0.8 + i * 0.1))
-		local shift = CFrame.new(math.sin(yaw) * width * 0.1, 0, math.cos(yaw) * depth * 0.1)
-		local turn = CFrame.Angles(0, math.rad(yaw % 50 - 25), 0)
-		local top = 0.001 + ctx.slabs % 40 * 0.0008
-		Props.part(ctx.ground, size, Props.at(x, z, 0, top - 0.05) * shift * turn, color, material).CastShadow =
-			false
+		local part = length * (0.44 - i * 0.07)
+		local height = 3.4 - i * 1.15
+		local cf = base * CFrame.new(-length / 2 + part / 2 + i * length * 0.38, height / 2 - 0.2, 0)
+		local lean = CFrame.Angles(math.rad(i * 3 - 2), math.rad(i * 4 - 3), math.rad(i * -4))
+		Props.part(ctx.parent, Vector3.new(part, height, 1.3), cf * lean, color, Enum.Material.Cobblestone)
 	end
+	local beam = base * CFrame.new(length * 0.1, 1.2, 1.1) * CFrame.Angles(0, math.rad(12), math.rad(24))
+	Props.part(ctx.parent, Vector3.new(length * 0.6, 0.6, 0.6), beam, rgb(48, 38, 34), Enum.Material.Wood)
 end
 
 -- A boulder of three tilted blocks, sunk into the ground.
-function Dressing.crag(parent, x, z, size, color, material, shadow)
+function Dressing.crag(ctx, x, z, size, color, material)
 	local seed = math.floor(x * 13 + z * 7)
 	for i = 0, 2 do
 		local angle = seed + i * 2.3
@@ -134,20 +135,7 @@ function Dressing.crag(parent, x, z, size, color, material, shadow)
 			* CFrame.new(0, s * 0.18, 0)
 			* CFrame.Angles(math.rad(14 + i * 9), angle, math.rad(24 - i * 17))
 		local shade = color:Lerp(Color3.new(), i * 0.14)
-		Props.part(parent, Vector3.new(s, s * 0.95, s * 0.8), cf, shade, material).CastShadow = shadow == true
-	end
-end
-
--- A far mountain: two steep pyramids of four corner wedges.
-function Dressing.peak(parent, x, z, width, height, color, material)
-	for i = 0, 1 do
-		local w, h = width * (1 - i * 0.35), height * (1 - i * 0.4)
-		local base = Props.at(x + i * width * 0.42, z + i * 8, x * 3 + i * 35)
-		for turn = 0, 3 do
-			local half = Vector3.new(w / 2, h, w / 2)
-			local cf = base * CFrame.Angles(0, math.rad(90 * turn), 0) * CFrame.new(-w / 4, h / 2 - 2, w / 4)
-			Props.wedge(parent, half, cf, color, material, "CornerWedgePart").CastShadow = false
-		end
+		Props.part(ctx.parent, Vector3.new(s, s * 0.95, s * 0.8), cf, shade, material)
 	end
 end
 
@@ -219,8 +207,43 @@ function Dressing.brazier(ctx, x, z, scale)
 		return nil
 	end
 	Dressing.props(ctx, { item })
-	Dressing.stain(ctx, x, z, 15, 15, Color3.new(2.4, 0.9, 0.3), 0.45)
+	Dressing.stain(ctx, x, z, 15, 15, rgb(612, 230, 76), 0.45)
 	return Props.at(x, z, 0, 3.9 * scale)
+end
+
+-- Two rings of painted peaks close the horizon on every side. The far ring is paler, as if it stood in the haze.
+-- colours = { near, far, snow or nil }
+function Dressing.ridges(ctx, colours)
+	local rng = Random.new(77)
+	local centre = Vector3.new(0, 0, -15)
+	local function peak(cf, left, right, top, height, thick, color)
+		for _, side in { { left, 1 }, { right, -1 } } do
+			if side[1] > 0 then
+				local size = Vector3.new(thick, height, side[1])
+				local slope = cf * CFrame.new(-side[2] * side[1] / 2, top - height / 2, 0)
+				local turned = slope * CFrame.Angles(0, math.rad(90 * side[2]), 0)
+				Props.wedge(ctx.parent, size, turned, color).CastShadow = false
+			end
+		end
+	end
+	for ring = 1, 2 do
+		local count = 15 - ring * 2
+		for i = 1, count do
+			local angle = (i + rng:NextNumber(-0.25, 0.25)) / count * math.pi * 2
+			local away = Vector3.new(math.cos(angle) * 1.12, 0, math.sin(angle)) * (155 + ring * 50)
+			local cf = CFrame.lookAt(centre + away, centre)
+			local left, right = rng:NextNumber(34, 84), rng:NextNumber(34, 84)
+			local top = rng:NextNumber(24, 52) + ring * 16
+			peak(cf, left, right, top, top + 4, 5, colours[ring])
+			if colours[3] then
+				-- both slopes keep their own snow line
+				for _, side in { { left, 0 }, { 0, right } } do
+					local cap = rng:NextNumber(0.24, 0.5)
+					peak(cf, side[1] * cap, side[2] * cap, top + 0.3, (top + 4) * cap, 6, colours[3])
+				end
+			end
+		end
+	end
 end
 
 -- Birds circling a point: one group that the client turns.
