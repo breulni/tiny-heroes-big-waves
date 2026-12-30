@@ -9,36 +9,42 @@ local rgb = Color3.fromRGB
 local block = Props.block
 local origin = CFrame.identity
 local VORTEX = "rbxasset://textures/particles/forcefield_vortex_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
 local CYAN, CRIMSON = rgb(40, 200, 255), rgb(255, 30, 72)
-local ROCK, ROCK_DARK = rgb(52, 55, 72), rgb(38, 40, 56)
+local ROCK_WEST, ROCK_EAST = rgb(78, 56, 70), rgb(52, 68, 88)
 local IRON = rgb(74, 76, 92)
 -- where the ring stands; the opening of prop/RiftGate at scale 1
-Void.GATE = { x = 0, z = -100, y = -6, scale = 2.5 }
-local HOLE = { y = 17, diameter = 21 }
+Void.GATE = { x = 0, z = -104, y = -10, scale = 3.2 }
+local HOLE = { y = 8, diameter = 20 }
+
+local function picture(disc, face, texture, color, transparency)
+	local decal = Instance.new("Decal")
+	decal.Face = face
+	decal.Texture = texture
+	decal.Color3 = color
+	decal.Transparency = transparency
+	decal.Parent = disc
+end
 
 local function sheet(parent, cf, size, face, color, transparency)
 	local disc = Props.part(parent, size, cf, color)
 	disc.Transparency = 1
 	disc.CastShadow = false
-	local decal = Instance.new("Decal")
-	decal.Face = face
-	decal.Texture = VORTEX
-	decal.Color3 = color
-	decal.Transparency = transparency
-	decal.Parent = disc
+	picture(disc, face, VORTEX, color, transparency)
 	return disc
 end
 
 -- The sky below: a dark sheet, a crimson and a cyan maelstrom that turn against each other, and stars.
 function Void.below(parent)
-	local floor = block(parent, origin, 0, -130, -30, 1150, 1, 1150, rgb(8, 12, 30), Enum.Material.Neon)
+	local floor = block(parent, origin, 0, -130, -30, 1150, 1, 1150, rgb(10, 15, 42), Enum.Material.Neon)
 	floor.CastShadow = false
 	for _, storm in { { -170, -20, CRIMSON, 0.05 }, { 170, -30, CYAN, -0.05 } } do
 		local swirl = Props.motion(parent, "spin", storm[4], 0)
 		local at = CFrame.new(storm[1], -78, storm[2])
-		swirl.PrimaryPart =
-			sheet(swirl, at, Vector3.new(460, 0.2, 460), Enum.NormalId.Top, storm[3], 0.05)
+		local disc = sheet(swirl, at, Vector3.new(460, 0.2, 460), Enum.NormalId.Top, storm[3], 0)
+		picture(disc, Enum.NormalId.Top, SMOKE, storm[3], 0.35)
+		swirl.PrimaryPart = disc
 	end
 	local stars = Props.part(parent, Vector3.new(640, 30, 520), CFrame.new(0, -60, -30), CYAN)
 	stars.Name = "Stars"
@@ -61,14 +67,42 @@ function Void.below(parent)
 	})
 end
 
--- The ring at the end of the world. Two sheets of light turn against each other in its opening, light is sucked in,
--- and a carpet of it falls over the steps.
+-- A crimson galaxy in the sky right behind the ring.
+function Void.above(parent)
+	local swirl = Props.motion(parent, "spin", 0.03, 0, Vector3.zAxis)
+	local at = CFrame.lookAt(Vector3.new(0, 96, -400), Vector3.new(0, 20, 60))
+	local disc = sheet(swirl, at, Vector3.new(520, 520, 0.2), Enum.NormalId.Front, CRIMSON, 0)
+	picture(disc, Enum.NormalId.Front, SMOKE, rgb(190, 20, 90), 0.5)
+	swirl.PrimaryPart = disc
+end
+
+-- The ring in rough blocks, for as long as the library has no mesh of it.
+local function ring(parent, centre, width)
+	for i = 0, 8 do
+		local turn = centre * CFrame.Angles(0, 0, math.rad(-20 + i * 27.5))
+		local size = Vector3.new(11 + i % 2 * 4, width * 0.29, 12 + i % 2 * 3)
+		local color = ROCK_EAST:Lerp(rgb(24, 26, 40), 0.35 + i % 2 * 0.2)
+		Props.part(parent, size, turn * CFrame.new(width / 2 + 4, 0, 0), color, Enum.Material.Basalt).CastShadow =
+			false
+		if i % 2 == 0 then
+			local rune = turn * CFrame.new(width / 2 + 3, 0, -6.2)
+			Props.part(parent, Vector3.new(1.4, width * 0.12, 0.6), rune, CYAN, Enum.Material.Neon).CastShadow =
+				false
+		end
+	end
+end
+
+-- The ring at the end of the world, sunk halfway into its landing. Two sheets of light turn against each other in its opening, light is sucked in,
+-- and a halo turns behind it.
 function Void.gate(parent)
 	local gate = Void.GATE
 	local base = Props.at(gate.x, gate.z, 180, gate.y)
-	Props.mesh(parent, "RiftGate", base, gate.scale, false)
+	local built = Props.mesh(parent, "RiftGate", base, gate.scale, false)
 	local centre = base * CFrame.new(0, HOLE.y * gate.scale, 0)
 	local width = HOLE.diameter * gate.scale
+	if not built then
+		ring(parent, centre, width)
+	end
 
 	local pool = Props.part(
 		parent,
@@ -79,7 +113,7 @@ function Void.gate(parent)
 		Enum.PartType.Cylinder
 	)
 	pool.CastShadow = false
-	for _, layer in { { 0.8, 1.25, CYAN, 0.5 }, { 1.4, 0.8, rgb(190, 250, 255), -0.9 } } do
+	for _, layer in { { 1, 1, CYAN, 0.5 }, { 2, 0.7, rgb(190, 250, 255), -0.9 }, { -14, 2, CYAN, 0.12 } } do
 		local swirl = Props.motion(parent, "spin", layer[4], 0, Vector3.zAxis)
 		local size = Vector3.new(width * layer[2], width * layer[2], 0.1)
 		swirl.PrimaryPart =
@@ -105,22 +139,31 @@ end
 -- Broken ground around the platform, with the light of the void in between. Nobody can walk there.
 -- { x, z, width, depth, yaw, how far it sank, tilt }
 local ISLANDS = {
-	-- the landing of the ring
-	{ 0, -98, 104, 34, 0, 0.6, 0 },
-	{ -78, -92, 44, 24, 8, 3, -2 },
-	{ 80, -93, 48, 26, -7, 2.4, 2 },
-	{ -124, -92, 36, 22, -14, 6, 4 },
-	{ 126, -90, 34, 24, 12, 7, -4 },
-	{ -142, -56, 22, 30, 4, 0.4, 0 },
-	{ -143, 58, 24, 32, -5, 0.4, 0 },
-	{ 143, 56, 24, 32, 5, 0.4, 0 },
-	{ 142, -58, 22, 30, -4, 0.4, 0 },
-	{ -146, 4, 20, 42, 9, 3, -3 },
-	{ 146, -2, 20, 44, 7, 3, 3 },
-	{ -96, 90, 56, 22, 5, 2.4, 0 },
-	{ -30, 92, 50, 26, -4, 3, 2 },
-	{ 34, 90, 52, 22, 6, 2.6, -2 },
-	{ 98, 91, 54, 24, -5, 2.4, 0 },
+	-- the landing of the ring, level with the platform
+	{ 0, -98, 136, 42, 0, 0.02, 0 },
+	{ -88, -91, 38, 25, 7, 2.4, -2 },
+	{ 92, -92, 42, 27, -6, 2, 2 },
+	{ -124, -90, 34, 20, -12, 5, 4 },
+	{ 128, -89, 32, 22, 11, 6, -4 },
+	{ -146, -58, 28, 38, 4, 0.4, 0 },
+	{ -140, -24, 16, 15, -8, 1.6, 0 },
+	{ -144, 14, 24, 44, 6, 2.2, -3 },
+	{ -147, 60, 30, 34, -5, 0.4, 0 },
+	{ 147, 58, 30, 36, 5, 0.4, 0 },
+	{ 140, 25, 16, 15, 8, 1.6, 0 },
+	{ 144, -14, 24, 44, -6, 2.2, 3 },
+	{ 146, -60, 28, 36, -4, 0.4, 0 },
+	-- the cracks of the platform run on between these
+	{ -103, 88, 58, 22, 3, 1.4, 0 },
+	{ -55, 86, 21, 15, -7, 3, 0 },
+	{ -20, 90, 31, 25, 5, 2, 2 },
+	{ 25, 87, 40, 19, -4, 1.6, 0 },
+	{ 63, 88, 18, 20, 8, 3.4, -3 },
+	{ 106, 89, 52, 24, -4, 1.4, 0 },
+	-- further out they are already falling
+	{ -76, 108, 26, 13, 14, 9, 7 },
+	{ 2, 111, 22, 12, -12, 11, -6 },
+	{ 78, 109, 24, 14, -9, 8, 6 },
 }
 
 function Void.islands(parent)
@@ -136,7 +179,7 @@ function Void.islands(parent)
 			item[3],
 			height,
 			item[4],
-			ROCK:Lerp(ROCK_DARK, i % 3 / 2),
+			(if item[1] < 0 then ROCK_WEST else ROCK_EAST):Lerp(rgb(30, 30, 44), i % 3 / 4),
 			Enum.Material.Basalt
 		)
 		slab.CastShadow = false
@@ -157,12 +200,10 @@ local DRIFT = {
 
 function Void.drift(parent)
 	for i, item in DRIFT do
-		if i % 2 == 0 or Props.has == nil then
-			local piece = Props.motion(parent, "bob", 0.35 + i % 3 * 0.12, 1.6 + i % 3 * 0.7)
-			local cf = CFrame.new(item[1], item[2], item[3]) * CFrame.Angles(0.2, math.rad(item[4]), 0.15)
-			if not Props.mesh(piece, "VoidRocks", cf, item[5], false) then
-				Props.rock(piece, cf, ROCK, item[5] * 2, Enum.Material.Basalt)
-			end
+		local piece = Props.motion(parent, "bob", 0.35 + i % 3 * 0.12, 1.6 + i % 3 * 0.7)
+		local cf = CFrame.new(item[1], item[2], item[3]) * CFrame.Angles(0.2, math.rad(item[4]), 0.15)
+		if not Props.mesh(piece, "VoidRocks", cf, item[5], false) then
+			Props.rock(piece, cf, ROCK_WEST, item[5] * 2, Enum.Material.Basalt)
 		end
 	end
 end
@@ -174,15 +215,15 @@ function Void.chain(parent, from, to, links, size)
 	for i = 1, links do
 		local t = (i - 0.5) / links
 		local sag = Vector3.new(0, -math.sin(t * math.pi) * length * 0.08, 0)
-		local cf = CFrame.new(from:Lerp(to, t) + sag) * along.Rotation * CFrame.Angles(0, 0, math.rad(i % 2 * 90))
-		local link = Props.part(
-			parent,
-			Vector3.new(size, size * 0.34, length / links * 1.18),
-			cf,
-			IRON,
-			Enum.Material.DiamondPlate
-		)
-		link.CastShadow = false
+		local cf = CFrame.new(from:Lerp(to, t) + sag)
+			* along.Rotation
+			* CFrame.Angles(0, 0, math.rad(i % 2 * 90))
+		-- two bars; the ends are hidden in the next link
+		for _, x in { -0.32, 0.32 } do
+			local bar = cf * CFrame.new(x * size, 0, 0)
+			local thick = Vector3.new(size * 0.34, size * 0.34, length / links * 1.2)
+			Props.part(parent, thick, bar, IRON, Enum.Material.Metal).CastShadow = false
+		end
 	end
 end
 

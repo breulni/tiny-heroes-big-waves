@@ -6,21 +6,37 @@ local Rifts = {}
 
 local rgb = Color3.fromRGB
 local STEP = 12 -- studs between two kinks
--- above the ground and its stains, below the road (0.075)
-local WALL_Y, GLOW_Y, FLOW_Y = 0.052, 0.06, 0.066
+-- above the floor plates, below the road (0.075)
+local Y = 0.05
 local WALL = rgb(9, 8, 17)
-local CRIMSON = { glow = rgb(255, 26, 66), hot = rgb(255, 150, 132) }
-local CYAN = { glow = rgb(16, 188, 255), hot = rgb(188, 250, 255) }
+local RIM = 0.6 -- studs of black edge, also where a crack is thin
+local CRIMSON = { deep = rgb(150, 4, 38), glow = rgb(255, 40, 70) }
+local CYAN = { deep = rgb(0, 92, 168), glow = rgb(70, 226, 255) }
 
 -- { colour, width at the start, width at the end, points }. They stay clear of the pads and cross roads squarely.
-local MAIN = {
+local RIFTS = {
 	-- the stream that runs from the great ring to the crystal
-	{ CYAN, 13, 3, { { 0, -78 }, { 5, -62 }, { 1, -49 }, { 6, -37 }, { 9, -27 }, { 8, -17 }, { 8, -8 } } },
-	{ CRIMSON, 11, 3, { { 0, 78 }, { -5, 62 }, { -1, 49 }, { -6, 37 }, { -9, 27 }, { -8, 17 }, { -8, 8 } } },
+	{
+		CYAN,
+		12,
+		2.6,
+		{
+			{ 0, -97 },
+			{ -2, -87 },
+			{ 1, -78 },
+			{ 5, -62 },
+			{ 3, -49 },
+			{ 6, -37 },
+			{ 7, -29 },
+			{ 8, -17 },
+			{ 8, -8 },
+		},
+	},
+	{ CRIMSON, 9, 2.4, { { 0, 78 }, { -5, 62 }, { -3, 49 }, { -6, 37 }, { -7, 29 }, { -8, 17 }, { -8, 8 } } },
 	{
 		CRIMSON,
-		10,
-		2.4,
+		8,
+		2,
 		{
 			{ -132, -14 },
 			{ -116, -6 },
@@ -38,8 +54,8 @@ local MAIN = {
 	},
 	{
 		CYAN,
-		10,
-		2.4,
+		8,
+		2,
 		{
 			{ 132, 14 },
 			{ 116, 6 },
@@ -52,26 +68,94 @@ local MAIN = {
 			{ 50, 10 },
 			{ 39, 8 },
 			{ 32, 14 },
-			{ 24, 16 },
-			{ 20, 11 },
-			{ 18, 7 },
-			{ 9, 7 },
+			{ 23, 17 },
+			{ 15, 15.5 },
+			{ 8, 16 },
 		},
 	},
-}
-local BRANCHES = {
-	{ CRIMSON, 7, 3, { { -76, -78 }, { -72, -64 }, { -75, -53 }, { -71, -39 }, { -66, -29 }, { -73, -19 }, { -75, -9 } } },
-	{ CRIMSON, 5, 3, { { -50, -78 }, { -53, -67 }, { -51, -56 }, { -50, -41 }, { -44, -38 }, { -42, -27 }, { -40, -16 }, { -38, -6 } } },
-	{ CRIMSON, 6, 3, { { -70, 78 }, { -68, 64 }, { -70, 50 }, { -69, 34 }, { -70, 14 }, { -67, -3 } } },
-	{ CRIMSON, 6, 3, { { -40, 78 }, { -37, 64 }, { -40, 50 }, { -39, 38 }, { -47, 33 }, { -47, 22 }, { -48, 9 }, { -58, -5 } } },
-	{ CRIMSON, 6, 3, { { -132, -34 }, { -117, -40 }, { -110, -31 }, { -108, -19 }, { -102, -11 } } },
-	{ CRIMSON, 6, 3, { { -132, 40 }, { -118, 33 }, { -107, 37 }, { -105, 24 }, { -110, 10 }, { -116, -6 } } },
-	{ CYAN, 7, 3, { { 76, 78 }, { 71, 64 }, { 73, 48 }, { 77, 38 }, { 79, 28 }, { 80, 18 }, { 82, 9 } } },
-	{ CYAN, 5, 3, { { 50, 78 }, { 53, 67 }, { 51, 56 }, { 50, 41 }, { 45, 37 }, { 44, 26 }, { 42, 15 }, { 39, 8 } } },
-	{ CYAN, 6, 3, { { 66, -78 }, { 69, -66 }, { 69, -55 }, { 74, -51 }, { 79, -44 }, { 78, -33 }, { 78, -20 }, { 75, 3 } } },
-	{ CYAN, 6, 3, { { 38, -78 }, { 37, -64 }, { 39, -50 }, { 39, -37 }, { 44, -29 }, { 47, -19 }, { 50, -9 }, { 58, 6 } } },
-	{ CYAN, 6, 3, { { 132, 34 }, { 117, 40 }, { 110, 31 }, { 108, 19 }, { 102, 12 } } },
-	{ CYAN, 6, 3, { { 132, -40 }, { 118, -33 }, { 107, -37 }, { 105, -24 }, { 110, -10 }, { 116, 6 } } },
+	{
+		CRIMSON,
+		5,
+		2.2,
+		{ { -76, -78 }, { -72, -64 }, { -75, -53 }, { -71, -39 }, { -66, -29 }, { -73, -19 }, { -75, -9 } },
+	},
+	{
+		CRIMSON,
+		4,
+		2.2,
+		{
+			{ -50, -78 },
+			{ -53, -67 },
+			{ -51, -56 },
+			{ -50, -41 },
+			{ -44, -38 },
+			{ -42, -27 },
+			{ -40, -16 },
+			{ -38, -6 },
+		},
+	},
+	{ CRIMSON, 4.4, 2.2, { { -70, 78 }, { -68, 64 }, { -70, 50 }, { -69, 34 }, { -70, 14 }, { -67, -3 } } },
+	{
+		CRIMSON,
+		4.4,
+		2.2,
+		{
+			{ -40, 78 },
+			{ -37, 64 },
+			{ -40, 50 },
+			{ -39, 38 },
+			{ -47, 33 },
+			{ -47, 22 },
+			{ -48, 9 },
+			{ -58, -5 },
+		},
+	},
+	{ CRIMSON, 4.4, 2.2, { { -132, -34 }, { -117, -40 }, { -110, -31 }, { -108, -19 }, { -102, -11 } } },
+	{
+		CRIMSON,
+		4.4,
+		2.2,
+		{ { -132, 40 }, { -118, 33 }, { -107, 37 }, { -105, 24 }, { -110, 10 }, { -116, -6 } },
+	},
+	{ CYAN, 5, 2.2, { { 76, 78 }, { 71, 64 }, { 73, 48 }, { 77, 38 }, { 79, 28 }, { 80, 18 }, { 82, 9 } } },
+	{
+		CYAN,
+		4,
+		2.2,
+		{ { 50, 78 }, { 53, 67 }, { 51, 56 }, { 50, 41 }, { 45, 37 }, { 44, 26 }, { 42, 15 }, { 39, 8 } },
+	},
+	{
+		CYAN,
+		4.4,
+		2.2,
+		{
+			{ 66, -78 },
+			{ 69, -66 },
+			{ 69, -55 },
+			{ 74, -51 },
+			{ 79, -44 },
+			{ 78, -33 },
+			{ 78, -20 },
+			{ 75, 3 },
+		},
+	},
+	{
+		CYAN,
+		4.4,
+		2.2,
+		{
+			{ 38, -78 },
+			{ 37, -64 },
+			{ 39, -50 },
+			{ 39, -37 },
+			{ 44, -29 },
+			{ 47, -19 },
+			{ 50, -9 },
+			{ 58, 6 },
+		},
+	},
+	{ CYAN, 4.4, 2.2, { { 132, 34 }, { 117, 40 }, { 110, 31 }, { 108, 19 }, { 102, 12 } } },
+	{ CYAN, 4.4, 2.2, { { 132, -40 }, { 118, -33 }, { 107, -37 }, { 105, -24 }, { 110, -10 }, { 116, 6 } } },
 }
 
 -- Cuts long stretches in pieces with a kink and an own width, so a crack never looks drawn with a ruler.
@@ -99,38 +183,47 @@ local function tear(rift, rng)
 	return list, widths
 end
 
--- One attachment per kink, turned halfway into the bend so that neighbouring beams meet without a gap.
-local function joints(host, list, y, shift, widths)
+-- One attachment per kink on the line `offset(i)` beside the middle of the crack, turned halfway into the bend so that
+-- neighbouring beams meet without a gap.
+local function joints(host, list, offset)
 	local made = {}
 	for i, point in list do
 		local before = list[i - 1] or point * 2 - list[i + 1]
 		local after = list[i + 1] or point * 2 - list[i - 1]
 		local along = (after - before).Unit
+		local across = along:Cross(Vector3.yAxis)
 		local attachment = Instance.new("Attachment")
 		-- a beam leaves along X and is as wide as Y
-		attachment.CFrame = CFrame.fromMatrix(
-			point + Vector3.new(0, y, widths[i] * shift),
-			along,
-			along:Cross(Vector3.yAxis)
-		)
+		attachment.CFrame =
+			CFrame.fromMatrix(point + across * offset(i) + Vector3.new(0, Y, 0), along, across)
 		attachment.Parent = host
 		made[i] = attachment
 	end
 	return made
 end
 
-local function ribbon(host, made, widths, share, extra, properties)
+-- A strip of the crack between two lines, as shares of its width (-0.5 to 0.5, positive is south).
+-- Strips lie side by side and never overlap: the engine sorts see-through beams by distance, so overlapping ones
+-- would swap places while the camera moves.
+local function strip(host, list, widths, from, to, rim, color, properties)
+	-- one answer for the whole crack: a strip that changes sides at a kink would cross the others
+	local south = if (list[#list] - list[1]):Cross(Vector3.yAxis).Z >= 0 then 1 else -1
+	local made = joints(host, list, function(i)
+		return ((from + to) / 2 * widths[i] + rim / 2) * south
+	end)
 	for i = 1, #made - 1 do
 		local beam = Instance.new("Beam")
 		beam.Attachment0, beam.Attachment1 = made[i], made[i + 1]
-		beam.Width0, beam.Width1 = widths[i] * share + extra, widths[i + 1] * share + extra
+		beam.Width0 = (to - from) * widths[i] + math.abs(rim)
+		beam.Width1 = (to - from) * widths[i + 1] + math.abs(rim)
 		beam.CurveSize0, beam.CurveSize1 = 0, 0
 		beam.Segments = 1
 		beam.FaceCamera = false
 		beam.LightInfluence = 0
 		beam.LightEmission = 0
+		beam.Color = ColorSequence.new(color)
 		beam.Transparency = NumberSequence.new(0)
-		for key, value in properties do
+		for key, value in properties or {} do
 			beam[key] = value
 		end
 		beam.Parent = host
@@ -138,34 +231,18 @@ local function ribbon(host, made, widths, share, extra, properties)
 end
 
 function Rifts.build(ctx)
-	local host = Props.part(ctx.ground, Vector3.one, CFrame.new(0, -1, 0), WALL)
+	local host = Props.part(ctx.ground, Vector3.one, CFrame.identity, WALL)
 	host.Name = "Rifts"
 	host.Transparency = 1
 	host.CastShadow = false
-	local function crack(rift, main)
+	for _, rift in RIFTS do
 		local list, widths = tear(rift, ctx.rng)
-		-- The play camera looks from the south, so it sees the north wall of a chasm: the glow sits lower.
-		ribbon(host, joints(host, list, WALL_Y + 1, -0.06, widths), widths, 1, 1.2, { Color = ColorSequence.new(WALL) })
-		local deep = joints(host, list, GLOW_Y + 1, 0.08, widths)
-		ribbon(host, deep, widths, 0.62, 0, { Color = ColorSequence.new(rift[1].glow), Brightness = 1.4 })
-		if main then
-			local flow = joints(host, list, FLOW_Y + 1, 0.12, widths)
-			ribbon(host, flow, widths, 0.4, 0, {
-				Color = ColorSequence.new(rift[1].hot),
-				Texture = "rbxasset://textures/particles/smoke_main.dds",
-				TextureMode = Enum.TextureMode.Static,
-				TextureLength = 9,
-				TextureSpeed = -0.35,
-				LightEmission = 1,
-				Brightness = 2,
-			})
-		end
-	end
-	for _, rift in BRANCHES do
-		crack(rift, false)
-	end
-	for _, rift in MAIN do
-		crack(rift, true)
+		local light = rift[1]
+		-- The play camera looks from the south, so it sees the lit north wall of a chasm and not the south wall.
+		strip(host, list, widths, -0.5, -0.3, -RIM, WALL)
+		strip(host, list, widths, -0.3, 0, 0, light.deep)
+		strip(host, list, widths, 0, 0.36, 0, light.glow, { Brightness = 1.5 })
+		strip(host, list, widths, 0.36, 0.5, RIM, WALL)
 	end
 end
 
