@@ -17,7 +17,9 @@ function ViewToggle.start()
 		Position = UDim2.fromOffset(12, 84),
 		Parent = root,
 	}, function()
-		button.Text = if CameraRig.toggle() then "Walk" else "Map view"
+		local overview = CameraRig.toggle()
+		button.Text = if overview then "Walk" else "Map view"
+		Store.set("walking", not overview)
 	end)
 	local runId
 	Store.observe("run", function(run)
@@ -26,6 +28,7 @@ function ViewToggle.start()
 			runId = nil
 		elseif run.runId ~= runId then
 			runId = run.runId
+			Store.set("walking", false)
 			button.Text = "Walk"
 		end
 	end)
