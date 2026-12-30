@@ -29,11 +29,11 @@ end
 
 -- A dimmed modal panel that is open while Store "screen" equals name and no run is active.
 -- Build the widgets first, then call view.start(render, onOpen).
-function ScreenUtil.modal(name: string, title: string)
+function ScreenUtil.modal(name: string, title: string, accent: Color3?)
 	local root, gui = Kit.screen(name .. "Screen", 10)
 	gui.Enabled = false
 	Kit.backdrop({ Parent = root })
-	local content, panel = Kit.panel(root, title, PANEL_SIZE, ScreenUtil.close)
+	local content, panel = Kit.panel(root, title, PANEL_SIZE, ScreenUtil.close, accent)
 	local view = { gui = gui, root = root, content = content, panel = panel, open = false }
 
 	function view.start(render: () -> (), onOpen: (() -> ())?)
@@ -81,21 +81,24 @@ function ScreenUtil.card(props: Kit.Props): Frame
 	for k, v in props do
 		p[k] = v
 	end
-	return Kit.make("Frame", p, { Kit.corner(14) })
+	return Kit.make("Frame", p, { Kit.corner(14), Kit.stroke(Color3.fromRGB(214, 194, 156), 2) })
 end
 
 -- Red "something to do here" dot in the top right corner of a button.
 function ScreenUtil.dot(parent: Instance): Frame
-	return Kit.make("Frame", {
+	local dot = Kit.make("Frame", {
 		Name = "Dot",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -5, 0, 5),
-		Size = UDim2.fromOffset(22, 22),
+		Position = UDim2.new(1, -6, 0, 6),
+		Size = UDim2.fromOffset(28, 28),
 		BackgroundColor3 = Kit.colors.red,
 		Visible = false,
 		ZIndex = 3,
 		Parent = parent,
-	}, { Kit.corner(11), Kit.stroke(Kit.colors.white, 3) })
+	}, { Kit.corner(14), Kit.stroke(Kit.colors.white, 3) })
+	Kit.title({ Text = "!", TextSize = 22, Size = UDim2.fromScale(1, 1), Parent = dot })
+	Kit.pulse(dot, 1.18)
+	return dot
 end
 
 local function darken(instance: Instance)

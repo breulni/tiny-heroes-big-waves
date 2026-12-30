@@ -11,9 +11,9 @@ function ViewToggle.start()
 	button = Kit.button({
 		Name = "View",
 		Text = "Walk",
-		TextSize = 20,
+		TextSize = 23,
 		Color = Kit.colors.purple,
-		Size = UDim2.fromOffset(96, 56),
+		Size = UDim2.fromOffset(108, 86),
 		Position = UDim2.fromOffset(12, 84),
 		Parent = root,
 	}, function()

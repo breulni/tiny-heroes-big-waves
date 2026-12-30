@@ -1,8 +1,10 @@
 -- Shared look and building blocks for every screen: colours, fonts, buttons, panels, scaling.
--- Design at 1100 x 620; Kit.screen scales everything. Touch targets are at least 64 x 56 design pixels.
+-- Design at 1100 x 620; Kit.screen scales everything. A phone scales to about 0.5, so buttons used during play
+-- are 86 design pixels high to stay at 44 real pixels.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local Kit = {}
 
@@ -118,6 +120,94 @@ function Kit.title(props: Props): TextLabel
 	return label
 end
 
+local LIP = 7 -- design pixels of darker bottom edge
+
+local function shade(value: number): Color3
+	return Color3.new(value, value, value)
+end
+
+-- A gradient multiplies the button colour, so the lip follows every colour change for free.
+local function raised(lip: number): ColorSequence
+	return ColorSequence.new({
+		ColorSequenceKeypoint.new(0, shade(1)),
+		ColorSequenceKeypoint.new(0.45, shade(0.97)),
+		ColorSequenceKeypoint.new(1 - lip - 0.002, shade(0.88)),
+		ColorSequenceKeypoint.new(1 - lip, shade(0.66)),
+		ColorSequenceKeypoint.new(1, shade(0.66)),
+	})
+end
+
+local PRESSED = ColorSequence.new(shade(0.8), shade(0.92))
+
+-- Depth, highlight, hover and press motion. All motion goes through the "Pop" scale.
+local function juice(button: TextButton)
+	local height = button.Size.Y.Offset
+	local normal = raised(if height > 0 then math.clamp(LIP / height, 0.04, 0.16) else 0.1)
+	local gradient = Kit.make("UIGradient", { Rotation = 90, Color = normal, Parent = button })
+	local gloss = Kit.make("Frame", {
+		Name = "Gloss",
+		BackgroundColor3 = Kit.colors.white,
+		BackgroundTransparency = 0.78,
+		Position = UDim2.fromOffset(9, 4),
+		Size = UDim2.new(1, -18, 0, math.clamp(height * 0.14, 6, 14)),
+		ZIndex = 0,
+		Parent = button,
+	}, { Kit.corner(7) })
+	-- Outline around the letters, next to the border stroke that was added first.
+	local edge = Kit.make("UIStroke", {
+		Name = "TextEdge",
+		Color = Kit.colors.ink,
+		Thickness = 2,
+		Transparency = 0.35,
+		Parent = button,
+	})
+	button:GetPropertyChangedSignal("Interactable"):Connect(function()
+		gloss.Visible = button.Interactable
+		edge.Transparency = if button.Interactable then 0.35 else 0.8
+	end)
+
+	local pop = Kit.make("UIScale", { Name = "Pop", Parent = button })
+	local hovering = false
+	local function scaleTo(value: number)
+		if not GuiService.ReducedMotionEnabled then
+			TweenService:Create(pop, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Scale = value }):Play()
+		end
+	end
+	local function release()
+		gradient.Color = normal
+		scaleTo(if hovering then 1.04 else 1)
+	end
+	local function pointer(input)
+		return input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+	end
+	button.InputBegan:Connect(function(input)
+		if button.Interactable and pointer(input) then
+			gradient.Color = PRESSED
+			scaleTo(0.94)
+		end
+	end)
+	button.InputEnded:Connect(function(input)
+		if pointer(input) then
+			release()
+		end
+	end)
+	button.MouseEnter:Connect(function()
+		if
+			button.Interactable
+			and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		then
+			hovering = true
+			scaleTo(1.04)
+		end
+	end)
+	button.MouseLeave:Connect(function()
+		hovering = false
+		release()
+	end)
+	return pop
+end
+
 -- Kit.button({ Text=, Color=, Size=, Position=, Parent=, TextSize= }, onClick). onClick may yield; double taps are ignored.
 function Kit.button(props: Props, onClick: (() -> ())?): TextButton
 	local color = props.Color or Kit.colors.blue
@@ -127,7 +217,7 @@ function Kit.button(props: Props, onClick: (() -> ())?): TextButton
 		TextSize = 24,
 		TextColor3 = Kit.colors.white,
 		Size = UDim2.fromOffset(180, 60),
-		AutoButtonColor = true,
+		AutoButtonColor = false,
 		TextWrapped = true,
 	}
 	for k, v in props do
@@ -136,15 +226,17 @@ function Kit.button(props: Props, onClick: (() -> ())?): TextButton
 		end
 	end
 	local button = Kit.make("TextButton", p, { Kit.corner(16), Kit.stroke() })
-	local pop = Kit.make("UIScale", { Name = "Pop", Parent = button })
+	local pop = juice(button)
 	local busy = false
 	button.Activated:Connect(function()
 		if busy or not onClick then
 			return
 		end
 		busy = true
-		pop.Scale = 0.92
-		TweenService:Create(pop, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		if not GuiService.ReducedMotionEnabled then
+			pop.Scale = 0.92
+			TweenService:Create(pop, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		end
 		local ok, err = pcall(onClick)
 		busy = false
 		if not ok then
@@ -188,8 +280,14 @@ function Kit.setButton(button: TextButton, text: string?, color: Color3?, enable
 	end
 end
 
--- Centered modal panel with a title bar and close button. Returns content frame and the panel.
-function Kit.panel(root: Instance, title: string, size: Vector2, onClose: (() -> ())?): (Frame, Frame)
+-- Centered modal panel with a coloured header and close button. Returns content frame and the panel.
+function Kit.panel(
+	root: Instance,
+	title: string,
+	size: Vector2,
+	onClose: (() -> ())?,
+	accent: Color3?
+): (Frame, Frame)
 	local panel = Kit.make("Frame", {
 		Name = "Panel",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -198,33 +296,46 @@ function Kit.panel(root: Instance, title: string, size: Vector2, onClose: (() ->
 		BackgroundColor3 = Kit.colors.paper,
 		Active = true,
 		Parent = root,
-	}, { Kit.corner(22), Kit.stroke(nil, 4) })
-	Kit.label({
+	}, { Kit.corner(24), Kit.stroke(nil, 5) })
+	Kit.make("Frame", {
+		Name = "Header",
+		BackgroundColor3 = accent or Kit.colors.blue,
+		Position = UDim2.fromOffset(6, 6),
+		Size = UDim2.new(1, -12, 0, 60),
+		ZIndex = 0,
+		Parent = panel,
+	}, {
+		Kit.corner(18),
+		Kit.make("UIGradient", { Rotation = 90, Color = raised(0.1) }),
+	})
+	Kit.title({
 		Name = "Title",
 		Text = title,
-		FontFace = Kit.fontBold,
-		TextSize = 32,
-		Size = UDim2.new(1, -160, 0, 64),
-		Position = UDim2.fromOffset(28, 0),
+		TextSize = 34,
+		Size = UDim2.new(1, -160, 0, 60),
+		Position = UDim2.fromOffset(28, 4),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Parent = panel,
 	})
 	if onClose then
+		-- Sticks out over the corner: 86 design pixels without pushing into the content.
 		Kit.button({
 			Name = "Close",
 			Text = "X",
+			TextSize = 32,
 			Color = Kit.colors.red,
-			Size = UDim2.fromOffset(64, 56),
+			Size = UDim2.fromOffset(88, 86),
 			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, -8, 0, 6),
+			Position = UDim2.new(1, 8, 0, -10),
+			ZIndex = 2,
 			Parent = panel,
 		}, onClose)
 	end
 	local content = Kit.make("Frame", {
 		Name = "Content",
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(20, 68),
-		Size = UDim2.new(1, -40, 1, -84),
+		Position = UDim2.fromOffset(20, 74),
+		Size = UDim2.new(1, -40, 1, -80),
 		Parent = panel,
 	})
 	return content, panel
@@ -251,7 +362,7 @@ function Kit.bar(props: Props, color: Color3): (Frame, (number, string?) -> ())
 	local frame = Kit.make(
 		"Frame",
 		{ BackgroundColor3 = Kit.colors.ink, ClipsDescendants = true },
-		{ Kit.corner(10) }
+		{ Kit.corner(12), Kit.stroke() }
 	)
 	for k, v in props do
 		(frame :: any)[k] = v
@@ -259,13 +370,12 @@ function Kit.bar(props: Props, color: Color3): (Frame, (number, string?) -> ())
 	local fill = Kit.make(
 		"Frame",
 		{ BackgroundColor3 = color, Size = UDim2.fromScale(0, 1), Parent = frame },
-		{ Kit.corner(10) }
+		{ Kit.corner(12), Kit.make("UIGradient", { Rotation = 90, Color = raised(0.18) }) }
 	)
-	local label = Kit.label({
+	local label = Kit.title({
 		Text = "",
-		TextColor3 = Kit.colors.white,
 		Size = UDim2.fromScale(1, 1),
-		TextSize = 18,
+		TextSize = 20,
 		ZIndex = 2,
 		Parent = frame,
 	})
@@ -282,6 +392,59 @@ function Kit.clear(parent: Instance)
 			child:Destroy()
 		end
 	end
+end
+
+-- One short overshoot, for a value that just changed.
+function Kit.bump(gui: GuiObject, amount: number?)
+	local scale = gui:FindFirstChildOfClass("UIScale") or Kit.make("UIScale", { Parent = gui })
+	if GuiService.ReducedMotionEnabled then
+		return
+	end
+	scale.Scale = amount or 1.18
+	TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+end
+
+-- Endless gentle breathing. Not for a button itself: its scale belongs to the press motion.
+function Kit.pulse(gui: GuiObject, amount: number)
+	local scale = gui:FindFirstChildOfClass("UIScale") or Kit.make("UIScale", { Parent = gui })
+	if GuiService.ReducedMotionEnabled then
+		return
+	end
+	local info = TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+	TweenService:Create(scale, info, { Scale = amount }):Play()
+end
+
+-- Soft light beams that turn a little behind a reward.
+function Kit.rays(parent: Instance, color: Color3, size: number): Frame
+	local holder = Kit.make("Frame", {
+		Name = "Rays",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(size, size),
+		ZIndex = 0,
+		Parent = parent,
+	})
+	local fade = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	for i = 0, 5 do
+		Kit.make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.new(1, 0, 0, size * 0.09),
+			Rotation = i * 30,
+			BackgroundColor3 = color,
+			Parent = holder,
+		}, { Kit.make("UIGradient", { Transparency = fade }) })
+	end
+	if not GuiService.ReducedMotionEnabled then
+		local info = TweenInfo.new(6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		TweenService:Create(holder, info, { Rotation = 90 }):Play()
+	end
+	return holder
 end
 
 function Kit.popIn(gui: GuiObject)

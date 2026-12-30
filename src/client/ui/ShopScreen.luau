@@ -6,6 +6,7 @@ local Store = require(script.Parent.Parent.Store)
 local Sound = require(script.Parent.Parent.world.Sound)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
+local Icons = require(script.Parent.Icons)
 local config = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("config")
 local Products = require(config.Products)
 local Rarities = require(config.Rarities)
@@ -107,9 +108,9 @@ local function robuxButton(parent, key, def, props)
 end
 
 local function starButton(parent, key, def, props)
-	local text = `★ {def.starPrice}`
+	local text = tostring(def.starPrice)
 	local armed = false
-	local button
+	local button, icon
 	props.Parent = parent
 	props.Color = Kit.colors.orange
 	props.Text = text
@@ -119,21 +120,25 @@ local function starButton(parent, key, def, props)
 		if not armed then
 			armed = true
 			button.Text = "Confirm?"
+			icon.Visible = false
 			task.delay(3, function()
 				armed = false
 				button.Text = text
+				icon.Visible = true
 			end)
 			return
 		end
 		armed = false
 		button.Text = text
+		icon.Visible = true
 		send("buyWithStars", { itemKey = key }, `{def.name} unlocked!`)
 	end)
+	icon = Icons.onButton(button, "star", 34)
 end
 
 -- Both price buttons side by side along the bottom of a card, or one "Owned" plate.
 local function priceRow(parent, key, def, profile)
-	local at = UDim2.new(0, 10, 1, -66)
+	local at = UDim2.new(0, 10, 1, -96)
 	if owned(key, def, profile) then
 		local plate = Kit.label({
 			Text = "Owned",
@@ -143,22 +148,23 @@ local function priceRow(parent, key, def, profile)
 			BackgroundTransparency = 0,
 			BackgroundColor3 = Kit.colors.gray,
 			Position = at,
-			Size = UDim2.new(1, -20, 0, 56),
+			Size = UDim2.new(1, -20, 0, 86),
 			Parent = parent,
 		})
 		Kit.corner(16).Parent = plate
+		Icons.create("check", 36, { Position = UDim2.new(0, 14, 0.5, -18), Parent = plate })
 	elseif def.starPrice and hidden(def, profile) then
-		starButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 56) })
+		starButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 86) })
 	elseif def.starPrice then
-		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(0.5, -15, 0, 56) })
+		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(0.5, -15, 0, 86) })
 		starButton(
 			parent,
 			key,
 			def,
-			{ Position = UDim2.new(0.5, 5, 1, -66), Size = UDim2.new(0.5, -15, 0, 56) }
+			{ Position = UDim2.new(0.5, 5, 1, -96), Size = UDim2.new(0.5, -15, 0, 86) }
 		)
 	else
-		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 56) })
+		robuxButton(parent, key, def, { Position = at, Size = UDim2.new(1, -20, 0, 86) })
 	end
 end
 
@@ -180,7 +186,7 @@ local function renderStars(profile)
 	if profile.flags.randomItemsRestricted then
 		note(scroll, 1, "Earn stars by playing", 120, 32)
 	else
-		local bundles = row(scroll, 1, 190)
+		local bundles = row(scroll, 1, 220)
 		Kit.make("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
 			Padding = UDim.new(0, 12),
@@ -190,7 +196,7 @@ local function renderStars(profile)
 		})
 		for i, key in BUNDLES do
 			local def = Products.defs[key]
-			local frame = card(bundles, i, UDim2.fromOffset(310, 186))
+			local frame = card(bundles, i, UDim2.fromOffset(310, 216))
 			Kit.label({
 				Text = def.name,
 				FontFace = Kit.fontBold,
@@ -199,15 +205,17 @@ local function renderStars(profile)
 				Size = UDim2.new(1, 0, 0, 30),
 				Parent = frame,
 			})
-			Kit.label({
-				Text = `★ {def.grant.stars}`,
-				FontFace = Kit.fontBold,
-				TextSize = 40,
-				TextColor3 = Kit.colors.orange,
-				Position = UDim2.fromOffset(0, 48),
-				Size = UDim2.new(1, 0, 0, 56),
-				Parent = frame,
-			})
+			Icons.row(
+				{ Position = UDim2.fromOffset(0, 48), Size = UDim2.new(1, 0, 0, 56), Parent = frame },
+				"star",
+				48,
+				{
+					Text = tostring(def.grant.stars),
+					FontFace = Kit.fontBold,
+					TextSize = 40,
+					TextColor3 = Kit.colors.orange,
+				}
+			)
 			priceRow(frame, key, def, profile)
 		end
 	end
@@ -232,7 +240,7 @@ local function renderStars(profile)
 end
 
 local function renderUpgrades(profile)
-	local grid = row(scroll, 1, 0, UDim2.fromOffset(478, 160))
+	local grid = row(scroll, 1, 0, UDim2.fromOffset(478, 190))
 	for i, key in UPGRADES do
 		local def = Products.defs[key]
 		-- Where Robux may not lead to random items, only the star price stays.
@@ -301,8 +309,8 @@ local function equipButton(parent, skinId, skin, profile)
 	local button = Kit.button({
 		Text = if equipped then "Unequip" else "Equip",
 		Color = if equipped then Kit.colors.purple else Kit.colors.blue,
-		Position = UDim2.new(0, 10, 1, -66),
-		Size = UDim2.new(1, -20, 0, 56),
+		Position = UDim2.new(0, 10, 1, -96),
+		Size = UDim2.new(1, -20, 0, 86),
 		Parent = parent,
 	}, function()
 		local value = if equipped then nil else skinId
@@ -318,7 +326,7 @@ local function equipButton(parent, skinId, skin, profile)
 end
 
 local function renderSkins(profile)
-	local grid = row(scroll, 1, 0, UDim2.fromOffset(236, 290))
+	local grid = row(scroll, 1, 0, UDim2.fromOffset(236, 350))
 	for i, skinId in Skins.ORDER do
 		local skin = Skins.defs[skinId]
 		local has = profile.skins[skinId] == true
@@ -340,7 +348,7 @@ local function renderSkins(profile)
 			Kit.label({
 				Text = "Owned",
 				TextSize = 18,
-				Position = UDim2.new(0, 0, 1, -96),
+				Position = UDim2.new(0, 0, 1, -126),
 				Size = UDim2.new(1, 0, 0, 24),
 				Parent = frame,
 			})
@@ -352,22 +360,22 @@ local function renderSkins(profile)
 				frame,
 				key,
 				def,
-				{ Position = UDim2.new(0, 10, 1, -130), Size = UDim2.new(1, -20, 0, 56) }
+				{ Position = UDim2.new(0, 10, 1, -188), Size = UDim2.new(1, -20, 0, 86) }
 			)
 			if def.starPrice then
 				starButton(
 					frame,
 					key,
 					def,
-					{ Position = UDim2.new(0, 10, 1, -66), Size = UDim2.new(1, -20, 0, 56) }
+					{ Position = UDim2.new(0, 10, 1, -96), Size = UDim2.new(1, -20, 0, 86) }
 				)
 			end
 		else
 			Kit.label({
 				Text = "Battle Pass reward",
 				TextSize = 20,
-				Position = UDim2.new(0, 10, 1, -66),
-				Size = UDim2.new(1, -20, 0, 56),
+				Position = UDim2.new(0, 10, 1, -96),
+				Size = UDim2.new(1, -20, 0, 86),
 				Parent = frame,
 			})
 		end
@@ -382,7 +390,7 @@ local function render()
 	end
 	Kit.clear(scroll)
 	local profile = Store.get("profile")
-	starsLabel.Text = if profile then `★ {profile.stars}` else ""
+	starsLabel.Text = if profile then tostring(profile.stars) else ""
 	if profile then
 		RENDER[tab](profile)
 	else
@@ -411,22 +419,27 @@ function ShopScreen.start()
 	gui.Enabled = false
 	Kit.backdrop({ Parent = root })
 	local content
-	content, panel = Kit.panel(root, "Shop", Vector2.new(1040, 600), close)
+	content, panel = Kit.panel(root, "Shop", Vector2.new(1040, 600), close, Kit.colors.orange)
+	local purse = Kit.make("Frame", {
+		BackgroundColor3 = Kit.colors.paper,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -94, 0, 12),
+		Size = UDim2.fromOffset(170, 48),
+		Parent = panel,
+	}, { Kit.corner(24), Kit.stroke() })
+	Icons.create("star", 38, { Position = UDim2.fromOffset(8, 5), Parent = purse })
 	starsLabel = Kit.label({
 		FontFace = Kit.fontBold,
 		TextSize = 28,
-		TextColor3 = Kit.colors.orange,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -90, 0, 12),
-		Size = UDim2.fromOffset(240, 44),
-		Parent = panel,
+		Position = UDim2.fromOffset(48, 0),
+		Size = UDim2.new(1, -60, 1, 0),
+		Parent = purse,
 	})
 	for i, name in TABS do
 		tabButtons[name] = Kit.button({
 			Text = name,
 			Position = UDim2.fromOffset((i - 1) * 200, 0),
-			Size = UDim2.fromOffset(188, 56),
+			Size = UDim2.fromOffset(188, 86),
 			Parent = content,
 		}, function()
 			Sound.play("click")
@@ -436,7 +449,7 @@ function ShopScreen.start()
 		end)
 	end
 	scroll =
-		Kit.scroll({ Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 1, -94), Parent = content })
+		Kit.scroll({ Position = UDim2.fromOffset(0, 92), Size = UDim2.new(1, 0, 1, -120), Parent = content })
 	Kit.make(
 		"UIListLayout",
 		{ Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = scroll }

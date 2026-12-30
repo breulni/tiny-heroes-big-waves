@@ -5,6 +5,7 @@ local Store = require(script.Parent.Parent.Store)
 local Sound = require(script.Parent.Parent.world.Sound)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
+local Icons = require(script.Parent.Icons)
 local Daily = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("config").Daily)
 
 local DailyScreen = {}
@@ -41,16 +42,35 @@ local function dayCard(i, today, canClaim)
 		Position = UDim2.fromOffset(0, 10),
 		Parent = frame,
 	})
-	Kit.label({
-		Text = `★\n{Daily.REWARDS[i]}`,
-		FontFace = Kit.fontBold,
-		TextSize = 36,
-		Position = UDim2.fromOffset(0, 45),
-		Size = UDim2.new(1, 0, 0, 90),
+	Icons.create("star", if isToday then 62 else 54, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 72),
 		Parent = frame,
 	})
-	local status = if done then "✔ Claimed" elseif isToday then "Today" else ""
-	Kit.label({ Text = status, TextSize = 20, Position = UDim2.new(0, 0, 1, -38), Parent = frame })
+	Kit.label({
+		Text = tostring(Daily.REWARDS[i]),
+		FontFace = Kit.fontBold,
+		TextSize = 36,
+		Position = UDim2.fromOffset(0, 100),
+		Size = UDim2.new(1, 0, 0, 40),
+		Parent = frame,
+	})
+	local status = Kit.make("Frame", {
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0, 0, 1, -38),
+		Size = UDim2.new(1, 0, 0, 28),
+		Parent = frame,
+	})
+	if done then
+		Icons.row(
+			{ Size = UDim2.fromScale(1, 1), Parent = status },
+			"check",
+			24,
+			{ Text = "Claimed", TextSize = 20 }
+		)
+	elseif isToday then
+		Kit.label({ Text = "Today", TextSize = 20, Parent = status })
+	end
 end
 
 local function render()
@@ -69,7 +89,7 @@ local function render()
 		Color = Kit.colors.green,
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 200),
-		Size = UDim2.fromOffset(300, 64),
+		Size = UDim2.fromOffset(300, 86),
 		Parent = content,
 	}, function()
 		claim("claimDaily")
@@ -81,7 +101,7 @@ local function render()
 	local quest = profile.quest
 	local box = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.paperDark,
-		Position = UDim2.fromOffset(0, 282),
+		Position = UDim2.fromOffset(0, 296),
 		Size = UDim2.new(1, 0, 0, 140),
 		Parent = content,
 	}, { Kit.corner(16), Kit.stroke(nil, 2) })
@@ -95,13 +115,20 @@ local function render()
 		Parent = box,
 	})
 	Kit.label({
-		Text = `Reward: ★ {quest.stars}`,
+		Text = "Reward:",
 		TextSize = 22,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(20, 52),
-		Size = UDim2.new(1, -300, 0, 28),
+		Size = UDim2.fromOffset(92, 28),
 		Parent = box,
 	})
+	Icons.row(
+		{ Position = UDim2.fromOffset(112, 52), Size = UDim2.fromOffset(160, 28), Parent = box },
+		"star",
+		28,
+		{ Text = tostring(quest.stars), FontFace = Kit.fontBold, TextSize = 22 },
+		Enum.HorizontalAlignment.Left
+	)
 	local _, set = Kit.bar(
 		{ Position = UDim2.fromOffset(20, 92), Size = UDim2.new(1, -300, 0, 32), Parent = box },
 		Kit.colors.blue
@@ -112,13 +139,14 @@ local function render()
 		Color = Kit.colors.green,
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -20, 0.5, 0),
-		Size = UDim2.fromOffset(230, 72),
+		Size = UDim2.fromOffset(230, 86),
 		Parent = box,
 	}, function()
 		claim("claimQuest")
 	end)
 	if quest.claimed then
-		Kit.setButton(questButton, "✔ Claimed", Kit.colors.gray, false)
+		Kit.setButton(questButton, "Claimed", Kit.colors.gray, false)
+		Icons.onButton(questButton, "check", 30)
 	elseif quest.progress < quest.goal then
 		Kit.setButton(questButton, "In progress", Kit.colors.gray, false)
 	end
@@ -142,7 +170,7 @@ function DailyScreen.start()
 	Kit.backdrop({ Parent = root })
 	content, panel = Kit.panel(root, "Daily Rewards", Vector2.new(1038, 520), function()
 		Store.set("screen", nil)
-	end)
+	end, Kit.colors.green)
 
 	Store.observe("screen", update)
 	Store.observe("run", update)

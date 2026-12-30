@@ -174,12 +174,19 @@ local function build()
 	panel = Kit.make("Frame", {
 		Name = "Panel",
 		Position = UDim2.fromOffset(12, 72),
-		Size = UDim2.fromOffset(236, 414),
+		Size = UDim2.fromOffset(250, 496),
 		BackgroundColor3 = Kit.colors.paper,
 		Active = true,
 		Visible = false,
 		Parent = root,
-	}, { Kit.corner(18), Kit.stroke(nil, 4) })
+	}, {
+		Kit.corner(18),
+		Kit.stroke(nil, 4),
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(238, 230, 214)),
+		}),
+	})
 
 	local function text(name, y, x, width, height, size)
 		parts[name] = Kit.label({
@@ -193,14 +200,15 @@ local function build()
 		})
 	end
 	-- The close button takes the top right corner, the name sits beneath it.
-	text("owner", 8, 100, 68, 52, 16)
-	text("name", 62, 100, 130, 42, 19)
+	text("owner", 8, 100, 58, 84, 16)
+	text("name", 94, 14, 224, 28, 20)
 	parts.name.FontFace = Kit.fontBold
 	Kit.button({
 		Name = "Close",
 		Text = "X",
 		Color = Kit.colors.red,
-		Size = UDim2.fromOffset(60, 56),
+		TextSize = 30,
+		Size = UDim2.fromOffset(86, 86),
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -4, 0, 4),
 		Parent = panel,
@@ -211,20 +219,20 @@ local function build()
 	parts.pips = {}
 	for i = 1, Heroes.CHAMPION do
 		parts.pips[i] = Kit.make("Frame", {
-			Position = UDim2.fromOffset(14 + (i - 1) * 54, 108),
-			Size = UDim2.fromOffset(46, 12),
+			Position = UDim2.fromOffset(16 + (i - 1) * 57, 126),
+			Size = UDim2.fromOffset(48, 14),
 			Parent = panel,
 		}, { Kit.corner(6), Kit.stroke(nil, 2) })
 	end
-	text("damage", 128, 14, 214, 24, 18)
-	text("speed", 154, 14, 214, 24, 18)
-	text("range", 180, 14, 214, 24, 18)
+	text("damage", 144, 16, 224, 24, 18)
+	text("speed", 168, 16, 224, 24, 18)
+	text("range", 192, 16, 224, 24, 18)
 
 	parts.upgrade = Kit.button({
 		Name = "Upgrade",
 		Color = Kit.colors.green,
-		Position = UDim2.fromOffset(10, 210),
-		Size = UDim2.fromOffset(216, 62),
+		Position = UDim2.fromOffset(10, 222),
+		Size = UDim2.fromOffset(230, 86),
 		Parent = panel,
 	}, function()
 		request("upgrade")
@@ -233,8 +241,8 @@ local function build()
 		Name = "Special",
 		Text = "",
 		Color = Kit.colors.ink,
-		Position = UDim2.fromOffset(10, 280),
-		Size = UDim2.fromOffset(216, 62),
+		Position = UDim2.fromOffset(10, 314),
+		Size = UDim2.fromOffset(230, 86),
 		Parent = panel,
 	}, function()
 		request("special")
@@ -254,8 +262,8 @@ local function build()
 	parts.sell = Kit.button({
 		Name = "Sell",
 		Color = Kit.colors.red,
-		Position = UDim2.fromOffset(10, 350),
-		Size = UDim2.fromOffset(216, 56),
+		Position = UDim2.fromOffset(10, 406),
+		Size = UDim2.fromOffset(230, 82),
 		Parent = panel,
 	}, function()
 		request("sell")

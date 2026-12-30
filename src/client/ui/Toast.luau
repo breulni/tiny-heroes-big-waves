@@ -30,7 +30,14 @@ function Toast.show(text: string, color: Color3?)
 		TextSize = 20,
 		Parent = holder,
 	})
-	Kit.corner(12).Parent = label
+	Kit.corner(14).Parent = label
+	local edge = Kit.stroke()
+	edge.Parent = label
+	TweenService
+		:Create(edge, TweenInfo.new(0.3, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, 2.4), {
+			Transparency = 1,
+		})
+		:Play()
 	Kit.popIn(label)
 	task.delay(2.4, function()
 		TweenService:Create(label, TweenInfo.new(0.3), { TextTransparency = 1, BackgroundTransparency = 1 })

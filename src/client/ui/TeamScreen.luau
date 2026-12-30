@@ -9,6 +9,7 @@ local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local ScreenUtil = require(script.Parent.ScreenUtil)
+local Icons = require(script.Parent.Icons)
 
 local TeamScreen = {}
 
@@ -114,6 +115,9 @@ local function renderGrid(profile)
 			Size = UDim2.new(1, -8, 0, 36),
 			Parent = card,
 		})
+		if not owned then
+			Icons.create("lock", 40, { Position = UDim2.new(1, -48, 0, 8), ZIndex = 3, Parent = card })
+		end
 		local status = if not owned
 			then "Summon to unlock"
 			elseif table.find(team, heroId) then `{rarity.name} - In team`
@@ -169,7 +173,7 @@ end
 
 local function box(x: number): Frame
 	return ScreenUtil.card({
-		Size = UDim2.fromOffset(332, 200),
+		Size = UDim2.fromOffset(332, 206),
 		Position = UDim2.fromOffset(x, 308),
 		Parent = body,
 	})
@@ -198,7 +202,7 @@ local function action(parent: Instance, label: string, color: Color3, y: number,
 		Text = label,
 		Color = color,
 		TextSize = 22,
-		Size = UDim2.new(1, -20, 0, 60),
+		Size = UDim2.new(1, -20, 0, 70),
 		Position = UDim2.fromOffset(10, y),
 		Parent = parent,
 	}, onClick)
@@ -216,7 +220,7 @@ local function renderChampion(profile, heroId: string, owned)
 	text(parent, `Copies {copies}/{rarity.copies}\nCost {rarity.stars} stars`, 42, 56, 20)
 	text(parent, "Extra copies come from summons.", 100, 26)
 	local ready = copies >= rarity.copies and (profile.stars or 0) >= rarity.stars
-	local button = action(parent, "Unlock Champion", Kit.colors.gold, 132, function()
+	local button = action(parent, "Unlock Champion", Kit.colors.gold, 130, function()
 		ScreenUtil.request("unlockChampion", { heroId = heroId })
 	end)
 	Kit.setButton(button, nil, nil, ready)
@@ -237,7 +241,7 @@ local function renderTrait(profile, heroId: string, owned)
 	local label = if tokens > 0
 		then `Reroll: 1 token ({tokens} left)`
 		else `Reroll: {Traits.REROLL_STARS} stars`
-	local button = action(parent, label, Kit.colors.purple, 132, function()
+	local button = action(parent, label, Kit.colors.purple, 130, function()
 		ScreenUtil.request("rerollTrait", { heroId = heroId })
 	end)
 	Kit.setButton(button, nil, nil, tokens > 0 or (profile.stars or 0) >= Traits.REROLL_STARS)
@@ -291,7 +295,7 @@ local function renderDetail(profile, heroId: string)
 	local rarity = Rarities.defs[def.rarity]
 	local owned = profile.heroes and profile.heroes[heroId]
 
-	Kit.button({ Text = "Back", Size = UDim2.fromOffset(110, 56), Parent = body }, function()
+	Kit.button({ Text = "Back", Size = UDim2.fromOffset(110, 60), Parent = body }, function()
 		show(nil)
 	end)
 	Kit.title({
@@ -350,7 +354,7 @@ local function renderDetail(profile, heroId: string)
 end
 
 function TeamScreen.start()
-	view = ScreenUtil.modal("Team", "Your heroes")
+	view = ScreenUtil.modal("Team", "Your heroes", Kit.colors.blue)
 	body = ScreenUtil.box({ Size = UDim2.fromScale(1, 1), Parent = view.content })
 	view.start(function()
 		local profile = Store.get("profile")
