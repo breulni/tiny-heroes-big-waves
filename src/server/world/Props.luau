@@ -1,4 +1,6 @@
--- Low poly scenery built from parts. Every prop stands on the ground at (x, z) and is turned by yaw degrees.
+-- Scenery helpers: generated meshes, and shapes built from parts. Every prop stands on the ground at (x, z) and is turned by yaw degrees.
+local Models = require(game:GetService("ReplicatedStorage").Shared.Models)
+
 local Props = {}
 
 local rgb = Color3.fromRGB
@@ -70,6 +72,29 @@ function Props.roof(parent, base, y, width, height, depth, color, material)
 		wedge.CanQuery = false
 		wedge.Parent = parent
 	end
+end
+
+-- A generated prop. Returns nil when the mesh library does not have it, so an arena always builds.
+function Props.mesh(parent, key, cf, scale, shadow)
+	if not Models.has("prop/" .. key) then
+		return nil
+	end
+	return Models.place(parent, key, cf, scale, shadow)
+end
+
+-- A list of props: { key, x, z, yaw, scale, y, shadow }.
+function Props.meshes(parent, list)
+	for _, p in list do
+		Props.mesh(parent, p[1], Props.at(p[2], p[3], p[4], p[6]), p[5], p[7])
+	end
+end
+
+-- something the avatar can stand on
+function Props.solid(part)
+	part.CanCollide = true
+	part.CanQuery = true
+	part.CastShadow = false
+	return part
 end
 
 local block, drum, ball, roof = Props.block, Props.drum, Props.ball, Props.roof
