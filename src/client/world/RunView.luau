@@ -324,10 +324,11 @@ local function onRun(run)
 	if run.runId ~= currentRun then
 		currentRun = run.runId
 		resetViews(run)
-		CameraRig.enter(run.origin, run.mapId)
+		CameraRig.enter(run.origin, run.mapId, run.wave)
 		Ambience.apply(run.mapId)
 		updateMood(run)
 	end
+	CameraRig.widen(run.mapId, run.wave)
 	Gates.sync(run)
 	HeroView.sync(run)
 end

@@ -33,7 +33,7 @@ Hold the path against the horde, jump into any hero you placed, and fight in the
 ⚔️ 8 heroes with 4 forms each: from Oven Hand to Oven Titan, from Hatchling to Sky Tyrant
 👑 Become your hero: walk, strike, and dodge the slam of a giant boss
 🔮 Choose a relic between waves, every run plays differently
-🗺️ 4 maps: Duskfall Village, Frostbreak Harbor, Dragonfire Pass and The Shattered Crown
+🗺️ 7 maps, each one bigger than the last: from Duskfall Village to The Abyss Gate
 🔥 Normal, Hard and Nightmare
 🤝 Solo or co-op with up to 4 players, bonus stars for playing together
 ♾️ Endless mode with a weekly leaderboard
