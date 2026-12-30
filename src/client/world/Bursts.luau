@@ -84,6 +84,33 @@ local function spend(wanted, important)
 	return granted
 end
 
+-- Bright bursts on one spot add up to a white hole that hides the monsters, so there only a few may overlap.
+local BRIGHT = { glow = true, fireball = true, blast = true, breath = true }
+local CROWD_REACH, CROWD_TIME, CROWD_MOST = 6, 0.22, 3
+local recent, nextRecent = {}, 1
+for i = 1, 12 do
+	recent[i] = { at = -1, position = Vector3.zero }
+end
+
+local function crowded(name, position)
+	if not BRIGHT[name] then
+		return false
+	end
+	local now, near = os.clock(), 0
+	for _, spot in recent do
+		if now - spot.at < CROWD_TIME and (spot.position - position).Magnitude < CROWD_REACH then
+			near += 1
+		end
+	end
+	if near >= CROWD_MOST then
+		return true
+	end
+	local spot = recent[nextRecent]
+	spot.at, spot.position = now, position
+	nextRecent = nextRecent % #recent + 1
+	return false
+end
+
 local UP = CFrame.lookAlong(Vector3.zero, Vector3.yAxis, Vector3.zAxis)
 
 local function take(name, color, scale)
@@ -128,6 +155,10 @@ function Bursts.at(
 	count: number?,
 	direction: Vector3?
 )
+	-- big ones (specials, bosses) always show
+	if (scale or 1) < 6 and crowded(name, position) then
+		return
+	end
 	local look = looks[name]
 	local n = spend(amount(look, count), look.count == 1)
 	if n <= 0 then
@@ -152,7 +183,7 @@ function Bursts.throw(
 )
 	local look = looks[name]
 	local way = to - from
-	if way.Magnitude < 0.1 then
+	if way.Magnitude < 0.1 or crowded(name, to) then
 		return
 	end
 	local n = spend(amount(look, count), false)

@@ -20,6 +20,7 @@ local SNAP_FORWARD, SNAP_BACK = 10, 60 -- studs; being thrown back is shown as a
 local THROW_TIME = 0.55
 local SCALE = 1.3 -- normal monsters are drawn larger than built, so they read well on a phone
 local HIT_TIME, HEAVY_TIME = 0.2, 0.5
+local BOSS_BLINK = 0.7
 local HIT_PAUSE = 0.4 -- burning monsters lose health every snapshot, don't let them blink nonstop
 local SLOWED, HELD, SHIELDED, ENRAGED = 1, 2, 8, 16
 
@@ -202,7 +203,11 @@ function MonsterView.hit(id: number, power: number, from: Vector3?)
 	monster.hitPower = power
 	monster.hitFrom = from
 	monster.flashed = true
-	flash(monster, true)
+	-- everybody shoots at a boss: blinking on every hit it would hardly show its own face
+	if not monster.def.boss or power > 1 or now - (monster.whiteAt or 0) > BOSS_BLINK then
+		monster.whiteAt = now
+		flash(monster, true)
+	end
 end
 
 -- The ground shakes under everything around a heavy blow: monsters that were not hit stagger.

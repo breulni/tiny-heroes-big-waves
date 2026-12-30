@@ -130,7 +130,7 @@ local function endSwoop()
 	end
 end
 
--- Low in front of the monster, looking up at it with the gate behind.
+-- Over the path in front of the monster, with the gate behind it: heroes stand beside the path, so the view is free.
 local function swoopFrame(home, distance)
 	local spot = swoop.getFrame()
 	local passed = os.clock() - swoop.at
@@ -139,8 +139,8 @@ local function swoopFrame(home, distance)
 		return home, distance, FOV
 	end
 	local height = swoop.height
-	local eye = spot * Vector3.new(-height * 0.7 - 2, height * 0.42 + 1.5, -height * 1.7 - 9)
-	local close = CFrame.lookAt(eye, spot.Position + Vector3.new(0, height * 0.55, 0))
+	local eye = spot * Vector3.new(-1.5, height * 0.95 + 5, -height * 1.5 - 9)
+	local close = CFrame.lookAt(eye, spot.Position + Vector3.new(0, height * 0.32, 0))
 	local a = smooth(passed / SWOOP_IN)
 	return home:Lerp(close, a), distance + (30 - distance) * a, FOV + (SWOOP_FOV - FOV) * a
 end
