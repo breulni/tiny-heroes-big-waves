@@ -14,11 +14,13 @@ local themes = {
 
 local ArenaBuilder = {}
 
-ArenaBuilder.MAX_PARTS = 900
+-- props and parts together, for a cheap phone
+ArenaBuilder.MAX_PARTS = 350
 
 local rgb = Color3.fromRGB
 local block, drum = Props.block, Props.drum
 local origin = CFrame.identity
+local PAD_RUNE = rgb(48, 106, 116)
 
 local function folder(parent, name, className)
 	local instance = Instance.new(className or "Folder")
@@ -27,32 +29,31 @@ local function folder(parent, name, className)
 	return instance
 end
 
-local function solid(part)
-	part.CanCollide = true
-	part.CanQuery = true
-	part.CastShadow = false
-	return part
-end
-
 local function buildGround(model, style)
 	-- far bigger than the arena so a high or wide camera never sees an edge
-	local ground = solid(block(model, origin, 0, -2, -60, 600, 4, 460, style.ground, style.groundMaterial))
+	local ground =
+		Props.solid(block(model, origin, 0, -2, -60, 600, 4, 460, style.ground, style.groundMaterial))
 	ground.Name = "Ground"
 end
 
-local function buildSlots(model, ground, map, style)
-	-- a darker apron under every pad lifts it off the ground, so free slots read at a glance
-	for _, slot in map.slots do
-		drum(ground, origin, slot[1], 0.01, slot[2], 7.6, 0.1, style.slotApron).CastShadow = false
-	end
+-- Low worn flagstones with a thin rune ring cut into them. They stay quiet: heroes stand on them, and the client
+-- lights up the free ones while a player is placing.
+local function buildSlots(model, map, style)
 	local slots = folder(model, "Slots")
+	local rune = style.padRune or PAD_RUNE
+	-- darker than any hero, lighter than the ground
+	local stone = style.padRim:Lerp(style.padTop, 0.3)
 	for index, slot in map.slots do
-		local pad = drum(slots, origin, slot[1], 0.15, slot[2], 6, 0.3, style.padRim, style.padRimMaterial)
+		local x, z = slot[1], slot[2]
+		local pad = block(slots, origin, x, 0.05, z, 6.6, 0.36, 6.6, style.padRim, style.padRimMaterial)
 		pad.Name = tostring(index)
 		pad.CanQuery = true
 		pad.CastShadow = false
 		pad:SetAttribute("Slot", index)
-		drum(pad, origin, slot[1], 0.27, slot[2], 4.4, 0.12, style.padTop, style.padTopMaterial).Name = "Top"
+		drum(pad, origin, x, 0.16, z, 5.2, 0.2, rune, Enum.Material.Neon).CastShadow = false
+		local top = drum(pad, origin, x, 0.2, z, 4.84, 0.2, stone, style.padRimMaterial)
+		top.Name = "Top"
+		top.CastShadow = false
 	end
 end
 
@@ -81,21 +82,27 @@ function ArenaBuilder.build(mapId)
 	model.Name = mapId
 
 	local layout = Layout.new(map)
-	layout:reserve(map.crystal[1], map.crystal[2], 6)
+	layout:reserve(map.crystal[1], map.crystal[2], 8)
 	layout:reserve(theme.playerSpawn[1], theme.playerSpawn[2], 4)
 	for _, path in map.paths do
-		layout:reserve(path[1][1] - 2, path[1][2], 8)
+		layout:reserve(path[1][1], path[1][2], 9)
 	end
 
-	buildGround(model, style)
+	if theme.buildGround then
+		theme.buildGround(model)
+	else
+		buildGround(model, style)
+	end
 	local pathFolder = folder(model, "Path")
 	local ground = folder(model, "GroundDetail")
 	PathBuilder.build(pathFolder, map, style)
-	buildSlots(model, ground, map, style)
+	buildSlots(model, map, style)
 	Landmarks.crystal(model, map.crystal[1], map.crystal[2], style)
 	for index, path in map.paths do
 		Landmarks.gate(model, path, index, style)
-		Landmarks.runeCircle(pathFolder, path, style)
+		if map.opensAt and map.opensAt[index] then
+			PathBuilder.overgrow(Landmarks.seal(model, path, index, style), map, index, style)
+		end
 	end
 	buildPlayerSpawn(model, theme.playerSpawn)
 

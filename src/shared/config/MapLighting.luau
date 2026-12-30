@@ -93,30 +93,44 @@ return {
 		Bloom = bloom(0.6, 1.5),
 		Sky = { MoonAngularSize = 18, StarCount = 5000 },
 	},
-	VolcanoPath = preset(
-		{ ClockTime = 14.6, Brightness = 2.4, Ambient = c(138, 126, 130), OutdoorAmbient = c(156, 142, 142) },
-		{
-			Density = 0.2,
+	-- night under burning smoke; the warm light comes from the lava, the grade and the haze ring
+	VolcanoPath = {
+		Lighting = {
+			ClockTime = 0.4,
+			GeographicLatitude = 30,
+			Brightness = 4.5,
+			Ambient = c(196, 176, 176),
+			OutdoorAmbient = c(222, 198, 196),
+		},
+		Atmosphere = {
+			Density = 0.32,
 			Offset = 0.1,
-			Color = c(176, 140, 132),
-			Decay = c(110, 72, 70),
+			Color = c(186, 74, 48),
+			Decay = c(110, 26, 20),
 			Glare = 0,
-			Haze = 0.6,
+			Haze = 2.4,
 		},
-		grade(c(252, 246, 242), 0.14, 0.1, 0),
-		bloom(0.25, 2)
-	),
-	ShatteredCrown = preset(
-		{ ClockTime = 18.2, Brightness = 1.8, Ambient = c(96, 92, 140), OutdoorAmbient = c(116, 108, 160) },
-		{
-			Density = 0.22,
-			Offset = 0.15,
-			Color = c(120, 104, 170),
-			Decay = c(70, 48, 110),
+		ColorCorrection = grade(c(255, 238, 226), 0, 0.1, 0.03),
+		Bloom = bloom(0.55, 1.5),
+	},
+	-- midnight storm: violet haze, cold light from above
+	ShatteredCrown = {
+		Lighting = {
+			ClockTime = 0.5,
+			GeographicLatitude = 30,
+			Brightness = 3.6,
+			Ambient = c(162, 150, 186),
+			OutdoorAmbient = c(184, 170, 212),
+		},
+		Atmosphere = {
+			Density = 0.3,
+			Offset = 0.1,
+			Color = c(120, 76, 190),
+			Decay = c(56, 26, 110),
 			Glare = 0,
-			Haze = 0.8,
+			Haze = 2,
 		},
-		grade(c(240, 236, 255), 0.12, 0.16, 0),
-		bloom(0.4, 1.9)
-	),
+		ColorCorrection = grade(c(244, 234, 255), 0.02, 0.14, 0.04),
+		Bloom = bloom(0.6, 1.5),
+	},
 }
