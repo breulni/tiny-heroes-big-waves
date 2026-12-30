@@ -99,6 +99,13 @@ local function drawPortrait()
 	}, { Kit.colors.ink }, { 1, 0.05 })
 end
 
+-- Stars for a win, the same sum as RunSim:reward on the server (alone, from the first wave).
+local function winStars(mapId: string, difficultyId: string): number
+	local def = Maps.defs[mapId]
+	local full = Difficulties.defs[difficultyId].stars * def.waves / Balance.STAR_WAVES * (def.stars or 1)
+	return math.floor(full + 1e-6)
+end
+
 local function text(props: Kit.Props): TextLabel
 	props.Parent = plan
 	props.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Left
@@ -112,34 +119,38 @@ local function difficultyTile(index: number, difficultyId: string)
 	local width = (INNER - 16) / 3
 	local tile = ScreenUtil.card({
 		Name = difficultyId,
-		Position = UDim2.fromOffset(PAD + (index - 1) * (width + 8), 250),
-		Size = UDim2.fromOffset(width, 112),
+		Position = UDim2.fromOffset(PAD + (index - 1) * (width + 8), 272),
+		Size = UDim2.fromOffset(width, 106),
 		Parent = plan,
 	}, if need then nil else def.color, isSelected)
 	ScreenUtil.line({
 		Text = def.name,
 		TextSize = 25,
 		TextColor3 = if need then Kit.colors.muted elseif isSelected then Kit.colors.white else def.color,
-		Position = UDim2.fromOffset(6, 8),
+		Position = UDim2.fromOffset(6, 5),
 		Size = UDim2.new(1, -12, 0, 32),
 		Parent = tile,
 	})
 	if need then
 		Icons.create("lock", 38, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0, 74),
+			Position = UDim2.new(0.5, 0, 0, 70),
 			Parent = tile,
 		}, Kit.colors.muted)
 	else
 		Icons.row(
-			{ Position = UDim2.fromOffset(0, 42), Size = UDim2.new(1, 0, 0, 34), Parent = tile },
+			{ Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 34), Parent = tile },
 			"star",
 			28,
-			{ Text = tostring(def.stars), FontFace = Kit.fontBold, TextSize = 28 }
+			{
+				Text = tostring(winStars(selected.mapId, difficultyId)),
+				FontFace = Kit.fontBold,
+				TextSize = 28,
+			}
 		)
 		if def.luckyTickets > 0 then
 			Icons.row(
-				{ Position = UDim2.fromOffset(0, 76), Size = UDim2.new(1, 0, 0, 30), Parent = tile },
+				{ Position = UDim2.fromOffset(0, 72), Size = UDim2.new(1, 0, 0, 30), Parent = tile },
 				"ticket",
 				28,
 				{ Text = `+{def.luckyTickets}`, FontFace = Kit.fontBold, TextSize = 24 }
@@ -154,6 +165,40 @@ local function difficultyTile(index: number, difficultyId: string)
 		selected.difficultyId = difficultyId
 		view.render()
 	end)
+end
+
+-- What makes this map this map, in one line: gates, room for heroes and the coins you start with.
+local function facts(mapId: string)
+	local def = Maps.defs[mapId]
+	local row = ScreenUtil.box({
+		Name = "Facts",
+		Position = UDim2.fromOffset(PAD, 228),
+		Size = UDim2.fromOffset(INNER, 36),
+		Parent = plan,
+	})
+	local gates = #def.paths
+	for i, fact in
+		{
+			{ "leave", `{gates} gate{if gates == 1 then "" else "s"}` },
+			{ "flag", `{#def.slots} spots` },
+			{ "coin", tostring(def.startCoins) },
+		}
+	do
+		local cell = ScreenUtil.box({
+			Position = UDim2.fromScale((i - 1) / 3, 0),
+			Size = UDim2.new(1 / 3, -6, 1, 0),
+			BackgroundColor3 = Kit.colors.paperDark,
+			BackgroundTransparency = 0.45,
+			Parent = row,
+		})
+		Kit.corner(4).Parent = cell
+		Icons.row(
+			{ Size = UDim2.fromScale(1, 1), Parent = cell },
+			fact[1],
+			26,
+			{ Text = fact[2], FontFace = Kit.fontBold, TextSize = 23 }
+		)
+	end
 end
 
 local function renderPlan()
@@ -172,26 +217,27 @@ local function renderPlan()
 	})
 	text({
 		Text = if selected.endless then `This week: {def.name}. Hold as long as you can.` else def.blurb,
-		TextSize = 22,
+		TextSize = 21,
 		TextColor3 = Kit.colors.muted,
 		TextYAlignment = Enum.TextYAlignment.Top,
-		Position = UDim2.fromOffset(PAD, 184),
-		Size = UDim2.fromOffset(INNER, 58),
+		Position = UDim2.fromOffset(PAD, 178),
+		Size = UDim2.fromOffset(INNER, 46),
 	})
+	facts(id)
 	if selected.endless then
 		local profile = Store.get("profile")
 		text({
 			Text = `Your best: wave {profile and profile.stats.bestEndless or 0}`,
 			FontFace = Kit.fontBold,
 			TextSize = 28,
-			Position = UDim2.fromOffset(PAD, 256),
+			Position = UDim2.fromOffset(PAD, 278),
 			Size = UDim2.fromOffset(INNER, 36),
 		})
 		text({
 			Text = "The highest wave counts on the weekly board.",
 			TextSize = 21,
 			TextColor3 = Kit.colors.muted,
-			Position = UDim2.fromOffset(PAD, 294),
+			Position = UDim2.fromOffset(PAD, 316),
 			Size = UDim2.fromOffset(INNER, 56),
 		})
 	else
@@ -205,8 +251,8 @@ local function renderPlan()
 		Name = "March",
 		Text = "MARCH",
 		TextSize = 60,
-		Position = UDim2.fromOffset(PAD, 376),
-		Size = UDim2.fromOffset(INNER, 112),
+		Position = UDim2.fromOffset(PAD, 390),
+		Size = UDim2.fromOffset(INNER, 106),
 		Parent = plan,
 	}
 	if need then
@@ -222,7 +268,7 @@ local function renderPlan()
 		Text = "WITH FRIENDS",
 		Color = Kit.colors.paperDark,
 		TextSize = 31,
-		Position = UDim2.fromOffset(PAD, 502),
+		Position = UDim2.fromOffset(PAD, 508),
 		Size = UDim2.fromOffset(INNER, 86),
 		Parent = plan,
 	}, function()
@@ -422,6 +468,7 @@ function PlayScreen.start()
 			renderPlan()
 		end
 	end, function()
+		map.open()
 		selected.mapId = Progress.furthestMap(wins())
 		selected.difficultyId = Difficulties.ORDER[1]
 		gathering = false
