@@ -18,7 +18,7 @@
       } },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
-    "Lighting": { "$properties": { "LightingStyle": "Soft", "PrioritizeLightingQuality": true } },
+    "Lighting": { "$properties": { "LightingStyle": "Soft", "GlobalShadows": false, "PrioritizeLightingQuality": true } },
     "Workspace": {
       "$properties": {
         "StreamingEnabled": true,
