@@ -243,7 +243,7 @@ monster(
 	{ 4, 4.2, 3.5 },
 	2500,
 	WALK,
-	"Drowned swamp zombie, bloated grey green skin, hanging water weeds, rusted chain around the neck, glowing pale green eyes, reaching claws, walking pose"
+	"Swamp ghoul covered in mud and hanging water weeds, rusted chain around the neck, glowing pale green eyes, reaching claws, walking pose"
 )
 monster(
 	"MarshLeaper",
@@ -313,7 +313,7 @@ monster(
 	{ 4, 4, 3.6 },
 	2500,
 	WALK,
-	"Alien void demon creature, black glossy chitin, glowing cyan cracks, no eyes, wide jagged mouth, long scythe arms, walking pose"
+	"Alien void creature, black glossy chitin, glowing cyan cracks, no eyes, wide jagged mouth, long scythe arms, walking pose"
 )
 monster(
 	"RiftStalker",
@@ -334,14 +334,14 @@ monster(
 	{ 8, 8, 7 },
 	6500,
 	{ "body", "right arm with weapon", "left leg", "right leg" },
-	"Giant abyss demon herald with four curved horns, black stone skin with glowing cyan runes, tattered wings, right hand holding a massive crystal great axe, legs apart"
+	"Giant void herald with four curved horns, black stone armor with glowing cyan runes, tattered wings, right hand holding a massive crystal great axe, legs apart"
 )
 monster(
 	"Vorathos",
 	{ 9, 10, 8 },
 	8000,
 	{ "body", "right arm with sword", "left leg", "right leg" },
-	"Colossal demon god of the void, crown of long black horns, body of cracked obsidian with a blazing cyan and crimson star in the chest, enormous torn wings, right hand holding a gigantic black flaming sword, legs apart, final boss"
+	"Colossal void titan, crown of long black spikes, body of cracked obsidian with a blazing cyan and crimson star in the chest, enormous wings, right hand holding a gigantic black flaming sword, legs apart, final boss"
 )
 
 local function prop(id, size, triangles, text, parts)
@@ -577,7 +577,7 @@ prop(
 	"RiftGate",
 	{ 34, 34, 12 },
 	6000,
-	"Colossal ring shaped demonic portal of black stone and horns, chains, jagged spikes, glowing cyan runes, empty opening in the middle"
+	"Colossal ring shaped portal of black stone and spikes, chains, glowing cyan runes, empty opening in the middle"
 )
 prop(
 	"VoidSpire",
@@ -587,10 +587,10 @@ prop(
 )
 prop("VoidCrystals", { 9, 10, 8 }, 1000, "Cluster of sharp glowing cyan crystals growing out of black rock")
 prop(
-	"DemonStatue",
+	"GuardianStatue",
 	{ 12, 20, 9 },
 	4000,
-	"Giant kneeling horned demon statue of cracked black stone holding a burning cyan bowl"
+	"Giant kneeling stone guardian knight statue of cracked black rock holding a bowl of cyan light"
 )
 prop(
 	"RibArch",
@@ -599,7 +599,7 @@ prop(
 	"Arch made of two gigantic curved black monster ribs rising from the ground"
 )
 prop("VoidRocks", { 8, 5, 7 }, 900, "Cluster of black jagged rocks with glowing cyan cracks")
-prop("SkullPile", { 7, 5, 6 }, 1500, "Pile of ancient giant horned stone skulls, dark, weathered")
+prop("HelmetPile", { 7, 5, 6 }, 1500, "Pile of ancient giant stone helmets and shields, dark, weathered")
 prop(
 	"ChainPillar",
 	{ 5, 16, 5 },
