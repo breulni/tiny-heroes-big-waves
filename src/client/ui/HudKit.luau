@@ -35,7 +35,11 @@ function HudKit.left(moment: number?): number
 end
 
 -- Ring that fills clockwise from the top. Two halves, because a gradient can only hide half a circle at a time.
-function HudKit.ring(parent: Instance, color: Color3, zindex: number?): (Frame, (number) -> (), (Color3) -> ())
+function HudKit.ring(
+	parent: Instance,
+	color: Color3,
+	zindex: number?
+): (Frame, (number) -> (), (Color3) -> ())
 	local holder = Kit.make("Frame", {
 		Name = "Ring",
 		BackgroundTransparency = 1,

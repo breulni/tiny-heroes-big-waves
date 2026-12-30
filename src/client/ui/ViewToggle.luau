@@ -1,37 +1,32 @@
--- Small button that switches between the overview camera and walking around with the avatar.
+-- Row in the corner menu that switches between the overview camera and walking around with your avatar.
 local Store = require(script.Parent.Parent.Store)
 local CameraRig = require(script.Parent.Parent.world.CameraRig)
 local Kit = require(script.Parent.Kit)
+local Icons = require(script.Parent.Icons)
 
 local ViewToggle = {}
 
-function ViewToggle.start()
-	local root, gui = Kit.screen("ViewToggle", 0)
-	local button
-	button = Kit.button({
-		Name = "View",
-		Text = "Walk",
-		TextSize = 23,
-		Color = Kit.colors.purple,
-		Size = UDim2.fromOffset(108, 86),
-		Position = UDim2.fromOffset(12, 84),
-		Parent = root,
-	}, function()
-		local overview = CameraRig.toggle()
-		button.Text = if overview then "Walk" else "Map view"
-		Store.set("walking", not overview)
+function ViewToggle.row(props: Kit.Props, onUsed: () -> ()): TextButton
+	props.Name = "View"
+	props.Text = "Walk"
+	props.Color = Kit.colors.purple
+	local button = Kit.button(props, function()
+		Store.set("walking", not CameraRig.toggle())
+		onUsed()
 	end)
+	Icons.onButton(button, "walk", 40)
+	Store.observe("walking", function(walking)
+		button.Text = if walking then "Map view" else "Walk"
+	end)
+	-- Every run starts with the overview, see CameraRig.enter.
 	local runId
 	Store.observe("run", function(run)
-		gui.Enabled = run ~= nil
-		if not run then
-			runId = nil
-		elseif run.runId ~= runId then
-			runId = run.runId
+		if run and run.runId ~= runId then
 			Store.set("walking", false)
-			button.Text = "Walk"
 		end
+		runId = run and run.runId
 	end)
+	return button
 end
 
 return ViewToggle

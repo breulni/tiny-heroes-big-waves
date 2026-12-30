@@ -1,112 +1,202 @@
--- Pointer hints for the very first run. Only labels: nothing here ever takes input.
+-- Teaches by pointing at the next useful thing during the first runs. Only labels: nothing here takes input, and
+-- a hint disappears the moment the player does it.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
+local HeroView = require(script.Parent.Parent.world.HeroView)
 local Kit = require(script.Parent.Kit)
-local TowerPanel = require(script.Parent.TowerPanel)
+local HudKit = require(script.Parent.HudKit)
+local Icons = require(script.Parent.Icons)
 
 local Tutorial = {}
 
-local localId
-local gui, holder, label, arrow
-local upgraded = false
+local LATER_RUNS = 3 -- War Cry, relics and becoming a hero are explained in one of the first runs
+local ONCE_TIME = 7 -- seconds a hint about something optional stays
+local WIDTH, HEIGHT = 330, 52
 
--- Each spot sits next to what it points at, matching the Hud layout.
-local function spot(name)
-	local touch = Store.get("walking") and UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	if name == "bar" then
-		return Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -150), false
-	elseif name == "map" then
-		return Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -112), false
-	elseif name == "start" then
-		if touch then
-			return Vector2.new(1, 1), UDim2.new(1, -12, 1, -262), true
-		end
-		return Vector2.new(1, 1), UDim2.new(1, -12, 1, -210), false
-	end
-	return Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 120), false
+local localId
+local root, gui, holder, label, arrow
+local done = {} -- [hint] = true once the player did it, or saw it long enough
+local shown, shownAt
+
+local function finish(name)
+	done[name] = true
 end
 
-local function show(text, name)
-	local anchor, position, pointsUp = spot(name)
-	holder.AnchorPoint = anchor
-	holder.Position = position
-	label.Text = text
-	label.Position = UDim2.fromOffset(0, if pointsUp then 36 else 0)
-	arrow.Position = UDim2.fromOffset(0, if pointsUp then 0 else 50)
-	arrow.Text = if pointsUp then "▲" else "▼"
-	arrow.Visible = name ~= "map" and name ~= "upgrade"
-	gui.Enabled = true
+local function ownTowers(run)
+	local list = {}
+	for _, tower in run.towers do
+		if tower.owner == localId then
+			table.insert(list, tower)
+		end
+	end
+	return list
+end
+
+-- What to say now: hint, text, and what to point at (a button, a 3D position or nothing).
+local function nextHint(profile, run): (string?, string?, any)
+	local runs = profile.stats.runs
+	if runs >= LATER_RUNS or run.phase == "won" or run.phase == "lost" then
+		return nil
+	end
+	local selection = Store.get("selection")
+	local possessed = Store.get("possess")
+	if run.relicChoice then
+		if not done.relic then
+			return "relic", "Choose one, it lasts this whole run", nil
+		end
+		return nil
+	end
+	local towers = ownTowers(run)
+	if runs == 0 then
+		if #towers == 0 then
+			if selection and selection.kind == "place" then
+				return "place", "Tap a glowing spot", nil
+			end
+			return "place", "Choose a hero", HudKit.anchors.bar
+		end
+		if run.phase == "prep" and run.wave <= 1 and run.leader == localId then
+			return "start", "Start the wave", HudKit.anchors.start
+		end
+	end
+	if not done.warcry and (run.energy or 0) >= 1 and run.phase == "wave" then
+		return "warcry", "Unleash your War Cry", HudKit.anchors.warcry
+	end
+	if possessed then
+		return nil
+	end
+	if runs == 0 and not done.special and run.phase == "wave" and not selection then
+		for _, tower in towers do
+			if HudKit.left(tower.readyAt) <= 0 and HudKit.anchors.special then
+				return "special", "Use a special attack", HudKit.anchors.special
+			end
+		end
+	end
+	if runs == 0 and not done.upgrade then
+		for _, tower in towers do
+			local cost = HeroStats.upgradeCost(tower.heroId, tower.trait, tower.level + 1)
+			if tower.level < 3 and cost and run.coins >= cost then
+				if selection and selection.kind == "tower" then
+					return "upgrade", "Upgrade", HudKit.anchors.upgrade
+				end
+				return "upgrade", "Tap your hero to upgrade", HeroView.position(tower.id)
+			end
+		end
+	end
+	if not done.become and run.wave > 2 and towers[1] then
+		if selection and selection.kind == "tower" then
+			return "become", "Become this hero", HudKit.anchors.become
+		end
+		return "become", "Tap a hero and BECOME it", HeroView.position(towers[1].id)
+	end
+	return nil
+end
+
+-- Puts the hint next to its target, on the side where there is room, with the arrow towards it.
+local function point(target)
+	local scale = (root:FindFirstChildOfClass("UIScale") :: UIScale).Scale
+	local size, corner = root.AbsoluteSize / scale, root.AbsolutePosition
+	local x, top, bottom
+	if typeof(target) == "Instance" and target:IsA("GuiObject") then
+		local at = (target.AbsolutePosition - corner) / scale
+		local box = target.AbsoluteSize / scale
+		x, top, bottom = at.X + box.X / 2, at.Y, at.Y + box.Y
+	elseif typeof(target) == "Vector3" then
+		local seen, onScreen = workspace.CurrentCamera:WorldToScreenPoint(target + Vector3.new(0, 8, 0))
+		if onScreen then
+			x, top, bottom = (seen.X - corner.X) / scale, (seen.Y - corner.Y) / scale, seen.Y / scale + 60
+		end
+	end
+	arrow.Visible = x ~= nil
+	if not x then
+		holder.Position = UDim2.new(0.5, 0, 1, -200)
+		return
+	end
+	local above = top > HEIGHT + 110
+	local left = math.clamp(x, WIDTH / 2 + 10, size.X - WIDTH / 2 - 10)
+	holder.Position = UDim2.fromOffset(left, if above then top - HEIGHT - 44 else bottom + 44)
+	arrow.Position = UDim2.new(
+		0.5,
+		math.clamp(x - left, -WIDTH / 2 + 30, WIDTH / 2 - 30),
+		if above then 1 else 0,
+		if above then 14 else -14
+	)
+	arrow.Rotation = if above then 180 else 0
 end
 
 local function update()
-	local profile, run, selection = Store.get("profile"), Store.get("run"), Store.get("selection")
-	gui.Enabled = false
-	if not profile or profile.stats.runs ~= 0 or not run or Store.get("result") then
+	local profile, run = Store.get("profile"), Store.get("run")
+	local name, text, target
+	if profile and run and not Store.get("result") then
+		name, text, target = nextHint(profile, run)
+	end
+	gui.Enabled = name ~= nil
+	if not name then
+		shown = nil
 		return
 	end
-
-	local placed, affordable = false, false
-	for _, tower in run.towers do
-		if tower.owner ~= localId then
-			continue
-		end
-		placed = true
-		if tower.level > 1 then
-			upgraded = true
-		end
-		local cost = TowerPanel.upgradeCost(tower.heroId, tower.trait, tower.level)
-		if tower.level < 3 and cost and run.coins >= cost then
-			affordable = true
-		end
+	if name ~= shown then
+		shown, shownAt = name, os.clock()
+		Kit.popIn(holder)
+	elseif (name == "warcry" or name == "become" or name == "relic") and os.clock() - shownAt > ONCE_TIME then
+		finish(name)
 	end
-	if selection and selection.kind == "tower" then
-		return
-	end
+	label.Text = text
+	point(target)
+end
 
-	if selection and selection.kind == "place" then
-		show("2. Tap a glowing spot", "map")
-	elseif not placed then
-		show("1. Tap a hero", "bar")
-	elseif run.phase == "prep" and run.wave <= 1 and run.leader == localId and not upgraded then
-		show("3. Press Start wave", "start")
-	elseif affordable and not upgraded then
-		show("Tap your hero to upgrade", "upgrade")
+local function onEvents(events)
+	local run = Store.get("run")
+	for _, event in run and events or {} do
+		local tower = event.tower and run.towers[event.tower]
+		local mine = tower and tower.owner == localId
+		if event.t == "overdrive" then
+			finish("warcry")
+		elseif event.t == "relic" then
+			finish("relic")
+		elseif mine and (event.t == "special" or event.t == "upgrade") then
+			finish(event.t)
+		elseif event.t == "possess" and event.user == localId then
+			finish("become")
+		end
 	end
 end
 
 function Tutorial.start()
 	localId = Players.LocalPlayer.UserId
-	local root
-	root, gui = Kit.screen("Tutorial", 3)
+	root, gui = Kit.screen("Tutorial", 5)
 	gui.Enabled = false
-	holder =
-		Kit.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(300, 86), Parent = root })
-	local mover =
-		Kit.make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = holder })
+	holder = Kit.make("Frame", {
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Size = UDim2.fromOffset(WIDTH, HEIGHT),
+		Parent = root,
+	})
+	local mover = Kit.make("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Parent = holder,
+	})
+	local plate = Kit.plate({
+		BackgroundColor3 = Color3.fromRGB(92, 62, 24),
+		Size = UDim2.fromScale(1, 1),
+		Parent = mover,
+	})
 	label = Kit.label({
 		Text = "",
 		FontFace = Kit.fontBold,
 		TextSize = 24,
-		BackgroundTransparency = 0,
-		BackgroundColor3 = Kit.colors.gold,
-		Size = UDim2.fromOffset(300, 48),
-		Parent = mover,
+		TextColor3 = Color3.fromRGB(255, 232, 170),
+		Size = UDim2.new(1, 0, 1, -2),
+		ZIndex = 2,
+		Parent = plate,
 	})
-	Kit.corner(14).Parent = label
-	Kit.make("UIStroke", {
-		Color = Kit.colors.ink,
-		Thickness = 3,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		Parent = label,
-	})
-	arrow = Kit.title({
-		Text = "▼",
-		TextColor3 = Kit.colors.gold,
-		TextSize = 34,
-		Size = UDim2.fromOffset(300, 34),
+	arrow = Icons.create("up", 40, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		ZIndex = 3,
 		Parent = mover,
 	})
 	if not GuiService.ReducedMotionEnabled then
@@ -116,11 +206,19 @@ function Tutorial.start()
 			{ Position = UDim2.fromOffset(0, -8) }
 		):Play()
 	end
-
-	for _, key in { "profile", "run", "selection", "result", "walking" } do
+	Store.observe("events", onEvents)
+	for _, key in { "profile", "run", "selection", "result", "possess" } do
 		Store.observe(key, update)
 	end
-	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(update)
+	-- The target may move: heroes under the camera, panels that open.
+	task.spawn(function()
+		while true do
+			task.wait(0.15)
+			if gui.Enabled or Store.get("run") then
+				update()
+			end
+		end
+	end)
 end
 
 return Tutorial

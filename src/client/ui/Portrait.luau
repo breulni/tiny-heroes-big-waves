@@ -53,7 +53,8 @@ function Portrait.show(parent: GuiObject, model: Model, close: number?, yaw: num
 	})
 	local box, size = model:GetBoundingBox()
 	-- The model faces -Z, so the camera stands on that side, turned a little and raised.
-	local direction = CFrame.fromEulerAnglesYXZ(-math.rad(12), math.pi + math.rad(yaw or 26), 0).LookVector * -1
+	local direction = CFrame.fromEulerAnglesYXZ(-math.rad(12), math.pi + math.rad(yaw or 26), 0).LookVector
+		* -1
 	local distance = size.Magnitude / 2 * 0.92 * zoom / math.sin(math.rad(FOV / 2))
 	local target = box.Position + Vector3.new(0, size.Y * 0.5 * (1 - zoom) * 0.75, 0)
 	viewport.CurrentCamera = Kit.make("Camera", {
