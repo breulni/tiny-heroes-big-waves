@@ -44,7 +44,7 @@ function Get-Step($tool) {
 # Last step, last text and the game being worked on, from the end of a transcript.
 function Read-Transcript([string]$path) {
     $r = @{ step = ''; tool = ''; text = ''; stop = ''; report = ''; game = '' }
-    $lines = Get-Tail $path 1500000
+    $lines = Get-Tail $path 4000000
     $hits = @{}
     $seen = 0
     for ($n = $lines.Count - 1; $n -ge 0 -and $seen -lt 40; $n--) {
@@ -159,6 +159,84 @@ function Get-Signature($snap) {
     $parts -join "`n"
 }
 
+# Screenshots the agents took or looked at, from the end of the recent transcripts. A picture is
+# sent once as its own document; old ones are listed for deletion so the store never fills up.
+function Get-Shots($snap) {
+    Add-Type -AssemblyName System.Drawing
+    $dir = Join-Path $out 'shots'
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory $dir | Out-Null }
+    $listFile = Join-Path $out 'shots.txt'
+    $known = @(if (Test-Path $listFile) { [IO.File]::ReadAllLines($listFile, $utf8) | Where-Object { $_ } })
+    $fresh = @()
+    foreach ($s in $snap.sessions) {
+        $main = Get-Item (Join-Path $claude "projects\*\$($s.id).jsonl") | Select-Object -First 1
+        $logs = @($main) + @(Get-ChildItem ($main.FullName -replace '\.jsonl$', '\subagents\*.jsonl') -ErrorAction SilentlyContinue)
+        $found = @()
+        foreach ($log in $logs | Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-3) }) {
+            $names = @{}
+            $lines = Get-Tail $log.FullName 8000000
+            foreach ($line in $lines) {
+                if ($line.StartsWith('{"type":"api-')) { continue }
+                if ($line.Contains('"role":"assistant"')) {
+                    foreach ($m in [regex]::Matches($line, '"id":"(toolu_\w+)","name":"Read","input":\{"file_path":"([^"]+)\.(?:png|jpe?g)"')) {
+                        $names[$m.Groups[1].Value] = ($m.Groups[2].Value -split '[\\/]+')[-1]
+                    }
+                    foreach ($m in [regex]::Matches($line, '"id":"(toolu_\w+)","name":"mcp__Roblox_Studio__screen_capture","input":\{([^}]*)\}')) {
+                        $names[$m.Groups[1].Value] = if ($m.Groups[2].Value -match '"capture_id":"([^"]+)"') { $Matches[1] } else { 'Studio' }
+                    }
+                    continue
+                }
+                $at = $line.IndexOf('"data":"')
+                if ($at -lt 0 -or -not $line.Contains('"type":"image"')) { continue }
+                if ($line.Substring(0, [Math]::Min($line.Length, 3000)) -notmatch '"tool_use_id":"(toolu_\w+)"') { continue }
+                $id = $Matches[1]
+                if (-not $names[$id]) { continue }
+                $time = [regex]::Matches($line, '"timestamp":"([^"]+)"') | Select-Object -Last 1
+                if (-not $time) { continue }
+                $end = $line.IndexOf('"', $at + 8)
+                $found += @{ id = $id; at = $time.Groups[1].Value; title = ($names[$id] -replace '[_-]+', ' '); data = $line.Substring($at + 8, $end - $at - 8) }
+            }
+        }
+        foreach ($f in $found | Sort-Object { $_.at } -Descending | Select-Object -First 3) {
+            if ($known -like "$($f.id) *") { continue }
+            $f.session = $s.name; $f.sid = $s.id
+            $fresh += $f
+        }
+    }
+    $sent = @()
+    foreach ($f in $fresh | Sort-Object { $_.at }) {
+        try {
+            $ms = New-Object IO.MemoryStream(, [Convert]::FromBase64String($f.data))
+            $src = [Drawing.Image]::FromStream($ms)
+            $scale = [Math]::Min(1.0, 960 / [Math]::Max($src.Width, $src.Height))
+            $w = [int]($src.Width * $scale); $h = [int]($src.Height * $scale)
+            $bmp = New-Object Drawing.Bitmap($w, $h)
+            $g = [Drawing.Graphics]::FromImage($bmp)
+            $g.InterpolationMode = 'HighQualityBicubic'
+            $g.DrawImage($src, 0, 0, $w, $h)
+            $codec = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+            $opt = New-Object Drawing.Imaging.EncoderParameters(1)
+            $opt.Param[0] = New-Object Drawing.Imaging.EncoderParameter([Drawing.Imaging.Encoder]::Quality, [long]60)
+            $jpg = New-Object IO.MemoryStream
+            $bmp.Save($jpg, $codec, $opt)
+            $g.Dispose(); $bmp.Dispose(); $src.Dispose()
+        } catch { continue }
+        $doc = [ordered]@{ at = $f.at; title = $f.title; session = $f.session; w = $w; h = $h; jpg = [Convert]::ToBase64String($jpg.ToArray()) }
+        [IO.File]::WriteAllText((Join-Path $dir "$($f.id).json"), ($doc | ConvertTo-Json -Compress), $utf8)
+        $sent += "$($f.id) $($f.sid)"
+    }
+    $all = @($known) + $sent
+    # Six per session, so one game does not push out the pictures of another.
+    $keep = @($all | Group-Object { ($_ -split ' ')[1] } | ForEach-Object { $_.Group | Select-Object -Last 6 })
+    $old = @($all | Where-Object { $keep -notcontains $_ })
+    if ($keep.Count -gt 24) { $old += $keep | Select-Object -First ($keep.Count - 24) }
+    $sent = @($sent | Where-Object { $old -notcontains $_ })
+    [IO.File]::WriteAllLines($listFile, [string[]]@($all | Where-Object { $old -notcontains $_ }), $utf8)
+    foreach ($id in $old | ForEach-Object { ($_ -split ' ')[0] }) { Remove-Item (Join-Path $dir "$id.json") -ErrorAction SilentlyContinue }
+    foreach ($id in $sent | ForEach-Object { ($_ -split ' ')[0] }) { "SHOT shots/$id " + (Join-Path $dir "$id.json") }
+    foreach ($id in $old | Where-Object { $known -contains $_ } | ForEach-Object { ($_ -split ' ')[0] }) { "DELETE shots/$id" }
+}
+
 [Console]::OutputEncoding = $utf8
 $file = Join-Path $out 'now.json'
 $sigFile = Join-Path $out 'signature.txt'
@@ -180,6 +258,7 @@ while ($true) {
         [IO.File]::WriteAllText($file, ($snap | ConvertTo-Json -Depth 8 -Compress), $utf8)
         [IO.File]::WriteAllText($sigFile, $sig, $utf8)
         "READY $reason $file"
+        Get-Shots $snap
         exit 0
     }
     Start-Sleep -Seconds 15

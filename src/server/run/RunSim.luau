@@ -12,6 +12,7 @@ local Waves = require(script.Parent.Waves)
 local Combat = require(script.Parent.Combat)
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
+local Possession = require(script.Parent.Possession)
 local RelicConfig = require(Shared.config.Relics)
 
 local RunSim = {}
@@ -163,6 +164,7 @@ function RunSim:removePlayer(userId: number)
 	if player then
 		player.present = false
 		player.startedWave = false
+		Possession.release(self, userId)
 		-- Someone who leaves before the first wave takes the coins along; what was spent becomes a debt.
 		while self:_beforeFirstWave() and self.paidPlayers > math.max(self:playerCount(), 1) do
 			self.paidPlayers -= 1
@@ -308,6 +310,9 @@ function RunSim:sell(userId, towerId)
 	if not tower then
 		return false, message
 	end
+	if tower.driver then
+		Possession.release(self, tower.driver)
+	end
 	self.towers[tower.id] = nil
 	self.slots[tower.slot] = nil
 	Relics.refresh(self)
@@ -338,6 +343,22 @@ function RunSim:special(userId, towerId)
 	self.dirty = true
 	self:_event({ t = "special", tower = tower.id, targets = targets })
 	return true
+end
+
+function RunSim:possess(userId, towerId)
+	return Possession.start(self, userId, towerId)
+end
+
+function RunSim:release(userId)
+	return Possession.release(self, userId)
+end
+
+function RunSim:steer(userId, x, z)
+	Possession.steer(self, userId, x, z)
+end
+
+function RunSim:strike(userId)
+	return Possession.strike(self, userId)
 end
 
 -- Which monster in range this hero prefers.
@@ -451,7 +472,7 @@ function RunSim:earlyBonus()
 	if self.phase ~= "prep" or self.wave == 1 or self.relicChoice then
 		return 0
 	end
-	return math.floor(math.max(self.prepLeft, 0) * Balance.EARLY_COINS * (1 + self.wave * 0.1))
+	return math.floor(math.max(self.prepLeft or 0, 0) * Balance.EARLY_COINS * (1 + self.wave * 0.1))
 end
 
 function RunSim:startWave()
@@ -712,6 +733,7 @@ function RunSim:step(dt)
 	if self:isOver() then
 		return
 	end
+	Possession.step(self, dt)
 	dt *= self.speed
 	self.time += dt
 	if self.relicChoice then
@@ -769,6 +791,17 @@ end
 
 -- Rewards -------------------------------------------------------------------------------------
 
+-- Playing together pays extra per teammate who really took part.
+function RunSim:_coopBonus(player)
+	local mates = 0
+	for _, other in self.players do
+		if other ~= player and other.wavesPresent * 2 >= math.max(self.cleared, 1) then
+			mates += 1
+		end
+	end
+	return 1 + Balance.COOP_STAR_BONUS * mates
+end
+
 -- Stars and tickets for one player. Presence counts, so dropping in for the last wave pays little.
 function RunSim:reward(userId)
 	local player = self.players[userId]
@@ -787,19 +820,23 @@ function RunSim:reward(userId)
 		}
 	end
 	local difficulty = Difficulties.defs[self.difficultyId]
+	-- Longer maps pay more, so moving on is always worth it.
+	local full = difficulty.stars * self.totalWaves / Balance.STAR_WAVES
 	if self.phase == "won" then
 		local share = if present == 0
 			then 0
 			else math.min(1, (present + Balance.FULL_REWARD_JOIN_WAVE - 1) / self.totalWaves)
 		return {
-			stars = math.floor(difficulty.stars * share),
+			stars = math.floor(full * share * self:_coopBonus(player) + 1e-6),
 			luckyTickets = if share >= 0.5 then difficulty.luckyTickets else 0,
 			wavesPresent = present,
 			share = share,
 		}
 	end
 	return {
-		stars = math.floor(difficulty.stars * Balance.LOSS_STAR_SHARE * present / self.totalWaves),
+		stars = math.floor(
+			full * Balance.LOSS_STAR_SHARE * present / self.totalWaves * self:_coopBonus(player) + 1e-6
+		),
 		luckyTickets = 0,
 		wavesPresent = present,
 		share = present / self.totalWaves,

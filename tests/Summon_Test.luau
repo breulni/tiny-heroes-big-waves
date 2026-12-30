@@ -222,4 +222,25 @@ return function(t)
 		expect.equal(data.heroes[id].copies, 0)
 		expect.equal(data.stars, 950 + Rarities.defs.common.refund)
 	end)
+	t.test("a free summon is always a new hero of the lowest rarity left and joins an open team", function()
+		local data = player(0)
+		expect.falsy(Summon.free(data, always(0)))
+		data.freeSummons = 9
+		local seen = {}
+		for i = 1, #Heroes.ORDER - #Heroes.STARTERS do
+			local ok, result = Summon.free(data, always(0.99))
+			expect.truthy(ok and result.isNew and not seen[result.heroId])
+			seen[result.heroId] = true
+			if i == 1 then
+				expect.equal(result.rarity, "rare")
+				expect.equal(result.joined, true)
+				expect.equal(data.team[5], result.heroId)
+			else
+				expect.equal(result.joined, false, "the team was full")
+			end
+		end
+		expect.equal(data.stars, 0)
+		expect.falsy(Summon.free(data, always(0)))
+		expect.equal(data.stars, Rarities.SUMMON_COST, "nothing new left, so the stars come back")
+	end)
 end

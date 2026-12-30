@@ -43,6 +43,7 @@ function Profiles.view(player: Player)
 	return {
 		stars = data.stars,
 		luckyTickets = data.luckyTickets,
+		freeSummons = data.freeSummons,
 		rerollTokens = data.rerollTokens,
 		pity = data.pity,
 		summons = data.summons,
