@@ -13,7 +13,8 @@
     "ServerStorage": { "UnitTest": { "$path": "tests" } },
     "StarterPlayer": { "StarterPlayerScripts": {
         "Client": { "$path": "src/client" },
-        "CoopTest": { "$path": "tools/studio/client" }
+        "CoopTest": { "$path": "tools/studio/client" },
+        "ClientDev": { "$path": "tools/studio/clientdev" }
       } },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
