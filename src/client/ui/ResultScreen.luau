@@ -14,7 +14,7 @@ local ScreenUtil = require(script.Parent.ScreenUtil)
 
 local ResultScreen = {}
 
-local COLUMN = 530
+local COLUMN = 506
 local TITLE_SCALE = 1.5 -- a TextLabel stops at 100, the verdict should not
 local COUNT_FROM, COUNT_TIME = 0.7, 1.1
 local REVEAL_AT = 2 -- the moment the fog lifts from a new map
@@ -241,7 +241,7 @@ local function teamList(parent: Frame, result)
 			TextWrapped = false,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			Position = UDim2.fromOffset(62, 0),
-			Size = UDim2.new(1, -350, 0, 32),
+			Size = UDim2.new(1, -320, 0, 32),
 		})
 		label(row, 0, 28, {
 			Text = `{commas(member.damage or 0)} dmg, {commas(member.kills or 0)} kills`,

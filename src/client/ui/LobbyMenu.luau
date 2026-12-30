@@ -365,6 +365,9 @@ function LobbyMenu.start()
 		for _, heroId in Heroes.ORDER do
 			table.insert(keys, `hero/{heroId}/1`)
 		end
+		for _, mapId in Maps.ORDER do
+			table.insert(keys, `monster/{Maps.defs[mapId].monsters.final}`)
+		end
 		for _, key in MapArt.props() do
 			table.insert(keys, key)
 		end

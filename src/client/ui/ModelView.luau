@@ -33,6 +33,7 @@ export type View = {
 }
 
 local FOV = 28
+local SKIN_AMBIENT = Color3.fromRGB(215, 215, 228)
 local PATIENCE = 4 -- seconds before a model is shown even if its texture is still on the way
 
 -- A mesh without its texture is a grey clay figure, so it stays hidden until everything arrived.
@@ -115,7 +116,7 @@ local function takeSkinColor(model: Model): Color3?
 	local color
 	for _, item in model:GetDescendants() do
 		if item:IsA("SurfaceAppearance") then
-			color = item.Color
+			color = item.Color:Lerp(Kit.colors.white, 0.3)
 			item:Destroy()
 		end
 	end
@@ -146,6 +147,8 @@ function ModelView.hero(
 				local color = takeSkinColor(model)
 				local viewport, turn = ModelView.create(props, model, view)
 				if color then
+					-- A tint only takes light away, so these models get more of it.
+					viewport.Ambient = SKIN_AMBIENT
 					viewport:SetAttribute("Tint", color)
 					tint(viewport)
 				end
