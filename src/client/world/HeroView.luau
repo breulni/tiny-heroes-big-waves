@@ -199,6 +199,7 @@ local function buildModel(view, tower, pop: string?)
 		ribbons(orbit.model)
 	end
 	view.color = HeroModels.COLORS[tower.heroId]
+	view.range = HeroStats.form(tower.heroId, tower.level, tower.trait).range
 	if tower.driver then
 		weaponTrail(view, view.color)
 	end
@@ -531,7 +532,7 @@ local function lookAround(view, clock)
 	end
 	view.lookAt = clock + 0.4
 	local here = view.cframe.Position
-	local nearest, best = nil, HeroStats.form(view.heroId, view.level).range * WATCH
+	local nearest, best = nil, view.range * WATCH
 	for _, spot in monsterSpots do
 		local distance = (spot - here).Magnitude
 		if distance < best then
