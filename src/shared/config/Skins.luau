@@ -20,7 +20,7 @@ return {
 	},
 	defs = {
 		BramChocolate = {
-			name = "Chocolate Bram",
+			name = "Rustclad Bram",
 			kind = "hero",
 			heroId = "BakerBram",
 			source = "shop",
@@ -83,7 +83,7 @@ return {
 			palette = { primary = c(255, 120, 90), secondary = c(120, 50, 120), accent = c(255, 220, 110) },
 		},
 		DodoFrost = {
-			name = "Frost Dodo",
+			name = "Frostwing",
 			kind = "hero",
 			heroId = "DragonPupDodo",
 			source = "shop",
