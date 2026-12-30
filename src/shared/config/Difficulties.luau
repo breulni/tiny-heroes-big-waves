@@ -21,7 +21,7 @@ return {
 		},
 		Nightmare = {
 			name = "Nightmare",
-			hp = 2.1,
+			hp = 1.9,
 			coins = 1.08,
 			lastStand = false, -- no safety net here
 			stars = 120,

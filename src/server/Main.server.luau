@@ -213,16 +213,11 @@ withData("summon", function(data, payload, _, player)
 	end
 	if ok then
 		Analytics.onboarding(player, "Summoned")
-		Analytics.event(
-			player,
-			"Summon",
-			1,
-			{
-				result.rarity,
-				result.heroId,
-				if result.free then "free" elseif result.pity then "pity" else "normal",
-			}
-		)
+		Analytics.event(player, "Summon", 1, {
+			result.rarity,
+			result.heroId,
+			if result.free then "free" elseif result.pity then "pity" else "normal",
+		})
 	end
 	return ok, result
 end)

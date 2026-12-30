@@ -133,3 +133,4 @@ Place1 opslaan op Roblox, leeftijd/ID verifiëren, producten aanmaken en ID's do
 - Subagents: een voor onderzoek naar hooks, een als volger.
 - Uitbreiding: de laatste testbeelden staan nu ook op het dashboard. `collect.ps1` haalt Studio-opnames en ingelezen gameschermen uit de sessiebestanden, verkleint ze en bewaart er zes per sessie. Werkbeelden zoals texturen vallen weg op hun vorm; dat is een vuistregel, geen zekerheid.
 - De sessie "Meerdere repos in VS Code" voegde toe dat sessies uit de gedeelde map `Documents\Roblox` meetellen en altijd een game krijgen.
+- De testbeelden staan per game in een eigen rij, de game met het nieuwste beeld bovenaan.

@@ -11,9 +11,9 @@ return {
 	BASE_HP = 45,
 	-- Extra health in ordinary waves, reached at PRESSURE_FULL_WAVE. Without it nothing threatens the crystal
 	-- until the final boss, which keeps its own health.
-	PRESSURE = 1.8,
+	PRESSURE = 2.4,
 	PRESSURE_FROM_WAVE = 2,
-	PRESSURE_FULL_WAVE = 8,
+	PRESSURE_FULL_WAVE = 6,
 
 	-- Share of a solo run's value that every extra player adds.
 	COOP_HP_PER_PLAYER = 0.75,
