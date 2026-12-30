@@ -61,7 +61,7 @@ end
 function Kit.screen(name: string, displayOrder: number?): (Frame, ScreenGui)
 	local gui = Kit.make("ScreenGui", {
 		Name = name, ResetOnSpawn = false, DisplayOrder = displayOrder or 0,
-		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, ClipToDeviceSafeArea = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
 	local root = Kit.make("Frame", { Name = "Root", BackgroundTransparency = 1, Parent = gui })
 	local scale = Kit.make("UIScale", { Parent = root })

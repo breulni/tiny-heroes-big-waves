@@ -2,6 +2,7 @@
 -- The player can switch to the normal avatar camera and back.
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local Maps = require(game:GetService("ReplicatedStorage").Shared.config.Maps)
 
 local CameraRig = {}
@@ -89,15 +90,22 @@ local function setZoom(value)
 	clampPan()
 end
 
+-- Thumbstick and jump button only take up space while looking at the whole map.
+local function updateControls()
+	GuiService.TouchControlsEnabled = not (active and overview)
+end
+
 function CameraRig.enter(arenaOrigin: Vector3, mapId: string)
 	measure(Maps.defs[mapId])
 	origin, active, overview = arenaOrigin, true, true
 	zoom, pan = 1, Vector2.zero
 	update()
+	updateControls()
 end
 
 function CameraRig.exit()
 	active = false
+	updateControls()
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Custom
 	camera.FieldOfView = 70
@@ -105,6 +113,7 @@ end
 
 function CameraRig.toggle(): boolean
 	overview = not overview
+	updateControls()
 	if not overview then
 		local camera = workspace.CurrentCamera
 		camera.CameraType = Enum.CameraType.Custom
