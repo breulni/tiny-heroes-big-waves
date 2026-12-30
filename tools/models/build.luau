@@ -13,8 +13,8 @@ local Instance, Vector3, CFrame, Color3 = roblox.Instance, roblox.Vector3, roblo
 -- Monsters that have no mesh of their own yet wear one that exists, in other colours. As soon as generate.luau has made
 -- the real one, it takes over.
 local STAND_INS = {
-	Drowner = { "SnowLump", 120, 170, 110 },
-	MarshLeaper = { "Gravehound", 170, 200, 90 },
+	Drowner = { "Blobbin", 170, 235, 160 },
+	MarshLeaper = { "SkaterCrab", 190, 255, 120 },
 	BogBrute = { "Stumpling", 110, 150, 90 },
 	MireHydra = { "Grumblestump", 110, 190, 100 },
 	MotherMorgath = { "KingMossback", 120, 210, 150 },
@@ -23,11 +23,11 @@ local STAND_INS = {
 	TombGuard = { "FallenKnight", 255, 200, 100 },
 	JackalColossus = { "Siegebreaker", 235, 185, 95 },
 	Akhemar = { "CrownlessTyrant", 255, 180, 80 },
-	Voidspawn = { "CinderBug", 80, 190, 255 },
-	RiftStalker = { "Scamper", 200, 90, 255 },
-	Juggernaut = { "IceBrute", 100, 130, 200 },
-	AbyssHerald = { "LavaGolem", 70, 170, 255 },
-	Vorathos = { "FrozenAdmiral", 255, 80, 110 },
+	Voidspawn = { "SnowLump", 120, 215, 255 },
+	RiftStalker = { "Gravehound", 240, 130, 255 },
+	Juggernaut = { "IceBrute", 150, 170, 240 },
+	AbyssHerald = { "WalrusWarden", 130, 200, 255 },
+	Vorathos = { "FrozenAdmiral", 255, 120, 140 },
 }
 for id, look in STAND_INS do
 	if not meshes["monster/" .. id] then

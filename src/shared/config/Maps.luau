@@ -1,6 +1,7 @@
 -- Map layout as plain numbers {x, z} in studs around the arena centre, ground at y = 0.
 -- Paths run from spawn to crystal. Monsters follow the lines exactly.
--- hpScale and tune (per difficulty) steer how hard a map is, crowd how many monsters a wave has.
+-- hpScale and tune (per difficulty) steer how hard a map is, crowd how many monsters a wave has,
+-- figures how much larger heroes and monsters are drawn (the camera is further away).
 local Maps = {}
 
 Maps.ORDER =
@@ -281,6 +282,7 @@ Maps.defs = {
 		startCoins = 800,
 		stars = 1.15,
 		half = { 94, 56 },
+		figures = 1.12,
 		crowd = 1.1,
 		paths = {
 			{
@@ -373,6 +375,7 @@ Maps.defs = {
 		startCoins = 900,
 		stars = 1.3,
 		half = { 110, 64 },
+		figures = 1.22,
 		crowd = 1.25,
 		paths = {
 			{
@@ -489,6 +492,7 @@ Maps.defs = {
 		startCoins = 1000,
 		stars = 1.5,
 		half = { 126, 72 },
+		figures = 1.3,
 		crowd = 1.4,
 		paths = {
 			{

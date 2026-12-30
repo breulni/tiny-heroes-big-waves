@@ -32,10 +32,11 @@ local lastSnapshotAt = 0
 local lastTargets = {} -- where recently removed monsters were, for effects that arrive in the same batch
 
 local templates = {}
+local figures = 1 -- on a big map the camera is further away, so everyone is drawn larger
 local function newModel(kind)
 	if not templates[kind] then
 		local model = MonsterModels.build(kind)
-		local scale = if Monsters[kind].boss then 1 else SCALE
+		local scale = (if Monsters[kind].boss then 1 else SCALE) * figures
 		-- relative: the builder already scaled the mesh to the size of this monster
 		model:ScaleTo(model:GetScale() * scale)
 		templates[kind] = {
@@ -92,6 +93,10 @@ function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
 		return
 	end
 	origin = arenaOrigin :: Vector3
+	local size = Maps.defs[mapId].figures or 1
+	if size ~= figures then
+		figures, templates = size, {}
+	end
 	for i, points in Maps.defs[mapId].paths do
 		paths[i] = PathMath.compile(points)
 	end
