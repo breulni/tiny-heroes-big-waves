@@ -47,9 +47,9 @@ Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken on
 
 ## Balans
 Alle getallen staan in `src/shared/config`. `lune run tools/balance matrix` speelt elke map met een bot die niet zelf vecht.
-- Startmunten 350. Niveau 2 kost 1,5x en niveau 3 kost 2,5x de plaatsingsprijs, de laatste vorm 3,5x.
+- Startmunten 350. Niveau 2 kost 1,5x en niveau 3 kost 2,5x de plaatsingsprijs, de laatste vorm 2,5x.
 - Kristal 20 levens: gewoon monster 1, mini-baas (elke 5e golf) 5, eindbaas alles.
-- Richtlijn map 1, Normal, solo met starthelden: wie speciale aanvallen gebruikt wint met rond de 15 levens, wie ze vergeet wint met 2. De oude versie was volgens de eigenaar te makkelijk.
+- Richtlijn map 1, Normal, solo met starthelden: wie één held laat evolueren (rond minuut 2,5) en speciale aanvallen gebruikt, wint ruim in 4 tot 5 minuten. Wie breed speelt wint met verlies. Wie geen speciale aanvallen gebruikt en niet evolueert, verliest. De oude versie was volgens de eigenaar te makkelijk.
 - Sterren per gewonnen run van 15 golven: Normal 30, Hard 60, Nightmare 120, kortere maps naar verhouding minder. Verloren run: tot 60% naar verhouding van de gehaalde golven.
 - Summon kost 50 sterren, kansen zichtbaar in de game: common 70%, rare 22%, epic 7%, legendary 1%. Pity: na 30 summons zonder epic of beter is de volgende gegarandeerd epic of beter.
 - Actief spelen loont merkbaar, rustig spelen blijft mogelijk.

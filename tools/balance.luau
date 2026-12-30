@@ -1,6 +1,6 @@
 -- Balance bot: plays full runs with a sensible (not perfect) strategy.
 -- lune run tools/balance matrix [shard/shards]                       table of power per map, difficulty and team
--- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode> <hp factor>
+-- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode> <hp factor> <focus 0|1>
 -- "Power" is the highest monster health factor the bot still survives: 1 = just enough, 1.3 = 30% spare.
 local process = require("@lune/process")
 local env = require("./loader").new(".")
@@ -66,6 +66,20 @@ local function run(o)
 			local user = turn % players + 1
 			-- Alternate: widen the team first, then upgrade the cheapest step available.
 			local wantTowers = math.min(4 + math.floor(sim.wave * 0.7) + (players - 1) * 2, #sim.map.slots)
+			-- o.focus: evolve one hero first, what the tutorial suggests
+			local star
+			if o.focus then
+				for _, tower in sim.towers do
+					if tower.heroId == "BakerBram" and (not star or tower.id < star.id) then
+						star = tower
+					end
+				end
+				if star and star.level < 4 then
+					wantTowers = 3
+				else
+					star = nil
+				end
+			end
 			local acted = false
 			if count < wantTowers then
 				local id = team[(count % #team) + 1]
@@ -86,6 +100,9 @@ local function run(o)
 				local cheapest, cheapestCost
 				for _, tower in sim.towers do
 					local nextLevel = tower.level + 1
+					if star and tower ~= star then
+						continue
+					end
 					if nextLevel <= 3 or (nextLevel == 4 and tower.champion) then
 						local cost = HeroStats.upgradeCost(tower.heroId, nil, nextLevel)
 						if
@@ -125,6 +142,9 @@ local function run(o)
 		sim:step(0.1)
 		real += 0.1
 		for _, e in sim:drainEvents() do
+			if e.t == "upgrade" and e.level == 4 then
+				table.insert(log, string.format("  evolved in wave %d after %.1f min", sim.wave, real / 60))
+			end
 			if e.t == "cleared" then
 				table.insert(
 					log,
@@ -181,6 +201,7 @@ if a[1] == "run" then
 		speed = tonumber(a[8] or "1"),
 		mode = a[9],
 		hp = tonumber(a[10] or "1"),
+		focus = a[11] == "1",
 	}
 	local sim, real, log = run(o)
 	print(table.concat(log, "\n"))

@@ -15,7 +15,7 @@ Maps.defs = {
 		index = 1,
 		waves = 10, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
-		hpScale = 1,
+		hpScale = 1.2,
 		paths = {
 			{
 				{ -70, -25 },
