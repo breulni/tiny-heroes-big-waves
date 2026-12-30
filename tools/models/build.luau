@@ -6,9 +6,41 @@ local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 
 local meshes = serde.decode("json", fs.readFile("tools/models/meshes.json"))
-local Instance, Vector3, CFrame = roblox.Instance, roblox.Vector3, roblox.CFrame
+-- Heroes whose one-piece body was split into torso, arms and legs afterwards (segment.luau).
+local limbs = serde.decode("json", fs.readFile("tools/models/limbs.json"))
+local Instance, Vector3, CFrame, Color3 = roblox.Instance, roblox.Vector3, roblox.CFrame, roblox.Color3
+
+-- Monsters that have no mesh of their own yet wear one that exists, in other colours. As soon as generate.luau has made
+-- the real one, it takes over.
+local STAND_INS = {
+	Drowner = { "SnowLump", 120, 170, 110 },
+	MarshLeaper = { "Gravehound", 170, 200, 90 },
+	BogBrute = { "Stumpling", 110, 150, 90 },
+	MireHydra = { "Grumblestump", 110, 190, 100 },
+	MotherMorgath = { "KingMossback", 120, 210, 150 },
+	SandWight = { "Husk", 255, 205, 120 },
+	ScarabSwarm = { "AshBat", 240, 190, 90 },
+	TombGuard = { "FallenKnight", 255, 200, 100 },
+	JackalColossus = { "Siegebreaker", 235, 185, 95 },
+	Akhemar = { "CrownlessTyrant", 255, 180, 80 },
+	Voidspawn = { "CinderBug", 80, 190, 255 },
+	RiftStalker = { "Scamper", 200, 90, 255 },
+	Juggernaut = { "IceBrute", 100, 130, 200 },
+	AbyssHerald = { "LavaGolem", 70, 170, 255 },
+	Vorathos = { "FrozenAdmiral", 255, 80, 110 },
+}
+for id, look in STAND_INS do
+	if not meshes["monster/" .. id] then
+		meshes["monster/" .. id] = meshes["monster/" .. look[1]]
+	else
+		STAND_INS[id] = nil
+	end
+end
 
 local function joint(name)
+	if name == "limb" then
+		return "LimbR" -- the arm that holds the weapon; ArmR is then the weapon alone
+	end
 	local side = if string.find(name, "left") then "L" else "R"
 	if string.find(name, "wing") then
 		return "Wing" .. side
@@ -24,7 +56,7 @@ local function vector(list)
 	return Vector3.new(list[1], list[2], list[3])
 end
 
-local function meshPart(data, name, skinnable)
+local function meshPart(data, name, skinnable, tint)
 	local part = Instance.new("MeshPart")
 	part.Name = name
 	part.MeshId = data.mesh
@@ -37,7 +69,12 @@ local function meshPart(data, name, skinnable)
 	part.CanQuery = false
 	part.CanTouch = false
 	part.Massless = true
-	if skinnable then
+	if tint then
+		local surface = Instance.new("SurfaceAppearance")
+		surface.ColorMap = data.texture
+		surface.Color = Color3.fromRGB(tint[2], tint[3], tint[4])
+		surface.Parent = part
+	elseif skinnable then
 		-- Only a SurfaceAppearance can tint a textured mesh. It waits in a folder until a skin needs it.
 		local folder = Instance.new("Folder")
 		folder.Name = "Skin"
@@ -49,10 +86,50 @@ local function meshPart(data, name, skinnable)
 	return part
 end
 
+-- The torso with the pieces around it. Which arm is which follows from where it is: the names are guesses.
+local function assemble(key)
+	local pieces = limbs[key]
+	if not pieces then
+		return meshes[key], false
+	end
+	local list = {}
+	local torso
+	for _, piece in pieces do
+		if string.find(piece.name, "torso") then
+			torso = piece
+			table.insert(list, { name = "body", piece = piece })
+		end
+	end
+	for _, piece in pieces do
+		local side = if piece.cframe[1] > torso.cframe[1] then "right" else "left"
+		if string.find(piece.name, "arm") then
+			table.insert(list, { name = if side == "right" then "limb" else "left arm", piece = piece })
+		elseif string.find(piece.name, "leg") then
+			table.insert(list, { name = side .. " leg", piece = piece })
+		end
+	end
+	for i, item in list do
+		local copy = table.clone(item.piece)
+		copy.name = item.name
+		list[i] = copy
+	end
+	for _, piece in meshes[key] do
+		if joint(piece.name) then
+			table.insert(list, piece)
+		end
+	end
+	return list, true
+end
+
 -- Arms and wings turn at the inner top edge, legs at the top.
-local function pivotOf(kind, part, body)
+local function pivotOf(kind, part, body, split)
 	local size, at = part.Size, part.CFrame.Position
 	local top = at.Y + size.Y / 2
+	if split and (kind == "ArmL" or kind == "LimbR") then
+		-- inside the shoulder
+		local side = if at.X > body.CFrame.X then 1 else -1
+		return Vector3.new(at.X - side * size.X * 0.3, top - size.Y * 0.18, at.Z)
+	end
 	if string.find(kind, "Leg") then
 		return Vector3.new(at.X, top - size.Y * 0.1, at.Z)
 	end
@@ -85,25 +162,27 @@ for _, key in keys do
 		parent = folder
 	end
 	local skinnable = steps[1] == "hero" or steps[1] == "prop"
+	local tint = steps[1] == "monster" and STAND_INS[steps[2]] or nil
 	local model = Instance.new("Model")
 	model.Name = steps[#steps]
 	local body
-	for _, data in meshes[key] do
+	local pieces, isSplit = assemble(key)
+	for _, data in pieces do
 		if not joint(data.name) then
 			local isBody = not body
-			local part = meshPart(data, if isBody then "Body" else data.name, skinnable)
+			local part = meshPart(data, if isBody then "Body" else data.name, skinnable, tint)
 			body = body or part
 			part.Parent = model
 		end
 	end
 	assert(body, key .. " has no body")
-	for _, data in meshes[key] do
+	for _, data in pieces do
 		local kind = joint(data.name)
 		if kind then
 			local sub = Instance.new("Model")
 			sub.Name = kind
-			local part = meshPart(data, "Mesh", skinnable)
-			sub:SetAttribute("Pivot", pivotOf(kind, part, body))
+			local part = meshPart(data, "Mesh", skinnable, tint)
+			sub:SetAttribute("Pivot", pivotOf(kind, part, body, isSplit))
 			part.Parent = sub
 			sub.Parent = model
 		end

@@ -14,7 +14,7 @@ Je zet helden langs het pad zoals in elke tower defense, maar op elk moment krui
 4. Na golf 3, 7, 11 en 15 kiest iedereen één van drie **relieken**, zodat elke run anders loopt.
 5. Na de laatste golf: sterren, een nieuwe map en na je eerste run een gratis held.
 
-Een run op map 1 duurt 5 tot 7 minuten, op de latere maps 10 tot 12. De oude 12 tot 18 minuten waren te lang: de gemiddelde Roblox-sessie is ongeveer 10 minuten.
+Een run op map 1 duurt 5 tot 7 minuten, op de latere maps 10 tot 14 (zonder versnellen). De oude 12 tot 18 minuten waren te lang: de gemiddelde Roblox-sessie is ongeveer 10 minuten.
 
 ## Helden, origineel, geen franchise
 Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zichtbaar groter en gevaarlijker.
@@ -33,12 +33,17 @@ Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zi
 ## Maps
 Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken onderweg extra poorten open, zodat monsters van meer kanten komen.
 
-| Map | Golven | Nieuw |
-|---|---|---|
-| Duskfall Village | 10 | één pad, leert het spel |
-| Frostbreak Harbor | 15 | twee paden, ijsschilden, zeer snelle monsters |
-| Dragonfire Pass | 20 | tweede poort halverwege, pantser, vliegers, monsters die in tweeën breken |
-| The Shattered Crown | 20 | drie kanten, doden die weer opstaan |
+| Map | Golven | Startmunten | Nieuw |
+|---|---|---|---|
+| Duskfall Village | 10 | 500 | één pad, leert het spel |
+| Frostbreak Harbor | 15 | 550 | twee paden, ijsschilden, zeer snelle monsters |
+| Dragonfire Pass | 20 | 600 | tweede poort halverwege, pantser, vliegers, monsters die in tweeën breken |
+| The Shattered Crown | 20 | 700 | drie kanten, doden die weer opstaan |
+| Blackwater Mire | 20 | 800 | 1,4x zo groot, 44 plekken, drie poorten, bruten die in drenkelingen uiteenvallen |
+| Tombs of the Sun Kings | 20 | 900 | 1,9x zo groot, 52 plekken, lange wegen, snelle en vliegende monsters, zwaar pantser |
+| The Abyss Gate | 20 | 1000 | 2,4x zo groot, 60 plekken, vier poorten in de hoeken, kristal in het midden, alle krachten samen |
+
+De drie laatste maps hebben grotere hordes (10, 25 en 40% meer monsters) en betalen 15, 30 en 50% meer sterren. De camera toont eerst alleen de wegen die in gebruik zijn en zoomt uit als er een poort gaat openbreken.
 
 - Monsterkrachten: schild, opstaan, splitsen, oproepen, grondklap die helden verlamt (rode cirkel: loop eruit), razernij.
 - **Last Stand** op Normal en Hard: één keer per run, bij 5 levens, gooit het kristal alles terug.
@@ -48,9 +53,9 @@ Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken on
 
 ## Balans
 Alle getallen staan in `src/shared/config`. `lune run tools/balance matrix` speelt elke map met een bot die niet zelf vecht.
-- Startmunten 350. Niveau 2 kost 1,5x en niveau 3 kost 2,5x de plaatsingsprijs, de laatste vorm 2,5x.
+- Startmunten per map, van 500 tot 1000 (tabel hierboven); elke extra speler brengt 65% mee. Niveau 2 kost 1,5x en niveau 3 kost 2,5x de plaatsingsprijs, de laatste vorm 2,5x.
 - Kristal 20 levens: gewoon monster 1, mini-baas (elke 5e golf) 5, eindbaas alles.
-- Richtlijn map 1, Normal, solo met starthelden: wie één held laat evolueren (rond minuut 2,5) en speciale aanvallen gebruikt, wint ruim in 4 tot 5 minuten. Wie breed speelt wint met verlies. Wie geen speciale aanvallen gebruikt en niet evolueert, verliest. De oude versie was volgens de eigenaar te makkelijk.
+- Richtlijn map 1, Normal, solo met starthelden: wie één held laat evolueren (rond minuut 2,5) en speciale aanvallen gebruikt, wint in 5 tot 6 minuten. Wie breed speelt wint met verlies. Wie geen speciale aanvallen gebruikt en niet evolueert, verliest. De oude versie was volgens de eigenaar te makkelijk.
 - Sterren per gewonnen run van 15 golven: Normal 30, Hard 60, Nightmare 120, kortere maps naar verhouding minder. Verloren run: tot 60% naar verhouding van de gehaalde golven.
 - Summon kost 50 sterren, kansen zichtbaar in de game: common 70%, rare 22%, epic 7%, legendary 1%. Pity: na 30 summons zonder epic of beter is de volgende gegarandeerd epic of beter.
 - Actief spelen loont merkbaar, rustig spelen blijft mogelijk.
