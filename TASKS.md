@@ -64,5 +64,7 @@ Aanleiding: de eigenaar speelde alle maps op de gsm ("het is leuk", "draaide hee
 - [x] [model: opus, effort: medium] [parallel] Arena The Abyss Gate.
 - [x] [model: opus, effort: medium] [parallel] Wereldkaart met zeven plekken.
 - [x] [model: opus, effort: medium] [parallel] Heldenanimaties: uithalen, sprongen, draaislagen, landing.
-- [ ] [model: opus, effort: medium] Camera voor grote maps, muziek, grondkleur in de testplace.
-- [ ] [model: opus, effort: high] Samenvoegen, playtest op pc en telefoon, co-op- en stresstest.
+- [x] [model: opus, effort: medium] Camera voor grote maps.
+- [ ] [model: opus, effort: medium] Muziek voor de drie nieuwe maps, grondkleur in de testplace (wacht op het Roblox-account).
+- [x] [model: opus, effort: high] Samenvoegen, playtest op pc en nagebootste telefoon.
+- [ ] [model: opus, effort: high] Co-op- en stresstest met meerdere vensters, uiterlijk met alle texturen.

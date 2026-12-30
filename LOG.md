@@ -252,3 +252,14 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Daarna bijgesteld: Tombs (`hpScale` 0,21 naar 0,36), The Shattered Crown (0,52 naar 0,68) en Blackwater Mire (0,54 naar 0,57). De tabel hierboven is de nieuwe stand.
 - Controle: ruim 1000 willekeurige potjes met komende en gaande spelers zonder fout tegen de regels. Willekeurig klikken wint op de drie nieuwe maps nu 3 van de 324 keer.
 - Geleerd: meet balans nooit met één speelstijl.
+
+**Stand aan het eind van de nacht**
+- Getest op het samengevoegde geheel: 160 unittests, 1000 willekeurige potjes, een versnelde run op The Abyss Gate van golf 1 tot de overwinning (pc) en gevechten op moeras en woestijn (iPhone 7 nagebootst, 60 fps met 12 helden op 2x). Geen scriptfouten.
+- Niet getest: co-op met meerdere echte vensters (te weinig vrij geheugen, dat risico nam ik niet met andere Studio-vensters open), het uiterlijk met alle texturen, specials van alle helden met het echte model, en een echte telefoon.
+- Daarom nog niet naar main en niet naar de testplace.
+
+**Als het account weer werkt, in deze volgorde**
+1. De 32 ontbrekende modellen maken (`tools/models/generate.luau`), daarna de andere 24 heldvormen splitsen (`tools/models/segment.luau`) en `lune run tools/models/build`.
+2. Alles op beeld nalopen met texturen, vooral de monsters met een geleend model, de poort van The Abyss Gate en de losse armen.
+3. Co-op- en stresstest, eigen muziek voor de drie nieuwe maps.
+4. Na akkoord van de eigenaar: testplace bijwerken.
