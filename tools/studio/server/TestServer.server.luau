@@ -171,8 +171,6 @@ local function scenarios()
 			{ "learnTalent", { classId = {}, talentId = {} } },
 			{ "equipItem", { classId = "Warrior", slot = "weapon", itemId = "Gear_Warrior_Worldsplitter" } },
 			{ "equipItem", { classId = "Warrior", slot = "xp", itemId = 1e9 } },
-			{ "attack", { damage = 1e9 } },
-			{ "skill", { wait = 0 } },
 			{ "relic", { index = 1.5 } },
 			{ "target", { towerId = 1, mode = "all" } },
 			{ "overdrive", {} },
@@ -203,6 +201,13 @@ local function scenarios()
 		)
 	end
 	check("cheats changed nothing", run.sim.coins == coins and run.sim.lives == lives)
+	-- An attack may be allowed by now, but numbers the client adds to it do nothing
+	local fighter = run.sim.fighters[a.UserId]
+	local before = fighter.damage
+	request(a, "attack", { damage = 1e9, power = 1e9, targets = 1e9 })
+	check("no second attack with a made up wait", not request(a, "attack", { wait = 0, damage = 1e9 }))
+	check("no second skill with a made up wait", not request(a, "skill", { wait = 0, damage = 1e9 }))
+	check("made up damage is ignored", fighter.damage - before < 1e4, fighter.damage - before)
 
 	-- Wave, then someone joins mid wave
 	check("leader starts wave", request(a, "startWave"))
@@ -262,7 +267,8 @@ local function scenarios()
 		player.wavesPresent = run.sim.totalWaves - 1
 	end
 	local starsA = Profiles.get(a).stars
-	local fair = 30 * run.sim.totalWaves / 15
+	local Balance = require(ReplicatedStorage.Shared.config.Balance)
+	local fair = 30 * run.sim.totalWaves / Balance.STAR_WAVES
 	check(
 		"run ends",
 		waitUntil(5, function()
