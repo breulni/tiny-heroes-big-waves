@@ -3,6 +3,20 @@
 Voor de eigenaar. Jij publiceert zelf. Teksten in het Engels kun je zo plakken.
 Gecontroleerd op 30 december 2026. **[niet geverifieerd]** = niet in de officiële documentatie teruggevonden; kijk even wat je scherm zegt. Roblox verplaatst menu's vaak.
 
+## 0. Kort: wat alleen jij kunt doen
+
+Al de rest is klaar of doet Claude als je het vraagt. Uitleg per stap staat verder in dit bestand.
+
+1. **Testen** op je gsm in de privé-game Tiny-Heroes-Test, zodra Claude er met jouw akkoord de nieuwe versie in zet.
+2. **Naam kiezen** (deel 1). Voorstel: *Hold the Gate: Become the Hero [TD]*. Zoek hem eerst op in Roblox.
+3. **Account nakijken** (3.1): wie mag jouw game zien? Zonder verificatie bereik je alleen 16+ en vrienden.
+4. **Beelden uploaden** uit `assets/store`: het icoon en de thumbnails (deel 2). Eigen beelden gaan voor.
+5. **Vragenlijst over de inhoud** invullen (3.4). Zonder score kan niemand spelen.
+6. **Verkoop** (3.5): mag later. Zolang er niets is ingesteld, staat er "Coming soon" en kan niemand iets kopen. Alles blijft gratis haalbaar.
+7. **Openbaar zetten** (3.9). Dat doet Claude nooit zelf.
+
+Twijfel je over de Paladin of de Mage? Claude kan ze apart uitzetten en later als update brengen.
+
 ## 1. Winkelteksten
 
 **Titel** (max. 50 tekens). De huidige naam past niet meer bij de duistere stijl. Kies er een; zoek hem eerst op in Roblox om te zien of hij nog vrij is.
@@ -170,7 +184,7 @@ Je game → **Configurations → Data stores manager → RTBF Deletion → Creat
 ## 4. Het eerste uur na publicatie
 
 - [ ] Join met een ander account of laat een vriend joinen: staat de game er, laadt hij, gsm en pc.
-- [ ] Speel de eerste minuut als nieuwe speler: held geplaatst binnen een minuut, golf 1 verslagen.
+- [ ] Speel de eerste minuut als nieuwe speler: je vecht meteen, daarna wijst het spel naar BUILD en zet je een verdediger.
 - [ ] Developer Console (in de game **F9**, of typ `/console`) → Server: geen rode fouten. Let op `analytics`, `leaderboard`, data store en `ProfileStore`.
 - [ ] Opslag: verlaten en opnieuw joinen, sterren en helden staan er nog.
 - [ ] Eén goedkope aankoop (99 Robux): komt aan en blijft.

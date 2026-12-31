@@ -19,6 +19,7 @@ local Profiles = require(ServerScriptService.Server.Profiles)
 local HeroStats = require(ReplicatedStorage.Shared.HeroStats)
 
 local lines, failures, serverErrors = {}, 0, {}
+local current = "loading"
 game:GetService("LogService").MessageOut:Connect(function(message, kind)
 	if kind == Enum.MessageType.MessageError and not string.find(message, "TexturePack") then
 		table.insert(serverErrors, message)
@@ -36,9 +37,11 @@ local function check(name, condition, detail)
 	)
 end
 local function request(player, action, payload)
+	current = `{player.Name} {action}`
 	return channel:InvokeClient(player, "request", action, payload)
 end
 local function report(player)
+	current = `report of {player.Name}`
 	return channel:InvokeClient(player, "report")
 end
 local function waitUntil(seconds, condition)
@@ -740,6 +743,24 @@ local function stress()
 	check("no server errors", #serverErrors == 0, serverErrors[1])
 end
 
+-- A client that hangs never answers: then the test still ends, and tells how far it came.
+local LIMIT = if args == "stress" then 400 else 240
+local ended = false
+local function finish()
+	if ended then
+		return
+	end
+	ended = true
+	table.insert(lines, 1, string.format("%d checks, %d failed", #lines, failures))
+	StudioTestService:EndTest(table.concat(lines, "\n"))
+end
+task.delay(LIMIT, function()
+	if not ended then
+		check("finished in time", false, `stuck at: {current}; server error: {serverErrors[1] or "none"}`)
+		finish()
+	end
+end)
+
 task.spawn(function()
 	local finished, err = xpcall(
 		if args == "stress"
@@ -752,6 +773,5 @@ task.spawn(function()
 	if not finished then
 		check("scenario crashed", false, err)
 	end
-	table.insert(lines, 1, string.format("%d checks, %d failed", #lines, failures))
-	StudioTestService:EndTest(table.concat(lines, "\n"))
+	finish()
 end)
