@@ -92,6 +92,10 @@ local RECIPES = {
 	swing_Ranger = { { WHOOSH, 1.25, 0.4 }, { THUD, 1.5, 0.3, 0, 0.12 } },
 	skill_Earthbreaker = { { SLAMMER, 0.85, 0.9 }, { BOOM, 0.5, 0.9 }, { RUMBLE, 0.9, 0.7 } },
 	skill_ArrowStorm = { { SWIPE, 1.2, 0.6, 0, 1 }, { WIND, 1.3, 0.5, 0, 2.4 } },
+	swing_Paladin = { { WHOOSH, 0.7, 0.5 }, { METAL, 1.3, 0.12, 0.02, 0.3 } },
+	swing_Mage = { { WHOOSH, 1.05, 0.35 }, { WIND, 1.9, 0.3, 0, 0.3 } },
+	skill_HolyGround = { { ANVIL, 1.35, 0.6 }, { SWIPE, 0.9, 0.6, 0, 1.2 }, { THUMP, 0.8, 0.6 } },
+	skill_Meteor = { { SWIPE, 0.7, 0.8, 0, 1 }, { WIND, 0.6, 0.8, 0, 0.9 } },
 	rain = { { WHOOSH, 1.5, 0.3 }, { THUMP, 1.5, 0.2, 0.12, 0.4 } },
 
 	wave = { { HORN, 0.9, 0.45, 0, 2.2 }, { THUMP, 0.9, 0.5 } },

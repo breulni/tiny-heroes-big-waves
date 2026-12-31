@@ -3,15 +3,23 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local BattlePass = require(Shared.config.BattlePass)
 local Maps = require(Shared.config.Maps)
 local Progress = require(Shared.Progress)
+local Build = require(Shared.Build)
+local Items = require(Shared.config.Items)
 local Daily = require(script.Parent.Daily)
 local PassTrack = require(script.Parent.PassTrack)
+local Training = require(script.Parent.Training)
 
 local Rewards = {}
 
-function Rewards.waveCleared(data, today)
+-- sim and userId say which hero learns from it.
+function Rewards.waveCleared(data, today, sim, userId)
 	data.stats.waves += 1
 	PassTrack.addXp(data, BattlePass.XP_PER_WAVE)
 	Daily.raise(data, today, "wave")
+	local fighter = sim and sim.fighters[userId]
+	if fighter then
+		Training.wave(data, fighter.classId, sim)
+	end
 end
 
 -- Stars for a run, minus what this player already got from it by leaving and coming back.
@@ -35,8 +43,29 @@ local function payStars(data, flags, sim, userId)
 	return stars, reward
 end
 
+-- Gear for a finished battle: one item for a win, in endless one for every ten waves. Paid once per run.
+local function payLoot(data, sim, userId, won, rng)
+	local player, fighter = sim.players[userId], sim.fighters[userId]
+	if not fighter then
+		return {}
+	end
+	local count = if sim.mode == "endless"
+		then player.wavesPresent // Items.ENDLESS_WAVES
+		elseif won then 1
+		else 0
+	local list = {}
+	for _ = (player.lootPaid or 0) + 1, count do
+		table.insert(list, Training.loot(data, fighter.classId, sim.difficultyId, rng))
+	end
+	player.lootPaid = math.max(player.lootPaid or 0, count)
+	return list
+end
+
 -- Leaving before the end. Only endless pays then, because leaving is a normal way to finish it.
-function Rewards.leave(data, flags, sim, userId)
+function Rewards.leave(data, flags, sim, userId, rng)
+	if sim.mode == "endless" then
+		payLoot(data, sim, userId, false, rng or math.random)
+	end
 	return (payStars(data, flags, sim, userId))
 end
 
@@ -81,7 +110,7 @@ local function nextMap(sim, winsBefore, winsAfter)
 end
 
 -- Applies the end of a run for one player and returns the result screen data.
-function Rewards.finish(data, flags, sim, userId, today)
+function Rewards.finish(data, flags, sim, userId, today, rng)
 	local player = sim.players[userId]
 	local won = sim.phase == "won"
 	local winsBefore = copyWins(data.wins)
@@ -90,13 +119,19 @@ function Rewards.finish(data, flags, sim, userId, today)
 	data.luckyTickets += reward.luckyTickets
 	data.stats.kills += player.kills
 	-- Dropping in at the end of someone else's run does not count as your win.
-	if won and reward.share >= 0.5 then
+	local fighter = sim.fighters[userId]
+	local counts = won and reward.share >= 0.5
+	if counts then
 		data.stats.wins += 1
 		data.wins[sim.mapId] = data.wins[sim.mapId] or {}
 		data.wins[sim.mapId][sim.difficultyId] = true
 		PassTrack.addXp(data, BattlePass.XP_WIN)
 		Daily.raise(data, today, "win")
+		if fighter then
+			Training.win(data, fighter.classId, sim)
+		end
 	end
+	local loot = payLoot(data, sim, userId, counts, rng or math.random)
 	local unlocked = Progress.newlyUnlocked(winsBefore, data.wins)
 	return {
 		won = won,
@@ -111,6 +146,12 @@ function Rewards.finish(data, flags, sim, userId, today)
 		nextMap = nextMap(sim, winsBefore, data.wins),
 		team = team(sim),
 		relics = table.clone(sim.relicList),
+		loot = loot,
+		hero = fighter and {
+			classId = fighter.classId,
+			xp = Build.xp(data, fighter.classId),
+			before = (sim.players[userId].xpBefore or {})[fighter.classId],
+		},
 		freeSummon = data.freeSummons > 0,
 		wavesShort = if won or not sim.totalWaves then nil else sim.totalWaves - sim.cleared,
 		unlocked = if #unlocked > 0 then table.concat(unlocked, ", ") else nil,

@@ -19,6 +19,7 @@ local Daily = require(Server.Daily)
 local Leaderboard = require(Server.Leaderboard)
 local Analytics = require(Server.Analytics)
 local Progress = require(Shared.Progress)
+local Build = require(Shared.Build)
 local Difficulties = require(Shared.config.Difficulties)
 
 local RunHost = {}
@@ -183,6 +184,9 @@ local function enter(run, player: Player)
 	if not ok then
 		return false, message
 	end
+	local simPlayer = run.sim.players[player.UserId]
+	simPlayer.xpBefore = simPlayer.xpBefore or {}
+	simPlayer.xpBefore[data.class] = simPlayer.xpBefore[data.class] or Build.xp(data, data.class)
 	run.members[player.UserId] = player
 	runByUser[player.UserId] = run
 	run.arena:AddPersistentPlayer(player)
@@ -421,7 +425,7 @@ local function handleEvents(run, events)
 				local credited = event.t == "death" or (simPlayer and simPlayer.creditedWave == event.wave)
 				if data and credited then
 					if event.t == "cleared" then
-						Rewards.waveCleared(data, today)
+						Rewards.waveCleared(data, today, run.sim, player.UserId)
 						if event.wave == 1 then
 							Analytics.onboarding(player, "ClearedWave1")
 						end

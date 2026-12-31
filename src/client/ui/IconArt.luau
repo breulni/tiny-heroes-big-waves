@@ -344,6 +344,59 @@ IconArt.icons = {
 			"LINE m 5 4,44 16,46",
 		},
 	},
+	hammer = {
+		"ffce5a",
+		turned(35, {
+			"LINE wood 7 32,20 32,64",
+			"FILL steel 8,4 56,4 60,10 60,24 56,30 8,30 4,24 4,10",
+			"fill steelL 8,4 56,4 60,10 4,10",
+			"fill steelD 4,24 60,24 56,30 8,30",
+			"fill m 26,4 38,4 38,30 26,30",
+			"fill l 26,4 38,4 38,10 26,10",
+			"DISC goldL 32,62 4",
+		}),
+	},
+	firebolt = {
+		"7896ff",
+		{
+			"FILL d 3,58 20,30 30,44",
+			"FILL d 14,62 30,38 40,50",
+			"DISC m 42,23 20",
+			"disc l 40,21 14",
+			"disc white 38,19 7",
+			"line l 4 8,54 26,37",
+		},
+	},
+	sun = {
+		"ffce5a",
+		joined(
+			{ "RING d 4 32,32 29" },
+			starFacets(8, 27, 14, 32),
+			{ "DISC l 32,32 10", "disc white 31,31 6" }
+		),
+	},
+	meteor = {
+		"ff6a28",
+		{
+			"FILL m 62,2 54,34 40,52 14,50 12,24 30,10",
+			"fill emberL 58,6 46,32 34,44 20,42 20,28 34,16",
+			"DISC woodD 23,41 18",
+			"disc wood 21,39 14",
+			"disc emberL 17,36 4",
+			"disc emberL 28,44 5",
+			"disc emberL 19,48 3",
+		},
+	},
+	amulet = {
+		"9678ff",
+		{
+			"RING gold 5 32,20 17",
+			"FILL goldD 32,26 50,42 32,63 14,42",
+			"fill m 32,31 45,42 32,57 19,42",
+			"fill l 32,31 32,42 19,42",
+			"fill d 32,57 45,42 32,42",
+		},
+	},
 	arrows = {
 		"82dc64",
 		{

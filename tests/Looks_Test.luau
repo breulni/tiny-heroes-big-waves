@@ -75,11 +75,11 @@ return function(t)
 		data.wins = { SunnyVillage = { Normal = true, Hard = true, Nightmare = false } }
 		expect.equal((Wardrobe.progress(data, "Warrior_Dragonfang")), 2)
 	end)
-	t.test("a new player owns no look, and the first battle gives two", function()
+	t.test("a new player owns no look, and the first battle gives one per hero", function()
 		local data = PlayerData.template()
 		expect.equal(#Wardrobe.earned(data), 0)
 		data.stats.runs = 1
-		expect.equal(#Wardrobe.earned(data), 2)
+		expect.equal(#Wardrobe.earned(data), 4)
 	end)
 	t.test("buying takes the price once", function()
 		local data = PlayerData.template()

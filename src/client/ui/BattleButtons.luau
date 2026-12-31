@@ -13,8 +13,8 @@ local BattleButtons = {}
 local ATTACK_SIZE = 168
 local SKILL_SIZE = 112
 local STEEL = Color3.fromRGB(70, 44, 40)
-local ATTACK_ICONS = { Warrior = "strike", Ranger = "bow" }
-local SKILL_ICONS = { Earthbreaker = "quake", ArrowStorm = "arrows" }
+local ATTACK_ICONS = { Warrior = "strike", Paladin = "hammer", Mage = "firebolt", Ranger = "bow" }
+local SKILL_ICONS = { Earthbreaker = "quake", HolyGround = "sun", Meteor = "meteor", ArrowStorm = "arrows" }
 local HEALTHY, WEAK = Color3.fromRGB(110, 210, 90), Color3.fromRGB(226, 60, 44)
 
 local ui = {}

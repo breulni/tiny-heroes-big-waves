@@ -68,6 +68,7 @@ for _, name in
 		"PlayScreen",
 		"NewLooks",
 		"WardrobeScreen",
+		"HeroScreen",
 		"HeroPick",
 		"TeamScreen",
 		"SummonScreen",

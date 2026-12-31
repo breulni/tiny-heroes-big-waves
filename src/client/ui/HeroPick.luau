@@ -1,13 +1,16 @@
 -- CHOOSE YOUR HERO: the last screen before a mission. HeroPick.open(go) shows it and calls go() once the player
 -- picked a class. The pictures are the player's own avatar in the armor of each class.
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Build = require(Shared.Build)
 local Classes = require(Shared.config.Classes)
+local Wardrobe = require(Shared.Wardrobe)
 local Store = require(script.Parent.Parent.Store)
 local HeroFigure = require(script.Parent.HeroFigure)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
 local ModelView = require(script.Parent.ModelView)
 local NewLooks = require(script.Parent.NewLooks)
+local HeroScreen = require(script.Parent.HeroScreen)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
 local Toast = require(script.Parent.Toast)
@@ -21,6 +24,11 @@ local MARCH_HEIGHT = 104
 local view, cards, bottom
 local picked: string = Classes.FIRST
 local go: (() -> ())? = nil
+
+local function profileRuns(): number
+	local profile = Store.get("profile")
+	return profile and profile.stats and profile.stats.runs or 0
+end
 
 local function picture(card: Frame, classId: string, open: boolean)
 	local def = Classes.defs[classId]
@@ -46,7 +54,7 @@ local function picture(card: Frame, classId: string, open: boolean)
 		return
 	end
 	local profile = Store.get("profile")
-	local model = HeroFigure.build(classId, profile and profile.wear and profile.wear[classId])
+	local model = HeroFigure.build(classId, profile and Wardrobe.outfit(profile, classId))
 	if model then
 		local shown, turn = ModelView.create({ ZIndex = 2, Parent = stage }, model, {
 			yaw = 18,
@@ -81,7 +89,12 @@ local function card(index: number, classId: string)
 		Parent = frame,
 	})
 	ScreenUtil.line({
-		Text = if open then def.role else "Coming soon",
+		Text = if not open
+			then "Coming soon"
+			elseif profileRuns() > 0 then `{def.role}, level {Build.level(
+				Build.xp(Store.get("profile"), classId)
+			)}`
+			else def.role,
 		TextSize = 23,
 		TextColor3 = if open then def.color else Kit.colors.muted,
 		Position = UDim2.new(0, 8, 1, -144),
@@ -128,11 +141,6 @@ local function march()
 	end
 end
 
-local function profileRuns(): number
-	local profile = Store.get("profile")
-	return profile and profile.stats and profile.stats.runs or 0
-end
-
 local function render()
 	Kit.clear(cards)
 	for index, classId in Classes.ORDER do
@@ -146,7 +154,7 @@ local function render()
 		TextColor3 = Kit.colors.gold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(4, 0),
-		Size = UDim2.new(1, -620, 1, 0),
+		Size = UDim2.new(1, if profileRuns() > 0 then -740 else -400, 1, 0),
 		Parent = bottom,
 	})
 	local looks = Kit.button({
@@ -155,8 +163,8 @@ local function render()
 		Color = Kit.colors.purple,
 		TextSize = 34,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -396, 0, 0),
-		Size = UDim2.new(0, 200, 1, 0),
+		Position = UDim2.new(1, -350, 0, 0),
+		Size = UDim2.new(0, 170, 1, 0),
 		Parent = bottom,
 	}, function()
 		if choose() then
@@ -165,13 +173,30 @@ local function render()
 	end)
 	looks.Visible = profileRuns() > 0 -- the first battle comes before any other menu
 	ScreenUtil.dot(looks).Visible = NewLooks.any(true)
+	local talents = Kit.button({
+		Name = "Talents",
+		Text = "TALENTS",
+		Color = Kit.colors.blue,
+		TextSize = 32,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -534, 0, 0),
+		Size = UDim2.new(0, 190, 1, 0),
+		Parent = bottom,
+	}, function()
+		if choose() then
+			HeroScreen.open("HeroPick")
+		end
+	end)
+	talents.Visible = looks.Visible
+	local profile = Store.get("profile")
+	ScreenUtil.dot(talents).Visible = profile ~= nil and HeroScreen.waiting(profile, picked)
 	ScreenUtil.fireButton({
 		Name = "Go",
 		Text = "MARCH",
 		TextSize = 56,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
-		Size = UDim2.new(0, 380, 1, 0),
+		Size = UDim2.new(0, 336, 1, 0),
 		Parent = bottom,
 	}, march)
 end

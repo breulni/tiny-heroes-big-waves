@@ -9,6 +9,8 @@ local Traits = require(Shared.config.Traits)
 local BattlePass = require(Shared.config.BattlePass)
 local Wardrobe = require(Shared.Wardrobe)
 local Closet = require(script.Parent.Closet)
+local Training = require(script.Parent.Training)
+local Build = require(Shared.Build)
 
 local PlayerData = {}
 
@@ -39,6 +41,8 @@ function PlayerData.template()
 		crystalSkin = "",
 		looks = {}, -- bought looks of the player's own heroes; earned ones follow from the stats
 		wear = {}, -- [classId] = { weapon = lookId, armor = lookId }
+		builds = {}, -- [classId] = { xp, talents = { [talentId] = rank }, weapon, armor, amulet = itemId }
+		items = {}, -- [itemId] = level, gear won in battle
 		stats = { runs = 0, wins = 0, kills = 0, bosses = 0, bestEndless = 0, waves = 0, fights = 0 },
 		receipts = {},
 	}
@@ -76,6 +80,7 @@ function PlayerData.sanitize(data)
 		data.class = Classes.FIRST
 	end
 	Closet.sanitize(data)
+	Training.sanitize(data)
 	if data.pass.season ~= BattlePass.SEASON then
 		data.pass =
 			{ season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
@@ -187,7 +192,13 @@ function PlayerData.loadout(data)
 		local owned = data.heroes[heroId]
 		heroes[heroId] = { champion = owned.champion, trait = owned.trait, skin = owned.skin }
 	end
-	return { team = table.clone(data.team), heroes = heroes, class = data.class, look = Closet.look(data) }
+	return {
+		team = table.clone(data.team),
+		heroes = heroes,
+		class = data.class,
+		look = Wardrobe.outfit(data, data.class),
+		hero = Build.class(data, data.class),
+	}
 end
 
 return PlayerData

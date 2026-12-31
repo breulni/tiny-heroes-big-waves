@@ -5,6 +5,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Maps = require(Shared.config.Maps)
 local Difficulties = require(Shared.config.Difficulties)
 local Progress = require(Shared.Progress)
+local Wardrobe = require(Shared.Wardrobe)
 local LobbyBuilder = require(script.Parent.world.LobbyBuilder)
 local Net = require(script.Parent.Net)
 local Router = require(script.Parent.Router)
@@ -12,6 +13,7 @@ local Profiles = require(script.Parent.Profiles)
 local PlayerData = require(script.Parent.PlayerData)
 local Summon = require(script.Parent.Summon)
 local Closet = require(script.Parent.Closet)
+local Training = require(script.Parent.Training)
 local Daily = require(script.Parent.Daily)
 local PassTrack = require(script.Parent.PassTrack)
 local BattlePass = require(Shared.config.BattlePass)
@@ -51,7 +53,7 @@ end
 local function parade(player)
 	local data = Profiles.get(player)
 	if data and not RunHost.of(player.UserId) then
-		Avatars.parade(player, data.class, Closet.look(data))
+		Avatars.parade(player, data.class, Wardrobe.outfit(data, data.class))
 	end
 end
 
@@ -257,6 +259,19 @@ withData("buyLook", function(data, payload)
 end)
 withData("wearLook", function(data, payload, _, player)
 	local ok, message = Closet.wear(data, payload.classId, payload.slot, payload.id)
+	if ok then
+		parade(player)
+	end
+	return ok, message
+end)
+withData("learnTalent", function(data, payload)
+	return Training.learn(data, payload.classId, payload.talentId)
+end)
+withData("resetTalents", function(data, payload)
+	return Training.forget(data, payload.classId)
+end)
+withData("equipItem", function(data, payload, _, player)
+	local ok, message = Training.equip(data, payload.classId, payload.slot, payload.itemId)
 	if ok then
 		parade(player)
 	end

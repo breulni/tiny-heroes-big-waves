@@ -156,6 +156,68 @@ function shapes.mace(s, f)
 	end
 end
 
+-- Staffs: the hand holds them at 0, the head is on top.
+local function pole(s, f, material)
+	s:rod(0, 0.5, 5.4, 0.22, f.grip, material or WOOD)
+	s:ball(0, -2.2, 0.34, f.metal, METAL)
+	s:box(0, 2.9, 0.42, 0.3, 0.42, f.metal, METAL)
+end
+
+function shapes.orb(s, f)
+	pole(s, f)
+	s:ball(0, 3.85, 1.05, f.edge, NEON)
+	for _, side in { 1, -1 } do
+		s:line(
+			{ { 0.1 * side, 2.95 }, { 0.62 * side, 3.4 }, { 0.72 * side, 4 }, { 0.42 * side, 4.6 } },
+			0.24,
+			0.1,
+			0.24,
+			f.metal,
+			METAL
+		)
+	end
+end
+
+function shapes.brazier(s, f)
+	pole(s, f)
+	s:fin(0.1, 3, 0.8, 0.9, 0.7, f.metal, METAL)
+	s:fin(-0.1, 3, -0.8, 0.9, 0.7, f.metal, METAL)
+	s:box(0, 3.5, 0.5, 0.9, 0.7, f.metal, METAL)
+	for _, flame in { { 0, 0, 1.7 }, { 0.3, -14, 1.2 }, { -0.3, 14, 1.1 } } do
+		s:point(0, 0.5, flame[3], 0.4, f.edge, NEON, CF(flame[1], 3.85, 0) * ANG(0, 0, rad(flame[2])))
+	end
+end
+
+function shapes.moon(s, f)
+	pole(s, f)
+	local outer = {}
+	for i = 0, 8 do
+		local angle = rad(-60 + i * 37)
+		outer[i + 1] = { math.sin(angle) * 0.95, 4.05 - math.cos(angle) * 0.95 }
+	end
+	s:line(outer, 0.42, 0.12, 0.2, f.metal, METAL)
+	s:ball(0.05, 4.05, 0.6, f.edge, NEON)
+end
+
+function shapes.prism(s, f)
+	pole(s, f, METAL)
+	local glass = Enum.Material.Glass
+	for _, shard in { { 0, 0, 0.7, 2 }, { 0.5, -26, 0.4, 1.2 }, { -0.5, 26, 0.4, 1.2 } } do
+		local base = CF(shard[1], 3.3, 0) * ANG(0, 0, rad(shard[2]))
+		s:point(0.3, shard[3], shard[4], 0.4, f.metal, glass, base)
+		s:point(-0.3, shard[3], 0.5, 0.4, f.metal, glass, base * ANG(rad(180), 0, 0))
+		s:point(0.3, shard[3] * 0.4, shard[4] * 0.85, 0.44, f.edge, NEON, base)
+	end
+end
+
+function shapes.trident(s, f)
+	pole(s, f, METAL)
+	s:box(0, 3.2, 1.5, 0.22, 0.26, f.metal, METAL)
+	for _, prong in { { 0, 1.7 }, { 0.68, 1.2 }, { -0.68, 1.2 } } do
+		s:point(3.3, 0.34, prong[2], 0.2, f.edge, NEON, CF(prong[1], 0, 0))
+	end
+end
+
 -- Bows: limbs from the grip up, mirrored down. +X is away from the archer, the string hangs at the tips.
 local function limbs(s, f, points, from, to, material)
 	local below = {}

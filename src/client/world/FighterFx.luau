@@ -14,6 +14,7 @@ local ROCK = C(66, 60, 64)
 local LIFT = V3(0, 0.5, 0)
 local EMBER, WHITE_HOT = C(255, 130, 50), C(255, 236, 200)
 local LEAF, PALE = C(130, 255, 120), C(225, 255, 205)
+local HOLY, PURE = C(255, 208, 96), C(255, 246, 214)
 
 -- mine = the player's own blow: it shakes harder and bites for a few frames.
 local function bite(mine: boolean, hits: number, shake: number, color: Color3?)
@@ -118,6 +119,91 @@ function FighterFx.rain(spot: Vector3, radius: number, mine: boolean)
 		end
 	end
 	Shake.add(if mine then 0.3 else 0.08, 0.25)
+end
+
+-- A bolt of the Mage: a burning ball with a thin light in front of it, that bursts on the horde.
+function FighterFx.bolt(from: Vector3, to: Vector3, heavy: boolean, mine: boolean, color: Color3)
+	local seconds = FighterFx.flight(from, to) * 1.6
+	Bursts.at("blast", from, color, if heavy then 1.6 else 1)
+	Fx.shot(from, to, 1.2, if heavy then 2.2 else 1.3, WHITE_HOT, Enum.Material.Neon, color, seconds)
+	Fx.light(from, color, 16, 4, 0.2)
+	Shake.add(if mine then (if heavy then 0.3 else 0.1) else 0.03, 0.2)
+end
+
+function FighterFx.boltHit(
+	at: Vector3,
+	radius: number,
+	heavy: boolean,
+	mine: boolean,
+	hits: number,
+	color: Color3
+)
+	bite(mine, hits, if heavy then 0.9 else 0.3, if heavy then color else nil)
+	Bursts.at("blast", at, color, radius * (if heavy then 0.8 else 0.5))
+	Bursts.at("ring", V3(at.X, at.Y - 2, at.Z), color, radius * (if heavy then 1.4 else 1))
+	Bursts.at("sparks", at, color, 1.4, if heavy then 22 else 10)
+	if heavy then
+		Fx.explosion(at, radius * 0.6, color, false)
+		Fx.light(at + V3(0, 3, 0), color, 34, 5, 0.35)
+	end
+end
+
+-- The rock falls for `seconds`; a ring on the ground shows where.
+function FighterFx.meteorFalls(spot: Vector3, radius: number, seconds: number, mine: boolean)
+	Bursts.at("rune", spot + LIFT, EMBER, radius * 1.1)
+	Bursts.at("ring", spot + LIFT, EMBER, radius * 1.4)
+	Fx.shot(spot + V3(-26, 78, 14), spot, 0, 9, C(96, 44, 26), Enum.Material.CrackedLava, EMBER, seconds)
+	Fx.light(spot + V3(0, 14, 0), EMBER, 48, 4, seconds + 0.2)
+	Shake.add(if mine then 0.5 else 0.12, seconds)
+end
+
+function FighterFx.meteorLands(spot: Vector3, radius: number, mine: boolean, hits: number)
+	bite(mine, math.max(hits, 1), 2.3, EMBER)
+	Fx.explosion(spot + V3(0, 2, 0), radius * 0.95, nil, true)
+	Bursts.at("ring", spot + LIFT, WHITE_HOT, radius * 1.5)
+	Bursts.at("embers", spot + V3(0, 1, 0), EMBER, 2.4, 34)
+	Fx.debris(spot, C(80, 40, 28), 16, 1.6, 38, 1, 0, Enum.Material.CrackedLava)
+	Fx.cracks(spot, radius * 1.1, EMBER, 2.6, 0, 10)
+	local slabs = Effects.count(10)
+	for i = 1, slabs do
+		local out = Fx.flat((i + Fx.rand(-0.3, 0.3)) / slabs * math.pi * 2)
+		Fx.spike(spot + out * radius * 0.65, Fx.rand(3, 6), Fx.rand(1.6, 2.6), ROCK, Slate, 1, 0.02, out)
+	end
+end
+
+-- Bright ground: pillars around it, and a ring of light with every beat.
+function FighterFx.HolyGround(spot: Vector3, radius: number, mine: boolean)
+	bite(mine, 1, 1, HOLY)
+	Bursts.at("rune", spot + LIFT, HOLY, radius * 1.3)
+	Bursts.at("ring", spot + LIFT, PURE, radius * 1.3)
+	local count = Effects.count(8)
+	for i = 1, count do
+		Fx.pillar(spot + Fx.flat(i / count * math.pi * 2) * radius * 0.92, HOLY, 22, 1.4, 1.1, i * 0.03)
+	end
+	Fx.pillar(spot, PURE, 44, 5, 0.9)
+	Fx.light(spot + V3(0, 8, 0), HOLY, 46, 4, 1.2)
+end
+
+function FighterFx.holyBeat(spot: Vector3, radius: number)
+	Bursts.at("ring", spot + LIFT, HOLY, radius * 1.15)
+	Bursts.at("embers", spot + V3(0, 1, 0), HOLY, radius / 7, 12)
+	Fx.pillar(spot + Fx.randomFlat() * radius * 0.7, HOLY, 14, 1.2, 0.6)
+	Fx.light(spot + V3(0, 5, 0), HOLY, 36, 2, 0.45)
+end
+
+-- The heavy blow of a Paladin comes with a flash from above.
+function FighterFx.smite(spot: Vector3, color: Color3)
+	Fx.pillar(spot, color, 34, 3, 0.45)
+	Bursts.at("glow", spot + V3(0, 3, 0), color, 14)
+end
+
+-- A deadly blow that did not count.
+function FighterFx.saved(spot: Vector3, mine: boolean)
+	Fx.pillar(spot, PURE, 40, 5, 0.9)
+	Bursts.at("ring", spot + LIFT, HOLY, 14)
+	if mine then
+		ScreenFlash.show(HOLY, 0.4, 0.4)
+	end
 end
 
 -- A hero is beaten, or on its feet again.

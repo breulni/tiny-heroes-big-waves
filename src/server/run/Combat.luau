@@ -89,6 +89,7 @@ function Combat.damage(sim, tower, monster, amount, stats)
 		amount *= stats.armorBonus or 1
 	end
 	amount = Relics.damage(sim, tower, monster, amount)
+	amount *= tower.blessed or 1
 	amount = Abilities.absorb(sim, monster, amount)
 	local dealt = math.min(amount, monster.hp)
 	monster.hp -= dealt

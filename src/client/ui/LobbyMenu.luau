@@ -10,6 +10,7 @@ local Progress = require(Shared.Progress)
 local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
 local HeroPick = require(script.Parent.HeroPick)
+local HeroScreen = require(script.Parent.HeroScreen)
 local Icons = require(script.Parent.Icons)
 local Invite = require(script.Parent.Invite)
 local Kit = require(script.Parent.Kit)
@@ -28,6 +29,7 @@ local BUTTONS = {
 	{ screen = "Team", text = "Defenders" },
 	{ screen = "Summon", text = "Summon" },
 	{ screen = "Daily", text = "Daily" },
+	{ screen = "Hero", text = "Your hero", icon = "become", later = true },
 	{ screen = "Wardrobe", text = "Looks", icon = "shield", later = true },
 	{ screen = "Shop", text = "Shop", later = true },
 	{ screen = "Pass", text = "Pass", later = true },
@@ -78,6 +80,7 @@ local function attention(profile): { [string]: boolean }
 			or (quest ~= nil and not quest.claimed and (quest.progress or 0) >= (quest.goal or math.huge)),
 		Pass = canClaimPass(profile.pass),
 		Wardrobe = NewLooks.any(true),
+		Hero = HeroScreen.waiting(profile),
 	}
 end
 

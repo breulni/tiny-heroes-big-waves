@@ -82,7 +82,7 @@ end
 
 handlers.attack = CombatEvents.attack
 handlers.special = CombatEvents.special
-for _, name in { "blow", "skill", "rain", "down", "up" } do
+for _, name in { "blow", "skill", "rain", "down", "saved", "up" } do
 	handlers[name] = FighterView[name]
 end
 

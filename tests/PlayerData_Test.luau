@@ -1,6 +1,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Server = game:GetService("ServerScriptService").Server
 local PlayerData = require(Server.PlayerData)
+local Classes = require(Shared.config.Classes)
 local Heroes = require(Shared.config.Heroes)
 local Rarities = require(Shared.config.Rarities)
 local Traits = require(Shared.config.Traits)
@@ -221,6 +222,7 @@ return function(t)
 			heroes = { BakerBram = { champion = true, trait = "Strong", skin = "BramChocolate" } },
 			class = "Warrior",
 			look = {},
+			hero = Classes.defs.Warrior,
 		})
 		loadout.team[2] = "PiratePip"
 		loadout.heroes.BakerBram.champion = false
@@ -262,7 +264,7 @@ return function(t)
 		local data = PlayerData.template()
 		expect.truthy(PlayerData.setClass(data, "Ranger"))
 		expect.equal(PlayerData.loadout(data).class, "Ranger")
-		for _, bad in { "Mage", "Nobody", 5, {} } do
+		for _, bad in { "Monk", "Nobody", 5, {} } do
 			expect.falsy(PlayerData.setClass(data, bad))
 		end
 		expect.falsy(PlayerData.setClass(data, nil))

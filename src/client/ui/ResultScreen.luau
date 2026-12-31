@@ -2,6 +2,9 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Build = require(Shared.Build)
+local Classes = require(Shared.config.Classes)
+local Items = require(Shared.config.Items)
 local Difficulties = require(Shared.config.Difficulties)
 local Maps = require(Shared.config.Maps)
 local Progress = require(Shared.Progress)
@@ -401,6 +404,74 @@ local function rewardRow(parent: Frame, result, counters, pieces)
 	end
 end
 
+-- What the hero of this player got out of it: experience and gear. One strip under the two columns.
+local function growth(stage: Frame, result, pieces)
+	local hero = result.hero
+	if not hero then
+		return
+	end
+	local strip = ScreenUtil.box({
+		Name = "Growth",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -122),
+		Size = UDim2.fromOffset(COLUMN * 2 + 40, 74),
+		Parent = stage,
+	})
+	local before = Build.level(hero.before or hero.xp)
+	local level, xp, need = Build.level(hero.xp)
+	local loot = result.loot or {}
+	local wide = if #loot > 0 then 0.5 else 1
+	local def = Classes.defs[hero.classId]
+	ScreenUtil.line({
+		Text = if level > before then `{def.name} is level {level}!` else `{def.name}, level {level}`,
+		TextSize = 27,
+		TextColor3 = if level > before then Kit.colors.gold else def.color,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Size = UDim2.new(wide, -20, 0, 34),
+		Parent = strip,
+	})
+	local _, set = Kit.bar({
+		Position = UDim2.fromOffset(0, 38),
+		Size = UDim2.new(wide, -20, 0, 32),
+		Parent = strip,
+	}, Kit.colors.blue)
+	local gained = hero.xp - (hero.before or hero.xp)
+	set(if need then xp / need else 1, if need then `+{gained} XP, {need - xp} to go` else "Highest level")
+	for index, item in loot do
+		if index > 2 then
+			break
+		end
+		local shownItem = Items.defs[item.id]
+		local color = Rarities.defs[shownItem.rarity].color
+		local count = math.min(#loot, 2)
+		local card = ScreenUtil.card({
+			Name = "Loot",
+			Position = UDim2.new(0.5 + (index - 1) * 0.5 / count, 0, 0, 0),
+			Size = UDim2.new(0.5 / count, -8, 1, 0),
+			Parent = strip,
+		}, color, true)
+		ScreenUtil.line({
+			Text = shownItem.name,
+			TextSize = 27,
+			Position = UDim2.fromOffset(10, 4),
+			Size = UDim2.new(1, -20, 0, 36),
+			Parent = card,
+		})
+		ScreenUtil.line({
+			Text = if item.stars
+				then `Already complete: +{item.stars} stars`
+				elseif item.isNew then `New {Rarities.defs[shownItem.rarity].name} {shownItem.slot}!`
+				else `Now level {item.level}`,
+			TextSize = 21,
+			TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.4),
+			Position = UDim2.fromOffset(10, 40),
+			Size = UDim2.new(1, -20, 0, 28),
+			Parent = card,
+		})
+		table.insert(pieces, { at = 1.4 + index * 0.25, gui = card, bump = 1.2 })
+	end
+end
+
 -- Runs the whole scene from one loop. A tap jumps to the end.
 local function direct(result, counters, pieces, sequence)
 	local function settle(progress: number)
@@ -562,6 +633,7 @@ local function build(result)
 		end
 	end
 
+	growth(stage, result, pieces)
 	buttons = ScreenUtil.box({
 		Name = "Buttons",
 		AnchorPoint = Vector2.new(0, 1),

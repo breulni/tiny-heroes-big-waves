@@ -11,6 +11,10 @@ local PathMath = env.require(env.Shared.PathMath)
 local Maps = env.require(env.Shared.config.Maps)
 local Difficulties = env.require(env.Shared.config.Difficulties)
 local Classes = env.require(env.Shared.config.Classes)
+local Build = env.require(env.Shared.Build)
+local Items = env.require(env.Shared.config.Items)
+local Talents = env.require(env.Shared.config.Talents)
+local Training = env.require(env.Server.Training)
 
 -- Length of every road covered inside a circle.
 local function coverage(sim, slot, range)
@@ -55,6 +59,31 @@ local function bestSlot(sim, scores, guarded, style)
 	return best
 end
 
+-- GROWN=n: a hero with n levels, spent from the first branch on, and rare gear at level 2.
+local GROWN = tonumber(process.env.GROWN or "")
+local function grown(classId)
+	local xp = 0
+	for level = 1, GROWN - 1 do
+		xp += Build.xpFor(level) or 0
+	end
+	local data = { items = {}, builds = { [classId] = { xp = xp, talents = {} } } }
+	for _, branch in Talents.trees[classId] do
+		for _, talent in branch.talents do
+			for _ = 1, talent.max do
+				Training.learn(data, classId, talent.id)
+			end
+		end
+	end
+	for _, id in Items.ORDER do
+		local def = Items.defs[id]
+		if def.rarity == "rare" and (not def.class or def.class == classId) then
+			data.items[id] = 2
+			Training.equip(data, classId, def.slot, id)
+		end
+	end
+	return Build.class(data, classId)
+end
+
 -- A player who runs to the monster closest to the crystal, keeps hitting and backs off when it goes wrong.
 -- LAZY=1: the hero stands near the monsters, but its player never presses a button.
 local LAZY = require("@lune/process").env.LAZY ~= nil
@@ -68,7 +97,7 @@ local function fight(sim, tick)
 				front, left = monster, todo
 			end
 		end
-		local ranged = fighter.classId == "Ranger"
+		local ranged = fighter.class.ranged or fighter.classId == "Ranger"
 		if fighter.hp < fighter.maxHp * 0.35 then
 			fighter.tired = true
 		elseif fighter.hp > fighter.maxHp * 0.8 then
@@ -77,7 +106,7 @@ local function fight(sim, tick)
 		if front and not fighter.tired then
 			local dx, dz = fighter.x - front.x, fighter.z - front.z
 			local far = math.max(math.sqrt(dx * dx + dz * dz), 0.1)
-			local keep = if ranged then 28 else 5
+			local keep = if ranged then 28 elseif fighter.classId == "Paladin" then 7 else 5
 			sim:walk(user, front.x + dx / far * keep, front.z + dz / far * keep, -dx, -dz)
 			-- people miss a beat now and then
 			if far < fighter.class.attack.reach and tick % 10 < 8 and not LAZY then
@@ -106,7 +135,16 @@ local function run(o)
 		for _, id in team do
 			heroes[id] = { champion = champions or id == "BakerBram" }
 		end
-		sim:addPlayer(p, "Bot" .. p, { team = team, heroes = heroes, class = o.class })
+		sim:addPlayer(
+			p,
+			"Bot" .. p,
+			{
+				team = team,
+				heroes = heroes,
+				class = o.class,
+				hero = if GROWN and o.class then grown(o.class) else nil,
+			}
+		)
 		if not o.class then
 			sim.fighters[p] = nil
 		end

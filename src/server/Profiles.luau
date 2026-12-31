@@ -65,6 +65,8 @@ function Profiles.view(player: Player)
 		skins = data.skins,
 		looks = data.looks,
 		wear = data.wear,
+		builds = data.builds,
+		items = data.items,
 		crystalSkin = if data.crystalSkin ~= "" then data.crystalSkin else nil,
 		stats = data.stats,
 		flags = flags,

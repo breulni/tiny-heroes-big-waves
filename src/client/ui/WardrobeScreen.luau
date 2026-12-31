@@ -5,6 +5,8 @@ local Classes = require(Shared.config.Classes)
 local Finishes = require(Shared.config.Finishes)
 local Looks = require(Shared.config.Looks)
 local Wardrobe = require(Shared.Wardrobe)
+local Build = require(Shared.Build)
+local Items = require(Shared.config.Items)
 local Gear = require(Shared.models.Gear)
 local Store = require(script.Parent.Parent.Store)
 local HeroFigure = require(script.Parent.HeroFigure)
@@ -23,8 +25,8 @@ local TABS = 74
 local COLUMNS = 4
 local ACTION = 88
 local STANDARD = {
-	weapon = { Warrior = "Iron Greatsword", Ranger = "Oak Bow" },
-	armor = { Warrior = "Plate Armor", Ranger = "Leather Hood" },
+	weapon = { Warrior = "Iron Greatsword", Paladin = "Oath Hammer", Mage = "Oak Staff", Ranger = "Oak Bow" },
+	armor = { Warrior = "Plate Armor", Paladin = "White Plate", Mage = "Blue Robe", Ranger = "Leather Hood" },
 }
 local PLAIN = Color3.fromRGB(120, 124, 138)
 local WEAPON_VIEW = { yaw = 14, pitch = 4, zoom = 1.08, aspect = 1.15 }
@@ -48,13 +50,19 @@ local function shown(profile)
 		if id == nil then
 			id = worn(profile)[name]
 		end
-		look[name] = id or nil
+		look[name] = id or Build.worn(profile, classId, name)
 	end
 	return look
 end
 
+-- What shows without a look: the gear that was won, or the standard outfit.
+local function plain(profile): (string, string?)
+	local id = Build.worn(profile, classId, slot)
+	return if id then Items.defs[id].name else STANDARD[slot][classId], id
+end
+
 local function colorOf(id: string?): Color3
-	local def = id and Looks.defs[id]
+	local def = Wardrobe.visible(id)
 	return if def then Finishes[def.finish].edge else PLAIN
 end
 
@@ -116,8 +124,9 @@ end
 
 local function card(profile, order: number, id: string?)
 	local def = id and Looks.defs[id]
-	local chosen = shown(profile)[slot] == id
-	local color = colorOf(id)
+	local gearName, gearId = plain(profile)
+	local chosen = shown(profile)[slot] == (id or gearId)
+	local color = colorOf(id or gearId)
 	local frame = ScreenUtil.card({
 		Name = id or "Standard",
 		LayoutOrder = order,
@@ -131,14 +140,14 @@ local function card(profile, order: number, id: string?)
 		ImageTransparency = if chosen then 0.25 else 0.6,
 		Parent = frame,
 	})
-	local picture = pictureOf(id)
+	local picture = pictureOf(id or gearId)
 	if picture then
 		picture.Position = UDim2.fromOffset(4, 4)
 		picture.Size = UDim2.new(1, -8, 0, 118)
 		picture.Parent = frame
 	end
 	ScreenUtil.line({
-		Text = if def then def.name else STANDARD[slot][classId],
+		Text = if def then def.name else gearName,
 		TextSize = 22,
 		Position = UDim2.fromOffset(6, 120),
 		Size = UDim2.new(1, -12, 0, 28),
@@ -197,7 +206,8 @@ end
 
 local function renderHero(profile)
 	local look = shown(profile)
-	local id = look[slot]
+	local gearName, gearId = plain(profile)
+	local id = if look[slot] == gearId then nil else look[slot]
 	local key = `{classId}/{look.weapon or ""}/{look.armor or ""}`
 	local old = left:FindFirstChild("Figure")
 	if old and key == figureKey then
@@ -209,7 +219,7 @@ local function renderHero(profile)
 	Scene.image("glow", {
 		Position = UDim2.fromScale(0.5, 0.42),
 		Size = UDim2.fromScale(1.7, 1),
-		ImageColor3 = colorOf(id),
+		ImageColor3 = colorOf(id or gearId),
 		ImageTransparency = 0.4,
 		Parent = left,
 	})
@@ -230,7 +240,7 @@ local function renderHero(profile)
 		end
 	end
 	ScreenUtil.line({
-		Text = if id then Looks.defs[id].name else STANDARD[slot][classId],
+		Text = if id then Looks.defs[id].name else gearName,
 		FontFace = Kit.fontTitle,
 		TextSize = 38,
 		Position = UDim2.new(0, 10, 1, -ACTION - 66),

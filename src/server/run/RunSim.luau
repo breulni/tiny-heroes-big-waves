@@ -25,6 +25,7 @@ export type Loadout = {
 	team: { string },
 	heroes: { [string]: { champion: boolean?, trait: string?, skin: string? } },
 	class: string?,
+	hero: any?, -- the class with levels, talents and gear worked in, see shared/Build
 }
 
 local TARGETING = { first = true, strong = true, fast = true, near = true }
@@ -142,7 +143,7 @@ function RunSim:addPlayer(userId: number, name: string, loadout: Loadout)
 			evolved = 0,
 		}
 	end
-	Fighters.join(self, userId, loadout.class)
+	Fighters.join(self, userId, loadout.class, loadout.hero)
 	-- Before the first wave everyone brings start coins right away. Later joiners bring them when the next
 	-- wave starts, because then the monsters are stronger for them too.
 	if self:_beforeFirstWave() then

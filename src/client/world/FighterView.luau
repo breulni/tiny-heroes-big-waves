@@ -4,7 +4,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Classes = require(Shared.config.Classes)
 local Finishes = require(Shared.config.Finishes)
-local Looks = require(Shared.config.Looks)
+local Wardrobe = require(Shared.Wardrobe)
 local AvatarPose = require(script.Parent.AvatarPose)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
@@ -55,6 +55,7 @@ local STYLES = {
 	bow = { { pose = "shoot" }, { pose = "shoot" }, { pose = "fullDraw" } },
 	quick = { { pose = "snapshot" }, { pose = "snapshot" }, { pose = "shoot" } },
 	heavy = { { pose = "fullDraw" }, { pose = "shoot" }, { pose = "fullDraw" } },
+	staff = { { pose = "cast" }, { pose = "castBack" }, { pose = "castBig" } },
 }
 local STYLE_OF = {
 	crescent = "blade",
@@ -70,9 +71,14 @@ local STYLE_OF = {
 	warbow = "heavy",
 	winged = "heavy",
 	horn = "heavy",
+	orb = "staff",
+	brazier = "staff",
+	moon = "staff",
+	prism = "staff",
+	trident = "staff",
 }
-local STANDARD = { Warrior = "sword", Ranger = "bow" }
-local SKILLS = { Earthbreaker = "quake", ArrowStorm = "volley" }
+local STANDARD = { Warrior = "sword", Paladin = "hammer", Mage = "staff", Ranger = "bow" }
+local SKILLS = { Earthbreaker = "quake", HolyGround = "quake", Meteor = "summon", ArrowStorm = "volley" }
 local HEIGHT = 6.4 -- of an avatar with its helmet, for the arcs
 local CHEST = Vector3.new(0, 2.6, 0)
 local STAGGER = 1.4
@@ -91,7 +97,7 @@ end
 
 -- The weapon this player carries: how it swings and the colour of its light.
 local function weaponOf(player: Player, classId: string): (string, Color3)
-	local def = Looks.defs[player:GetAttribute("HeroWeapon") :: any]
+	local def = Wardrobe.visible(player:GetAttribute("HeroWeapon"))
 	local style = def and STYLE_OF[def.shape] or STANDARD[classId]
 	local finish = def and Finishes[def.finish]
 	return style, if finish then finish.edge else Classes.defs[classId].color
@@ -164,6 +170,18 @@ function FighterView.blow(event, run)
 		FighterView.onAuto(event)
 	end
 	local hits = #event.targets
+	if ctx.classId == "Mage" then
+		local centre = ctx.spot + CHEST
+		local from = ctx.from + (centre - ctx.from).Unit * 2.4 + Vector3.new(0, 1.4, 0)
+		local seconds = FighterFx.flight(from, centre) * 1.6
+		FighterFx.bolt(from, centre, heavy, ctx.mine, ctx.color)
+		CombatEvents.hero(event, centre, seconds, if heavy then 1.6 else 0.7, ctx.mine)
+		Effects.after(seconds, function()
+			FighterFx.boltHit(centre, ctx.def.attack.radius, heavy, ctx.mine, hits, ctx.color)
+			Sound.play(if heavy then "burst" else "impact")
+		end)
+		return
+	end
 	if ctx.classId == "Ranger" then
 		local last = MonsterView.target(event.targets[hits])
 		local to = if last then last.centre else ctx.spot + CHEST
@@ -185,6 +203,9 @@ function FighterView.blow(event, run)
 	CombatEvents.hero(event, ctx.from, 0, if heavy then 2 else 0.9, ctx.mine)
 	if heavy then
 		MonsterView.stagger(ctx.spot, ctx.def.attack.radius * STAGGER)
+		if ctx.classId == "Paladin" then
+			FighterFx.smite(ctx.spot, ctx.color)
+		end
 	end
 	Sound.play(if heavy then "strike" elseif hits > 0 then "impact_heavy" else "impact")
 end
@@ -203,18 +224,48 @@ function FighterView.skill(event, run)
 		FighterFx.Earthbreaker(ctx.spot, spec.radius, ctx.mine, #event.targets)
 		CombatEvents.hero(event, ctx.spot, 0, 2.4, ctx.mine)
 		MonsterView.stagger(ctx.spot, spec.radius * STAGGER)
+	elseif event.id == "Meteor" then
+		FighterFx.meteorFalls(ctx.spot, spec.radius, spec.wait, ctx.mine)
 	else
-		FighterFx.ArrowStorm(ctx.spot, spec.radius, ctx.mine)
+		FighterFx[event.id](ctx.spot, spec.radius, ctx.mine)
 	end
 	Sound.play(`skill_{event.id}`)
 end
 
+-- What keeps happening on a spot: arrows, holy ground, a meteor that lands, an aftershock.
 function FighterView.rain(event, run)
 	local ctx = context(event, run)
-	if ctx then
-		FighterFx.rain(ctx.spot, ctx.def.skill.radius, ctx.mine)
+	if not ctx then
+		return
+	end
+	local radius, hits = ctx.def.skill.radius, #event.targets
+	if event.id == "Meteor" then
+		FighterFx.meteorLands(ctx.spot, radius, ctx.mine, hits)
+		CombatEvents.hero(event, ctx.spot, 0, 2.6, ctx.mine)
+		MonsterView.stagger(ctx.spot, radius * STAGGER)
+		Sound.play("skill_Earthbreaker")
+		if (event.left or 0) > 0 then
+			FighterFx.meteorFalls(ctx.spot, radius, 0.8, ctx.mine)
+		end
+	elseif event.id == "HolyGround" then
+		FighterFx.holyBeat(ctx.spot, radius)
+		CombatEvents.hero(event, ctx.spot, 0, 0.2, ctx.mine)
+	elseif event.id == "Earthbreaker" then
+		FighterFx.Earthbreaker(ctx.spot, radius, ctx.mine, hits)
+		CombatEvents.hero(event, ctx.spot, 0, 1.6, ctx.mine)
+		Sound.play("skill_Earthbreaker")
+	else
+		FighterFx.rain(ctx.spot, radius, ctx.mine)
 		CombatEvents.hero(event, ctx.spot + Vector3.new(0, 20, 0), 0.16, 0.5, ctx.mine)
 		Sound.play("rain")
+	end
+end
+
+function FighterView.saved(event, run)
+	local ctx = context(event, run)
+	if ctx then
+		FighterFx.saved(ctx.spot, ctx.mine)
+		Sound.play("possess")
 	end
 end
 

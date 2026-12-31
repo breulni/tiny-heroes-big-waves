@@ -15,6 +15,7 @@ local JOINTS = {
 	neck = { "Neck" },
 	rightArm = { "RightShoulder", "Right Shoulder" },
 	rightElbow = { "RightElbow" },
+	rightWrist = { "RightWrist" },
 	leftArm = { "LeftShoulder", "Left Shoulder" },
 	leftElbow = { "LeftElbow" },
 	leftWrist = { "LeftWrist" },
@@ -451,6 +452,158 @@ local CLIPS = {
 					leftWrist = bend(-60),
 					rightArm = arm(0, 30),
 					rightElbow = bend(40),
+				},
+			},
+		},
+	},
+	-- Staffs: the wrist keeps the head of the staff in front while the arm goes forward.
+	cast = {
+		time = 0.45,
+		frames = {
+			{
+				0,
+				{
+					waist = body(-30, 8),
+					rightArm = arm(-20, 60),
+					rightElbow = bend(70),
+					rightWrist = bend(-60),
+					leftArm = arm(20, 40),
+				},
+			},
+			{
+				0.3,
+				{
+					waist = body(28, -12),
+					rightArm = arm(-24, 88),
+					rightElbow = bend(4),
+					rightWrist = bend(-128),
+					leftArm = arm(35, -25),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(10, -4),
+					rightArm = arm(-8, 50),
+					rightElbow = bend(25),
+					rightWrist = bend(-70),
+					leftArm = arm(12, 5),
+				},
+			},
+		},
+	},
+	castBack = {
+		time = 0.45,
+		frames = {
+			{
+				0,
+				{
+					waist = body(45, 4),
+					rightArm = arm(50, 70),
+					rightElbow = bend(50),
+					rightWrist = bend(-80),
+					leftArm = arm(30, 10),
+				},
+			},
+			{
+				0.3,
+				{
+					waist = body(-28, -6),
+					rightArm = arm(24, 90),
+					rightElbow = bend(2),
+					rightWrist = bend(-128),
+					leftArm = arm(20, 85),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(-10, 0),
+					rightArm = arm(8, 50),
+					rightElbow = bend(25),
+					rightWrist = bend(-70),
+					leftArm = arm(10, 30),
+				},
+			},
+		},
+	},
+	castBig = {
+		time = 0.6,
+		frames = {
+			{
+				0,
+				{
+					waist = body(0, 20),
+					rightArm = arm(-10, 165),
+					rightElbow = bend(30),
+					rightWrist = bend(-150),
+					leftArm = arm(15, 160),
+				},
+			},
+			{
+				0.4,
+				{
+					waist = body(0, -30),
+					rightArm = arm(-4, 82),
+					rightElbow = bend(0),
+					rightWrist = bend(-120),
+					leftArm = arm(8, 80),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(0, -10),
+					rightArm = arm(-4, 45),
+					rightElbow = bend(20),
+					rightWrist = bend(-60),
+					leftArm = arm(6, 35),
+				},
+			},
+		},
+	},
+	-- both hands to the sky, then down with it
+	summon = {
+		time = 0.95,
+		frames = {
+			{
+				0,
+				{
+					waist = body(0, 10),
+					rightArm = arm(-15, 120),
+					rightElbow = bend(20),
+					rightWrist = bend(-120),
+					leftArm = arm(20, 110),
+				},
+			},
+			{
+				0.55,
+				{
+					waist = body(0, 24),
+					rightArm = arm(-20, 172),
+					rightElbow = bend(0),
+					rightWrist = bend(-165),
+					leftArm = arm(25, 170),
+				},
+			},
+			{
+				0.7,
+				{
+					waist = body(0, -28),
+					rightArm = arm(-6, 80),
+					rightElbow = bend(0),
+					rightWrist = bend(-120),
+					leftArm = arm(12, 75),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(0, -12),
+					rightArm = arm(-4, 45),
+					rightElbow = bend(20),
+					rightWrist = bend(-60),
+					leftArm = arm(6, 30),
 				},
 			},
 		},

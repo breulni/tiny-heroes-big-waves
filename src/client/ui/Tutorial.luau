@@ -17,7 +17,8 @@ local Tutorial = {}
 local LATER_RUNS = 3 -- War Cry is explained in one of the first runs
 local ONCE_TIME = 7 -- seconds a hint about something optional stays
 local FIGHT_TIME = 14 -- fighting yourself is what this game is about, so that one stays longer
-local OPTIONAL = { warcry = ONCE_TIME, fight = FIGHT_TIME, strike = FIGHT_TIME }
+local STRIKE_TIME = 18 -- running to the first monsters takes a few seconds
+local OPTIONAL = { warcry = ONCE_TIME, fight = FIGHT_TIME, strike = STRIKE_TIME }
 local WIDTH, HEIGHT = 360, 56
 local BESIDE = 220 -- narrower next to the hero panel, the special buttons are close
 
@@ -56,7 +57,14 @@ local function nextHint(profile, run): (string?, string?, any)
 	if runs == 0 then
 		if #towers == 0 then
 			if fighting then
-				return "place", "Go back and place defenders", HudKit.anchors.build
+				-- First feel what this game is about, then build.
+				if run.wave <= 1 and not done.strike then
+					if run.phase == "wave" then
+						return "strike", "Run at them and hold ATTACK", HudKit.anchors.strike
+					end
+					return nil
+				end
+				return "place", "Too many? Build a defender!", HudKit.anchors.build
 			end
 			if selection and selection.kind == "place" then
 				return "place", "Pick a spot. Blue: +25% range", nil
@@ -185,7 +193,7 @@ local function onEvents(events)
 		elseif event.t == "blow" and event.user == localId and not event.auto then
 			finish("fight")
 			blows += 1
-			if blows >= 4 then
+			if blows >= 6 then
 				finish("strike")
 			end
 		end

@@ -2,6 +2,7 @@
 -- piece is measured against the body part it sits on. Used by the server in a run and by the client for pictures.
 local Shared = script.Parent.Parent
 local Finishes = require(Shared.config.Finishes)
+local Items = require(Shared.config.Items)
 local Looks = require(Shared.config.Looks)
 local Models = require(Shared.Models)
 local Extras = require(script.Parent.Extras)
@@ -14,12 +15,17 @@ local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
 local rad = math.rad
 
 -- piece = { mesh, body part (R15, R6), width compared with that part (nil = own size), place in half sizes of the part, turn }
+local PLATE = {
+	{ "Helmet", { "Head" }, 1.5, Vector3.new(0, 0.25, 0) },
+	{ "Shoulder", { "LeftUpperArm", "Left Arm" }, 1.65, Vector3.new(-0.2, 0.85, 0), ANG(0, rad(180), 0) },
+	{ "Shoulder", { "RightUpperArm", "Right Arm" }, 1.65, Vector3.new(0.2, 0.85, 0) },
+	{ "Weapon", { "RightHand", "Right Arm" }, nil, "grip", ANG(rad(118), 0, 0) },
+}
 local SETS = {
-	Warrior = {
-		{ "Helmet", { "Head" }, 1.5, Vector3.new(0, 0.25, 0) },
-		{ "Shoulder", { "LeftUpperArm", "Left Arm" }, 1.65, Vector3.new(-0.2, 0.85, 0), ANG(0, rad(180), 0) },
-		{ "Shoulder", { "RightUpperArm", "Right Arm" }, 1.65, Vector3.new(0.2, 0.85, 0) },
-		{ "Weapon", { "RightHand", "Right Arm" }, nil, "grip", ANG(rad(118), 0, 0) },
+	Warrior = PLATE,
+	Paladin = PLATE,
+	Mage = {
+		{ "Weapon", { "RightHand", "Right Arm" }, nil, "grip", ANG(rad(168), 0, 0) },
 	},
 	Ranger = {
 		{ "Helmet", { "Head" }, 2.25, Vector3.new(0, 0.35, 0) },
@@ -29,11 +35,17 @@ local SETS = {
 		{ "Weapon", { "LeftHand", "Left Arm" }, nil, "middle", ANG(rad(-12), 0, 0) },
 	},
 }
+-- Classes without meshes of their own wear these: the finish of the standard outfit, a drawn weapon and extras that are
+-- always there, whatever the armor.
+local STANDARD = {
+	Paladin = { shape = "hammer", finish = "holy", extras = { "shield" } },
+	Mage = { shape = "orb", finish = "arcane", extras = { "hat", "robe" } },
+}
 local GRIP = 0.16 -- the hand holds a sword this far up from its end
 
 -- how much of the finish covers the original armor (0 = nothing)
 local COVER = 0.92
-local WEAPON_SIZE = { Warrior = 0.88, Ranger = 0.8 }
+local WEAPON_SIZE = { Warrior = 0.88, Paladin = 0.8, Mage = 0.95, Ranger = 0.8 }
 
 local function find(character: Model, names): BasePart?
 	for _, name in names do
@@ -95,7 +107,7 @@ local function tinted(part: MeshPart, color: Color3): BasePart
 end
 
 local function look(id: any, classId: string, slot: string)
-	local def = type(id) == "string" and Looks.defs[id] or nil
+	local def = type(id) == "string" and (Looks.defs[id] or Items.defs[id]) or nil
 	return if def and def.class == classId and def.slot == slot then def else nil
 end
 
@@ -126,9 +138,8 @@ local function wearWeapon(character: Model, classId: string, spec, def, folder: 
 	model:Destroy()
 end
 
-local function wearExtras(character: Model, def, folder: Instance)
-	local finish = Finishes[def.finish]
-	for _, name in def.extras do
+local function wearExtras(character: Model, finish, extras: { string }, folder: Instance)
+	for _, name in extras do
 		local extra = Extras.list[name]
 		for index, names in extra[1] do
 			local limb = find(character, names)
@@ -154,12 +165,14 @@ function Gear.wear(character: Model, classId: string, worn: { weapon: string?, a
 	folder.Name = "HeroGear"
 	local weapon = look(worn and worn.weapon, classId, "weapon")
 	local armor = look(worn and worn.armor, classId, "armor")
+	local standard = STANDARD[classId]
+	local tint = armor or standard
 	for _, spec in SETS[classId] or {} do
-		if spec[1] == "Weapon" and weapon then
-			wearWeapon(character, classId, spec, weapon, folder)
+		if spec[1] == "Weapon" and (weapon or standard) then
+			wearWeapon(character, classId, spec, weapon or standard, folder)
 			continue
 		end
-		local key = `gear/{classId}/{spec[1]}`
+		local key = `gear/{if standard then "Warrior" else classId}/{spec[1]}`
 		local limb = find(character, spec[2])
 		if not limb or not Models.has(key) then
 			continue
@@ -179,17 +192,20 @@ function Gear.wear(character: Model, classId: string, worn: { weapon: string?, a
 			offset = CF(spec[4] * half) * (spec[5] or CFrame.identity)
 		end
 		part.CFrame = limb.CFrame * offset
-		if armor and spec[1] ~= "Weapon" then
-			local finish = Finishes[armor.finish]
+		if tint and spec[1] ~= "Weapon" then
+			local finish = Finishes[tint.finish]
 			part = tinted(part :: MeshPart, finish.armor or finish.metal)
 		end
 		weld(limb, part, folder)
 		model:Destroy()
 	end
-	if armor then
-		wearExtras(character, armor, folder)
+	if standard then
+		wearExtras(character, Finishes[(armor or standard).finish], standard.extras, folder)
 	end
-	if folder:FindFirstChild("Helmet") then
+	if armor then
+		wearExtras(character, Finishes[armor.finish], armor.extras, folder)
+	end
+	if folder:FindFirstChild("Helmet") or classId == "Mage" then
 		hideHats(character, true)
 	end
 	folder.Parent = character
@@ -204,6 +220,7 @@ function Gear.sample(classId: string, id: string?): Model
 			UpperTorso = { V3(2, 1.6, 1), V3(0, 0, 0) },
 			LeftUpperArm = { V3(1, 1.2, 1), V3(-1.5, 0.2, 0) },
 			RightUpperArm = { V3(1, 1.2, 1), V3(1.5, 0.2, 0) },
+			LeftLowerArm = { V3(1, 1, 1), V3(-1.5, -0.6, 0) },
 		}
 	do
 		local part = Instance.new("Part")
@@ -218,7 +235,7 @@ end
 
 -- A weapon standing on its own, for a small picture. id = nil is the standard weapon.
 function Gear.weapon(classId: string, id: string?): Model?
-	local def = look(id, classId, "weapon")
+	local def = look(id, classId, "weapon") or STANDARD[classId]
 	if def then
 		return Weapons.build(def.shape, def.finish)
 	end

@@ -162,7 +162,7 @@ local function scenarios()
 			{ "setSpeed", { speed = 1000 } },
 			{ "setSpeed", { speed = 0 / 0 } },
 			{ "special", {} },
-			{ "setClass", { classId = "Mage" } },
+			{ "setClass", { classId = "Monk" } },
 			{ "setClass", { classId = {} } },
 			{ "attack", { damage = 1e9 } },
 			{ "skill", { wait = 0 } },
@@ -343,7 +343,7 @@ local function duo()
 	local choice = { mapId = "SunnyVillage", difficultyId = "Normal", mode = "story", privacy = "open" }
 	check("a is a warrior", request(a, "setClass", { classId = "Warrior" }))
 	check("b is a ranger", request(b, "setClass", { classId = "Ranger" }))
-	check("the mage is not open yet", not request(b, "setClass", { classId = "Mage" }))
+	check("a hero that does not exist is refused", not request(b, "setClass", { classId = "Monk" }))
 	check("no attack outside a mission", not request(a, "attack"))
 	-- Looks: only what you own, shown on the avatar in the lobby and in the mission.
 	local function wear(player, id)

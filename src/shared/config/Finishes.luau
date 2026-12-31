@@ -3,6 +3,19 @@
 local c = Color3.fromRGB
 return {
 	steel = { metal = c(172, 178, 190), edge = c(140, 186, 236), grip = c(84, 58, 42) },
+	holy = {
+		metal = c(214, 208, 196),
+		edge = c(255, 206, 90),
+		grip = c(120, 84, 36),
+		armor = c(255, 236, 190),
+	},
+	arcane = {
+		metal = c(52, 62, 138),
+		edge = c(90, 150, 255),
+		grip = c(74, 56, 44),
+		armor = c(90, 110, 255),
+		fx = "sparkle",
+	},
 	ember = { metal = c(104, 50, 38), edge = c(255, 112, 30), grip = c(58, 34, 28), fx = "fire" },
 	frost = {
 		armor = c(70, 130, 255),

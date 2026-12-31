@@ -57,7 +57,7 @@ end
 return function(t)
 	local expect = t.expect
 	t.test("a player is the class they picked, and a class that is not open becomes the first", function()
-		local sim = newRun("Ranger", "Mage", nil, "Warrior")
+		local sim = newRun("Ranger", "Monk", nil, "Warrior")
 		expect.equal(sim.fighters[1].classId, "Ranger")
 		expect.equal(sim.fighters[2].classId, Classes.FIRST)
 	end)
@@ -97,8 +97,119 @@ return function(t)
 		expect.equal(far.hp, 1e6)
 		expect.near(sim.players[1].damage, 2e6 - a.hp - b.hp, 0.01, "counts for the player")
 	end)
+	t.test("the light of a paladin makes defenders hit harder, only while it is near", function()
+		local function dealt(class, x)
+			local sim = newRun(class)
+			field(sim)
+			sim.coins = 1e6
+			expect.truthy(sim:place(1, "BakerBram", 1))
+			local tower
+			for _, item in sim.towers do
+				tower = item
+			end
+			put(sim, 1, tower.x + x, tower.z)
+			monster(sim, "Blobbin", tower.x + 4, tower.z)
+			sim.fighters[1].autoAt = 1e9
+			run(sim, 3)
+			return tower.damage, tower
+		end
+		local plain, far = dealt("Paladin", 60), dealt("Warrior", 6)
+		expect.near(plain, far, 0.01, "too far away gives nothing")
+		local close, tower = dealt("Paladin", 6)
+		expect.near(close / plain, 1 + Classes.defs.Paladin.aura.bonus, 0.08)
+		expect.truthy(tower.blessed)
+	end)
+	t.test("holy ground heals every hero on it, slows monsters, and ends", function()
+		local sim = newRun("Paladin", "Mage")
+		field(sim)
+		local paladin, mage = put(sim, 1, 0, 0), put(sim, 2, 5, 0)
+		local m = monster(sim, "Blobbin", 12, 0)
+		mage.hp, mage.hurtAt = 10, 1e9
+		mage.autoAt, paladin.autoAt = 1e9, 1e9
+		expect.truthy(sim:skill(1))
+		run(sim, 2)
+		expect.truthy(mage.hp > 20, "healed")
+		expect.truthy(m.slow > 0)
+		expect.truthy(m.hp < 1e6)
+		run(sim, 8)
+		expect.equal(paladin.storm, nil)
+		expect.truthy(mage.hp <= mage.maxHp)
+	end)
+	t.test("a bolt of the mage explodes on a group, and hits nothing out of range", function()
+		local sim = newRun("Mage")
+		field(sim)
+		put(sim, 1, 0, 0)
+		local a, b, c =
+			monster(sim, "Blobbin", 25, 0), monster(sim, "Blobbin", 28, 2), monster(sim, "Blobbin", 60, 0)
+		expect.truthy(sim:attack(1))
+		expect.truthy(a.hp < 1e6 and b.hp < 1e6)
+		expect.equal(c.hp, 1e6)
+		local alone = newRun("Mage")
+		field(alone)
+		put(alone, 1, 0, 0)
+		alone:attack(1) -- nobody there: a bolt into nothing
+		expect.equal(#events(alone, "blow")[1].targets, 0)
+	end)
+	t.test("a meteor lands a moment later where the horde is", function()
+		local sim = newRun("Mage")
+		field(sim)
+		put(sim, 1, 0, 0).autoAt = 1e9
+		expect.falsy(sim:skill(1), "nobody to throw it at")
+		for i = 1, 4 do
+			monster(sim, "Blobbin", 30 + i, 0)
+		end
+		local lonely = monster(sim, "Blobbin", -30, 0)
+		sim.fighters[1].autoAt = 1e9
+		expect.truthy(sim:skill(1))
+		expect.equal(sim.monsters[1].hp, 1e6, "still falling")
+		run(sim, 1)
+		expect.truthy(sim.monsters[1].hp < 1e6)
+		expect.equal(lonely.hp, 1e6)
+		expect.equal(#events(sim, "rain"), 1)
+	end)
+	t.test("the last talents do what they say", function()
+		local function with(class, mods)
+			local sim = newRun(class)
+			field(sim)
+			local def = table.clone(Classes.defs[class])
+			def.mods = mods
+			sim.fighters[1] = nil
+			Fighters.join(sim, 1, class, def)
+			local fighter = put(sim, 1, 0, 0)
+			fighter.autoAt = 1e9
+			return sim, fighter
+		end
+		local sim, fighter = with("Warrior", { lastBreath = 1 })
+		fighter.hp = 1
+		local m = monster(sim, "Blobbin", 1, 0)
+		m.def = table.clone(m.def)
+		m.def.speed, m.heldUntil = 0, 0
+		run(sim, 0.1)
+		put(sim, 1, m.x, m.z)
+		run(sim, 1)
+		expect.equal(#events(sim, "saved"), 1)
+		expect.falsy(fighter.lastBreath)
+		Fighters.leave(sim, 1)
+		Fighters.join(sim, 1, "Warrior", fighter.class)
+		expect.falsy(sim.fighters[1].lastBreath, "leaving and coming back does not refill it")
+
+		local echo = with("Warrior", { echo = 0.5 })
+		local target = monster(echo, "Blobbin", 5, 0)
+		echo:skill(1)
+		local first = 1e6 - target.hp
+		target.x, target.z = 5, 0 -- the first one threw it back
+		run(echo, 1)
+		expect.near(1e6 - target.hp, first * 1.5, 0.5)
+
+		local twin = with("Mage", { echo = 0.5 })
+		monster(twin, "Blobbin", 20, 0)
+		twin:skill(1)
+		run(twin, 3)
+		expect.equal(#events(twin, "rain"), 2)
+		expect.equal(twin.fighters[1].storm, nil)
+	end)
 	t.test("spamming attack is never faster than the class", function()
-		for _, class in { "Warrior", "Ranger" } do
+		for _, class in Classes.ORDER do
 			local sim = newRun(class)
 			field(sim)
 			put(sim, 1, 0, 0)
@@ -237,7 +348,7 @@ return function(t)
 			end
 			return 1e6 - target.hp
 		end
-		for _, class in { "Warrior", "Ranger" } do
+		for _, class in Classes.ORDER do
 			local alone, manual = dealt(class, false), dealt(class, true)
 			expect.truthy(alone > 0)
 			expect.truthy(alone < manual * 0.65 and alone > manual * 0.35)

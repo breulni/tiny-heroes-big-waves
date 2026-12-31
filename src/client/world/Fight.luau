@@ -22,6 +22,7 @@ local FOV = 66
 local AIM_FRAMES = 8 -- the player camera only takes over an angle that was set while it was Scriptable
 local FACE_TIME = 0.28 -- seconds you keep looking at what you hit, also while walking away
 local FIRST_WAVE_WAIT = 0.4
+local FIRST_LOOK = 1.2 -- seconds a new player sees the arena before standing in it, and again before the horde comes
 
 local player = Players.LocalPlayer
 local on = false
@@ -238,12 +239,41 @@ local function afterCamera()
 	camera.CFrame *= Shake.offset(24)
 end
 
+-- The very first battle: no menus and no building, straight at the monsters. The first defender comes after that
+-- (see ui/Tutorial); the hero alone holds the first wave.
+local function firstBattle(run)
+	local profile = Store.get("profile")
+	if not profile or profile.stats.runs > 0 or run.wave > 1 or run.phase ~= "prep" then
+		return
+	end
+	if run.leader ~= player.UserId or #run.players > 1 or next(run.towers) then
+		return
+	end
+	local id = run.runId
+	local function still(): boolean
+		local now = Store.get("run")
+		return now ~= nil and now.runId == id and now.phase == "prep" and not next(now.towers)
+	end
+	task.delay(FIRST_LOOK, function()
+		if still() then
+			Fight.start()
+			task.wait(FIRST_LOOK)
+			if still() then
+				Api.request("startWave")
+			end
+		end
+	end)
+end
+
 local function onRun(run)
 	if not run or run.runId ~= runId then
 		Fight.stop()
 		runId = run and run.runId
 		startedWave = run ~= nil and (run.wave > 1 or run.phase ~= "prep")
 		attackAt, skillAt = 0, 0
+		if run then
+			firstBattle(run)
+		end
 	end
 	if not run then
 		return

@@ -22,9 +22,10 @@ local function finite(value)
 	return type(value) == "number" and value == value and math.abs(value) < 1e6
 end
 
-function Fighters.join(sim, userId, classId)
+-- class = what Build made of it for this player; without it the class as it is.
+function Fighters.join(sim, userId, classId, class)
 	local id = if Classes.get(classId) then classId else Classes.FIRST
-	local def, old = Classes.defs[id], sim.fighters[userId]
+	local def, old = class or Classes.defs[id], sim.fighters[userId]
 	local same = old ~= nil and old.classId == id
 	local x, z = sim.spawn[1], sim.spawn[2]
 	sim.fighters[userId] = {
@@ -35,6 +36,8 @@ function Fighters.join(sim, userId, classId)
 		stats = {},
 		damage = 0,
 		class = def,
+		mods = def.mods or {},
+		lastBreath = if old then old.lastBreath else def.mods ~= nil and def.mods.lastBreath ~= nil,
 		x = x,
 		z = z,
 		toX = x,
@@ -42,7 +45,7 @@ function Fighters.join(sim, userId, classId)
 		lookX = 0,
 		lookZ = -1,
 		slack = 0,
-		hp = if same then old.hp else def.health,
+		hp = if same then math.min(old.hp, def.health) else def.health,
 		maxHp = def.health,
 		hurtAt = -100,
 		downLeft = if old then old.downLeft else 0,
@@ -117,6 +120,13 @@ local function reachOf(sim, fighter, spec)
 end
 
 local function hit(sim, fighter, monster, power, air)
+	local mods = fighter.mods
+	if mods.boss and monster.boss then
+		power *= 1 + mods.boss
+	end
+	if mods.rage and fighter.hp < fighter.maxHp / 2 then
+		power *= 1 + mods.rage
+	end
 	Combat.damage(
 		sim,
 		fighter,
@@ -124,6 +134,9 @@ local function hit(sim, fighter, monster, power, air)
 		power * fighter.force * worth(sim) * (if monster.flying then air or 1 else 1),
 		fighter.stats
 	)
+	if mods.surge and monster.hp <= 0 then
+		fighter.skillAt -= mods.surge
+	end
 end
 
 local function ready(sim, userId)
@@ -140,7 +153,8 @@ end
 
 local blows = {}
 
-function blows.Warrior(sim, fighter, spec, heavy)
+-- Warrior and Paladin: everything in a circle in front.
+local function swing(sim, fighter, spec, heavy)
 	local near = within(sim, fighter.x, fighter.z, spec.reach)[1]
 	local dx, dz = fighter.lookX, fighter.lookZ
 	if near and near.distance > 1 then
@@ -155,6 +169,42 @@ function blows.Warrior(sim, fighter, spec, heavy)
 		end
 		table.insert(targets, item.monster.id)
 		Combat.pull(sim, item.monster, spec.push * (if heavy then 2 else 1))
+		if heavy and spec.hold then
+			Combat.hold(sim, item.monster, spec.hold * sim.speed)
+		end
+		hit(sim, fighter, item.monster, spec.power * (if heavy then spec.heavy else 1), spec.air)
+	end
+	return x, z, targets
+end
+
+blows.Warrior, blows.Paladin = swing, swing
+
+-- The closest monster in front, or the closest one when there is none.
+local function inFront(fighter, list)
+	for _, item in list do
+		local length = math.max(math.sqrt(item.distance), 0.1)
+		local ahead = (item.monster.x - fighter.x) * fighter.lookX
+			+ (item.monster.z - fighter.z) * fighter.lookZ
+		if ahead / length > AIM then
+			return item
+		end
+	end
+	return list[1]
+end
+
+-- A bolt that explodes on the first monster it reaches.
+function blows.Mage(sim, fighter, spec, heavy)
+	local aim = inFront(fighter, within(sim, fighter.x, fighter.z, reachOf(sim, fighter, spec)))
+	if not aim then
+		return fighter.x + fighter.lookX * spec.reach, fighter.z + fighter.lookZ * spec.reach, {}
+	end
+	local x, z, targets = aim.monster.x, aim.monster.z, {}
+	local radius = spec.radius * (if heavy then 1 + (fighter.mods.heavyRadius or 0) else 1)
+	for i, item in within(sim, x, z, radius) do
+		if i > spec.most then
+			break
+		end
+		table.insert(targets, item.monster.id)
 		hit(sim, fighter, item.monster, spec.power * (if heavy then spec.heavy else 1), spec.air)
 	end
 	return x, z, targets
@@ -163,16 +213,7 @@ end
 function blows.Ranger(sim, fighter, spec, heavy)
 	local reach = reachOf(sim, fighter, spec)
 	local list = within(sim, fighter.x, fighter.z, reach)
-	local aim = list[1]
-	for _, item in list do
-		local length = math.max(math.sqrt(item.distance), 0.1)
-		local ahead = (item.monster.x - fighter.x) * fighter.lookX
-			+ (item.monster.z - fighter.z) * fighter.lookZ
-		if ahead / length > AIM then
-			aim = item
-			break
-		end
-	end
+	local aim = inFront(fighter, list)
 	local dx, dz = fighter.lookX, fighter.lookZ
 	if aim and aim.distance > 1 then
 		local length = math.sqrt(aim.distance)
@@ -248,12 +289,33 @@ local function fightAlone(sim, fighter)
 		return
 	end
 	-- attackAt stays free: a press of the button right after this must never be refused
-	fighter.autoAt = now + spec.interval * Classes.AUTO_SLOWER
+	fighter.autoAt = now + spec.interval * (if fighter.mods.instinct then 1 else Classes.AUTO_SLOWER)
 	fighter.autoBlow = fighter.autoBlow % (Classes.COMBO - 1) + 1
 	blow(sim, fighter, fighter.autoBlow, true)
 end
 
 local skills = {}
+
+-- Something that keeps happening on one spot: rain, holy ground, a rock that is still falling.
+local function zone(fighter, spec, x, z, more)
+	local storm = {
+		x = x,
+		z = z,
+		left = spec.pulses or 1,
+		every = spec.every or 1,
+		wait = spec.wait or 0.3,
+		power = spec.power,
+		radius = spec.radius,
+		slow = spec.slow,
+		hold = spec.hold,
+		heal = spec.heal,
+		bonus = spec.bonus,
+	}
+	for key, value in more or {} do
+		storm[key] = value
+	end
+	fighter.storm = storm
+end
 
 function skills.Earthbreaker(sim, fighter, spec)
 	local targets = {}
@@ -263,11 +325,20 @@ function skills.Earthbreaker(sim, fighter, spec)
 		Combat.hold(sim, item.monster, spec.hold * sim.speed, true)
 		hit(sim, fighter, item.monster, spec.power)
 	end
+	if fighter.mods.echo then
+		zone(
+			fighter,
+			spec,
+			fighter.x,
+			fighter.z,
+			{ wait = 0.7, power = spec.power * fighter.mods.echo, hold = 0 }
+		)
+	end
 	return fighter.x, fighter.z, targets
 end
 
--- Lands where most monsters are.
-function skills.ArrowStorm(sim, fighter, spec)
+-- Where most monsters stand together.
+local function thickest(sim, fighter, spec)
 	local best, most
 	for _, item in within(sim, fighter.x, fighter.z, reachOf(sim, fighter, spec)) do
 		local count = #within(sim, item.monster.x, item.monster.z, spec.radius)
@@ -275,11 +346,31 @@ function skills.ArrowStorm(sim, fighter, spec)
 			best, most = item.monster, count
 		end
 	end
+	return best
+end
+
+function skills.ArrowStorm(sim, fighter, spec)
+	local best = thickest(sim, fighter, spec)
 	if not best then
 		return nil
 	end
-	fighter.storm = { x = best.x, z = best.z, left = spec.pulses, wait = 0.3 }
+	zone(fighter, spec, best.x, best.z)
 	return best.x, best.z, {}
+end
+
+function skills.Meteor(sim, fighter, spec)
+	local best = thickest(sim, fighter, spec)
+	if not best then
+		return nil
+	end
+	-- where it will be when the rock lands: monsters keep walking
+	zone(fighter, spec, best.x, best.z, { left = if fighter.mods.echo then 2 else 1, every = 0.8 })
+	return best.x, best.z, {}
+end
+
+function skills.HolyGround(_, fighter, spec)
+	zone(fighter, spec, fighter.x, fighter.z)
+	return fighter.x, fighter.z, {}
 end
 
 function Fighters.skill(sim, userId)
@@ -314,24 +405,43 @@ local function rain(sim, fighter, dt)
 	if storm.wait > 0 then
 		return
 	end
-	storm.wait += spec.every
+	storm.wait += storm.every
 	storm.left -= 1
 	local targets = {}
-	for _, item in within(sim, storm.x, storm.z, spec.radius) do
+	for _, item in within(sim, storm.x, storm.z, storm.radius) do
 		table.insert(targets, item.monster.id)
-		Combat.slow(sim, item.monster, spec.slow, 1)
-		hit(sim, fighter, item.monster, spec.power, fighter.class.attack.air)
+		if storm.slow then
+			Combat.slow(sim, item.monster, storm.slow, 1)
+		end
+		if storm.hold and storm.hold > 0 then
+			Combat.hold(sim, item.monster, storm.hold * sim.speed, true)
+		end
+		hit(sim, fighter, item.monster, storm.power, if storm.slow then fighter.class.attack.air else 1)
+	end
+	if storm.heal then
+		for _, other in sim.fighters do
+			if not other.gone and other.downLeft <= 0 then
+				if (other.x - storm.x) ^ 2 + (other.z - storm.z) ^ 2 <= storm.radius ^ 2 then
+					other.hp = math.min(other.maxHp, other.hp + other.maxHp * storm.heal)
+				end
+			end
+		end
 	end
 	sim:_event({
 		t = "rain",
 		user = fighter.owner,
+		id = spec.id,
 		x = storm.x,
 		z = storm.z,
 		targets = targets,
-		damage = math.floor(spec.power * worth(sim)),
+		damage = math.floor(storm.power * worth(sim)),
+		left = storm.left,
 	})
 	if storm.left <= 0 then
 		fighter.storm = nil
+	else
+		-- the second meteor and later ones are weaker
+		storm.power = if spec.id == "Meteor" then spec.power * (fighter.mods.echo or 1) else storm.power
 	end
 end
 
@@ -339,9 +449,14 @@ local function hurt(sim, fighter, amount)
 	if fighter.downLeft > 0 or amount <= 0 then
 		return
 	end
+	amount *= 1 - (fighter.mods.armor or 0)
 	fighter.hp -= amount
 	fighter.hurtAt = sim.clock
-	if fighter.hp <= 0 then
+	if fighter.hp <= 0 and fighter.lastBreath then
+		fighter.lastBreath = false
+		fighter.hp = fighter.maxHp / 2
+		sim:_event({ t = "saved", user = fighter.owner, x = fighter.x, z = fighter.z })
+	elseif fighter.hp <= 0 then
 		fighter.hp, fighter.downLeft, fighter.storm = 0, Classes.DOWN_TIME, nil
 		fighter.streak = 0
 		sim:_event({ t = "down", user = fighter.owner, x = fighter.x, z = fighter.z })
@@ -385,6 +500,47 @@ local function touched(sim, fighter, dt)
 	hurt(sim, fighter, math.min(total, HURT_MOST) * dt)
 end
 
+-- The light of a Paladin: defenders inside hit harder, more on holy ground. Two lights never add up.
+local function bless(sim, dt)
+	for _, tower in sim.towers do
+		tower.blessed = nil
+	end
+	for _, fighter in sim.fighters do
+		local aura = fighter.class.aura
+		if not aura or fighter.gone or fighter.downLeft > 0 then
+			continue
+		end
+		local storm = fighter.storm
+		for _, tower in sim.towers do
+			local bonus = 0
+			if (tower.x - fighter.x) ^ 2 + (tower.z - fighter.z) ^ 2 <= aura.radius ^ 2 then
+				bonus = aura.bonus
+			end
+			if
+				storm
+				and storm.bonus
+				and (tower.x - storm.x) ^ 2 + (tower.z - storm.z) ^ 2 <= storm.radius ^ 2
+			then
+				bonus += storm.bonus
+			end
+			if bonus > 0 then
+				tower.blessed = math.max(tower.blessed or 1, 1 + bonus)
+			end
+		end
+		if aura.heal then
+			for _, other in sim.fighters do
+				if
+					not other.gone
+					and other.downLeft <= 0
+					and (other.x - fighter.x) ^ 2 + (other.z - fighter.z) ^ 2 <= aura.radius ^ 2
+				then
+					other.hp = math.min(other.maxHp, other.hp + other.maxHp * aura.heal * dt)
+				end
+			end
+		end
+	end
+end
+
 -- dt is real time. sim.clock counts it, because a hero runs and swings at the same pace at every game speed.
 function Fighters.step(sim, dt)
 	sim.clock += dt
@@ -409,9 +565,13 @@ function Fighters.step(sim, dt)
 		local ground = Terrain.at(sim.mapId, fighter.x, fighter.z)
 		hurt(sim, fighter, (ground and Terrain.KINDS[ground].hurt or 0) * dt)
 		if sim.clock - fighter.hurtAt > Classes.REGEN_AFTER then
-			fighter.hp = math.min(fighter.maxHp, fighter.hp + fighter.maxHp * Classes.REGEN * dt)
+			fighter.hp = math.min(
+				fighter.maxHp,
+				fighter.hp + fighter.maxHp * Classes.REGEN * (1 + (fighter.mods.regen or 0)) * dt
+			)
 		end
 	end
+	bless(sim, dt)
 end
 
 return Fighters

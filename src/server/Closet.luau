@@ -60,9 +60,4 @@ function Closet.sanitize(data)
 	data.wear = wear
 end
 
--- What the hero of this player looks like in a battle, as a copy.
-function Closet.look(data)
-	return table.clone(data.wear[data.class] or {})
-end
-
 return Closet

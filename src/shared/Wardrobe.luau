@@ -2,6 +2,8 @@
 -- An earned look is not saved: it follows from the statistics, which only grow.
 local Looks = require(script.Parent.config.Looks)
 local Skins = require(script.Parent.config.Skins)
+local Items = require(script.Parent.config.Items)
+local Build = require(script.Parent.Build)
 
 local Wardrobe = {}
 
@@ -58,6 +60,20 @@ function Wardrobe.owns(data, id: any): boolean
 	end
 	local now, need = Wardrobe.progress(data, id)
 	return now >= need
+end
+
+-- What the hero of this player looks like: a look goes over the gear that was won, gear over the standard outfit.
+function Wardrobe.outfit(data, classId: string): { weapon: string?, armor: string? }
+	local worn = data.wear and data.wear[classId] or {}
+	return {
+		weapon = worn.weapon or Build.worn(data, classId, "weapon"),
+		armor = worn.armor or Build.worn(data, classId, "armor"),
+	}
+end
+
+-- A weapon or armor by id, whether it is a look or gear.
+function Wardrobe.visible(id: any)
+	return if type(id) == "string" then Looks.defs[id] or Items.defs[id] else nil
 end
 
 -- Everything this player has earned by playing, to notice what is new after a battle.

@@ -40,6 +40,15 @@ function hooks.stats(player, values)
 	Profiles.changed(player)
 end
 
+-- Levels, talents and gear: { builds = {...}, items = {...} }
+function hooks.train(player, values)
+	local data = Profiles.get(player)
+	for key, value in values do
+		data[key] = value
+	end
+	Profiles.changed(player)
+end
+
 -- Shows the shop as players in unrestricted regions see it.
 function hooks.policy(player, restricted)
 	local _, flags = Profiles.get(player)
