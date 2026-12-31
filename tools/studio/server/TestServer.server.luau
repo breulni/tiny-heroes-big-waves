@@ -107,28 +107,30 @@ local function scenarios()
 	check("same slot refused", not request(b, "place", { heroId = "FisherFinn", slot = 9 }))
 	check("b can't sell a's hero", not request(b, "sell", { towerId = towerA }))
 	check("b can't start the wave", not request(b, "startWave"))
-	-- BECOME: walking around as a hero, over the real remotes
-	check("b can't become a's hero", not request(b, "possess", { towerId = towerA }))
-	check("a becomes a hero", request(a, "possess", { towerId = towerA }))
-	check("b becomes a hero", request(b, "possess", { towerId = towerB }))
-	local walker = run.sim.towers[towerA]
-	local fromX = walker.x
-	for _ = 1, 10 do
-		channel:InvokeClient(a, "steer", 1, 0)
-		task.wait(0.05)
-	end
-	check("a's hero walks", math.abs(walker.x - fromX) > 4, walker.x - fromX)
-	channel:InvokeClient(a, "steer", 1000, 0)
-	local at, since = walker.x, os.clock()
-	task.wait(0.3)
-	local pace = math.abs(walker.x - at) / (os.clock() - since)
-	check("no speed cheating", pace < 40, pace)
-	channel:InvokeClient(a, "steer", 0 / 0, "x")
-	check("strike", request(a, "strike"))
-	check("no double strike", not request(a, "strike"))
-	check("others see the walking hero", report(b).drivenSeen >= 1, report(b).drivenSeen)
-	check("a lets go", request(a, "release"))
-	check("hero is back on its spot", walker.driver == nil and walker.x == run.sim.map.slots[walker.slot][1])
+	-- The class heroes: walking with the avatar and fighting, over the real remotes
+	local hero = run.sim.fighters[a.UserId]
+	check("both have a hero", hero ~= nil and run.sim.fighters[b.UserId] ~= nil)
+	local fromX = hero.x
+	channel:InvokeClient(a, "walk", -20, 0)
+	check(
+		"a's hero walks along",
+		waitUntil(4, function()
+			return math.abs(hero.x - fromX) > 6
+		end),
+		hero.x - fromX
+	)
+	check("attack", request(a, "attack"))
+	check("no double attack", not request(a, "attack"))
+	check("skill", request(a, "skill"))
+	check("no double skill", not request(a, "skill"))
+	check(
+		"b sees a attack",
+		waitUntil(2, function()
+			return report(b).blows >= 1
+		end)
+	)
+	request(a, "setClass", { classId = "Ranger" })
+	check("another class only counts for the next mission", run.sim.fighters[a.UserId].classId == "Warrior")
 
 	-- Two clients spending the same coins at the same moment
 	run.sim.coins = 100
@@ -160,8 +162,10 @@ local function scenarios()
 			{ "setSpeed", { speed = 1000 } },
 			{ "setSpeed", { speed = 0 / 0 } },
 			{ "special", {} },
-			{ "possess", { towerId = 0 / 0 } },
-			{ "strike", {} },
+			{ "setClass", { classId = "Mage" } },
+			{ "setClass", { classId = {} } },
+			{ "attack", { damage = 1e9 } },
+			{ "skill", { wait = 0 } },
 			{ "relic", { index = 1.5 } },
 			{ "target", { towerId = 1, mode = "all" } },
 			{ "overdrive", {} },
@@ -329,53 +333,108 @@ local function scenarios()
 	check("no server errors", #serverErrors == 0, serverErrors[1])
 end
 
--- Two clients: fighting as a hero, changing hero and hunters that walk by themselves. Needs less memory than "coop".
+-- Two clients: a warrior and a ranger next to each other, a cheater who teleports, being knocked out and leaving in
+-- the middle of a fight. Needs less memory than "coop".
 local function duo()
 	check("two clients loaded", ready(2))
-	task.wait(3)
+	task.wait(2)
 	local list = Players:GetPlayers()
 	local a, b = list[1], list[2]
 	local choice = { mapId = "SunnyVillage", difficultyId = "Normal", mode = "story", privacy = "open" }
+	check("a is a warrior", request(a, "setClass", { classId = "Warrior" }))
+	check("b is a ranger", request(b, "setClass", { classId = "Ranger" }))
+	check("the mage is not open yet", not request(b, "setClass", { classId = "Mage" }))
+	check("no attack outside a mission", not request(a, "attack"))
 	check("create party", request(a, "createParty", choice))
 	check("b joins", request(b, "joinParty", { partyId = 1 }))
 	check("leader starts", request(a, "startParty"))
-	local sim = RunHost.of(a.UserId).sim
-	sim.coins = 2000
-	local _, hunterId = request(a, "place", { heroId = "BlacksmithBerta", slot = 5 })
-	local _, bramId = request(a, "place", { heroId = "BakerBram", slot = 3 })
-	local _, finnId = request(b, "place", { heroId = "FisherFinn", slot = 9 })
-	local hunter, bram = sim.towers[hunterId], sim.towers[bramId]
-	check("a hero that stands still is not sent", report(b).drivenSeen <= 1, report(b).drivenSeen)
+	local run = RunHost.of(a.UserId)
+	local sim = run.sim
+	local warrior, ranger = sim.fighters[a.UserId], sim.fighters[b.UserId]
+	check("both classes", warrior.classId == "Warrior" and ranger.classId == "Ranger")
+	check("everybody can see it", a:GetAttribute("Hero") == "Warrior" and b:GetAttribute("Hero") == "Ranger")
+	check("armor on", a.Character:FindFirstChild("HeroGear") and b.Character:FindFirstChild("HeroGear"))
 	check("start", request(a, "startWave"))
-	local x, z = hunter.x, hunter.z
 	check(
-		"the hunter leaves its spot",
+		"monsters come",
 		waitUntil(15, function()
-			return math.abs(hunter.x - x) + math.abs(hunter.z - z) > 5
+			return #sim.monsters >= 2
 		end)
 	)
-	check("bram does not", bram.x == bram.homeX)
-	check("b can't take a's hunter", not request(b, "possess", { towerId = hunterId }))
-	check("a fights as the hunter", request(a, "possess", { towerId = hunterId }))
-	check("b fights too", request(b, "possess", { towerId = finnId }))
-	check("strike", request(a, "strike"))
-	check("change to bram", request(a, "possess", { towerId = bramId }))
-	check("the hunter is free again", hunter.driver == nil and bram.driver == a.UserId)
-	check("no new strike by changing hero", not request(a, "strike"))
-	check("b sees two walking heroes or more", report(b).drivenSeen >= 2, report(b).drivenSeen)
-	check("the fight is counted", Profiles.get(a).stats.fights == 2, Profiles.get(a).stats.fights)
-	check("back to the hunter", request(a, "possess", { towerId = hunterId }))
-	for _ = 1, 8 do
-		channel:InvokeClient(a, "steer", 1, 0.5)
-		task.wait(0.05)
+
+	-- Walking: the hero follows the avatar, but not faster than it can walk.
+	local spawnX = warrior.x
+	channel:InvokeClient(a, "teleport", -60, 0)
+	task.wait(0.4)
+	check("no teleporting", math.abs(warrior.x - spawnX) < 45, warrior.x - spawnX)
+	check(
+		"it gets there by walking",
+		waitUntil(8, function()
+			return warrior.x < -50
+		end),
+		warrior.x
+	)
+
+	-- Fighting: put both next to the first monster and let them attack over the real remotes.
+	local function damage(player, fighter, action)
+		local monster = sim.monsters[1]
+		if not monster then
+			return 0
+		end
+		channel:InvokeClient(player, "teleport", monster.x + 3, monster.z)
+		waitUntil(6, function()
+			return math.abs(fighter.x - monster.x) + math.abs(fighter.z - monster.z) < 9
+		end)
+		local total = fighter.damage
+		task.wait(0.8)
+		check(player.Name .. " " .. action, request(player, action))
+		task.wait(1.2)
+		return fighter.damage - total
 	end
-	check("a lets go", request(a, "release"))
-	check("the hunter lives where it was left", hunter.homeX ~= x and math.abs(hunter.x - hunter.homeX) < 12)
-	request(a, "possess", { towerId = hunterId })
-	check("a leaves while fighting", request(a, "leaveRun"))
-	check("the hunter goes on alone", hunter.driver == nil and sim.towers[hunterId] == hunter)
-	check("b takes over the hunter", request(b, "possess", { towerId = hunterId }))
-	task.wait(3)
+	local dealt = damage(a, warrior, "attack")
+	check("the warrior hurts", dealt > 0, dealt)
+	dealt = damage(b, ranger, "attack")
+	check("the ranger hurts", dealt > 0, dealt)
+	dealt = damage(a, warrior, "skill")
+	check("earthbreaker hurts", dealt > 0, dealt)
+	dealt = damage(b, ranger, "skill")
+	check("arrow storm hurts", dealt > 0, dealt)
+	check("both see the blows", report(a).blows >= 2 and report(b).blows >= 2, report(b).blows)
+	check("the fight is counted once", Profiles.get(a).stats.fights == 1, Profiles.get(a).stats.fights)
+
+	-- Knocked out: back to the start, no attacks, and on its feet again by itself.
+	warrior.hp = 0.01
+	sim.monsters[1].x, sim.monsters[1].z = warrior.x, warrior.z
+	channel:InvokeClient(a, "teleport", sim.monsters[1].x, sim.monsters[1].z)
+	check(
+		"knocked out",
+		waitUntil(12, function()
+			return warrior.downLeft > 0
+		end),
+		warrior.hp
+	)
+	check("no attack while down", not request(a, "attack"))
+	check(
+		"up again",
+		waitUntil(9, function()
+			return warrior.downLeft <= 0 and warrior.hp > 0
+		end)
+	)
+	check("free to walk again", not a.Character.HumanoidRootPart.Anchored)
+
+	check("b leaves while fighting", request(b, "leaveRun"))
+	check(
+		"b takes off the armor",
+		b.Character:FindFirstChild("HeroGear") == nil and b:GetAttribute("Hero") == nil
+	)
+	check("b can't attack any more", not request(b, "attack"))
+	check(
+		"a fights on",
+		waitUntil(3, function()
+			return (request(a, "attack"))
+		end)
+	)
+	task.wait(1)
 	for _, player in { a, b } do
 		local errors = report(player).errors
 		check("no client errors for " .. player.Name, #errors == 0, errors[1])
@@ -431,16 +490,7 @@ local function stress()
 				if sim.relicChoice then
 					task.spawn(request, player, "relic", { index = random:NextInteger(1, 3) })
 				end
-				if random:NextNumber() < 0.04 then
-					local mine = next(sim.towers)
-					if mine then
-						task.spawn(request, player, "possess", { towerId = mine })
-					end
-				elseif random:NextNumber() < 0.02 then
-					task.spawn(request, player, "release")
-				else
-					task.spawn(request, player, "strike")
-				end
+				task.spawn(request, player, if random:NextNumber() < 0.1 then "skill" else "attack")
 				if sim.energy >= 1 then
 					task.spawn(request, player, "overdrive")
 				end

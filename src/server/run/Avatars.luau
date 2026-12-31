@@ -1,6 +1,7 @@
 -- The avatar of a player during a run: it wears the armor of the class, runs at the speed of the class and tells the
 -- simulation where it is. Health travels as attributes on the player, so every client can show it.
 --   Hero = class id, HeroHealth = 0..1, HeroDown = true while knocked out
+local StarterPlayer = game:GetService("StarterPlayer")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Gear = require(Shared.models.Gear)
 
@@ -31,6 +32,13 @@ function Avatars.undress(player: Player)
 	for _, name in { "Hero", "HeroHealth", "HeroDown" } do
 		player:SetAttribute(name, nil)
 	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if character and humanoid then
+		Gear.remove(character)
+		humanoid.WalkSpeed = StarterPlayer.CharacterWalkSpeed
+	end
+	Avatars.up(player)
 end
 
 function Avatars.read(run)

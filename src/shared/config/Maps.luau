@@ -19,8 +19,8 @@ Maps.defs = {
 		index = 1,
 		waves = 10, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
-		hpScale = 1.3,
-		tune = { Nightmare = 0.92 },
+		hpScale = 1.75,
+		tune = { Hard = 1.25, Nightmare = 1.35 },
 		startCoins = 500,
 		paths = {
 			{
@@ -82,8 +82,8 @@ Maps.defs = {
 		index = 2,
 		waves = 15,
 		blurb = "Two roads meet on the ice. Razor crabs move fast.",
-		hpScale = 0.82,
-		tune = { Nightmare = 0.92 },
+		hpScale = 1.12,
+		tune = { Hard = 1.1, Nightmare = 1.0 },
 		startCoins = 550,
 		paths = {
 			{
@@ -157,8 +157,8 @@ Maps.defs = {
 		index = 3,
 		waves = 20,
 		blurb = "Heavy armor and wings of ash. A second gate breaks open halfway.",
-		hpScale = 0.74,
-		tune = { Nightmare = 1.35 },
+		hpScale = 0.96,
+		tune = { Hard = 1.08, Nightmare = 1.35 },
 		startCoins = 600,
 		paths = {
 			{ { -65, -20 }, { -20, -20 }, { -20, 20 }, { 25, 20 }, { 25, -6 }, { 62, -6 } },
@@ -212,7 +212,7 @@ Maps.defs = {
 		index = 4,
 		waves = 20,
 		blurb = "Three gates, one crystal. Hold every side.",
-		hpScale = 0.68,
+		hpScale = 0.85,
 		tune = { Hard = 0.95, Nightmare = 0.78 },
 		startCoins = 700,
 		paths = {
@@ -277,8 +277,8 @@ Maps.defs = {
 		index = 5,
 		waves = 20,
 		blurb = "A drowned temple in a wide swamp. Brutes burst into drowners.",
-		hpScale = 0.57,
-		tune = { Hard = 1.15, Nightmare = 1.0 },
+		hpScale = 0.71,
+		tune = { Hard = 1.05, Nightmare = 0.96 },
 		startCoins = 800,
 		stars = 1.15,
 		half = { 94, 56 },
@@ -370,7 +370,7 @@ Maps.defs = {
 		index = 6,
 		waves = 20,
 		blurb = "Long roads through a buried city. The guards rise again.",
-		hpScale = 0.36,
+		hpScale = 0.43,
 		tune = { Hard = 1.08, Nightmare = 0.88 },
 		startCoins = 900,
 		stars = 1.3,
@@ -487,7 +487,7 @@ Maps.defs = {
 		index = 7,
 		waves = 20,
 		blurb = "Four gates around one crystal, at the end of the world.",
-		hpScale = 0.33,
+		hpScale = 0.395,
 		tune = { Hard = 0.92, Nightmare = 0.8 },
 		startCoins = 1000,
 		stars = 1.5,

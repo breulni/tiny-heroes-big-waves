@@ -24,6 +24,7 @@ end
 function Fighters.join(sim, userId, classId)
 	local id = if Classes.get(classId) then classId else Classes.FIRST
 	local def, old = Classes.defs[id], sim.fighters[userId]
+	local same = old ~= nil and old.classId == id
 	local x, z = sim.spawn[1], sim.spawn[2]
 	sim.fighters[userId] = {
 		owner = userId,
@@ -40,12 +41,12 @@ function Fighters.join(sim, userId, classId)
 		lookX = 0,
 		lookZ = -1,
 		slack = 0,
-		hp = def.health,
+		hp = if same then old.hp else def.health,
 		maxHp = def.health,
 		hurtAt = -100,
-		downLeft = 0,
+		downLeft = if old then old.downLeft else 0,
 		attackAt = 0,
-		-- leaving and coming back does not refill the skill
+		-- leaving and coming back does not refill the skill, heal or wake you up
 		skillAt = old and old.skillAt or 0,
 		blow = 0,
 		blowAt = -100,

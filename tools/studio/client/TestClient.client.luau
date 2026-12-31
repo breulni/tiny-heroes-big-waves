@@ -1,5 +1,6 @@
 -- Studio multiplayer test, client half. Does exactly what the server half asks, through the real remotes.
 -- Never part of the game: tools/studio is only pushed into Studio for a test session.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StudioTestService = game:GetService("StudioTestService")
 local channel = ReplicatedStorage:WaitForChild("TestChannel", 10)
@@ -8,7 +9,7 @@ if not channel then
 end
 
 local seen =
-	{ runs = 0, spawns = 0, snapshots = 0, results = 0, driven = 0, run = nil, result = nil, errors = {} }
+	{ runs = 0, spawns = 0, snapshots = 0, results = 0, blows = 0, run = nil, result = nil, errors = {} }
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
 remotes.Push.OnClientEvent:Connect(function(name, data)
 	if name == "run" then
@@ -23,13 +24,14 @@ remotes.Push.OnClientEvent:Connect(function(name, data)
 		for _, event in data do
 			if event.t == "spawn" then
 				seen.spawns += 1
+			elseif event.t == "blow" or event.t == "skill" or event.t == "rain" then
+				seen.blows += 1
 			end
 		end
 	end
 end)
-remotes.Snapshot.OnClientEvent:Connect(function(data)
+remotes.Snapshot.OnClientEvent:Connect(function()
 	seen.snapshots += 1
-	seen.driven = math.max(seen.driven, buffer.readu8(data, 3 + buffer.readu8(data, 2) * 6))
 end)
 game:GetService("LogService").MessageOut:Connect(function(message, kind)
 	-- Studio's own CoreGui logs errors for the fake test accounts.
@@ -52,7 +54,7 @@ channel.OnClientInvoke = function(command, a, b)
 			spawns = seen.spawns,
 			snapshots = seen.snapshots,
 			results = seen.results,
-			drivenSeen = seen.driven,
+			blows = seen.blows,
 			errors = seen.errors,
 			inRun = seen.run ~= nil,
 			phase = seen.run and seen.run.phase,
@@ -62,8 +64,16 @@ channel.OnClientInvoke = function(command, a, b)
 			drawnMonsters = monsters and #monsters:GetChildren() or 0,
 			drawnHeroes = heroes and #heroes:GetChildren() or 0,
 		}
-	elseif command == "steer" then
-		remotes.Steer:FireServer(a, b)
+	elseif command == "walk" or command == "teleport" then
+		-- a = east, b = south, in studs: from here for walking, from the middle of the arena for a teleport
+		local character = Players.LocalPlayer.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and command == "walk" then
+			character.Humanoid:MoveTo(root.Position + Vector3.new(a, 0, b))
+		elseif root and seen.run then
+			local origin = seen.run.origin
+			character:PivotTo(CFrame.new(origin.X + a, root.Position.Y, origin.Z + b))
+		end
 		return true
 	elseif command == "leaveTest" then
 		task.delay(0.1, function()
