@@ -374,3 +374,4 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Fouten gevonden door de nieuwe tests: wie maar 2 van de 8 golven meedeed kreeg een hele overwinning (nu telt meedoen vanaf golf 2), en de lava lag tegen de startplek van de vulkaan (rivier verlegd).
 - 176 unittests, 38 controles met twee spelers. Gespeeld op een nagebootste iPhone 7: toren op een berg, zelf de berg op, lava, ijs, water, speciale aanvallen vanzelf.
 - Niet gemeten: beeldsnelheid op een echte gsm. Elke map kreeg 44 tot 66 extra onderdelen.
+- Tiny-Heroes-Test staat op versie 11 en is gepubliceerd, met akkoord van de eigenaar. Vooraf map 1 in die place gespeeld op een nagebootste iPhone 7: berg op, vanzelf aanvallen, speciale aanvallen vanzelf, 60 beelden per seconde op de pc. Nog steeds privé.

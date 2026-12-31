@@ -88,7 +88,7 @@ Aanleiding: "Voeg aparte Hero's toe die je moet selecteren voor de missie. ik de
 - [x] [model: opus, effort: high] Stap 1: in de privé-testplace gezet (versie 10, met akkoord).
 - [ ] Stap 1: test door de eigenaar op de gsm.
 - [x] [model: opus, effort: high] Reliëf op alle maps (heuvels met bereik, lava, ijs, water, drijfzand), speciale aanvallen vanzelf, minder golven, balans opnieuw.
-- [ ] Reliëf in de privé-testplace zetten, na akkoord van de eigenaar.
+- [x] Reliëf in de privé-testplace gezet (versie 11, met akkoord).
 - [ ] [model: opus, effort: high] Skins: veel skins voor klassehelden, verdedigers en kristal. Alleen uiterlijk, een groot deel gratis te verdienen. *(Vraag van de eigenaar, doorgestuurd vanuit het Fish the Deep-venster op 31 december 2026: "Steek in alle games veel skins. [...] Geen pay 2 win maar veel skins". Bestaande modellen met andere kleuren en materialen, geen nieuwe generaties.)*
 - [ ] [model: opus, effort: high] Stap 2: ervaring, levels en een talentenboom per klasse.
 - [ ] [model: opus, effort: high] Stap 3: uitrusting (wapen, harnas, amulet) die je wint en op je avatar ziet.
