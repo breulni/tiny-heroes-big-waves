@@ -78,4 +78,4 @@ Aanleiding: de eigenaar speelde fase 7 ("wel nice"), had niet ontdekt dat je zel
 - [x] [model: opus, effort: medium] Jagers tonen: lopen, draaien, merkteken op de kaart en in het heldenscherm.
 - [x] [model: opus, effort: medium] Test met twee spelers en op een nagebootste telefoon.
 - [ ] [model: opus, effort: high] Co-op-test met drie en stresstest met vier vensters, zodra er 6 GB geheugen vrij is.
-- [ ] [model: opus, effort: medium] Testplace bijwerken na akkoord van de eigenaar.
+- [x] [model: opus, effort: medium] Testplace bijgewerkt (versie 6, privé).

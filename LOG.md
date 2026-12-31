@@ -315,3 +315,7 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Nieuwe test met twee spelers (`duo`): 26 van 26 goed.
 - Niet gedaan: de co-op-test met drie vensters. Bij de start zakte het vrije geheugen onder 200 MB, dus afgebroken; er stond ook een venster van een andere game open. Een echte telefoon is ook nog niet getest.
 - Geen subagents ingezet: alles raakte dezelfde paar bestanden.
+
+**Testplace bijgewerkt (31 december 2026, met akkoord van de eigenaar)**
+- Tiny-Heroes-Test staat op versie 6 en is gepubliceerd: code gelijk aan deze branch. Door Roblox goedgekeurd, nog steeds privé. Versie 5 is de vorige stand.
+- Nog bij te stellen: de vulkaan op Nightmare is met vier spelers en het sterkste team makkelijker geworden (1,98, was 1,53).
