@@ -184,15 +184,10 @@ local function attack()
 	task.spawn(Api.request, "attack")
 end
 
--- The server let your hero attack by itself, because you did not. Your own next blow can follow as usual.
+-- The server let your hero attack by itself, because you did not..
 local function onAuto(event)
-	local def = Fight.class()
 	local _, root, humanoid = parts()
-	if not def or not root or not humanoid then
-		return
-	end
-	attackAt = math.max(attackAt, os.clock() + def.attack.interval * 0.8)
-	if humanoid.MoveDirection.Magnitude < 0.1 then
+	if root and humanoid and humanoid.MoveDirection.Magnitude < 0.1 then
 		face(root, humanoid, event.targets[1] and MonsterView.position(event.targets[1]))
 	end
 end

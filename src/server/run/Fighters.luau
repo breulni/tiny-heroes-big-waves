@@ -221,7 +221,7 @@ local function fightAlone(sim, fighter)
 	if not within(sim, fighter.x, fighter.z, spec.reach)[1] then
 		return
 	end
-	fighter.attackAt = now + spec.interval
+	-- attackAt stays free: a press of the button right after this must never be refused
 	fighter.autoAt = now + spec.interval * Classes.AUTO_SLOWER
 	fighter.autoBlow = fighter.autoBlow % (Classes.COMBO - 1) + 1
 	blow(sim, fighter, fighter.autoBlow, true)
