@@ -132,8 +132,9 @@ function Fight.skillIn(): number
 end
 
 -- The monster the server is going to pick: the closest one, for a ranger the closest one in front.
-local function prey(root: BasePart, def): Vector3?
+local function prey(root: BasePart, def): (Vector3?, number?)
 	local best, closest, ahead
+	local id
 	local look = root.CFrame.LookVector
 	MonsterView.each(function(monster)
 		local at = monster.model:GetPivot().Position
@@ -144,10 +145,10 @@ local function prey(root: BasePart, def): Vector3?
 		end
 		local front = def.attack.pierce ~= nil and far > 0.1 and way.Unit:Dot(look) > 0.25
 		if not best or (front and not ahead) or (front == ahead and far < closest) then
-			best, closest, ahead = at, far, front
+			best, closest, ahead, id = at, far, front, monster.id
 		end
 	end)
-	return best
+	return best, id
 end
 
 local function face(root: BasePart, humanoid: Humanoid, target: Vector3?)
@@ -172,8 +173,14 @@ local function attack()
 	attackAt = now + def.attack.interval
 	step = if now - steppedAt > Classes.COMBO_BREAK then 1 else step % Classes.COMBO + 1
 	steppedAt = now
-	face(root, humanoid, prey(root, def))
-	FighterView.swing(player, Fight.classId() :: string, step)
+	local target, id = prey(root, def)
+	if humanoid.MoveDirection.Magnitude < 0.1 then
+		face(root, humanoid, target)
+	end
+	-- Running: the legs go where the player steers, only the upper body turns to the monster.
+	FighterView.swing(player, Fight.classId() :: string, step, function()
+		return id and MonsterView.position(id)
+	end)
 	task.spawn(Api.request, "attack")
 end
 

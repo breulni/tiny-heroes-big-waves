@@ -55,6 +55,9 @@ local function nextHint(profile, run): (string?, string?, any)
 	local towers = ownTowers(run)
 	if runs == 0 then
 		if #towers == 0 then
+			if fighting then
+				return "place", "Go back and place defenders", HudKit.anchors.build
+			end
 			if selection and selection.kind == "place" then
 				return "place", "Pick a glowing spot", nil
 			end

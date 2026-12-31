@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Classes = require(Shared.config.Classes)
+local AvatarPose = require(script.Parent.AvatarPose)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
 local FighterFx = require(script.Parent.FighterFx)
@@ -12,37 +13,19 @@ local Sound = require(script.Parent.Sound)
 
 local FighterView = {}
 
--- Animations that ship with Roblox, for both kinds of avatar.
-local ANIMATIONS = {
-	[Enum.HumanoidRigType.R15] = { slash = "rbxassetid://522635514", lunge = "rbxassetid://522638767" },
-	[Enum.HumanoidRigType.R6] = { slash = "rbxassetid://129967390", lunge = "rbxassetid://129967478" },
-}
--- per class and step: the animation, its speed, and the light behind the weapon
+-- per class and step: the move (see AvatarPose) and the light behind the weapon
 local MOVES = {
 	Warrior = {
-		{ clip = "slash", rate = 1.9, arc = { roll = 0.5, from = 1.9, to = -1.5, time = 0.12, size = 1.25 } },
-		{
-			clip = "slash",
-			rate = 1.9,
-			arc = { roll = -0.35, from = -1.9, to = 1.6, time = 0.12, size = 1.25 },
-		},
-		{
-			clip = "lunge",
-			rate = 1.3,
-			arc = { front = true, roll = 0, from = -1.4, to = 1.5, time = 0.14, size = 1.45 },
-		},
+		{ pose = "slashLeft", arc = { roll = 0.5, from = 1.9, to = -1.5, time = 0.12, size = 1.25 } },
+		{ pose = "slashRight", arc = { roll = -0.35, from = -1.9, to = 1.6, time = 0.12, size = 1.25 } },
+		{ pose = "chop", arc = { front = true, roll = 0, from = -1.4, to = 1.5, time = 0.14, size = 1.45 } },
 	},
-	Ranger = {
-		{ clip = "lunge", rate = 2.4 },
-		{ clip = "lunge", rate = 2.4 },
-		{ clip = "lunge", rate = 1.8 },
-	},
+	Ranger = { { pose = "shoot" }, { pose = "shoot" }, { pose = "shoot" } },
 }
+local SKILLS = { Earthbreaker = "quake", ArrowStorm = "volley" }
 local HEIGHT = 6.4 -- of an avatar with its helmet, for the arcs
 local CHEST = Vector3.new(0, 2.6, 0)
 local STAGGER = 1.4
-
-local tracks = {} -- [character] = { [clip] = AnimationTrack }
 
 local function rootOf(player: Player?): BasePart?
 	local character = player and player.Character
@@ -56,44 +39,14 @@ local function feet(root: BasePart, humanoid: Humanoid?): CFrame
 	return CFrame.lookAlong(root.Position - Vector3.new(0, drop, 0), Vector3.new(look.X, 0, look.Z))
 end
 
-local function track(character: Model, clip: string): AnimationTrack?
-	local known = tracks[character]
-	if not known then
-		known = {}
-		tracks[character] = known
-		character.Destroying:Connect(function()
-			tracks[character] = nil
-		end)
-	end
-	if not known[clip] then
-		local humanoid = character:FindFirstChildOfClass("Humanoid")
-		local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-		if not humanoid or not animator then
-			return nil
-		end
-		local animation = Instance.new("Animation")
-		animation.AnimationId = ANIMATIONS[humanoid.RigType][clip]
-		local new = animator:LoadAnimation(animation)
-		new.Priority = Enum.AnimationPriority.Action2
-		new.Looped = false
-		known[clip] = new
-	end
-	return known[clip]
-end
-
--- The swing itself. The animation of another player arrives by itself, so for them only the light is drawn.
-function FighterView.swing(player: Player, classId: string, step: number)
+-- The swing itself. at = what the upper body turns to.
+function FighterView.swing(player: Player, classId: string, step: number, at: (() -> Vector3?)?)
 	local character, root = player.Character, rootOf(player)
 	local move = MOVES[classId] and MOVES[classId][step]
 	if not character or not root or not move then
 		return
 	end
-	if player == Players.LocalPlayer then
-		local clip = track(character, move.clip)
-		if clip then
-			clip:Play(0.04, 1, move.rate)
-		end
-	end
+	AvatarPose.play(character, move.pose, at)
 	Sound.play(`swing_{classId}`)
 	if move.arc then
 		-- what HeroMoments.arc wants to know about whoever swings; `shown` follows the avatar
@@ -139,7 +92,10 @@ function FighterView.blow(event, run)
 	end
 	local heavy = event.step == Classes.COMBO
 	if not ctx.mine then
-		FighterView.swing(ctx.player, ctx.classId, event.step)
+		local first = event.targets[1]
+		FighterView.swing(ctx.player, ctx.classId, event.step, function()
+			return first and MonsterView.position(first)
+		end)
 	end
 	local hits = #event.targets
 	if ctx.classId == "Ranger" then
@@ -173,12 +129,9 @@ function FighterView.skill(event, run)
 		return
 	end
 	local spec = ctx.def.skill
-	if ctx.mine then
-		local character = ctx.player.Character
-		local clip = character and track(character, "lunge")
-		if clip then
-			clip:Play(0.04, 1, 1)
-		end
+	local character = ctx.player.Character
+	if character then
+		AvatarPose.play(character, SKILLS[event.id])
 	end
 	if event.id == "Earthbreaker" then
 		FighterFx.Earthbreaker(ctx.spot, spec.radius, ctx.mine, #event.targets)
@@ -203,6 +156,10 @@ function FighterView.down(event, run)
 	local ctx = context(event, run)
 	if ctx then
 		FighterFx.down(ctx.spot, ctx.def.color, ctx.mine)
+		local character = ctx.player.Character
+		if character then
+			AvatarPose.play(character, "beaten")
+		end
 		Sound.play(if ctx.mine then "leak" else "impact_heavy")
 	end
 end
@@ -210,6 +167,9 @@ end
 function FighterView.up(event)
 	local player = Players:GetPlayerByUserId(event.user)
 	local root = rootOf(player)
+	if root then
+		AvatarPose.stop(root.Parent :: Model)
+	end
 	local def = player and Classes.defs[player:GetAttribute("Hero")]
 	if root and def then
 		FighterFx.up(root.Position - CHEST, def.color)

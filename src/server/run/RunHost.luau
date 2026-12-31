@@ -442,7 +442,8 @@ local function handleEvents(run, events)
 			end
 		end
 		if event.t == "down" then
-			Avatars.down(run.members[event.user], spawnCFrame(run))
+			local spot = spawnCFrame(run).Position
+			Avatars.down(run.members[event.user], CFrame.new(spot.X, run.origin.Y, spot.Z))
 		elseif event.t == "up" then
 			Avatars.up(run.members[event.user])
 		end

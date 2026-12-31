@@ -63,10 +63,14 @@ function Avatars.show(run)
 end
 
 -- Knocked out: back to the start, and standing still there until the hero is on its feet again.
-function Avatars.down(player: Player?, spawn: CFrame)
+function Avatars.down(player: Player?, ground: CFrame)
 	local root = rootOf(player)
-	if player and root then
-		(player.Character :: Model):PivotTo(spawn + Vector3.new(0, 3.5, 0))
+	local character = player and player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if character and humanoid and root then
+		-- feet on the ground: an anchored avatar does not fall
+		local height = root.Size.Y / 2 + humanoid.HipHeight
+		character:PivotTo(ground + Vector3.new(0, height, 0))
 		root.Anchored = true
 	end
 end

@@ -351,3 +351,9 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 **Testplace bijgewerkt (31 december 2026, met akkoord van de eigenaar)**
 - Tiny-Heroes-Test staat op versie 9 en is gepubliceerd: code gelijk aan deze branch, door Roblox goedgekeurd, nog steeds privé. Versie 7 en 8 zijn bewaard maar nooit gepubliceerd; versie 6 is de vorige stand.
 - In die place getest op een nagebootste iPhone 7: duimstick, ATTACK, speciale aanval, BUILD en FIGHT, en met het toetsenbord op de kaart, als held en in de lobby.
+
+**"Hij vliegt precies" (test van de eigenaar op de gsm, 31 december 2026)**
+- Lopen lukt nu op de echte gsm, maar de held leek te vliegen. Gemeten oorzaken: de zwaardanimatie van Roblox zet ook de benen vast in spreidstand, dus wie liep en aanviel gleed over de grond. En na een knock-out hing de avatar boven de grond.
+- `AvatarPose.luau` tekent eigen zwaaien op alleen armen en bovenlijf: drie slagen en een grondslag voor de Warrior, boog spannen en een schot omhoog voor de Ranger. De benen rennen met en zonder aanval nu gelijk (gemeten). Tijdens het lopen draait alleen het bovenlijf naar het monster; sta je stil, dan draait de hele held.
+- Knock-out: voeten op de grond en voorovergebogen. De hint zonder verdedigers wijst in het gevecht nu naar BUILD.
+- Nog niet gezien: hoe de zwaaien van een andere speler eruitzien (test met twee spelers).
