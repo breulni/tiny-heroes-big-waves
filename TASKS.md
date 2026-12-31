@@ -85,7 +85,7 @@ Aanleiding: "Voeg aparte Hero's toe die je moet selecteren voor de missie. ik de
 - [x] [model: opus, effort: high] Stap 1, server: Warrior en Ranger volgen de avatar, aanval, speciale aanval, neergaan. Overnemen en jagers weg. Unittests.
 - [x] [model: opus, effort: high] Stap 1, client: heldenkeuze, harnas op de eigen avatar, camera, knoppen, effecten, geluid.
 - [x] [model: opus, effort: high] Stap 1: balans opnieuw, test met twee spelers en valsspeler, nagebootste iPhone 7.
-- [x] [model: opus, effort: high] Stap 1: in de privé-testplace gezet (versie 9, met akkoord).
+- [x] [model: opus, effort: high] Stap 1: in de privé-testplace gezet (versie 10, met akkoord).
 - [ ] Stap 1: test door de eigenaar op de gsm.
 - [ ] [model: opus, effort: high] Skins: veel skins voor klassehelden, verdedigers en kristal. Alleen uiterlijk, een groot deel gratis te verdienen. *(Vraag van de eigenaar, doorgestuurd vanuit het Fish the Deep-venster op 31 december 2026: "Steek in alle games veel skins. [...] Geen pay 2 win maar veel skins". Bestaande modellen met andere kleuren en materialen, geen nieuwe generaties.)*
 - [ ] [model: opus, effort: high] Stap 2: ervaring, levels en een talentenboom per klasse.

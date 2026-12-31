@@ -356,11 +356,11 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Lopen lukt nu op de echte gsm, maar de held leek te vliegen. Gemeten oorzaken: de zwaardanimatie van Roblox zet ook de benen vast in spreidstand, dus wie liep en aanviel gleed over de grond. En na een knock-out hing de avatar boven de grond.
 - `AvatarPose.luau` tekent eigen zwaaien op alleen armen en bovenlijf: drie slagen en een grondslag voor de Warrior, boog spannen en een schot omhoog voor de Ranger. De benen rennen met en zonder aanval nu gelijk (gemeten). Tijdens het lopen draait alleen het bovenlijf naar het monster; sta je stil, dan draait de hele held.
 - Knock-out: voeten op de grond en voorovergebogen. De hint zonder verdedigers wijst in het gevecht nu naar BUILD.
-- Nog niet gezien: hoe de zwaaien van een andere speler eruitzien (test met twee spelers).
 
 **De held valt ook vanzelf aan (vraag van de eigenaar, 31 december 2026)**
 - "Ik wil ook dat hij als je niet manueel vecht hij zelf aanvalt naar de monsters in range." De server doet dat, een seconde na de laatste eigen aanval, ook als de speler op de kaart kijkt.
 - Keuze: vanzelf is 1,6 keer trager en zonder de zware derde klap, ongeveer de helft van de schade. Anders is ATTACK zinloos.
 - Doorgerekend met een Warrior die nooit op een knop drukt: de meeste maps op Normal net gewonnen, map 1 met de starthelden net verloren (0,96), en Hard en Nightmare vaak verloren. Met zelf vechten wint dezelfde testspeler alles.
 - 170 unittests. Gespeeld op een nagebootste iPhone 7: vanzelf, op de kaart, ATTACK vasthouden en weer loslaten.
-- De test met twee spelers bekijkt nu ook de zwaaien van de ander. Die test is geschreven maar nog niet gedraaid: te weinig geheugen vrij.
+- Test met twee spelers: 38 controles, ook dat je de ander ziet rennen en zwaaien. Die test vond dat een druk op ATTACK vlak na een automatische slag geweigerd werd; de eigen slag gaat nu altijd voor.
+- Tiny-Heroes-Test staat op versie 10 en is gepubliceerd, met akkoord van de eigenaar. Vooraf in die place gespeeld op een nagebootste iPhone 7: duimstick, vanzelf aanvallen, ATTACK en de speciale aanval. Nog steeds privé.
