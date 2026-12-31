@@ -88,6 +88,7 @@ Geen betaalde held die gratis onbereikbaar is, geen kansen verbergen, geen tradi
 ## Mijlpalen
 1. Fase 1 tot 5: kernspel, helden en opslag, maps en co-op, shop en dagelijkse beloning, lanceerbaar. Af.
 2. Fase 6: stoere stijl, kortere runs, BECOME, relieken, monsterkrachten, vierde map.
+3. Fase 7: drie grotere maps (zeven in totaal), 15 nieuwe monsters, meer startmunten, moeilijker, heldenanimaties en een wereldkaart.
 
 ## Stopcriteria na launch
 - Dag 7: bounce onder 60 seconden en retentie dag 1 bekijken. Dag 1 onder 5% en sessie onder 5 minuten betekent kernloop stuk, één keer groot fixen, anders stoppen. Dag 1 vanaf 10% is mediaan, vanaf 15% sterk, dan pas ads overwegen.
