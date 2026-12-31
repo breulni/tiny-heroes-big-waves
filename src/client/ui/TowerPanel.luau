@@ -1,4 +1,4 @@
--- Panel on the left for the selected tower: become it, upgrade it, fire its special, choose its targets, sell it.
+-- Panel on the left for the selected tower: fight as it, upgrade it, fire its special, choose its targets, sell it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -341,7 +341,7 @@ local function buildActions()
 		Parent = ui.become,
 	}, Color3.fromRGB(255, 226, 150))
 	Kit.title({
-		Text = "BECOME",
+		Text = "FIGHT",
 		TextSize = 34,
 		Position = UDim2.fromOffset(74, 0),
 		Size = UDim2.new(1, -84, 1, -2),

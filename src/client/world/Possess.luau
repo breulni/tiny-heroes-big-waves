@@ -1,10 +1,12 @@
--- BECOME your heroes: steering, camera and smooth position for heroes that players walk around as.
+-- Heroes on the move. FIGHT: steering and camera for the hero you are yourself. And a smooth position for every
+-- other one that walks: teammates' heroes and hunters.
 -- The server decides where a hero really is; this predicts your own hero so it answers at once.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Balance = require(Shared.config.Balance)
+local Heroes = require(Shared.config.Heroes)
 local Maps = require(Shared.config.Maps)
 local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
@@ -24,9 +26,15 @@ local ZOOM_NEAR, ZOOM_FAR = 20, 44
 local FOV = 62
 local AIM_FRAMES = 8 -- the player camera only takes over an angle that was set while it was Scriptable
 local HEAD = 7
+local GLIDE = 0.23 -- a little longer than the time between two snapshots, so walking never stutters
+local RELAX = 4 -- seconds without a fight before a hunter turns back to the camera
 
-local heroes = {} -- [towerId] = { x, z, serverX, serverZ, yaw, moving, seen }
+local heroes = {} -- [towerId] = { x, z, serverX, serverZ, glide, yaw, goal, facedAt, moving }
 local mine: number? = nil
+local tookAt = 0
+local swapping = false -- the old hero is let go on the way to the next one
+local favourite, favouriteRun -- the hero you were last in this run
+local resting = {} -- [towerId] = true for heroes without a player
 local halfX, halfZ = 0, 0 -- the playfield of this map
 local origin = Vector3.zero
 local subject: Part
@@ -76,7 +84,21 @@ local function headPosition(hero)
 end
 
 local function newHero(x, z)
-	return { x = x, z = z, serverX = x, serverZ = z, yaw = math.pi, moving = false, seen = os.clock() }
+	return {
+		x = x,
+		z = z,
+		serverX = x,
+		serverZ = z,
+		glide = 0,
+		yaw = math.pi,
+		goal = math.pi,
+		facedAt = 0,
+		moving = false,
+	}
+end
+
+local function hunts(tower): boolean
+	return Heroes.defs[tower.heroId].hunt ~= nil
 end
 
 local function take(towerId)
@@ -88,9 +110,10 @@ local function take(towerId)
 	local slot = Maps.defs[run.mapId].slots[tower.slot]
 	origin = run.origin
 	halfX, halfZ = Maps.half(run.mapId)
-	mine = towerId
+	mine, tookAt = towerId, os.clock()
+	favourite, favouriteRun = towerId, run.runId
 	heroes[towerId] = heroes[towerId] or newHero(slot[1], slot[2])
-	direction, sent, strikeAt, stunnedUntil = Vector2.zero, Vector2.zero, 0, 0
+	direction, sent, stunnedUntil = Vector2.zero, Vector2.zero, 0
 	local player = Players.LocalPlayer
 	oldZoom = oldZoom or { player.CameraMinZoomDistance, player.CameraMaxZoomDistance }
 	holdAvatar(true)
@@ -129,12 +152,59 @@ function Possess.active(): number?
 end
 
 function Possess.start(towerId: number): (boolean, any)
+	if swapping or towerId == mine then
+		return true
+	end
+	swapping = true
 	local ok, message = Api.request("possess", { towerId = towerId })
+	swapping = false
 	if ok then
 		Store.set("selection", nil)
 		take(towerId)
+	elseif mine and not heroes[mine] then
+		leave()
 	end
 	return ok, message
+end
+
+-- The hero that FIGHT takes: the last one you were, else the one you spent most on. While you are a hero: the next.
+function Possess.pick(): any?
+	local run = Store.get("run")
+	if not run or run.phase == "won" or run.phase == "lost" then
+		return nil
+	end
+	local me = Players.LocalPlayer.UserId
+	local best, first, following
+	for id, tower in run.towers do
+		if tower.owner ~= me or tower.driver or id == mine then
+			continue
+		end
+		if not first or id < first.id then
+			first = tower
+		end
+		if mine and id > mine and (not following or id < following.id) then
+			following = tower
+		end
+		local worth = (tower.spent or 0) + (if hunts(tower) then 1 else 0)
+		if id == favourite and favouriteRun == run.runId then
+			worth = math.huge
+		end
+		if not best or worth > best.worth or (worth == best.worth and id < best.tower.id) then
+			best = { tower = tower, worth = worth }
+		end
+	end
+	if mine then
+		return following or first
+	end
+	return best and best.tower
+end
+
+function Possess.fight(): (boolean, any)
+	local tower = Possess.pick()
+	if not tower then
+		return false, "Place a hero first."
+	end
+	return Possess.start(tower.id)
 end
 
 function Possess.stop()
@@ -159,7 +229,18 @@ function Possess.strikeIn(): number
 	return math.max(0, strikeAt - os.clock())
 end
 
--- Feet of a hero that a player walks around as, or nil when it stands on its own spot.
+-- A hunter turns to what it attacks.
+function Possess.face(towerId: number, target: Vector3)
+	local hero = heroes[towerId]
+	if hero and towerId ~= mine then
+		local x, z = target.X - origin.X - hero.x, target.Z - origin.Z - hero.z
+		if math.abs(x) + math.abs(z) > 0.5 then
+			hero.goal, hero.facedAt = math.atan2(-x, -z), os.clock()
+		end
+	end
+end
+
+-- Feet of a hero that walks around, or nil when it stands on its own spot.
 function Possess.frame(towerId: number): (CFrame?, boolean?)
 	local hero = heroes[towerId]
 	if not hero then
@@ -189,7 +270,7 @@ local function readSnapshot(data: buffer)
 			heroes[id] = hero
 		end
 		origin = run.origin
-		hero.serverX, hero.serverZ, hero.seen = x, z, os.clock()
+		hero.serverX, hero.serverZ, hero.glide = x, z, GLIDE
 		if id ~= mine then
 			hero.moving = buffer.readu8(data, offset + 6) == 1
 		end
@@ -221,7 +302,13 @@ local function step(dt)
 		end
 		local toX, toZ = hero.serverX + lead.X, hero.serverZ + lead.Y
 		local far = (toX - hero.x) ^ 2 + (toZ - hero.z) ^ 2 > SNAP * SNAP
-		local share = if far then 1 else 1 - math.exp(-(if id == mine then CATCH_UP else 12) * dt)
+		local share = 1 - math.exp(-CATCH_UP * dt)
+		if far or (id ~= mine and hero.glide <= dt) then
+			share = 1
+		elseif id ~= mine then
+			share = dt / hero.glide
+		end
+		hero.glide -= dt
 		hero.x += (toX - hero.x) * share
 		hero.z += (toZ - hero.z) * share
 
@@ -230,9 +317,12 @@ local function step(dt)
 			goX, goZ = direction.X, direction.Y
 		end
 		if hero.moving and math.abs(goX) + math.abs(goZ) > 0.01 then
-			local turn = (math.atan2(-goX, -goZ) - hero.yaw + math.pi) % (2 * math.pi) - math.pi
-			hero.yaw += turn * math.min(1, TURN * dt)
+			hero.goal, hero.facedAt = math.atan2(-goX, -goZ), os.clock()
+		elseif resting[id] and os.clock() - hero.facedAt > RELAX then
+			hero.goal = math.pi
 		end
+		local turn = (hero.goal - hero.yaw + math.pi) % (2 * math.pi) - math.pi
+		hero.yaw += turn * math.min(1, TURN * dt)
 	end
 	local hero = mine and heroes[mine]
 	if hero then
@@ -268,13 +358,18 @@ local function onRun(run)
 	end
 	for id in heroes do
 		local tower = run.towers[id]
-		-- your own hero may be ahead of the state that says so
-		if not tower or (not tower.driver and (id ~= mine or os.clock() - heroes[id].seen > 1)) then
-			if id == mine then
+		if id == mine then
+			-- your own hero may be ahead of the state that says so
+			if not tower or (not tower.driver and os.clock() - tookAt > 1) then
 				leave()
 			end
+		elseif not tower or not (tower.driver or hunts(tower)) then
 			heroes[id] = nil
 		end
+	end
+	table.clear(resting)
+	for id, tower in run.towers do
+		resting[id] = not tower.driver or nil
 	end
 	if run.phase == "won" or run.phase == "lost" then
 		leave()
@@ -284,10 +379,15 @@ end
 local function onEvents(events)
 	for _, event in events do
 		if event.t == "release" then
-			if event.tower == mine then
+			if event.tower == mine and not swapping then
 				leave()
 			end
-			heroes[event.tower] = nil
+			local run = Store.get("run")
+			local tower = run and run.towers[event.tower]
+			-- a hunter stays where it was left
+			if not tower or not hunts(tower) then
+				heroes[event.tower] = nil
+			end
 		elseif event.t == "slam" and mine and table.find(event.towers, mine) then
 			local run = Store.get("run")
 			stunnedUntil = os.clock() + event.duration / (run and run.speed or 1)
@@ -328,6 +428,7 @@ function Possess.init()
 	bind("WarCry", { Enum.KeyCode.E, Enum.KeyCode.ButtonL2 }, function()
 		Api.request("overdrive", {})
 	end)
+	bind("Swap", { Enum.KeyCode.R, Enum.KeyCode.ButtonR1 }, Possess.fight)
 	bind("Leave", { Enum.KeyCode.X, Enum.KeyCode.ButtonB }, Possess.stop)
 	context.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 

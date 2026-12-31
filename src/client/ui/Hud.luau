@@ -5,6 +5,7 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local HeroBar = require(script.Parent.HeroBar)
+local FightButton = require(script.Parent.FightButton)
 local Specials = require(script.Parent.Specials)
 local WarCry = require(script.Parent.WarCry)
 local WaveControls = require(script.Parent.WaveControls)
@@ -21,6 +22,7 @@ local PARTS = {
 	"WaveControls",
 	"WarCry",
 	"BattleButtons",
+	"FightButton",
 	"RelicTray",
 	"CornerMenu",
 	"Banner",
@@ -49,6 +51,7 @@ local function buildKeys(): InputContext
 	end
 	bind("Special", Enum.KeyCode.Q, Specials.fireFirst)
 	bind("WarCry", Enum.KeyCode.E, WarCry.fire)
+	bind("Fight", Enum.KeyCode.R, FightButton.press)
 	bind("StartWave", Enum.KeyCode.F, WaveControls.startWave)
 	context.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return context

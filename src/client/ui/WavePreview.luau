@@ -135,7 +135,7 @@ function WavePreview.start(root: Frame)
 		Name = "WavePreview",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 14, 1, -12),
+		Position = UDim2.new(0, 14, 1, -184), -- above FIGHT,
 		Size = UDim2.fromOffset(WIDTH, (ROW + GAP) * MAX + 26),
 		Visible = false,
 		Parent = root,

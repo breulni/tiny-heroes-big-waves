@@ -23,6 +23,8 @@ local Difficulties = require(Shared.config.Difficulties)
 local RunHost = {}
 
 local SNAPSHOT_EVERY = 2 -- ticks
+local SEND_AFTER = 6 -- ticks a hunter is still sent after it stopped
+local REPEAT = 5 -- snapshots
 local STATE_EVERY = 0.2 -- seconds between state pushes at most
 local ARENA_ROW_Z = 3000
 local FIRST_DIFFICULTY = Difficulties.ORDER[1]
@@ -436,14 +438,23 @@ local function handleEvents(run, events)
 	end
 end
 
-local function drivenHeroes(sim)
-	local list = {}
-	for _, tower in sim.towers do
+-- Heroes with a player, then hunters on the move. A hunter that stands still is repeated now and then, for whoever
+-- just joined or missed the last packet.
+local function walkers(run)
+	local list, hunters = {}, {}
+	for id, tower in run.sim.towers do
 		if tower.driver then
 			table.insert(list, tower)
+		elseif tower.def.hunt then
+			if tower.walking then
+				tower.sendUntil = run.tick + SEND_AFTER
+			end
+			if run.tick <= (tower.sendUntil or 0) or (run.tick // SNAPSHOT_EVERY + id) % REPEAT == 0 then
+				table.insert(hunters, tower)
+			end
 		end
 	end
-	return list
+	return table.move(hunters, 1, #hunters, #list + 1, list)
 end
 
 function RunHost.step(dt: number)
@@ -462,9 +473,9 @@ function RunHost.step(dt: number)
 			run.accumulator -= Balance.TICK
 			run.tick += 1
 			run.sim:step(Balance.TICK)
-			local driven = drivenHeroes(run.sim)
-			if run.tick % SNAPSHOT_EVERY == 0 and (#run.sim.monsters > 0 or #driven > 0) then
-				local packet = Snapshot.encode(run.id, run.sim.monsters, run.sim.time, driven)
+			local walking = if run.tick % SNAPSHOT_EVERY == 0 then walkers(run) else {}
+			if run.tick % SNAPSHOT_EVERY == 0 and (#run.sim.monsters > 0 or #walking > 0) then
+				local packet = Snapshot.encode(run.id, run.sim.monsters, run.sim.time, walking)
 				for _, player in present(run) do
 					Net.snapshot:FireClient(player, packet)
 				end
@@ -543,6 +554,8 @@ function RunHost.action(player: Player, name: string, payload)
 					changed = Daily.raise(data, today, "evolve")
 				end
 			elseif name == "possess" then
+				data.stats.fights = (data.stats.fights or 0) + 1
+				changed = true
 				Analytics.onboarding(player, "BecameHero")
 				Analytics.event(
 					player,

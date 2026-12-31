@@ -7,7 +7,7 @@ src/shared/config   numbers: heroes, monsters, maps, odds, balance
 src/shared/models   HeroModels, MonsterModels: assemble the meshes from ReplicatedStorage.Models (client only draws them)
 src/shared          pure helpers used on both sides (PathMath, Progress, ...)
 src/server/run      RunSim (pure simulation, no Roblox instances) and RunService (hosts runs, replicates)
-                    Combat, Waves, Abilities (monsters), Relics, Possession (BECOME): the parts RunSim is made of
+                    Combat, Waves, Abilities (monsters), Relics, Possession (FIGHT), Hunters: the parts RunSim is made of
 src/server/world    ArenaBuilder, LobbyBuilder: the 3D world, built from code
 src/server          one file per system: PlayerData, Summon, Parties, Shop, Daily, BattlePass, Router
 src/client          Store, Api, Main.client

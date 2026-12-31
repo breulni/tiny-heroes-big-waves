@@ -8,6 +8,7 @@ local Possess = require(script.Parent.Parent.world.Possess)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
+local HeroIcon = require(script.Parent.HeroIcon)
 local Specials = require(script.Parent.Specials)
 
 local BattleButtons = {}
@@ -16,11 +17,32 @@ local STRIKE_SIZE = 164
 local STEEL = Color3.fromRGB(96, 40, 32)
 
 local ui = {}
-local tickSpecial, specialKey
+local tickSpecial, specialKey, swapKey
 
 local function mine()
 	local run, towerId = Store.get("run"), Store.get("possess")
 	return run and towerId and run.towers[towerId], run
+end
+
+-- The face of the hero you would be next.
+local function refreshSwap()
+	local tower = Possess.pick()
+	ui.swap.Visible = tower ~= nil
+	local key = tower and `{tower.heroId}/{tower.level}/{tower.skin}`
+	if not tower or key == swapKey then
+		return
+	end
+	swapKey = key
+	if ui.face then
+		ui.face:Destroy()
+	end
+	ui.face = HeroIcon.create({
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.84, 0.84),
+		Parent = ui.swap,
+	}, tower.heroId, tower.level, tower.skin)
+	ui.face:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0.5, 0)
 end
 
 local function refresh()
@@ -29,6 +51,7 @@ local function refresh()
 	if not tower then
 		return
 	end
+	refreshSwap()
 	local key = `{tower.id}/{tower.level}/{tower.skin}`
 	if key ~= specialKey then
 		specialKey = key
@@ -111,6 +134,34 @@ function BattleButtons.start(root: Frame)
 		Parent = ui.strike,
 	})
 	HudKit.key(ui.strike, "SPACE", UDim2.fromScale(0.5, 0.02))
+
+	HudKit.anchors.strike = ui.strike
+
+	ui.swap = HudKit.round({
+		Name = "SwapHero",
+		Color = Kit.colors.paper,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -166, 1, -126),
+		Size = UDim2.fromOffset(HudKit.TOUCH, HudKit.TOUCH),
+		Parent = ui.group,
+	}, function()
+		task.spawn(Possess.fight)
+	end)
+	local badge = Kit.make("Frame", {
+		BackgroundColor3 = Kit.colors.ink,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.86, 0.86),
+		Size = UDim2.fromOffset(34, 34),
+		ZIndex = 5,
+		Parent = ui.swap,
+	}, { Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0) }), Kit.rim(1) })
+	Icons.create("swap", 26, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		ZIndex = 6,
+		Parent = badge,
+	})
+	HudKit.key(ui.swap, "R", UDim2.fromScale(0.5, 0.02))
 
 	local leave = Kit.button({
 		Name = "LeaveHero",

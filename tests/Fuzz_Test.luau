@@ -83,6 +83,11 @@ local function verify(sim)
 	for slot, id in sim.slots do
 		assert(sim.towers[id] and sim.towers[id].slot == slot, "slot table broken")
 	end
+	local halfX, halfZ = Maps.half(sim.mapId)
+	for _, tower in sim.towers do
+		assert(math.abs(tower.x) <= halfX and math.abs(tower.z) <= halfZ, "hero outside the arena")
+		assert(tower.def.hunt or tower.driver or tower.x == tower.homeX, "hero away from its spot")
+	end
 	for _, monster in sim.monsters do
 		assert(monster.hp > 0 and monster.hp <= monster.maxHp, "monster health " .. monster.hp)
 		assert(

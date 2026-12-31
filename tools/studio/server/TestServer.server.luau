@@ -1,5 +1,5 @@
 -- Studio multiplayer test, server half: drives real clients through co-op scenarios and checks the server state.
--- Started by StudioTestService:ExecuteMultiplayerTestAsync(n, "coop" | "stress"); does nothing in a normal playtest.
+-- Started by StudioTestService:ExecuteMultiplayerTestAsync(n, "coop" | "duo" | "stress"); does nothing in a normal playtest.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -7,7 +7,7 @@ local StudioTestService = game:GetService("StudioTestService")
 local ok, args = pcall(function()
 	return StudioTestService:GetTestArgs()
 end)
-if not ok or (args ~= "coop" and args ~= "stress") then
+if not ok or not table.find({ "coop", "duo", "stress" }, args) then
 	return
 end
 
@@ -329,6 +329,60 @@ local function scenarios()
 	check("no server errors", #serverErrors == 0, serverErrors[1])
 end
 
+-- Two clients: fighting as a hero, changing hero and hunters that walk by themselves. Needs less memory than "coop".
+local function duo()
+	check("two clients loaded", ready(2))
+	task.wait(3)
+	local list = Players:GetPlayers()
+	local a, b = list[1], list[2]
+	local choice = { mapId = "SunnyVillage", difficultyId = "Normal", mode = "story", privacy = "open" }
+	check("create party", request(a, "createParty", choice))
+	check("b joins", request(b, "joinParty", { partyId = 1 }))
+	check("leader starts", request(a, "startParty"))
+	local sim = RunHost.of(a.UserId).sim
+	sim.coins = 2000
+	local _, hunterId = request(a, "place", { heroId = "BlacksmithBerta", slot = 5 })
+	local _, bramId = request(a, "place", { heroId = "BakerBram", slot = 3 })
+	local _, finnId = request(b, "place", { heroId = "FisherFinn", slot = 9 })
+	local hunter, bram = sim.towers[hunterId], sim.towers[bramId]
+	check("a hero that stands still is not sent", report(b).drivenSeen <= 1, report(b).drivenSeen)
+	check("start", request(a, "startWave"))
+	local x, z = hunter.x, hunter.z
+	check(
+		"the hunter leaves its spot",
+		waitUntil(15, function()
+			return math.abs(hunter.x - x) + math.abs(hunter.z - z) > 5
+		end)
+	)
+	check("bram does not", bram.x == bram.homeX)
+	check("b can't take a's hunter", not request(b, "possess", { towerId = hunterId }))
+	check("a fights as the hunter", request(a, "possess", { towerId = hunterId }))
+	check("b fights too", request(b, "possess", { towerId = finnId }))
+	check("strike", request(a, "strike"))
+	check("change to bram", request(a, "possess", { towerId = bramId }))
+	check("the hunter is free again", hunter.driver == nil and bram.driver == a.UserId)
+	check("no new strike by changing hero", not request(a, "strike"))
+	check("b sees two walking heroes or more", report(b).drivenSeen >= 2, report(b).drivenSeen)
+	check("the fight is counted", Profiles.get(a).stats.fights == 2, Profiles.get(a).stats.fights)
+	check("back to the hunter", request(a, "possess", { towerId = hunterId }))
+	for _ = 1, 8 do
+		channel:InvokeClient(a, "steer", 1, 0.5)
+		task.wait(0.05)
+	end
+	check("a lets go", request(a, "release"))
+	check("the hunter lives where it was left", hunter.homeX ~= x and math.abs(hunter.x - hunter.homeX) < 12)
+	request(a, "possess", { towerId = hunterId })
+	check("a leaves while fighting", request(a, "leaveRun"))
+	check("the hunter goes on alone", hunter.driver == nil and sim.towers[hunterId] == hunter)
+	check("b takes over the hunter", request(b, "possess", { towerId = hunterId }))
+	task.wait(3)
+	for _, player in { a, b } do
+		local errors = report(player).errors
+		check("no client errors for " .. player.Name, #errors == 0, errors[1])
+	end
+	check("no server errors", #serverErrors == 0, serverErrors[1])
+end
+
 -- Four players with evolved heroes on Nightmare and then endless, at high speed, while people keep
 -- leaving and coming back at random moments. The run must always end and never raise an error.
 local function stress()
@@ -470,7 +524,8 @@ local function stress()
 end
 
 task.spawn(function()
-	local finished, err = xpcall(if args == "stress" then stress else scenarios, debug.traceback)
+	local finished, err =
+		xpcall(if args == "stress" then stress elseif args == "duo" then duo else scenarios, debug.traceback)
 	if not finished then
 		check("scenario crashed", false, err)
 	end

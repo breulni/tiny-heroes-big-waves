@@ -41,6 +41,7 @@ local frame = 0
 local phase = nil -- of the run
 local heroCount = 0
 local monsterSpots, monstersAt = {}, 0
+local ringed: number? = nil -- the hero whose range is shown
 local moved, frames = {}, {} -- every part of every hero that moves this frame
 
 function HeroView.start()
@@ -90,9 +91,11 @@ function HeroView.refreshSelection()
 		view.board.Enabled = not placing and not driving
 	end
 	local tower = run and selection and selection.kind == "tower" and run.towers[selection.towerId]
-	if tower and not driving then
-		local range = HeroStats.form(tower.heroId, tower.level, tower.trait).range
-		SlotView.ring(SlotView.position(tower.slot), range)
+	local view = tower and towers[tower.id]
+	ringed = nil
+	if view and not driving then
+		ringed = tower.id
+		SlotView.ring(view.cframe.Position, view.range)
 	elseif not placing then
 		SlotView.ring(nil)
 	end
@@ -356,8 +359,13 @@ function HeroView.attack(id, target: Vector3?): (Vector3?, number, number)
 		view.room = 1
 		return (view.cframe * CFrame.new(view.muzzle)).Position, HeroMotion.strike(view), 1
 	end
-	if Possess.frame(id) then
+	if view.driver then
 		view.room = 0.3 -- walking around, only a player's own blow lunges
+	elseif Possess.frame(id) then
+		Possess.face(id, target)
+		view.room = if view.moving
+			then 0.15
+			else math.clamp(((target - view.cframe.Position).Magnitude - 4) / 8, 0.15, 1)
 	else
 		view.room = math.clamp((turnTo(view, target) - 4) / 8, 0.15, 1)
 	end
@@ -387,7 +395,7 @@ function HeroView.overdrive(seconds: number)
 	end
 end
 
--- A hero that a player walks around as: follow the live position and run.
+-- A hero that walks, by itself or with a player: follow the live position and run.
 local function follow(view, live: CFrame, moving: boolean, dt)
 	local before = view.cframe
 	view.cframe, view.shown = live, live
@@ -397,7 +405,7 @@ local function follow(view, live: CFrame, moving: boolean, dt)
 	-- how fast it turns, for leaning into the curve
 	local turned = before.LookVector:Cross(live.LookVector).Y / math.max(dt, 0.001)
 	view.turning += (turned - view.turning) * math.min(1, dt * 9)
-	if moving and not view.moving then
+	if moving and not view.moving and view.driver then
 		HeroMoments.touch(live.Position, false)
 		view.dashUntil = Effects.clock() + 0.24
 	end
@@ -406,7 +414,9 @@ local function follow(view, live: CFrame, moving: boolean, dt)
 	-- one step is pi radians
 	if moving and math.floor(stride / math.pi) ~= math.floor(view.stride / math.pi) then
 		HeroMoments.step(live.Position)
-		Sound.play("step")
+		if view.driver then
+			Sound.play("step")
+		end
 	end
 	view.stride = stride
 	if view.halo then
@@ -573,6 +583,9 @@ function HeroView.step()
 		local live, moving = Possess.frame(id)
 		if live then
 			follow(view, live, moving == true, dt)
+			if ringed == id then
+				SlotView.ring(live.Position, view.range)
+			end
 		else
 			if view.away then
 				-- let go: back to its slot
@@ -587,11 +600,11 @@ function HeroView.step()
 			burn(view, burning)
 		end
 		-- heroes at rest are not worth every frame when there are many, or when the phone is slow
-		local busy = view.move ~= nil or live ~= nil or view.cheer ~= 0
+		local busy = view.move ~= nil or view.driver ~= nil or view.moving or view.cheer ~= 0
 		if busy or (frame + id) % resting == 0 then
 			local near = (camera - view.cframe.Position).Magnitude < FAR
 			local fancy = view.busyUntil > clock
-				or (not slow and near and (live ~= nil or heroCount <= CROWD))
+				or (not slow and near and (view.driver ~= nil or heroCount <= CROWD))
 			pose(view, clock, now, if busy then dt else dt * resting, fancy)
 		end
 	end

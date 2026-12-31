@@ -76,5 +76,5 @@ arena, slaat met STRIKE en ontwijkt de klap van een baas. De server bepaalt alle
 - `client/world/Possess.luau` (hoofdsessie) doet besturing, camera en positie: `Possess.active()` -> towerId of nil,
   `Possess.start(towerId)`, `Possess.stop()`, `Possess.frame(towerId)` -> CFrame, isMoving of nil voor elke bestuurde held (ook die van
   teamgenoten). Store-sleutel `possess` = towerId van je eigen held of nil, voor de HUD.
-- Knoppen (hud): "BECOME" als grote gouden knop in TowerPanel, en tijdens besturen rechtsonder STRIKE, de special van de held, WAR CRY
+- Knoppen (hud): FIGHT als grote gouden knop linksonder en in TowerPanel, en tijdens besturen rechtsonder STRIKE, de special van de held, WAR CRY
   en een kleine LEAVE; de heldenbalk verdwijnt dan. Links onder blijft vrij voor de duimstick.

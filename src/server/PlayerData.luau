@@ -33,7 +33,7 @@ function PlayerData.template()
 		pass = { season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} },
 		skins = {},
 		crystalSkin = "",
-		stats = { runs = 0, wins = 0, kills = 0, bosses = 0, bestEndless = 0, waves = 0 },
+		stats = { runs = 0, wins = 0, kills = 0, bosses = 0, bestEndless = 0, waves = 0, fights = 0 },
 		receipts = {},
 	}
 end

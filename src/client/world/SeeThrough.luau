@@ -6,11 +6,20 @@ local FOLDERS = { "Heroes", "Monsters" }
 local CLOSE = 3 -- studs around the line from the camera to the hero, on top of the size of the model
 local BEHIND = 6 -- things this far in front of the hero stay solid
 local GLASS = 0.8
+-- Scenery right in front of the camera, like the posts of a gate, goes away completely.
+local SCENERY = 9 -- studs around the camera
+local HUGE = 60 -- ground and backdrop stay
 
 local nextAt = 0
-local glassy = {} -- [model] = true
+local glassy = {} -- [model or part] = true
+local arena: Model? = nil
+local parts: { BasePart } = {}
 
 local function paint(model, transparency)
+	if model:IsA("BasePart") then
+		model.LocalTransparencyModifier = if transparency > 0 then 1 else 0
+		return
+	end
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.LocalTransparencyModifier = transparency
@@ -29,6 +38,45 @@ local function blocks(model, eye: Vector3, focus: Vector3): boolean
 		return false
 	end
 	return (eye + line.Unit * along - spot).Magnitude < reach
+end
+
+-- The upright things in the arena of this run, collected once per arena.
+local function standing(focus: Vector3): { BasePart }
+	if arena and arena.Parent then
+		return parts
+	end
+	local nearest
+	for _, child in workspace:GetChildren() do
+		if child:IsA("Model") and string.sub(child.Name, 1, 6) == "Arena_" then
+			local distance = (child:GetPivot().Position - focus).Magnitude
+			if not nearest or distance < nearest then
+				arena, nearest = child, distance
+			end
+		end
+	end
+	parts = {}
+	for _, part in arena and arena:GetDescendants() or {} do
+		if part:IsA("BasePart") and part.Transparency < 1 then
+			local size = part.ExtentsSize
+			if math.max(size.X, size.Z) < HUGE and part.Position.Y + size.Y / 2 > focus.Y then
+				table.insert(parts, part)
+			end
+		end
+	end
+	return parts
+end
+
+local function scenery(eye: Vector3, focus: Vector3, wanted)
+	for _, part in standing(focus) do
+		local half = part.Size / 2
+		local spot = part.CFrame:PointToObjectSpace(eye)
+		if (spot - spot:Max(-half):Min(half)).Magnitude < SCENERY then
+			wanted[part] = true
+			if not glassy[part] then
+				paint(part, 1)
+			end
+		end
+	end
 end
 
 -- focus = the hero the player is, nil to give everything back its normal look.
@@ -52,6 +100,9 @@ function SeeThrough.update(focus: Vector3?)
 				end
 			end
 		end
+	end
+	if focus then
+		scenery(workspace.CurrentCamera.CFrame.Position, focus, wanted)
 	end
 	for model in glassy do
 		if not wanted[model] then

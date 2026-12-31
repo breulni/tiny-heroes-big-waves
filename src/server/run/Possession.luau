@@ -5,6 +5,7 @@ local Balance = require(Shared.config.Balance)
 local Maps = require(Shared.config.Maps)
 local Combat = require(script.Parent.Combat)
 local Relics = require(script.Parent.Relics)
+local Hunters = require(script.Parent.Hunters)
 
 local Possession = {}
 
@@ -29,9 +30,13 @@ function Possession.release(sim, userId)
 	if not tower then
 		return false, "You are not a hero right now."
 	end
-	local slot = sim.map.slots[tower.slot]
 	tower.driver = nil
-	tower.x, tower.z = slot[1], slot[2]
+	if tower.def.hunt then
+		-- A hunter fights on from where you leave it, every other hero goes back to its spot.
+		Hunters.settle(tower)
+	else
+		tower.x, tower.z = tower.homeX, tower.homeZ
+	end
 	Relics.refresh(sim)
 	sim.dirty = true
 	sim:_event({ t = "release", tower = tower.id, user = userId })
@@ -50,7 +55,6 @@ function Possession.start(sim, userId, towerId)
 	tower.driver = userId
 	tower.steerX, tower.steerZ, tower.steerAge = 0, 0, 0
 	tower.faceX, tower.faceZ = 0, 1
-	tower.strikeIn = 0
 	sim.dirty = true
 	sim:_event({ t = "possess", tower = tower.id, user = userId })
 	return true
@@ -83,10 +87,10 @@ function Possession.strike(sim, userId)
 	if sim.time < tower.stunnedUntil then
 		return false, "This hero is stunned."
 	end
-	if tower.strikeIn > 0 then
+	if (sim.strikes[userId] or 0) > 0 then
 		return false, "Not ready yet."
 	end
-	tower.strikeIn = Balance.STRIKE_COOLDOWN
+	sim.strikes[userId] = Balance.STRIKE_COOLDOWN
 	local radius = Balance.STRIKE_RADIUS
 	local x, z = tower.x + tower.faceX * radius * REACH / 2, tower.z + tower.faceZ * radius * REACH / 2
 	-- Worth a fixed number of seconds of this hero's normal attacks, so every hero is fun to be.
@@ -106,9 +110,11 @@ end
 -- dt is real time: the hero walks at the same pace whatever the game speed is.
 function Possession.step(sim, dt)
 	local halfX, halfZ = Maps.half(sim.mapId)
+	for userId, left in sim.strikes do
+		sim.strikes[userId] = math.max(0, left - dt)
+	end
 	for _, tower in sim.towers do
 		if tower.driver then
-			tower.strikeIn = math.max(0, tower.strikeIn - dt)
 			tower.steerAge += dt
 			if tower.steerAge > STEER_TIMEOUT then
 				tower.steerX, tower.steerZ = 0, 0

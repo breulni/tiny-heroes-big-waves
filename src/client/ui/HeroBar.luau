@@ -88,6 +88,15 @@ local function build(index, heroId, skin)
 		22,
 		{ Text = "", FontFace = Kit.fontBold, TextSize = 27 }
 	)
+	if def.hunt then
+		-- this one leaves its spot
+		Icons.create("walk", 30, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -2, 0, 2),
+			ZIndex = 3,
+			Parent = icon,
+		})
+	end
 	local shade = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.ink,
 		BackgroundTransparency = 0.42,

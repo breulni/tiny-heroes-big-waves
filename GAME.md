@@ -10,7 +10,7 @@ Je zet helden langs het pad zoals in elke tower defense, maar op elk moment krui
 ## Kernloop
 1. Kies een map op de wereldkaart en een moeilijkheid, solo of co-op met 2 tot 4 spelers.
 2. Plaats helden langs het pad met munten uit de run. Ze vallen vanzelf aan.
-3. **BECOME**: word één van je helden. Lopen, STRIKE, de speciale aanval, en WAR CRY die het hele team versnelt.
+3. **FIGHT**: één tik op de grote knop linksonder en je bent zelf een van je helden. Lopen, STRIKE, met één tik naar je volgende held wisselen, de speciale aanval, en WAR CRY die het hele team versnelt.
 4. Na golf 3, 7, 11 en 15 kiest iedereen één van drie **relieken**, zodat elke run anders loopt.
 5. Na de laatste golf: sterren, een nieuwe map en na je eerste run een gratis held.
 
@@ -24,11 +24,13 @@ Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zi
 | Bram Blackoven | brandende broden, schade in een gebied | common | Oven Titan |
 | Finn Deephook | harpoen, trekt terug en vertraagt | common | Lord of the Abyss |
 | Bea Hivemother | gifzwermen over meerdere monsters | common | Queen of Venom |
-| Berta Forgebreaker | snelle hamer, sterk tegen pantser | common | Iron Colossus |
-| Gwen Thornveil | wortels houden monsters vast | rare | Wrath of the Wild |
+| Berta Forgebreaker | **jager**, snelle hamer, sterk tegen pantser | common | Iron Colossus |
+| Gwen Thornveil | **jager**, wortels houden monsters vast | rare | Wrath of the Wild |
 | Pip Blackpowder | kanon met lange reikwijdte | rare | Terror of the Tides |
 | Wisp Stormcaller | kettingbliksem | epic | Living Storm |
-| Cinderwing | vuuradem in een kegel | legendary | Sky Tyrant |
+| Cinderwing | **jager**, vuuradem in een kegel | legendary | Sky Tyrant |
+
+**Jagers** blijven niet op hun plek. Ze lopen zelf op monsters af, binnen een vaste afstand van huis (34 tot 48 studs), en lopen terug als het rustig is. Laat je zelf een jager los, dan is dat zijn nieuwe huis; andere helden gaan terug naar hun plek. Precies drie van de acht helden jagen: als iedereen loopt, doet plaatsen er niet meer toe. Ze bereiken meer monsters en doen daarom minder schade per slag (Berta en Cinderwing ongeveer de helft).
 
 ## Maps
 Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken onderweg extra poorten open, zodat monsters van meer kanten komen.
@@ -89,6 +91,7 @@ Geen betaalde held die gratis onbereikbaar is, geen kansen verbergen, geen tradi
 1. Fase 1 tot 5: kernspel, helden en opslag, maps en co-op, shop en dagelijkse beloning, lanceerbaar. Af.
 2. Fase 6: stoere stijl, kortere runs, BECOME, relieken, monsterkrachten, vierde map.
 3. Fase 7: drie grotere maps (zeven in totaal), 15 nieuwe monsters, meer startmunten, moeilijker, heldenanimaties en een wereldkaart.
+4. Fase 8: FIGHT-knop, wisselen van held en drie jagers die zelf lopen.
 
 ## Stopcriteria na launch
 - Dag 7: bounce onder 60 seconden en retentie dag 1 bekijken. Dag 1 onder 5% en sessie onder 5 minuten betekent kernloop stuk, één keer groot fixen, anders stoppen. Dag 1 vanaf 10% is mediaan, vanaf 15% sterk, dan pas ads overwegen.

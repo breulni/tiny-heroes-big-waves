@@ -13,6 +13,7 @@ local Combat = require(script.Parent.Combat)
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
 local Possession = require(script.Parent.Possession)
+local Hunters = require(script.Parent.Hunters)
 local RelicConfig = require(Shared.config.Relics)
 
 local RunSim = {}
@@ -49,6 +50,7 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string, rng: (() 
 		paidPlayers = 0,
 		waveCoinFactor = 1,
 		towers = {},
+		strikes = {}, -- [userId] = seconds until this player may STRIKE again, whichever hero they are
 		slots = {},
 		monsters = {},
 		queue = {},
@@ -243,6 +245,8 @@ function RunSim:place(userId, heroId, slotIndex)
 		slot = slotIndex,
 		x = slot[1],
 		z = slot[2],
+		homeX = slot[1],
+		homeZ = slot[2],
 		owner = userId,
 		ownerName = player.name,
 		level = 1,
@@ -751,6 +755,7 @@ function RunSim:step(dt)
 		end
 		return
 	end
+	Hunters.step(self, dt)
 	if self.phase == "prep" then
 		self.prepLeft -= dt
 		if self.prepLeft <= 0 then

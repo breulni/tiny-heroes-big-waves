@@ -356,7 +356,7 @@ function HeroMotion.sample(view, clock: number, now: number, dt: number)
 	end
 	idle(view, clock, out)
 	mood(view, clock, dt, out)
-	if view.driver then
+	if view.driver or view.away then
 		run(view, dt, out, not playing)
 	end
 	local share = since / math.min(BLEND, view.moveTime * 0.2)

@@ -7,6 +7,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
 local HeroView = require(script.Parent.Parent.world.HeroView)
+local Possess = require(script.Parent.Parent.world.Possess)
 local Banner = require(script.Parent.Banner)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
@@ -14,8 +15,10 @@ local Icons = require(script.Parent.Icons)
 
 local Tutorial = {}
 
-local LATER_RUNS = 3 -- War Cry and becoming a hero are explained in one of the first runs
+local LATER_RUNS = 3 -- War Cry is explained in one of the first runs
 local ONCE_TIME = 7 -- seconds a hint about something optional stays
+local FIGHT_TIME = 14 -- fighting yourself is what this game is about, so that one stays longer
+local OPTIONAL = { warcry = ONCE_TIME, fight = FIGHT_TIME, strike = FIGHT_TIME }
 local WIDTH, HEIGHT = 360, 56
 local BESIDE = 220 -- narrower next to the hero panel, the special buttons are close
 
@@ -40,8 +43,8 @@ end
 
 -- What to say now: hint, text, and what to point at (a button, a 3D position or nothing).
 local function nextHint(profile, run): (string?, string?, any)
-	local runs = profile.stats.runs
-	if runs >= LATER_RUNS or run.phase == "won" or run.phase == "lost" then
+	local runs, fights = profile.stats.runs, profile.stats.fights or 0
+	if run.phase == "won" or run.phase == "lost" then
 		return nil
 	end
 	local selection = Store.get("selection")
@@ -60,6 +63,20 @@ local function nextHint(profile, run): (string?, string?, any)
 		if run.phase == "prep" and run.wave <= 1 and run.leader == localId then
 			return "start", "Start the wave", HudKit.anchors.start
 		end
+	end
+	-- However many runs somebody played: whoever never fought along gets told.
+	if run.phase == "wave" and fights <= 1 then
+		if possessed and not done.strike then
+			return "strike", "Get close and STRIKE", HudKit.anchors.strike
+		elseif not possessed and fights == 0 and not done.fight and Possess.pick() then
+			local panel = selection and selection.kind == "tower"
+			return "fight",
+				"FIGHT as your hero",
+				if panel then HudKit.anchors.become else HudKit.anchors.fight
+		end
+	end
+	if runs >= LATER_RUNS then
+		return nil
 	end
 	if not done.warcry and (run.energy or 0) >= 1 and run.phase == "wave" then
 		return "warcry", "Unleash your War Cry", HudKit.anchors.warcry
@@ -88,12 +105,6 @@ local function nextHint(profile, run): (string?, string?, any)
 				return "upgrade", "Select your hero to upgrade", HeroView.position(tower.id)
 			end
 		end
-	end
-	if not done.become and run.wave > 2 and towers[1] then
-		if open then
-			return "become", "Become this hero", HudKit.anchors.become
-		end
-		return "become", "Select a hero and BECOME it", HeroView.position(towers[1].id)
 	end
 	return nil
 end
@@ -155,7 +166,7 @@ local function update()
 	if name ~= shown then
 		shown, shownAt = name, os.clock()
 		Kit.popIn(holder)
-	elseif (name == "warcry" or name == "become") and os.clock() - shownAt > ONCE_TIME then
+	elseif OPTIONAL[name] and os.clock() - shownAt > OPTIONAL[name] then
 		finish(name)
 	end
 	label.Text = text
@@ -169,10 +180,10 @@ local function onEvents(events)
 		local mine = tower and tower.owner == localId
 		if event.t == "overdrive" then
 			finish("warcry")
-		elseif mine and (event.t == "special" or event.t == "upgrade") then
+		elseif mine and (event.t == "special" or event.t == "upgrade" or event.t == "strike") then
 			finish(event.t)
 		elseif event.t == "possess" and event.user == localId then
-			finish("become")
+			finish("fight")
 		end
 	end
 end

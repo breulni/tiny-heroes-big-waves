@@ -30,11 +30,14 @@ function Relics.isOfferedAfter(wave, endless)
 	return endless and wave > 15 and (wave - 15) % 4 == 0
 end
 
--- Heroes standing close to this one.
+-- Heroes standing close to this one. Hunters count where they live, or the bonus would flicker while they run.
 local function neighbours(sim, tower, radius)
 	local count = 0
 	for _, other in sim.towers do
-		if other ~= tower and (other.x - tower.x) ^ 2 + (other.z - tower.z) ^ 2 <= radius * radius then
+		if
+			other ~= tower
+			and (other.homeX - tower.homeX) ^ 2 + (other.homeZ - tower.homeZ) ^ 2 <= radius * radius
+		then
 			count += 1
 		end
 	end

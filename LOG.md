@@ -291,3 +291,27 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Tiny-Heroes-Test staat op versie 5 en is gepubliceerd: code gelijk aan deze branch, 138 modellen. Door Roblox goedgekeurd, zichtbaarheid nog steeds privé. Versie 4 is de vorige stand.
 - Eén keer gestart in Studio: lobby goed, geen scriptfouten.
 - De branch gaat naar main zodra de eigenaar deze versie heeft gespeeld.
+
+## Fase 8: vecht zelf mee (31 december 2026)
+**Waarom**
+- De eigenaar vroeg om zelf als held te kunnen vechten. Dat kon al sinds fase 6, maar het zat achter een tik op een held en een knop in een zijpaneel, met uitleg na golf 2 die na 7 seconden verdween. Les: de hook van de game mag nooit verstopt zitten.
+- Daarna: "dan zit je vast aan die toren, ik wil een paar heroes die ook kunnen bewegen". De eigenaar wil ook altijd eerst kritische feedback op een idee, dan pas bouwen.
+
+**Keuzes**
+- FIGHT staat linksonder: die hoek was leeg, en na de tik zit de duim meteen op de loopstick. Het vakje met de volgende golf staat er nu boven. De knop neemt de held die je het laatst was, anders die waar je het meest aan uitgaf. Toets R; tijdens het vechten wisselt R naar de volgende held.
+- De uitleg verschijnt bij iedereen die nog nooit zelf vocht, hoeveel runs hij ook speelde (`stats.fights`).
+- Precies drie van de acht helden jagen (een unittest bewaakt dat). Lopen ze allemaal, dan is plaatsen niets meer waard. Bestaande helden, dus geen nieuwe beelden en geen risico voor het account.
+- Een jager houdt zijn prooi tot die dood is of te ver van huis, anders rent hij heen en weer. Losgelaten door een speler woont hij waar hij stond. Zijn plek blijft bezet.
+- Berta en Cinderwing doen ongeveer de helft van hun vroegere schade per slag: met alleen draken hield de bot op map 1 monsters met 3,7 keer zoveel leven tegen. Hard en Nightmare opnieuw afgesteld: het sterkste team haalt 1,05 tot 1,33 met 1 speler (vier spelers op de vulkaan 1,98, was 1,53).
+
+**Gevonden en opgelost**
+- STRIKE wachtte per held, niet per speler. Loslaten en opnieuw nemen gaf meteen een nieuwe slag. Nu per speler, op de server.
+- Snapshots houden rekening met lopende helden en blijven onder de limiet van 1000 bytes.
+- Decor vlak voor de camera verdwijnt zolang je een held bent; bij de poort zat er een steen voor je neus.
+
+**Getest**
+- 165 unittests, waaronder willekeurige runs op alle maps met de regel dat alleen jagers van hun plek mogen.
+- Nagebootste iPhone 7: 60 beelden per seconde op The Abyss Gate met negen jagers.
+- Nieuwe test met twee spelers (`duo`): 26 van 26 goed.
+- Niet gedaan: de co-op-test met drie vensters. Bij de start zakte het vrije geheugen onder 200 MB, dus afgebroken; er stond ook een venster van een andere game open. Een echte telefoon is ook nog niet getest.
+- Geen subagents ingezet: alles raakte dezelfde paar bestanden.

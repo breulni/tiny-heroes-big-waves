@@ -21,7 +21,7 @@ Telefoon nabootsen: boven het speelveld staat een apparaatkeuze ("Current device
 
 ## 1. Eerste minuut (als nieuwe speler)
 - [ ] Is zonder uitleg duidelijk wat je moet doen? Heb je binnen 20 seconden iets gedaan?
-- [ ] **BECOME**: word een held en sla een groep monsters weg. Voelt dat goed? Zou je dit aan een vriend tonen?
+- [ ] **FIGHT**: tik op de grote knop linksonder, word een held en sla een groep monsters weg. Voelt dat goed? Zou je dit aan een vriend tonen?
 - [ ] Is de stijl nu stoer genoeg?
 
 ## 2. Een hele run

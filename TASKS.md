@@ -70,3 +70,12 @@ Aanleiding: de eigenaar speelde alle maps op de gsm ("het is leuk", "draaide hee
 - [x] [model: opus, effort: high] Samenvoegen, playtest op pc en nagebootste telefoon.
 - [x] [model: opus, effort: high] Co-op-test met drie vensters, uiterlijk met alle texturen.
 - [ ] [model: opus, effort: high] Stresstest met vier vensters (vraagt ongeveer 6 GB vrij geheugen).
+
+## Fase 8: vecht zelf mee
+Aanleiding: de eigenaar speelde fase 7 ("wel nice"), had niet ontdekt dat je zelf een held kunt zijn, en wil een paar helden die kunnen lopen in plaats van vast te zitten aan hun plek.
+- [x] [model: opus, effort: high] FIGHT-knop altijd in beeld, wisselen van held, uitleg voor wie nog nooit zelf vocht.
+- [x] [model: opus, effort: high] Drie jagers (Berta, Gwen, Cinderwing) op de server, met unittests en nieuwe balans.
+- [x] [model: opus, effort: medium] Jagers tonen: lopen, draaien, merkteken op de kaart en in het heldenscherm.
+- [x] [model: opus, effort: medium] Test met twee spelers en op een nagebootste telefoon.
+- [ ] [model: opus, effort: high] Co-op-test met drie en stresstest met vier vensters, zodra er 6 GB geheugen vrij is.
+- [ ] [model: opus, effort: medium] Testplace bijwerken na akkoord van de eigenaar.

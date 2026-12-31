@@ -6,6 +6,7 @@ local Relics = require(Server.run.Relics)
 local Balance = require(Shared.config.Balance)
 local RelicConfig = require(Shared.config.Relics)
 local Monsters = require(Shared.config.Monsters)
+local Heroes = require(Shared.config.Heroes)
 
 local TEAM = { "BakerBram", "FisherFinn", "BeeKeeperBea", "BlacksmithBerta", "PiratePip" }
 local function loadout()
@@ -272,7 +273,7 @@ return function(t)
 	t.test("a player becomes a hero, walks no faster than allowed and goes home after", function()
 		local sim = newRun(2)
 		field(sim)
-		local tower = hero(sim, "BlacksmithBerta", 1)
+		local tower = hero(sim, "BakerBram", 1)
 		local x, z = tower.x, tower.z
 		expect.falsy(sim:possess(2, tower.id), "not your hero")
 		expect.falsy(sim:strike(1), "not a hero yet")
@@ -316,5 +317,81 @@ return function(t)
 		expect.truthy(sim:possess(2, tower.id), "the team takes over")
 		expect.truthy(sim:sell(2, tower.id))
 		expect.falsy(sim:strike(2))
+	end)
+	t.test("changing hero does not give a new strike", function()
+		local sim = newRun(1)
+		field(sim)
+		local a, b = hero(sim, "BlacksmithBerta", 1), hero(sim, "BakerBram", 2)
+		sim:possess(1, a.id)
+		expect.truthy(sim:strike(1))
+		expect.truthy(sim:possess(1, b.id), "straight from one hero to the next")
+		expect.equal(a.driver, nil)
+		expect.falsy(sim:strike(1), "still waiting")
+		sim:release(1)
+		sim:possess(1, a.id)
+		expect.falsy(sim:strike(1), "letting go does not help either")
+		run(sim, Balance.STRIKE_COOLDOWN + 0.1)
+		expect.truthy(sim:strike(1))
+	end)
+	t.test("a hunter leaves its spot for a monster, stays near home and walks back", function()
+		local sim = newRun(1)
+		field(sim)
+		local tower = hero(sim, "BlacksmithBerta", 1)
+		local hunt = tower.def.hunt
+		local x, z = tower.x, tower.z
+		local m = monster(sim, "Blobbin", 0, 1e6, true)
+		local function to(distance)
+			m.x, m.z = x + distance, z
+			sim._locate = function() end
+		end
+		to(hunt.leash + 5)
+		run(sim, 3)
+		expect.equal(tower.x, x, "too far away")
+		to(hunt.leash - 2)
+		run(sim, 0.5)
+		expect.near(tower.x - x, hunt.speed * 0.5, 0.01)
+		run(sim, 4)
+		expect.truthy(m.hp < 1e6, "it fights there")
+		expect.truthy(tower.x - x < hunt.leash)
+		tower.stunnedUntil = sim.time + 2
+		to(5)
+		local stood = tower.x
+		run(sim, 1)
+		expect.equal(tower.x, stood, "stunned")
+		m.hp, m.gone = 0, true
+		run(sim, 6)
+		expect.near(tower.x, x, 0.3)
+		expect.near(tower.z, z, 0.3)
+	end)
+	t.test("a hunter lives where its player left it", function()
+		local sim = newRun(1)
+		field(sim)
+		local tower = hero(sim, "BlacksmithBerta", 1)
+		local x = tower.x
+		sim:possess(1, tower.id)
+		sim:steer(1, 1, 0)
+		run(sim, 0.5)
+		sim:release(1)
+		local left = tower.x
+		expect.near(left - x, Balance.DRIVE_SPEED * 0.5, 0.01)
+		run(sim, 2)
+		expect.equal(tower.x, left)
+		expect.falsy(sim:place(1, "BakerBram", 1), "its spot stays taken")
+		expect.truthy(sim:sell(1, tower.id))
+		expect.truthy(sim:place(1, "BakerBram", 1))
+	end)
+	t.test("three heroes hunt, the others hold their spot", function()
+		local hunters = 0
+		for _, def in Heroes.defs do
+			hunters += if def.hunt then 1 else 0
+		end
+		expect.equal(hunters, 3)
+		local sim = newRun(1)
+		field(sim)
+		local tower = hero(sim, "BakerBram", 1)
+		local x = tower.x
+		monster(sim, "Blobbin", 60, 1e6, true)
+		run(sim, 3)
+		expect.equal(tower.x, x)
 	end)
 end
