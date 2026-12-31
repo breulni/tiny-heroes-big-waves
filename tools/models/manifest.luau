@@ -330,7 +330,7 @@ monster(
 	{ 8, 8, 7 },
 	6500,
 	{ "body", "right arm with weapon", "left leg", "right leg" },
-	"Giant void herald with four curved horns, black stone armor with glowing cyan runes, tattered wings, right hand holding a massive crystal great axe, sturdy stance"
+	"Giant void knight in full black stone plate armor with glowing cyan runes, closed helmet with four curved horns, broad shoulder plates, right hand holding a massive crystal great axe, sturdy stance"
 )
 monster(
 	"Vorathos",
