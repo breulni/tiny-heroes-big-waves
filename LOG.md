@@ -330,7 +330,7 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - In de game heet de speler "hero" en heten de geplaatste figuren "defenders". Anders is "hero" twee dingen tegelijk. In de code blijft het heroId, om opgeslagen gegevens niet te breken.
 - Schade van een held is een deel van de levenspunten van een gewoon monster in die golf, zodat hij nooit nutteloos of te sterk wordt.
 - De server leest waar de avatar staat en laat de held daar met een maximale snelheid naartoe gaan. Teleporteren levert dus niets op.
-- Op de kaart zet het spel de besturing van de avatar uit via de PlayerModule in plaats van GuiService.TouchControlsEnabled. Het kan de oorzaak zijn dat lopen op de echte gsm niet lukte. Dat is niet bewezen: in Studio was de fout nooit te zien.
+- `Controls.luau` zet lopen aan en uit voor beide soorten Roblox-besturing. Zie "Waarom lopen niet lukte".
 
 **Balans**
 - Met een held werd het spel 1,3 tot 2 keer makkelijker, dus de monsters zijn per map 19 tot 37% taaier. Een extra speler telt voor 100% mee (was 75%). De testspeler wint alles, met op Normal een marge van 1,27 tot 1,98 en op Nightmare van 1,03 tot 1,76. De testspeler vecht zonder pauze; een mens heeft minder marge.
@@ -342,3 +342,12 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Stuk en opgelost: harnas bleef aan na een missie; haar en hoed bleven onzichtbaar.
 - Nog niet: de echte gsm, en drie of vier spelers tegelijk.
 - Geen subagents ingezet: server, besturing en knoppen hingen te nauw samen.
+
+**Waarom lopen niet lukte op de gsm (opgelost)**
+- De echte testplace gebruikt de nieuwe besturing van Roblox (`Workspace.PlayerScriptsUseInputActionSystem`): `PlayerModule` zit daar in StarterPlayer in plaats van in PlayerScripts. Versie 6 zocht op de oude plek, vond niets en liep dus nooit. Het testbestand op de pc had de oude besturing, daarom was de fout daar niet te zien.
+- Gevonden toen de nieuwe versie in de echte testplace niet vanzelf naar de held ging. Beide projectbestanden zetten de instelling nu op Enabled, zodat het testbestand hetzelfde doet als de echte place.
+- Les: test besturing altijd ook in de echte testplace, niet alleen in het gebouwde bestand.
+
+**Testplace bijgewerkt (31 december 2026, met akkoord van de eigenaar)**
+- Tiny-Heroes-Test staat op versie 9 en is gepubliceerd: code gelijk aan deze branch, door Roblox goedgekeurd, nog steeds privé. Versie 7 en 8 zijn bewaard maar nooit gepubliceerd; versie 6 is de vorige stand.
+- In die place getest op een nagebootste iPhone 7: duimstick, ATTACK, speciale aanval, BUILD en FIGHT, en met het toetsenbord op de kaart, als held en in de lobby.

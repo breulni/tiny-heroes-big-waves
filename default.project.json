@@ -18,6 +18,7 @@
         "StreamingMinRadius": 64,
         "StreamingTargetRadius": 1024,
         "StreamOutBehavior": "Opportunistic",
+        "PlayerScriptsUseInputActionSystem": "Enabled",
         "SignalBehavior": "Deferred",
         "PlayerCharacterDestroyBehavior": "Enabled"
       }

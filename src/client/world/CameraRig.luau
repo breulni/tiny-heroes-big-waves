@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Maps = require(game:GetService("ReplicatedStorage").Shared.config.Maps)
+local Controls = require(script.Parent.Controls)
 local Shake = require(script.Parent.Shake)
 
 local CameraRig = {}
@@ -16,7 +17,6 @@ local COMFORT = 125 -- studs: closer than this the camera does not come by itsel
 local ROADSIDE = 20 -- hero spots this close to a road belong to the view of that road
 local active = false
 local held = false -- the player fights: Fight and the normal avatar camera have the view
-local controls -- of the avatar, from the PlayerModule
 local origin = Vector3.zero
 local zoom, pan = 1, Vector2.zero
 local dragging: InputObject? = nil
@@ -215,18 +215,9 @@ local function setZoom(value)
 	clampPan()
 end
 
--- Over the map the avatar stands still and its thumbstick is gone. This asks the controls of the avatar themselves:
--- GuiService.TouchControlsEnabled hides them too, but we never saw it bring them back on a real phone.
+-- Over the map the avatar stands still and its thumbstick is gone.
 local function updateControls()
-	if not controls then
-		local scripts = Players.LocalPlayer:WaitForChild("PlayerScripts")
-		controls = require(scripts:WaitForChild("PlayerModule")):GetControls()
-	end
-	if held or not active then
-		controls:Enable()
-	else
-		controls:Disable()
-	end
+	Controls.set(held or not active)
 end
 
 local function use(mapId, wave)
