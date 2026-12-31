@@ -27,9 +27,9 @@ end
 return function(t)
 	local expect = t.expect
 
-	t.test("an empty field is only a header and an empty hero list", function()
+	t.test("an empty field is only a header", function()
 		local data = Snapshot.encode(7, {}, 10)
-		expect.equal(buffer.len(data), 4)
+		expect.equal(buffer.len(data), 3)
 		local runId, list = decode(data)
 		expect.equal(runId, 7)
 		expect.equal(#list, 0)
@@ -40,7 +40,7 @@ return function(t)
 			{ monster(1, { dist = 12.34, hp = 50 }), monster(65535, { dist = 400.005 }) },
 			0
 		)
-		expect.equal(buffer.len(data), 16)
+		expect.equal(buffer.len(data), 15)
 		local _, list = decode(data)
 		expect.equal(list[1].id, 1)
 		expect.near(list[1].dist, 12.34, 0.005)
@@ -89,33 +89,8 @@ return function(t)
 		local data = Snapshot.encode(1, monsters, 0)
 		expect.truthy(buffer.len(data) <= 900)
 		local _, list = decode(data)
-		expect.equal(buffer.len(data), 4 + #list * 6)
+		expect.equal(buffer.len(data), 3 + #list * 6)
 		expect.equal(#list, 140)
 		expect.equal(list[140].id, 140)
-	end)
-	t.test("heroes that players walk around with come after the monsters", function()
-		local tower = { id = 300, x = -61.25, z = 40.5, steerX = 0, steerZ = -1, driver = 1 }
-		local data = Snapshot.encode(1, { monster(1) }, 0, { tower })
-		expect.equal(buffer.readu8(data, 9), 1)
-		expect.equal(buffer.readu16(data, 10), 300)
-		expect.near(buffer.readi16(data, 12) / 100, -61.25, 0.011)
-		expect.near(buffer.readi16(data, 14) / 100, 40.5, 0.011)
-		expect.equal(buffer.readu8(data, 16), 1)
-	end)
-	t.test("many walking heroes leave less room for monsters, never a packet that is too big", function()
-		local monsters, hunters = {}, {}
-		for i = 1, 400 do
-			monsters[i] = monster(i)
-		end
-		for i = 1, 60 do
-			hunters[i] = { id = i, x = i, z = -i, walking = i % 2 == 0 }
-		end
-		local data = Snapshot.encode(1, monsters, 0, hunters)
-		expect.truthy(buffer.len(data) <= 900)
-		local at = 3 + buffer.readu8(data, 2) * 6
-		expect.equal(buffer.readu8(data, at), 40)
-		expect.equal(buffer.len(data), at + 1 + 40 * 7)
-		expect.equal(buffer.readu8(data, at + 1 + 6), 0)
-		expect.equal(buffer.readu8(data, at + 1 + 7 + 6), 1)
 	end)
 end

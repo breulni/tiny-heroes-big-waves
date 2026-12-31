@@ -12,15 +12,11 @@ push.Parent = folder
 local snapshot = Instance.new("UnreliableRemoteEvent")
 snapshot.Name = "Snapshot"
 snapshot.Parent = folder
-local steer = Instance.new("UnreliableRemoteEvent")
-steer.Name = "Steer"
-steer.Parent = folder
 folder.Parent = ReplicatedStorage
 
 return {
 	request = request,
 	snapshot = snapshot,
-	steer = steer,
 	push = function(player: Player, channel: string, data: any)
 		if player.Parent then
 			push:FireClient(player, channel, data)

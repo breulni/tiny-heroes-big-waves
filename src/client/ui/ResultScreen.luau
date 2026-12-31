@@ -112,7 +112,7 @@ function renderButtons()
 	local free = result.freeSummon and not freeTaken
 	local mapId = result.nextMap
 	if free then
-		add("FREE HERO", Kit.colors.orange, freeHero)
+		add("FREE DEFENDER", Kit.colors.orange, freeHero)
 	end
 	if mapId and Maps.get(mapId) and (isLeader or not together) then
 		add("NEXT MAP", if free then nil else Kit.colors.orange, function()
@@ -174,7 +174,7 @@ local function deeds(parent: Frame, result, counters)
 		{
 			{ "Monsters slain", stats.kills },
 			{ "Damage dealt", stats.damage },
-			{ "Heroes placed", stats.placed },
+			{ "Defenders placed", stats.placed },
 		}
 	do
 		local cell = ScreenUtil.box({

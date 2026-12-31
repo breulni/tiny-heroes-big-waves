@@ -1,7 +1,6 @@
 -- Large gothic announcements across the upper part of the screen. Short, one after the other, never clickable.
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
-local Heroes = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").config.Heroes)
 local Monsters = require(game:GetService("ReplicatedStorage").Shared.config.Monsters)
 local Relics = require(game:GetService("ReplicatedStorage").Shared.config.Relics)
 local Store = require(script.Parent.Parent.Store)
@@ -228,15 +227,16 @@ end
 function on.overdrive()
 	Banner.show(
 		"WAR CRY",
-		{ color = FIRE, sub = "Every hero attacks twice as fast", icon = "flame", urgent = true }
+		{ color = FIRE, sub = "Every defender attacks twice as fast", icon = "flame", urgent = true }
 	)
 end
 
-function on.possess(event, run, localId)
-	local tower = run.towers[event.tower]
-	local def = event.user == localId and tower and Heroes.defs[tower.heroId]
-	if def then
-		Banner.show(`You are {def.name}`, { color = CRYSTAL, urgent = true })
+function on.down(event, _, localId)
+	if event.user == localId then
+		Banner.show(
+			"KNOCKED OUT",
+			{ color = Kit.colors.red, sub = "Back on your feet in a moment", urgent = true }
+		)
 	end
 end
 

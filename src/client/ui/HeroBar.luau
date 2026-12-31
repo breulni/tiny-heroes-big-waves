@@ -88,15 +88,6 @@ local function build(index, heroId, skin)
 		22,
 		{ Text = "", FontFace = Kit.fontBold, TextSize = 27 }
 	)
-	if def.hunt then
-		-- this one leaves its spot
-		Icons.create("walk", 30, {
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, -2, 0, 2),
-			ZIndex = 3,
-			Parent = icon,
-		})
-	end
 	local shade = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.ink,
 		BackgroundTransparency = 0.42,
@@ -154,7 +145,7 @@ end
 
 local function refresh()
 	local run, profile = Store.get("run"), Store.get("profile")
-	bar.Visible = Store.get("possess") == nil
+	bar.Visible = Store.get("fighting") ~= true
 	if not run or not profile then
 		return
 	end
@@ -216,7 +207,7 @@ function HeroBar.start(root: Frame)
 	HudKit.anchors.bar = bar
 	Store.observe("run", refresh)
 	Store.observe("profile", refresh)
-	Store.observe("possess", refresh)
+	Store.observe("fighting", refresh)
 	Store.observe("selection", refreshSelection)
 end
 

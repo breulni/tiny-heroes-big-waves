@@ -9,7 +9,6 @@
 --   cone           half angle in degrees
 --   slow, slowTime / root (s) / stun (s) / pull (studs) / burn (damage per s), burnTime
 --   pierce         share of armor ignored (0..1), armorBonus = damage multiplier vs armored
--- hunt: this hero leaves its spot. speed = studs per second, leash = how far from home it still goes for a monster.
 -- shape: "single" | "splash" | "chain" | "cone" | "pulse"
 local Heroes = {}
 
@@ -97,14 +96,13 @@ Heroes.defs = {
 		cost = 150,
 		shape = "single",
 		hitsAir = false,
-		hunt = { speed = 17, leash = 38 },
-		blurb = "Hunter. Charges at monsters and shatters their armor.",
+		blurb = "Rapid war hammer blows that shatter armor.",
 		formNames = { "Hammer Hand", "Forge Guard", "Siege Smith", "Iron Colossus" },
 		forms = {
-			{ damage = 13, interval = 0.6, range = 12, targets = 1, pierce = 0.6, armorBonus = 1.3 },
-			{ damage = 28, interval = 0.55, range = 13, targets = 1, pierce = 0.8, armorBonus = 1.4 },
-			{ damage = 59, interval = 0.5, range = 14, targets = 1, pierce = 1, armorBonus = 1.5 },
-			{ damage = 101, interval = 0.45, range = 16, targets = 2, pierce = 1, armorBonus = 1.6 },
+			{ damage = 22, interval = 0.6, range = 12, targets = 1, pierce = 0.6, armorBonus = 1.3 },
+			{ damage = 48, interval = 0.55, range = 13, targets = 1, pierce = 0.8, armorBonus = 1.4 },
+			{ damage = 102, interval = 0.5, range = 14, targets = 1, pierce = 1, armorBonus = 1.5 },
+			{ damage = 175, interval = 0.45, range = 16, targets = 2, pierce = 1, armorBonus = 1.6 },
 		},
 		special = {
 			id = "AnvilDrop",
@@ -119,8 +117,7 @@ Heroes.defs = {
 		cost = 200,
 		shape = "pulse",
 		hitsAir = false,
-		hunt = { speed = 15, leash = 34 },
-		blurb = "Hunter. Stalks the road and roots monsters to the ground.",
+		blurb = "Thorned roots burst from the road and hold monsters down.",
 		formNames = { "Thorn Scout", "Briar Witch", "Rootbinder", "Wrath of the Wild" },
 		forms = {
 			{ damage = 29, interval = 2.6, range = 17, targets = 3, root = 0.7 },
@@ -191,14 +188,13 @@ Heroes.defs = {
 		cost = 450,
 		shape = "cone",
 		hitsAir = true,
-		hunt = { speed = 21, leash = 48 },
-		blurb = "Hunter. A dragon that chases its prey and burns everything in front of it.",
+		blurb = "A young dragon that burns everything in front of it. Grows into a tyrant of the sky.",
 		formNames = { "Hatchling", "Flame Drake", "War Drake", "Sky Tyrant" },
 		forms = {
-			{ damage = 23, interval = 0.6, range = 18, cone = 28, burn = 9, burnTime = 2 },
-			{ damage = 48, interval = 0.55, range = 20, cone = 30, burn = 21, burnTime = 2 },
-			{ damage = 100, interval = 0.5, range = 22, cone = 32, burn = 40, burnTime = 2.5 },
-			{ damage = 169, interval = 0.45, range = 26, cone = 38, burn = 73, burnTime = 3 },
+			{ damage = 46, interval = 0.6, range = 18, cone = 28, burn = 19, burnTime = 2 },
+			{ damage = 97, interval = 0.55, range = 20, cone = 30, burn = 41, burnTime = 2 },
+			{ damage = 203, interval = 0.5, range = 22, cone = 32, burn = 81, burnTime = 2.5 },
+			{ damage = 344, interval = 0.45, range = 26, cone = 38, burn = 149, burnTime = 3 },
 		},
 		special = {
 			id = "Inferno",

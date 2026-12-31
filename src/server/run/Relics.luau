@@ -1,6 +1,5 @@
 -- What the relics of a run do. RunSim and Combat call these hooks; numbers and texts live in config/Relics.
 local Shared = game:GetService("ReplicatedStorage").Shared
-local Balance = require(Shared.config.Balance)
 local Config = require(Shared.config.Relics)
 
 local Relics = {}
@@ -30,14 +29,11 @@ function Relics.isOfferedAfter(wave, endless)
 	return endless and wave > 15 and (wave - 15) % 4 == 0
 end
 
--- Heroes standing close to this one. Hunters count where they live, or the bonus would flicker while they run.
+-- Heroes standing close to this one.
 local function neighbours(sim, tower, radius)
 	local count = 0
 	for _, other in sim.towers do
-		if
-			other ~= tower
-			and (other.homeX - tower.homeX) ^ 2 + (other.homeZ - tower.homeZ) ^ 2 <= radius * radius
-		then
+		if other ~= tower and (other.x - tower.x) ^ 2 + (other.z - tower.z) ^ 2 <= radius * radius then
 			count += 1
 		end
 	end
@@ -66,7 +62,7 @@ end
 
 function Relics.damage(sim, tower, monster, amount)
 	local has = sim.relics
-	amount *= (tower.might or 1) * (if tower.driver then Balance.DRIVE_DAMAGE else 1)
+	amount *= (tower.might or 1)
 	if has.FrostBrand and (sim.time < monster.slowUntil or sim.time < monster.heldUntil) then
 		amount *= 1 + defs.FrostBrand.bonus
 	end

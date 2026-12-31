@@ -12,8 +12,7 @@ local Waves = require(script.Parent.Waves)
 local Combat = require(script.Parent.Combat)
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
-local Possession = require(script.Parent.Possession)
-local Hunters = require(script.Parent.Hunters)
+local Fighters = require(script.Parent.Fighters)
 local RelicConfig = require(Shared.config.Relics)
 
 local RunSim = {}
@@ -24,6 +23,7 @@ local ENDLESS_MAX_STARS = 150
 export type Loadout = {
 	team: { string },
 	heroes: { [string]: { champion: boolean?, trait: string?, skin: string? } },
+	class: string?,
 }
 
 local TARGETING = { first = true, strong = true, fast = true, near = true }
@@ -50,7 +50,9 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string, rng: (() 
 		paidPlayers = 0,
 		waveCoinFactor = 1,
 		towers = {},
-		strikes = {}, -- [userId] = seconds until this player may STRIKE again, whichever hero they are
+		fighters = {}, -- [userId] = the hero this player is, see Fighters
+		clock = 0, -- real seconds; `time` runs with the game speed
+		spawn = map.crystal, -- where heroes start and come back
 		slots = {},
 		monsters = {},
 		queue = {},
@@ -139,6 +141,7 @@ function RunSim:addPlayer(userId: number, name: string, loadout: Loadout)
 			evolved = 0,
 		}
 	end
+	Fighters.join(self, userId, loadout.class)
 	-- Before the first wave everyone brings start coins right away. Later joiners bring them when the next
 	-- wave starts, because then the monsters are stronger for them too.
 	if self:_beforeFirstWave() then
@@ -171,7 +174,7 @@ function RunSim:removePlayer(userId: number)
 	if player then
 		player.present = false
 		player.startedWave = false
-		Possession.release(self, userId)
+		Fighters.leave(self, userId)
 		-- Someone who leaves before the first wave takes the coins along; what was spent becomes a debt.
 		while self:_beforeFirstWave() and self.paidPlayers > math.max(self:playerCount(), 1) do
 			self.paidPlayers -= 1
@@ -222,11 +225,11 @@ function RunSim:place(userId, heroId, slotIndex)
 	end
 	local def = Heroes.get(heroId)
 	if not def or not table.find(player.loadout.team, heroId) or not player.loadout.heroes[heroId] then
-		return false, "That hero is not in your team."
+		return false, "That defender is not in your team."
 	end
 	local slot = type(slotIndex) == "number" and self.map.slots[slotIndex] or nil
 	if not slot then
-		return false, "You can't place a hero there."
+		return false, "You can't place a defender there."
 	end
 	if self.slots[slotIndex] then
 		return false, "That spot is taken."
@@ -245,8 +248,6 @@ function RunSim:place(userId, heroId, slotIndex)
 		slot = slotIndex,
 		x = slot[1],
 		z = slot[2],
-		homeX = slot[1],
-		homeZ = slot[2],
 		owner = userId,
 		ownerName = player.name,
 		level = 1,
@@ -276,13 +277,13 @@ end
 function RunSim:_controlled(userId, towerId)
 	local tower = type(towerId) == "number" and self.towers[towerId] or nil
 	if not tower then
-		return nil, "That hero is gone."
+		return nil, "That defender is gone."
 	end
 	if self:isOver() then
 		return nil, "The run is over."
 	end
 	if not self:canControl(userId, tower) then
-		return nil, "That is not your hero."
+		return nil, "That is not your defender."
 	end
 	return tower
 end
@@ -320,9 +321,6 @@ function RunSim:sell(userId, towerId)
 	if not tower then
 		return false, message
 	end
-	if tower.driver then
-		Possession.release(self, tower.driver)
-	end
 	self.towers[tower.id] = nil
 	self.slots[tower.slot] = nil
 	Relics.refresh(self)
@@ -338,7 +336,7 @@ function RunSim:special(userId, towerId)
 		return false, message
 	end
 	if self.time < tower.stunnedUntil then
-		return false, "This hero is stunned."
+		return false, "This defender is stunned."
 	end
 	if self.time < tower.specialAt then
 		return false, "Not ready yet."
@@ -355,20 +353,17 @@ function RunSim:special(userId, towerId)
 	return true
 end
 
-function RunSim:possess(userId, towerId)
-	return Possession.start(self, userId, towerId)
+-- What a player does with their own hero.
+function RunSim:walk(userId, x, z, lookX, lookZ)
+	Fighters.report(self, userId, x, z, lookX, lookZ)
 end
 
-function RunSim:release(userId)
-	return Possession.release(self, userId)
+function RunSim:attack(userId)
+	return Fighters.attack(self, userId)
 end
 
-function RunSim:steer(userId, x, z)
-	Possession.steer(self, userId, x, z)
-end
-
-function RunSim:strike(userId)
-	return Possession.strike(self, userId)
+function RunSim:skill(userId)
+	return Fighters.skill(self, userId)
 end
 
 -- Which monster in range this hero prefers.
@@ -729,6 +724,10 @@ function RunSim:_zap(dt)
 	end
 end
 
+function RunSim:_slam(monster, radius)
+	Fighters.slam(self, monster.x, monster.z, radius)
+end
+
 function RunSim:_removeGone()
 	local alive = {}
 	for _, monster in self.monsters do
@@ -744,7 +743,7 @@ function RunSim:step(dt)
 	if self:isOver() then
 		return
 	end
-	Possession.step(self, dt)
+	Fighters.step(self, dt)
 	dt *= self.speed
 	self.time += dt
 	if self.relicChoice then
@@ -755,7 +754,6 @@ function RunSim:step(dt)
 		end
 		return
 	end
-	Hunters.step(self, dt)
 	if self.phase == "prep" then
 		self.prepLeft -= dt
 		if self.prepLeft <= 0 then

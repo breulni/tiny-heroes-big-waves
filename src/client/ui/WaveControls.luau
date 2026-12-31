@@ -50,7 +50,7 @@ local function refresh()
 	end
 	local leader = run.leader == localId
 	local prep = run.phase == "prep" and not run.relicChoice
-	local possessed = Store.get("possess") ~= nil
+	local fighting = Store.get("fighting") == true
 	if prep and leader and not ui.start.Visible then
 		visibleSince = os.clock()
 		ui.start.Visible = true
@@ -58,7 +58,7 @@ local function refresh()
 	end
 	ui.start.Visible = prep and leader
 	ui.countdown.Visible = prep
-	ui.waiting.Visible = prep and not leader and not possessed
+	ui.waiting.Visible = prep and not leader and not fighting
 	if ui.waiting.Visible then
 		local name = "the leader"
 		for _, player in run.players do
@@ -68,7 +68,7 @@ local function refresh()
 		end
 		ui.waiting.Text = `Waiting for {name}`
 	end
-	local lift = if possessed then 196 elseif HudKit.walkingOnTouch() then 230 else 0
+	local lift = if fighting then 196 else 0
 	ui.start.Position = UDim2.new(1, -14, 1, -16 - lift)
 	ui.countdown.Position = UDim2.new(1, -14, 1, -110 - lift)
 	ui.waiting.Position = UDim2.new(1, -14, 1, -76 - lift)
@@ -166,8 +166,7 @@ function WaveControls.start(root: Frame)
 	})
 	HudKit.anchors.start = ui.countdown
 	Store.observe("run", refresh)
-	Store.observe("possess", refresh)
-	Store.observe("walking", refresh)
+	Store.observe("fighting", refresh)
 	task.spawn(function()
 		while true do
 			task.wait(0.2)

@@ -1,6 +1,5 @@
 -- Connects the server's run state and events to the 3D views, effects, camera and sound.
 -- Everything about blows and deaths goes through CombatEvents; the rest is handled here.
-local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Maps = require(Shared.config.Maps)
@@ -11,8 +10,8 @@ local Ambience = require(script.Parent.Ambience)
 local CameraRig = require(script.Parent.CameraRig)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
+local FighterView = require(script.Parent.FighterView)
 local Gates = require(script.Parent.Gates)
-local HeroMoments = require(script.Parent.HeroMoments)
 local HeroView = require(script.Parent.HeroView)
 local MonsterMoments = require(script.Parent.MonsterMoments)
 local MonsterView = require(script.Parent.MonsterView)
@@ -83,7 +82,9 @@ end
 
 handlers.attack = CombatEvents.attack
 handlers.special = CombatEvents.special
-handlers.strike = CombatEvents.strike
+for _, name in { "blow", "skill", "rain", "down", "up" } do
+	handlers[name] = FighterView[name]
+end
 
 function handlers.death(event, run)
 	bosses[event.id] = nil
@@ -269,24 +270,8 @@ function handlers.execute(event)
 	end)
 end
 
-function handlers.possess(event)
-	local position, view = HeroView.position(event.tower)
-	if position then
-		HeroMoments.possess(position, view.height, event.user == Players.LocalPlayer.UserId)
-		Sound.play("possess")
-	end
-end
-
-function handlers.release(event)
-	local position = HeroView.position(event.tower)
-	if position then
-		HeroMoments.release(position)
-		Sound.play("release")
-	end
-end
-
 -- Blows first: they decide when the things they cause may be shown.
-local FIRST = { spawn = 1, attack = 2, special = 2, strike = 2, zap = 2 }
+local FIRST = { spawn = 1, attack = 2, special = 2, blow = 2, skill = 2, rain = 2, zap = 2 }
 
 function RunView.events(events)
 	local run = Store.get("run")

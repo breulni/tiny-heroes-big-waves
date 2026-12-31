@@ -1,0 +1,204 @@
+-- CHOOSE YOUR HERO: the last screen before a mission. HeroPick.open(go) shows it and calls go() once the player
+-- picked a class. The pictures are the player's own avatar in the armor of each class.
+local Players = game:GetService("Players")
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Classes = require(Shared.config.Classes)
+local Gear = require(Shared.models.Gear)
+local Store = require(script.Parent.Parent.Store)
+local Icons = require(script.Parent.Icons)
+local Kit = require(script.Parent.Kit)
+local ModelView = require(script.Parent.ModelView)
+local Scene = require(script.Parent.Scene)
+local ScreenUtil = require(script.Parent.ScreenUtil)
+local Toast = require(script.Parent.Toast)
+
+local HeroPick = {}
+
+local GAP = 14
+local MARCH_HEIGHT = 104
+
+local view, cards, bottom
+local picked: string = Classes.FIRST
+local go: (() -> ())? = nil
+
+-- The avatar of the player in this armor, looking at the camera.
+local function figure(classId: string): Model?
+	local character = Players.LocalPlayer.Character
+	if not character then
+		return nil
+	end
+	character.Archivable = true
+	local model = character:Clone() :: Model
+	for _, item in model:GetDescendants() do
+		if item:IsA("LuaSourceContainer") or item:IsA("Sound") or item:IsA("BillboardGui") then
+			item:Destroy()
+		elseif item:IsA("BasePart") then
+			item.Anchored = true
+			item.LocalTransparencyModifier = 0
+		end
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+	Gear.wear(model, classId)
+	model:PivotTo(CFrame.identity)
+	return model
+end
+
+local function picture(card: Frame, classId: string, open: boolean)
+	local def = Classes.defs[classId]
+	local stage = ScreenUtil.box({
+		Position = UDim2.fromOffset(4, 4),
+		Size = UDim2.new(1, -8, 1, -196),
+		ClipsDescendants = true,
+		Parent = card,
+	})
+	Scene.image("glow", {
+		Position = UDim2.fromScale(0.5, 0.55),
+		Size = UDim2.fromScale(1.8, 1.5),
+		ImageColor3 = def.color,
+		ImageTransparency = if open then 0.3 else 0.75,
+		Parent = stage,
+	})
+	if not open then
+		Icons.create("lock", 84, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Parent = stage,
+		}, Kit.colors.muted)
+		return
+	end
+	local model = figure(classId)
+	if model then
+		local shown, turn = ModelView.create({ ZIndex = 2, Parent = stage }, model, {
+			yaw = 18,
+			pitch = 5,
+			zoom = 1.08,
+			aspect = 0.95,
+		})
+		ModelView.sway(shown, turn, 14, 20)
+	end
+end
+
+local function card(index: number, classId: string)
+	local def = Classes.defs[classId]
+	local open = Classes.get(classId) ~= nil
+	local chosen = picked == classId
+	local count = #Classes.ORDER
+	local frame = ScreenUtil.card({
+		Name = classId,
+		Position = UDim2.new((index - 1) / count, (index - 1) * GAP / count, 0, 0),
+		Size = UDim2.new(1 / count, -GAP * (count - 1) / count, 1, 0),
+		Parent = cards,
+	}, if open then def.color else nil, chosen)
+	picture(frame, classId, open)
+	ScreenUtil.line({
+		Text = def.name,
+		FontFace = Kit.fontTitle,
+		TextSize = 46,
+		TextColor3 = if open then Kit.colors.white else Kit.colors.muted,
+		Position = UDim2.new(0, 8, 1, -194),
+		Size = UDim2.new(1, -16, 0, 50),
+		ZIndex = 3,
+		Parent = frame,
+	})
+	ScreenUtil.line({
+		Text = if open then def.role else "Coming soon",
+		TextSize = 23,
+		TextColor3 = if open then def.color else Kit.colors.muted,
+		Position = UDim2.new(0, 8, 1, -144),
+		Size = UDim2.new(1, -16, 0, 26),
+		ZIndex = 3,
+		Parent = frame,
+	})
+	Kit.label({
+		Text = if def.traits then table.concat(def.traits, "\n") else def.blurb,
+		TextSize = 21,
+		TextColor3 = if open then Kit.colors.text else Kit.colors.muted,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Position = UDim2.new(0, 12, 1, -110),
+		Size = UDim2.new(1, -24, 0, 100),
+		ZIndex = 3,
+		Parent = frame,
+	})
+	ScreenUtil.tap(frame, function()
+		if not open then
+			Toast.show(`The {def.name} is coming soon.`, Kit.colors.blue)
+			return
+		end
+		picked = classId
+		view.render()
+	end)
+end
+
+local function march()
+	local profile = Store.get("profile")
+	if not profile or profile.class ~= picked then
+		if not ScreenUtil.request("setClass", { classId = picked }) then
+			return
+		end
+	end
+	local action = go
+	if action then
+		action()
+	end
+end
+
+local function render()
+	Kit.clear(cards)
+	for index, classId in Classes.ORDER do
+		card(index, classId)
+	end
+	Kit.clear(bottom)
+	local skill = Classes.defs[picked].skill
+	ScreenUtil.line({
+		Text = `{skill.name}: {skill.text}`,
+		TextSize = 25,
+		TextColor3 = Kit.colors.gold,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(4, 0),
+		Size = UDim2.new(1, -400, 1, 0),
+		Parent = bottom,
+	})
+	ScreenUtil.fireButton({
+		Name = "Go",
+		Text = "MARCH",
+		TextSize = 56,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		Size = UDim2.new(0, 380, 1, 0),
+		Parent = bottom,
+	}, march)
+end
+
+-- go = what happens after the choice; it has to close the screens itself.
+function HeroPick.open(action: () -> ())
+	go = action
+	ScreenUtil.go("HeroPick")
+end
+
+function HeroPick.start()
+	view = ScreenUtil.stage("HeroPick", "Choose your hero", Kit.colors.orange)
+	view.purse.Visible = false
+	cards = ScreenUtil.box({
+		Name = "Cards",
+		Size = UDim2.new(1, 0, 1, -MARCH_HEIGHT - GAP),
+		Parent = view.content,
+	})
+	bottom = ScreenUtil.box({
+		Name = "Bottom",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, MARCH_HEIGHT),
+		Parent = view.content,
+	})
+	view.start(render, function()
+		local profile = Store.get("profile")
+		picked = if profile and Classes.get(profile.class) then profile.class else Classes.FIRST
+	end, function()
+		Kit.clear(cards)
+	end)
+end
+
+return HeroPick

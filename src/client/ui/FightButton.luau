@@ -1,40 +1,26 @@
--- FIGHT: one tap and you are your hero. Bottom left, where the thumbstick is a moment later.
+-- FIGHT: from the view over the map to your own hero. Bottom left, where the thumbstick is a moment later.
 local Store = require(script.Parent.Parent.Store)
-local Possess = require(script.Parent.Parent.world.Possess)
+local Fight = require(script.Parent.Parent.world.Fight)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
-local Toast = require(script.Parent.Toast)
 
 local FightButton = {}
 
 local SIZE = 148
 
 local holder
-local busy = false
-
-function FightButton.press()
-	if busy or not holder.Visible then
-		return
-	end
-	busy = true
-	local ok, message = Possess.fight()
-	busy = false
-	if not ok then
-		Toast.show(tostring(message), Kit.colors.red)
-	end
-end
 
 local function refresh()
-	local selection = Store.get("selection")
-	-- The hero panel covers this corner and has a FIGHT button of its own.
+	local run, selection = Store.get("run"), Store.get("selection")
+	-- The panel of a defender covers this corner.
 	local panel = selection ~= nil and selection.kind == "tower"
-	local visible = Store.get("possess") == nil and not panel and Possess.pick() ~= nil
+	local over = run == nil or run.phase == "won" or run.phase == "lost"
+	local visible = not over and not panel and Store.get("fighting") ~= true
 	if visible and not holder.Visible then
 		Kit.popIn(holder)
 	end
 	holder.Visible = visible
-	holder.Position = UDim2.new(0, 18, 1, if HudKit.walkingOnTouch() then -240 else -20)
 end
 
 function FightButton.start(root: Frame)
@@ -42,6 +28,7 @@ function FightButton.start(root: Frame)
 		Name = "Fight",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 18, 1, -20),
 		Size = UDim2.fromOffset(SIZE, SIZE),
 		Visible = false,
 		Parent = root,
@@ -53,7 +40,7 @@ function FightButton.start(root: Frame)
 		Color = Color3.fromRGB(214, 142, 40),
 		Size = UDim2.fromScale(1, 1),
 		Parent = holder,
-	}, FightButton.press)
+	}, Fight.start)
 	Icons.create("become", 84, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.4),
@@ -72,7 +59,7 @@ function FightButton.start(root: Frame)
 	})
 	HudKit.key(button, "R", UDim2.fromScale(0.5, 0.02))
 	HudKit.anchors.fight = holder
-	for _, key in { "run", "possess", "selection", "walking" } do
+	for _, key in { "run", "fighting", "selection" } do
 		Store.observe(key, refresh)
 	end
 end

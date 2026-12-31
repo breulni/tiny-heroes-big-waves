@@ -49,19 +49,16 @@ end
 
 local function layout()
 	local run = Store.get("run")
-	local possessed = Store.get("possess") ~= nil
+	local fighting = Store.get("fighting") == true
 	local visible = run ~= nil and run.phase == "wave"
 	if visible and not ui.holder.Visible then
 		visibleSince = os.clock()
 		Kit.popIn(ui.holder)
 	end
 	ui.holder.Visible = visible
-	local size = if possessed then SMALL else SIZE
+	local size = if fighting then SMALL else SIZE
 	ui.holder.Size = UDim2.fromOffset(size, size)
-	ui.holder.Position = if possessed
-		then UDim2.new(1, -38, 1, -204)
-		elseif HudKit.walkingOnTouch() then UDim2.new(1, -18, 1, -240)
-		else UDim2.new(1, -18, 1, -20)
+	ui.holder.Position = if fighting then UDim2.new(1, -38, 1, -204) else UDim2.new(1, -18, 1, -20)
 end
 
 local function tick()
@@ -170,8 +167,7 @@ function WarCry.start(root: Frame)
 		layout()
 		tick()
 	end)
-	Store.observe("possess", layout)
-	Store.observe("walking", layout)
+	Store.observe("fighting", layout)
 	Store.observe("events", function(events)
 		local run = Store.get("run")
 		for _, event in run and events or {} do

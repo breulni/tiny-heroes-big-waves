@@ -5,7 +5,7 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local HeroBar = require(script.Parent.HeroBar)
-local FightButton = require(script.Parent.FightButton)
+local Fight = require(script.Parent.Parent.world.Fight)
 local Specials = require(script.Parent.Specials)
 local WarCry = require(script.Parent.WarCry)
 local WaveControls = require(script.Parent.WaveControls)
@@ -36,7 +36,7 @@ local HERO_KEYS = {
 	Enum.KeyCode.Six,
 }
 
--- The keys while you are a hero yourself belong to world/Possess, which has priority over these.
+-- The keys to attack belong to world/Fight, which has priority over these. Picking a defender goes back to the map.
 local function buildKeys(): InputContext
 	local context = Kit.make("InputContext", { Name = "HudKeys", Enabled = false })
 	local function bind(name, keyCode, onPress)
@@ -46,12 +46,13 @@ local function buildKeys(): InputContext
 	end
 	for index, keyCode in HERO_KEYS do
 		bind(`Hero{index}`, keyCode, function()
+			Fight.stop()
 			HeroBar.toggle(index)
 		end)
 	end
 	bind("Special", Enum.KeyCode.Q, Specials.fireFirst)
 	bind("WarCry", Enum.KeyCode.E, WarCry.fire)
-	bind("Fight", Enum.KeyCode.R, FightButton.press)
+	bind("Fight", Enum.KeyCode.R, Fight.toggle)
 	bind("StartWave", Enum.KeyCode.F, WaveControls.startWave)
 	context.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return context
@@ -74,7 +75,7 @@ function Hud.start()
 
 	local keys = buildKeys()
 	local function updateKeys()
-		keys.Enabled = HudKit.keyboard() and gui.Enabled and Store.get("possess") == nil
+		keys.Enabled = HudKit.keyboard() and gui.Enabled
 	end
 	-- The result screen has the whole screen for itself.
 	local function updateVisible()
@@ -85,7 +86,6 @@ function Hud.start()
 		end
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateKeys)
-	Store.observe("possess", updateKeys)
 	Store.observe("result", updateVisible)
 
 	local lives, runId

@@ -231,13 +231,13 @@ local function renderControls()
 				missing += if profile.heroes and profile.heroes[heroId] then 0 else 1
 			end
 			if missing > 0 then
-				setPity(1, `100% a new {Rarities.defs[rarityId].name} hero`)
+				setPity(1, `100% a new {Rarities.defs[rarityId].name} defender`)
 				break
 			end
 		end
 		ScreenUtil.fireButton({
 			Name = "Free",
-			Text = "FREE HERO",
+			Text = "FREE DEFENDER",
 			TextSize = 54,
 			Position = UDim2.fromOffset(0, 52),
 			Size = UDim2.new(1, 0, 0, 104),

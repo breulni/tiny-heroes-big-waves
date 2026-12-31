@@ -20,7 +20,7 @@ local function short(value: number): string
 end
 
 -- At most five facts: value and caption.
-local function facts(form, hunt): { { string } }
+local function facts(form): { { string } }
 	local list = {
 		{ tostring(math.floor(form.damage + 0.5)), "damage" },
 		{ `{short(form.interval)}s`, "per attack" },
@@ -31,7 +31,6 @@ local function facts(form, hunt): { { string } }
 			table.insert(list, { text, caption })
 		end
 	end
-	add(hunt, "HUNTER", "leaves its spot")
 	add(form.targets and form.targets > 1, `{form.targets}`, "targets")
 	add(form.root, `{form.root}s`, "hold")
 	add(form.stun, `{form.stun}s`, "stun")
@@ -83,7 +82,7 @@ local function renderForms(body: Frame, pool, hero, onForm: (number) -> ())
 end
 
 local function renderFacts(body: Frame, hero)
-	local list = facts(HeroStats.form(hero.id, hero.form, hero.trait), hero.def.hunt)
+	local list = facts(HeroStats.form(hero.id, hero.form, hero.trait))
 	for i, fact in list do
 		local cell = ScreenUtil.box({
 			Position = UDim2.new((i - 1) / #list, 0, 0, 184),
@@ -217,7 +216,7 @@ function HeroDetails.render(body: Frame, pool, profile, hero, onForm: (number) -
 			body,
 			1,
 			"Not in your collection",
-			`Summons turn up {rarity.name} heroes {ScreenUtil.percent(Rarities.ODDS[hero.def.rarity])} of the time.`
+			`Summons turn up {rarity.name} defenders {ScreenUtil.percent(Rarities.ODDS[hero.def.rarity])} of the time.`
 		)
 	end
 end

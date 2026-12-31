@@ -49,6 +49,7 @@ function Profiles.view(player: Player)
 		summons = data.summons,
 		heroes = data.heroes,
 		team = data.team,
+		class = data.class,
 		teamSlots = PlayerData.teamSlots(data, flags),
 		wins = data.wins,
 		daily = Daily.state(data, today),

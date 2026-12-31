@@ -7,7 +7,6 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
 local HeroView = require(script.Parent.Parent.world.HeroView)
-local Possess = require(script.Parent.Parent.world.Possess)
 local Banner = require(script.Parent.Banner)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
@@ -26,6 +25,7 @@ local localId
 local root, gui, holder, label, arrow
 local done = {} -- [hint] = true once the player did it, or saw it long enough
 local shown, shownAt
+local blows = 0
 
 local function finish(name)
 	done[name] = true
@@ -48,7 +48,7 @@ local function nextHint(profile, run): (string?, string?, any)
 		return nil
 	end
 	local selection = Store.get("selection")
-	local possessed = Store.get("possess")
+	local fighting = Store.get("fighting") == true
 	if run.relicChoice then
 		return nil -- the cards explain themselves
 	end
@@ -58,7 +58,7 @@ local function nextHint(profile, run): (string?, string?, any)
 			if selection and selection.kind == "place" then
 				return "place", "Pick a glowing spot", nil
 			end
-			return "place", "Choose a hero", HudKit.anchors.bar
+			return "place", "Choose a defender", HudKit.anchors.bar
 		end
 		if run.phase == "prep" and run.wave <= 1 and run.leader == localId then
 			return "start", "Start the wave", HudKit.anchors.start
@@ -66,13 +66,10 @@ local function nextHint(profile, run): (string?, string?, any)
 	end
 	-- However many runs somebody played: whoever never fought along gets told.
 	if run.phase == "wave" and fights <= 1 then
-		if possessed and not done.strike then
-			return "strike", "Get close and STRIKE", HudKit.anchors.strike
-		elseif not possessed and fights == 0 and not done.fight and Possess.pick() then
-			local panel = selection and selection.kind == "tower"
-			return "fight",
-				"FIGHT as your hero",
-				if panel then HudKit.anchors.become else HudKit.anchors.fight
+		if fighting and not done.strike then
+			return "strike", "Hold ATTACK near monsters", HudKit.anchors.strike
+		elseif not fighting and fights == 0 and not done.fight and not selection then
+			return "fight", "Go and FIGHT yourself", HudKit.anchors.fight
 		end
 	end
 	if runs >= LATER_RUNS then
@@ -81,7 +78,7 @@ local function nextHint(profile, run): (string?, string?, any)
 	if not done.warcry and (run.energy or 0) >= 1 and run.phase == "wave" then
 		return "warcry", "Unleash your War Cry", HudKit.anchors.warcry
 	end
-	if possessed then
+	if fighting then
 		return nil
 	end
 	if runs == 0 and not done.special and run.phase == "wave" and not selection then
@@ -102,7 +99,7 @@ local function nextHint(profile, run): (string?, string?, any)
 				if open then
 					return "upgrade", "Upgrade", HudKit.anchors.upgrade
 				end
-				return "upgrade", "Select your hero to upgrade", HeroView.position(tower.id)
+				return "upgrade", "Select a defender to upgrade", HeroView.position(tower.id)
 			end
 		end
 	end
@@ -180,10 +177,14 @@ local function onEvents(events)
 		local mine = tower and tower.owner == localId
 		if event.t == "overdrive" then
 			finish("warcry")
-		elseif mine and (event.t == "special" or event.t == "upgrade" or event.t == "strike") then
+		elseif mine and (event.t == "special" or event.t == "upgrade") then
 			finish(event.t)
-		elseif event.t == "possess" and event.user == localId then
+		elseif event.t == "blow" and event.user == localId then
 			finish("fight")
+			blows += 1
+			if blows >= 4 then
+				finish("strike")
+			end
 		end
 	end
 end
@@ -230,7 +231,7 @@ function Tutorial.start()
 		):Play()
 	end
 	Store.observe("events", onEvents)
-	for _, key in { "profile", "run", "selection", "result", "possess" } do
+	for _, key in { "profile", "run", "selection", "result", "fighting" } do
 		Store.observe(key, update)
 	end
 	-- The target may move: heroes under the camera, panels that open.

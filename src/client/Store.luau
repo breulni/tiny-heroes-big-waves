@@ -1,5 +1,5 @@
 -- Tiny observable store. The server's pushes land here and every screen listens.
--- Keys: "profile", "lobby", "run", "result", "screen", "selection", "walking" (see docs/ARCHITECTURE.md).
+-- Keys: "profile", "lobby", "run", "result", "screen", "selection", "fighting" (see docs/ARCHITECTURE.md).
 local Store = {}
 local values = {}
 local listeners = {}

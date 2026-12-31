@@ -1,0 +1,107 @@
+-- The heroes a player can be. One is picked before a mission; it walks and fights, defenders hold their spot.
+-- Damage (power) is a share of the health of an ordinary monster in the wave of that moment, so a hero stays useful
+-- from the first wave to the last without ever replacing the defenders.
+--   attack: reach = how far it looks for a monster, radius = size of the blow, air = factor against fliers
+--   skill:  one big move with a cooldown in seconds
+-- Everything here runs in real seconds, whatever the game speed is; damage grows with the speed instead.
+local rgb = Color3.fromRGB
+
+local Classes = {}
+
+Classes.ORDER = { "Warrior", "Paladin", "Mage", "Ranger" }
+Classes.FIRST = "Warrior"
+Classes.REGEN = 0.12 -- share of full health per second
+Classes.REGEN_AFTER = 3 -- seconds without a scratch
+Classes.DOWN_TIME = 6 -- seconds a beaten hero is out
+Classes.COMBO = 3 -- every third blow in a row is the heavy one
+Classes.COMBO_BREAK = 1.4
+
+Classes.defs = {
+	Warrior = {
+		name = "Warrior",
+		role = "Front line",
+		blurb = "Wades into the horde and sends it flying.",
+		traits = { "Hits whole groups", "Very tough", "Weak against fliers" },
+		color = rgb(255, 110, 50),
+		open = true,
+		speed = 25,
+		health = 220,
+		attack = {
+			interval = 0.55,
+			reach = 13,
+			radius = 8.5,
+			power = 0.075,
+			heavy = 1.8,
+			push = 3,
+			most = 8,
+			air = 0.5,
+		},
+		skill = {
+			id = "Earthbreaker",
+			name = "Earthbreaker",
+			text = "Shatters the ground: hits everything around you and stuns it.",
+			icon = "strike",
+			cooldown = 12,
+			radius = 16,
+			power = 0.45,
+			hold = 1.2,
+			push = 8,
+		},
+	},
+	Paladin = {
+		name = "Paladin",
+		role = "Protector",
+		blurb = "Holds the line and strengthens every defender nearby.",
+		color = rgb(255, 206, 90),
+		open = false,
+	},
+	Mage = {
+		name = "Mage",
+		role = "Destroyer",
+		blurb = "Wipes out hordes from afar, but breaks easily.",
+		color = rgb(120, 150, 255),
+		open = false,
+	},
+	Ranger = {
+		name = "Ranger",
+		role = "Hunter",
+		blurb = "Fast on their feet, deadly from far away.",
+		traits = { "Shoots very far", "Best against fliers", "Easily hurt" },
+		color = rgb(110, 230, 100),
+		open = true,
+		speed = 30,
+		health = 130,
+		-- pierce = monsters behind the first one that the arrow still goes through
+		attack = {
+			interval = 0.5,
+			reach = 48,
+			width = 3.5,
+			pierce = 2,
+			power = 0.065,
+			heavy = 1.8,
+			push = 0,
+			air = 1.6,
+		},
+		skill = {
+			id = "ArrowStorm",
+			name = "Arrow Storm",
+			text = "A rain of arrows on the thickest part of the horde.",
+			icon = "strike",
+			cooldown = 14,
+			reach = 60,
+			radius = 15,
+			power = 0.045,
+			pulses = 7,
+			every = 0.3,
+			slow = 0.4,
+		},
+	},
+}
+
+-- The class with this id, only when it can be played.
+function Classes.get(id: any)
+	local def = type(id) == "string" and Classes.defs[id] or nil
+	return if def and def.open then def else nil
+end
+
+return Classes

@@ -636,4 +636,53 @@ prop(
 prop("Chest", { 5, 4, 4 }, 1800, "Ornate black iron and gold treasure chest, closed", { "base", "lid" })
 prop("Trophy", { 6, 9, 5 }, 2500, "Stone monument plinth with a golden sword and shield trophy")
 
+-- What the heroes of the players wear over their own avatar: loose weapons and armor pieces, never a figure.
+local GEAR =
+	", single loose game item, dark fantasy, stylized realistic, hand painted texture, strong silhouette, empty background"
+local function gear(id, size, triangles, text)
+	list["gear/" .. id] = { text .. GEAR, size, triangles }
+end
+gear(
+	"Warrior/Weapon",
+	{ 1.7, 6.4, 0.6 },
+	2500,
+	"Heavy greatsword, wide dark steel blade with glowing ember runes, iron cross guard, upright with the point up"
+)
+gear(
+	"Warrior/Helmet",
+	{ 2.1, 2, 2.1 },
+	2000,
+	"Dark steel knight helmet with two short iron horns, narrow visor slit, gold trim"
+)
+gear(
+	"Warrior/Shoulder",
+	{ 1.9, 1.5, 1.9 },
+	1500,
+	"Dark steel armor shoulder plate with three iron spikes and gold trim"
+)
+gear(
+	"Ranger/Weapon",
+	{ 0.7, 6.2, 1.8 },
+	2500,
+	"Large recurve longbow of dark wood with bronze metal tips and a glowing green string, upright"
+)
+gear(
+	"Ranger/Helmet",
+	{ 2, 1.9, 2.1 },
+	2000,
+	"Light bronze and dark green scout helmet with two small metal hawk wings at the sides"
+)
+gear(
+	"Ranger/Shoulder",
+	{ 1.7, 1.2, 1.7 },
+	1500,
+	"Layered dark green and bronze armor shoulder plate with a leaf pattern"
+)
+gear(
+	"Ranger/Back",
+	{ 1.3, 3.6, 1.3 },
+	2000,
+	"Dark wooden arrow quiver with bronze rings, filled with green feathered arrows"
+)
+
 return list

@@ -30,13 +30,13 @@ local function toggleTeam(profile, heroId: string)
 	local index = table.find(team, heroId)
 	if index then
 		if #team <= 1 then
-			Toast.show("Your team needs at least one hero.", Kit.colors.red)
+			Toast.show("Your team needs at least one defender.", Kit.colors.red)
 			return
 		end
 		table.remove(team, index)
 	else
 		if #team >= (profile.teamSlots or Balance.TEAM_SIZE) then
-			Toast.show("Your team is full. Remove a hero first.", Kit.colors.red)
+			Toast.show("Your team is full. Remove a defender first.", Kit.colors.red)
 			return
 		end
 		table.insert(team, heroId)
@@ -196,7 +196,7 @@ local function renderSide(profile, hero)
 			toggleTeam(profile, hero.id)
 		end)
 	end
-	button(2, if detail then "ALL HEROES" else "DETAILS", Kit.colors.blue, function()
+	button(2, if detail then "ALL DEFENDERS" else "DETAILS", Kit.colors.blue, function()
 		detail = not detail
 		form = nil
 		view.render()
@@ -306,7 +306,7 @@ local function renderCollection(profile)
 end
 
 function TeamScreen.start()
-	view = ScreenUtil.stage("Team", "Hall of Heroes", Kit.colors.blue)
+	view = ScreenUtil.stage("Team", "Hall of Defenders", Kit.colors.blue)
 	teamLabel = ScreenUtil.line({
 		Name = "TeamCount",
 		TextSize = 30,
@@ -338,7 +338,7 @@ function TeamScreen.start()
 		pool.park()
 		Kit.clear(body)
 		if not profile then
-			Kit.label({ Text = "Loading your heroes...", Size = UDim2.fromScale(1, 1), Parent = body })
+			Kit.label({ Text = "Loading your defenders...", Size = UDim2.fromScale(1, 1), Parent = body })
 			return
 		end
 		local hero = heroOf(profile, focus)

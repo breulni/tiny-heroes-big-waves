@@ -1,4 +1,4 @@
--- Panel on the left for the selected tower: fight as it, upgrade it, fire its special, choose its targets, sell it.
+-- Panel on the left for the selected tower: upgrade it, fire its special, choose its targets, sell it.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -6,19 +6,17 @@ local Balance = require(Shared.config.Balance)
 local Heroes = require(Shared.config.Heroes)
 local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
-local Possess = require(script.Parent.Parent.world.Possess)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local HeroIcon = require(script.Parent.HeroIcon)
 local Icons = require(script.Parent.Icons)
-local Toast = require(script.Parent.Toast)
 
 local TowerPanel = {}
 
 local WIDTH = 292
 -- Top edge of the buttons, and room for the ones that are there: { name, height }
 local ACTIONS_Y = 202
-local ACTIONS = { { "become", 74 }, { "upgrade", 74 }, { "special", 74 }, { "target", 72 } }
+local ACTIONS = { { "upgrade", 74 }, { "special", 74 }, { "target", 72 } }
 local TARGETS = { "first", "strong", "fast", "near" }
 local TARGET_NAMES = { first = "First", strong = "Strongest", fast = "Fastest", near = "Nearest" }
 local TARGET_ICONS = { first = "flag", strong = "skull", fast = "speed", near = "target" }
@@ -107,12 +105,12 @@ local function refreshUpgrade(tower, run)
 	ui.upgradeCost.TextColor3 = if short then Color3.fromRGB(255, 96, 84) else Color3.fromRGB(255, 226, 150)
 end
 
--- A hero of a teammate only shows its numbers; one whose owner left cannot be become, but the rest works.
-local function layoutActions(own: boolean, mine: boolean)
+-- A hero of a teammate only shows its numbers.
+local function layoutActions(mine: boolean)
 	local y = ACTIONS_Y
 	for _, entry in ACTIONS do
 		local button = ui[entry[1]]
-		button.Visible = mine and (own or entry[1] ~= "become")
+		button.Visible = mine
 		if button.Visible then
 			button.Position = UDim2.fromOffset(10, y)
 			y += entry[2] + 6
@@ -167,8 +165,7 @@ local function refresh()
 	setStat(ui.range, now.range, after and after.range, "%.0f")
 
 	refreshUpgrade(tower, run)
-	layoutActions(tower.owner == localId, mine)
-	Kit.setButton(ui.become, nil, nil, tower.driver == nil)
+	layoutActions(mine)
 	ui.specialName.Text = def.special.name
 
 	local targeting = tower.targeting or "first"
@@ -326,31 +323,6 @@ local function action(name, height, color, onClick)
 end
 
 local function buildActions()
-	ui.become = action("Become", 74, Color3.fromRGB(214, 142, 40), function()
-		local tower = selectedTower()
-		if tower then
-			local ok, message = Possess.start(tower.id)
-			if not ok then
-				Toast.show(tostring(message), Kit.colors.red)
-			end
-		end
-	end)
-	Icons.create("become", 58, {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 14, 0.5, -1),
-		Parent = ui.become,
-	}, Color3.fromRGB(255, 226, 150))
-	Kit.title({
-		Text = "FIGHT",
-		TextSize = 34,
-		Position = UDim2.fromOffset(74, 0),
-		Size = UDim2.new(1, -84, 1, -2),
-		Parent = ui.become,
-	})
-	-- A slow glint, so the eye finds the button that makes this game different.
-	ui.glint = Kit.glow(ui.become, Kit.colors.gold, UDim2.fromScale(1.25, 2), -1)
-	Kit.pulse(ui.glint, 1.08)
-
 	ui.upgrade = action("Upgrade", 74, Kit.colors.green, function()
 		request("upgrade")
 	end)
@@ -460,7 +432,7 @@ function TowerPanel.start()
 	buildHeader()
 	ui.damage, ui.speed, ui.range = buildStat(1, "Damage"), buildStat(2, "Speed"), buildStat(3, "Range")
 	buildActions()
-	HudKit.anchors.upgrade, HudKit.anchors.become = ui.upgrade, ui.become
+	HudKit.anchors.upgrade = ui.upgrade
 	HudKit.anchors.panel = panel
 	Store.observe("run", refresh)
 	Store.observe("selection", refresh)

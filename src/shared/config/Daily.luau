@@ -7,8 +7,8 @@ return {
 		{ id = "win2", event = "win", goal = 2, text = "Win 2 runs" },
 		{ id = "bosses", event = "boss", goal = 5, text = "Defeat 5 bosses" },
 		{ id = "waves", event = "wave", goal = 30, text = "Clear 30 waves" },
-		{ id = "place", event = "place", goal = 25, text = "Place 25 heroes" },
+		{ id = "place", event = "place", goal = 25, text = "Place 25 defenders" },
 		{ id = "special", event = "special", goal = 30, text = "Use 30 special attacks" },
-		{ id = "evolve", event = "evolve", goal = 2, text = "Evolve 2 heroes into Champions" },
+		{ id = "evolve", event = "evolve", goal = 2, text = "Evolve 2 defenders into Champions" },
 	},
 }

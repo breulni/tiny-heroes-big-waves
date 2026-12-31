@@ -1,4 +1,4 @@
--- Everything you rarely need, behind one button in the top right corner: sound, walking around, leaving the run.
+-- Everything you rarely need, behind one button in the top right corner: sound and leaving the run.
 local GuiService = game:GetService("GuiService")
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
@@ -6,7 +6,6 @@ local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
 local TopBar = require(script.Parent.TopBar)
 local SoundToggle = require(script.Parent.SoundToggle)
-local ViewToggle = require(script.Parent.ViewToggle)
 
 local CornerMenu = {}
 
@@ -91,7 +90,7 @@ function CornerMenu.start(root: Frame)
 		BackgroundTransparency = 0,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, 8),
-		Size = UDim2.fromOffset(236, 3 * ROW + 4 * GAP),
+		Size = UDim2.fromOffset(236, 2 * ROW + 3 * GAP),
 		Active = true,
 		Parent = ui.shield,
 	})
@@ -104,8 +103,7 @@ function CornerMenu.start(root: Frame)
 		}
 	end
 	SoundToggle.row(place(1))
-	ui.view = ViewToggle.row(place(2), close)
-	local props = place(3)
+	local props = place(2)
 	props.Name = "Leave"
 	props.Text = "Leave run"
 	props.Color = Kit.colors.red
@@ -151,9 +149,8 @@ function CornerMenu.start(root: Frame)
 		end
 		ui.players.Text = table.concat(names, "\n")
 	end)
-	Store.observe("possess", function(possessed)
-		ui.players.Visible = possessed == nil
-		Kit.setButton(ui.view, nil, nil, possessed == nil)
+	Store.observe("fighting", function(fighting)
+		ui.players.Visible = not fighting
 	end)
 end
 

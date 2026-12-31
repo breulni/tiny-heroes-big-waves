@@ -10,6 +10,7 @@ local ArenaBuilder = require(Server.world.ArenaBuilder)
 local RunSim = require(script.Parent.RunSim)
 local Waves = require(script.Parent.Waves)
 local Snapshot = require(script.Parent.Snapshot)
+local Avatars = require(script.Parent.Avatars)
 local Net = require(Server.Net)
 local Profiles = require(Server.Profiles)
 local PlayerData = require(Server.PlayerData)
@@ -23,8 +24,6 @@ local Difficulties = require(Shared.config.Difficulties)
 local RunHost = {}
 
 local SNAPSHOT_EVERY = 2 -- ticks
-local SEND_AFTER = 6 -- ticks a hunter is still sent after it stopped
-local REPEAT = 5 -- snapshots
 local STATE_EVERY = 0.2 -- seconds between state pushes at most
 local ARENA_ROW_Z = 3000
 local FIRST_DIFFICULTY = Difficulties.ORDER[1]
@@ -85,7 +84,6 @@ local function fullState(run)
 			skin = tower.skin,
 			champion = tower.champion,
 			targeting = tower.targeting,
-			driver = tower.driver,
 			stunnedLeft = math.max(0, (tower.stunnedUntil - sim.time) / sim.speed),
 			readyIn = math.max(0, (tower.specialAt - sim.time) / sim.speed),
 		}
@@ -149,6 +147,12 @@ local function spawnCFrame(run)
 	return CFrame.new(if spot then spot.Position else run.origin)
 end
 
+-- Heroes start and come back where the avatars of the players appear.
+local function placeSpawn(run)
+	local at = spawnCFrame(run).Position - run.origin
+	run.sim.spawn = { at.X, at.Z }
+end
+
 local function paintCrystal(run)
 	local leader = Players:GetPlayerByUserId(run.party.leader)
 	local data = leader and Profiles.get(leader)
@@ -203,6 +207,7 @@ local function enter(run, player: Player)
 		pcall(player.RequestStreamAroundAsync, player, target.Position, 3)
 		if runByUser[player.UserId] == run then
 			teleport(player, target)
+			Avatars.dress(run, player)
 		end
 	end)
 	Analytics.onboarding(player, "StartedRun")
@@ -237,12 +242,14 @@ function RunHost.start(party)
 		arena = buildArena(party.mapId, origin),
 		sim = newSim(party),
 		members = {},
+		fought = {}, -- [userId] = true once this player attacked in this run
 		accumulator = 0,
 		tick = 0,
 		lastPush = 0,
 		week = Leaderboard.week(),
 	}
 	usedArenas[arenaIndex] = true -- only now, so a failed build never blocks an arena
+	placeSpawn(run)
 	nextRunId += 1
 	runs[run.id] = run
 	party.state, party.wave, party.runId = "running", 1, run.id
@@ -304,6 +311,7 @@ function RunHost.leave(player: Player, disconnected: boolean?)
 	end
 	run.sim:removePlayer(player.UserId)
 	if not disconnected then
+		Avatars.undress(player)
 		Net.push(player, "result", nil)
 		Net.push(player, "run", nil)
 		RunHost.onReturnToLobby(player)
@@ -363,6 +371,8 @@ function RunHost.again(run, mapId: string?)
 	run.id = id
 	runs[id] = run
 	run.sim = newSim(run.party)
+	run.fought = {}
+	placeSpawn(run)
 	run.week = Leaderboard.week()
 	run.finished = false
 	run.party.state, run.party.wave, run.party.runId = "running", 1, id
@@ -431,30 +441,16 @@ local function handleEvents(run, events)
 				end
 			end
 		end
+		if event.t == "down" then
+			Avatars.down(run.members[event.user], spawnCFrame(run))
+		elseif event.t == "up" then
+			Avatars.up(run.members[event.user])
+		end
 		if event.t == "wave" then
 			run.party.wave = event.wave
 			RunHost.onPartyChanged(run.party)
 		end
 	end
-end
-
--- Heroes with a player, then hunters on the move. A hunter that stands still is repeated now and then, for whoever
--- just joined or missed the last packet.
-local function walkers(run)
-	local list, hunters = {}, {}
-	for id, tower in run.sim.towers do
-		if tower.driver then
-			table.insert(list, tower)
-		elseif tower.def.hunt then
-			if tower.walking then
-				tower.sendUntil = run.tick + SEND_AFTER
-			end
-			if run.tick <= (tower.sendUntil or 0) or (run.tick // SNAPSHOT_EVERY + id) % REPEAT == 0 then
-				table.insert(hunters, tower)
-			end
-		end
-	end
-	return table.move(hunters, 1, #hunters, #list + 1, list)
 end
 
 function RunHost.step(dt: number)
@@ -472,10 +468,11 @@ function RunHost.step(dt: number)
 		while run.accumulator >= Balance.TICK do
 			run.accumulator -= Balance.TICK
 			run.tick += 1
+			Avatars.read(run)
 			run.sim:step(Balance.TICK)
-			local walking = if run.tick % SNAPSHOT_EVERY == 0 then walkers(run) else {}
-			if run.tick % SNAPSHOT_EVERY == 0 and (#run.sim.monsters > 0 or #walking > 0) then
-				local packet = Snapshot.encode(run.id, run.sim.monsters, run.sim.time, walking)
+			Avatars.show(run)
+			if run.tick % SNAPSHOT_EVERY == 0 and #run.sim.monsters > 0 then
+				local packet = Snapshot.encode(run.id, run.sim.monsters, run.sim.time)
 				for _, player in present(run) do
 					Net.snapshot:FireClient(player, packet)
 				end
@@ -518,12 +515,10 @@ function RunHost.action(player: Player, name: string, payload)
 		ok, result = sim:target(userId, payload.towerId, payload.mode)
 	elseif name == "relic" then
 		ok, result = sim:chooseRelic(userId, payload.index)
-	elseif name == "possess" then
-		ok, result = sim:possess(userId, payload.towerId)
-	elseif name == "release" then
-		ok, result = sim:release(userId)
-	elseif name == "strike" then
-		ok, result = sim:strike(userId)
+	elseif name == "attack" then
+		ok, result = sim:attack(userId)
+	elseif name == "skill" then
+		ok, result = sim:skill(userId)
 	elseif not isLeader then
 		return false, "Only the party leader can do that."
 	elseif name == "startWave" then
@@ -553,16 +548,12 @@ function RunHost.action(player: Player, name: string, payload)
 					Analytics.onboarding(player, "EvolvedHero")
 					changed = Daily.raise(data, today, "evolve")
 				end
-			elseif name == "possess" then
+			elseif name == "attack" and not run.fought[userId] then
+				run.fought[userId] = true
 				data.stats.fights = (data.stats.fights or 0) + 1
 				changed = true
 				Analytics.onboarding(player, "BecameHero")
-				Analytics.event(
-					player,
-					"BecameHero",
-					sim.wave,
-					{ sim.towers[payload.towerId].heroId, sim.mapId }
-				)
+				Analytics.event(player, "BecameHero", sim.wave, { sim.fighters[userId].classId, sim.mapId })
 			elseif name == "relic" then
 				Analytics.event(player, "RelicVote", payload.index, { sim.mapId })
 			end
@@ -584,16 +575,11 @@ function RunHost.onCharacter(player: Player, character: Model)
 	task.wait()
 	if runByUser[player.UserId] == run then
 		teleport(player, spawnCFrame(run))
+		Avatars.dress(run, player)
 	end
 end
 
 function RunHost.startLoop()
-	Net.steer.OnServerEvent:Connect(function(player, x, z)
-		local run = runByUser[player.UserId]
-		if run then
-			run.sim:steer(player.UserId, x, z)
-		end
-	end)
 	RunService.Heartbeat:Connect(RunHost.step)
 end
 

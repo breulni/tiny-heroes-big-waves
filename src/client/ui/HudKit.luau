@@ -1,7 +1,6 @@
 -- What the parts of the battle screen share: requests, input questions, round buttons and the cooldown ring.
 local UserInputService = game:GetService("UserInputService")
 local Api = require(script.Parent.Parent.Api)
-local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local Toast = require(script.Parent.Toast)
 
@@ -22,11 +21,6 @@ end
 
 function HudKit.keyboard(): boolean
 	return UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-end
-
--- Walking with the avatar on a phone: thumbstick and jump button need the bottom corners.
-function HudKit.walkingOnTouch(): boolean
-	return Store.get("walking") == true and UserInputService.PreferredInput == Enum.PreferredInput.Touch
 end
 
 -- Seconds left on this device's clock.

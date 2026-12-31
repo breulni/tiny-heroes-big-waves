@@ -9,6 +9,7 @@ local Maps = require(Shared.config.Maps)
 local Progress = require(Shared.Progress)
 local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
+local HeroPick = require(script.Parent.HeroPick)
 local Icons = require(script.Parent.Icons)
 local Invite = require(script.Parent.Invite)
 local Kit = require(script.Parent.Kit)
@@ -23,7 +24,7 @@ local WARM_AFTER = 4 -- the lobby itself loads first
 
 -- `later` buttons only appear once the first run is finished, so a new player sees one clear choice.
 local BUTTONS = {
-	{ screen = "Team", text = "Heroes" },
+	{ screen = "Team", text = "Defenders" },
 	{ screen = "Summon", text = "Summon" },
 	{ screen = "Daily", text = "Daily" },
 	{ screen = "Shop", text = "Shop", later = true },
@@ -232,14 +233,20 @@ local function play()
 		return
 	end
 	if runsOf(profile) == 0 then
-		-- First visit: straight into the game, no menus.
-		ScreenUtil.request("createParty", {
-			mapId = Maps.ORDER[1],
-			difficultyId = Difficulties.ORDER[1],
-			mode = "story",
-			privacy = "open",
-			solo = true,
-		})
+		-- First visit: pick a hero and go, no other menus.
+		HeroPick.open(function()
+			if
+				ScreenUtil.request("createParty", {
+					mapId = Maps.ORDER[1],
+					difficultyId = Difficulties.ORDER[1],
+					mode = "story",
+					privacy = "open",
+					solo = true,
+				})
+			then
+				ScreenUtil.close()
+			end
+		end)
 	else
 		ScreenUtil.go("Play")
 	end

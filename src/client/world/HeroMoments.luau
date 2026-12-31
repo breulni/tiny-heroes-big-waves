@@ -1,4 +1,4 @@
--- The show around a hero: light behind a swing, after images, and being placed, upgraded, evolved, possessed,
+-- The show around a hero: light behind a swing, after images, and being placed, upgraded, evolved,
 -- stunned or overdriven. What the hero itself does is in HeroMoves.
 local Effects = require(script.Parent.Effects)
 local Bursts = require(script.Parent.Bursts)
@@ -385,8 +385,8 @@ function HeroMoments.evolve(view, color: Color3, land: number)
 	end)
 end
 
--- A player steps into the hero.
-function HeroMoments.possess(position: Vector3, height: number, mine: boolean)
+-- A player goes into the fight.
+function HeroMoments.enter(position: Vector3, height: number, mine: boolean)
 	Fx.pillar(position, CRYSTAL, height * 3.4, 3.4, 0.6)
 	Bursts.at("rune", position + LIFT, CRYSTAL, 8)
 	Bursts.at("ring", position + LIFT, CRYSTAL, 12)
@@ -398,16 +398,6 @@ function HeroMoments.possess(position: Vector3, height: number, mine: boolean)
 		ScreenFlash.show(CRYSTAL, 0.75, 0.35)
 		Shake.add(0.5)
 	end
-end
-
-function HeroMoments.release(position: Vector3)
-	Bursts.at("ring", position + LIFT, CRYSTAL, 6)
-	Bursts.at("embers", position + V3(0, 3, 0), CRYSTAL, 1.2, 12)
-end
-
--- Foot dust of a hero that runs around.
-function HeroMoments.step(position: Vector3)
-	Bursts.at("dust", position, nil, 0.9, 3)
 end
 
 -- Two bands of iron chain with a violet glow, for as long as the hero is stunned.

@@ -299,7 +299,7 @@ local function wearButton(parent, skinId, skin, profile)
 		end
 	end)
 	if skin.kind == "hero" and not hero then
-		Kit.setButton(button, "Hero locked", Kit.colors.gray, false)
+		Kit.setButton(button, "Defender locked", Kit.colors.gray, false)
 	end
 end
 

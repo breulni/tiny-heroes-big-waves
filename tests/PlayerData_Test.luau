@@ -219,6 +219,7 @@ return function(t)
 		expect.deepEqual(loadout, {
 			team = { "BakerBram" },
 			heroes = { BakerBram = { champion = true, trait = "Strong", skin = "BramChocolate" } },
+			class = "Warrior",
 		})
 		loadout.team[2] = "PiratePip"
 		loadout.heroes.BakerBram.champion = false
@@ -255,5 +256,16 @@ return function(t)
 			data.pass,
 			{ season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
 		)
+	end)
+	t.test("only an open class can be picked, and an old save gets the first", function()
+		local data = PlayerData.template()
+		expect.truthy(PlayerData.setClass(data, "Ranger"))
+		expect.equal(PlayerData.loadout(data).class, "Ranger")
+		for _, bad in { "Mage", "Nobody", 5, {} } do
+			expect.falsy(PlayerData.setClass(data, bad))
+		end
+		expect.falsy(PlayerData.setClass(data, nil))
+		data.class = nil
+		expect.equal(PlayerData.sanitize(data).class, "Warrior")
 	end)
 end

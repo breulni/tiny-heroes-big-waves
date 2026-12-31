@@ -14,7 +14,7 @@ local BOARD_REFRESH = 90
 local STATUE_SCALE = 1.4 -- the champions tower over the players
 local PROMPTS = {
 	PlayPortal = { "Play", "Choose a map" },
-	SummonShrine = { "Summon", "Summon heroes" },
+	SummonShrine = { "Summon", "Summon defenders" },
 	ShopStall = { "Shop", "Open shop" },
 }
 

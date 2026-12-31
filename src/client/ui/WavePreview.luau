@@ -2,7 +2,6 @@
 local Monsters = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").config.Monsters)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
-local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
 local ModelView = require(script.Parent.ModelView)
 
@@ -90,8 +89,7 @@ local function refresh()
 		and run.phase == "prep"
 		and run.preview ~= nil
 		and not run.relicChoice
-		and Store.get("possess") == nil
-		and not HudKit.walkingOnTouch()
+		and Store.get("fighting") ~= true
 		and not (selection and selection.kind == "tower")
 	holder.Visible = visible
 	if not visible then
@@ -146,7 +144,7 @@ function WavePreview.start(root: Frame)
 			Padding = UDim.new(0, GAP),
 		}),
 	})
-	for _, key in { "run", "selection", "possess", "walking" } do
+	for _, key in { "run", "selection", "fighting" } do
 		Store.observe(key, refresh)
 	end
 end

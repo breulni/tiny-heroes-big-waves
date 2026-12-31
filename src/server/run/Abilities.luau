@@ -75,6 +75,7 @@ local function slam(sim, monster, spec)
 			table.insert(hit, id)
 		end
 	end
+	sim:_slam(monster, spec.radius)
 	sim:_event({ t = "slam", id = monster.id, towers = hit, duration = spec.stun })
 end
 

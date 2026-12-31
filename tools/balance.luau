@@ -1,6 +1,6 @@
 -- Balance bot: plays full runs with a sensible (not perfect) strategy.
--- lune run tools/balance matrix [shard/shards]                       table of power per map, difficulty and team
--- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode> <hp factor> <focus 0|1> <style 1-4>
+-- lune run tools/balance matrix [shard/shards] [hero class]                       table of power per map, difficulty and team
+-- lune run tools/balance run <map> <difficulty> <players> <team> <specials 0|1> <champions 0|1> <speed> <mode> <hp factor> <focus 0|1> <style 1-4> <hero class or ->
 -- "Power" is the highest monster health factor the bot still survives: 1 = just enough, 1.3 = 30% spare.
 local process = require("@lune/process")
 local env = require("./loader").new(".")
@@ -10,11 +10,7 @@ local HeroStats = env.require(env.Shared.HeroStats)
 local PathMath = env.require(env.Shared.PathMath)
 local Maps = env.require(env.Shared.config.Maps)
 local Difficulties = env.require(env.Shared.config.Difficulties)
-
-local BASE = {}
-for id, d in Difficulties.defs do
-	BASE[id] = d.hp
-end
+local Classes = env.require(env.Shared.config.Classes)
 
 -- Length of every road covered inside a circle.
 local function coverage(sim, slot, range)
@@ -59,21 +55,58 @@ local function bestSlot(sim, scores, guarded, style)
 	return best
 end
 
+-- A player who runs to the monster closest to the crystal, keeps hitting and backs off when it goes wrong.
+local function fight(sim, tick)
+	for user, fighter in sim.fighters do
+		local front, left
+		for _, monster in sim.monsters do
+			local todo = monster.path.length - monster.dist
+			if not left or todo < left then
+				front, left = monster, todo
+			end
+		end
+		local ranged = fighter.classId == "Ranger"
+		if fighter.hp < fighter.maxHp * 0.35 then
+			fighter.tired = true
+		elseif fighter.hp > fighter.maxHp * 0.8 then
+			fighter.tired = false
+		end
+		if front and not fighter.tired then
+			local dx, dz = fighter.x - front.x, fighter.z - front.z
+			local far = math.max(math.sqrt(dx * dx + dz * dz), 0.1)
+			local keep = if ranged then 28 else 5
+			sim:walk(user, front.x + dx / far * keep, front.z + dz / far * keep, -dx, -dz)
+			-- people miss a beat now and then
+			if far < fighter.class.attack.reach and tick % 10 < 8 then
+				sim:attack(user)
+				if #sim.monsters >= 4 then
+					sim:skill(user)
+				end
+			end
+		else
+			sim:walk(user, sim.spawn[1], sim.spawn[2], 0, 1)
+		end
+	end
+end
+
 local function run(o)
 	local mapId, difficulty, players, team = o.map, o.difficulty, o.players or 1, o.team
 	local useSpecials, champions, speed = o.specials ~= false, o.champions, o.speed or 1
-	Difficulties.defs[difficulty].hp = BASE[difficulty] * (o.hp or 1)
 	local seed = 7
 	local sim = RunSim.new(mapId, difficulty, o.mode or "story", function()
 		seed = seed * 16807 % 2147483647
 		return seed / 2147483647
 	end)
+	sim.mercy = o.hp or 1 -- only the health of the monsters, a hero does not get stronger with it
 	for p = 1, players do
 		local heroes = {}
 		for _, id in team do
 			heroes[id] = { champion = champions or id == "BakerBram" }
 		end
-		sim:addPlayer(p, "Bot" .. p, { team = team, heroes = heroes })
+		sim:addPlayer(p, "Bot" .. p, { team = team, heroes = heroes, class = o.class })
+		if not o.class then
+			sim.fighters[p] = nil
+		end
 	end
 	sim:setSpeed(speed)
 	local best = {}
@@ -166,6 +199,7 @@ local function run(o)
 				waveStart = real
 			end
 		end
+		fight(sim, sim.clock * 10 // 1)
 		sim:step(0.1)
 		real += 0.1
 		for _, e in sim:drainEvents() do
@@ -237,12 +271,16 @@ if a[1] == "run" then
 		hp = tonumber(a[10] or "1"),
 		focus = a[11] == "1",
 		style = tonumber(a[12] or "1"),
+		class = if Classes.get(a[13]) then a[13] else nil,
 	}
 	local sim, real, log = run(o)
 	print(table.concat(log, "\n"))
 	local byHero = {}
 	for _, tower in sim.towers do
 		byHero[tower.heroId] = (byHero[tower.heroId] or 0) + tower.damage
+	end
+	for user, fighter in sim.fighters do
+		print("hero", user, fighter.classId, math.floor(fighter.damage))
 	end
 	for id, d in byHero do
 		print(id, math.floor(d))
@@ -352,6 +390,10 @@ else
 			"only " .. id,
 			{ map = "SunnyVillage", difficulty = "Normal", team = { id }, champions = true },
 		})
+	end
+	local class = if Classes.get(a[3]) then a[3] else nil -- with a hero in every run
+	for _, row in rows do
+		row[2].class = class
 	end
 	local shard, shards = string.match(a[2] or "1/1", "(%d+)/(%d+)")
 	for i, row in rows do

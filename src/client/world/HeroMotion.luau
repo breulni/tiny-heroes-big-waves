@@ -1,4 +1,4 @@
--- How heroes move: plays the moves of HeroMoves on top of breathing, running and the mood of the run.
+-- How heroes move: plays the moves of HeroMoves on top of breathing and the mood of the run.
 -- A pose is a list of plain numbers, one per channel, so blending is cheap and a frame creates no tables.
 -- Models face -Z; positive X rotation leans the body back and lifts the weapon.
 local Effects = require(script.Parent.Effects)
@@ -7,7 +7,7 @@ local HeroMoves = require(script.Parent.HeroMoves)
 local HeroMotion = {}
 
 local CF, ANG, YXZ = CFrame.new, CFrame.Angles, CFrame.fromEulerAnglesYXZ
-local sin, cos, abs, pi = math.sin, math.cos, math.abs, math.pi
+local sin, abs, pi = math.sin, math.abs, math.pi
 local TURN = pi * 2
 
 local CHANNELS = {
@@ -43,7 +43,6 @@ local SHORTEST = 0.16 -- seconds of the fastest move
 local BLEND = 0.08 -- seconds to get out of the previous move
 local TWICE = 0.04 -- attacks closer together than this are one move
 local COMBO_BREAK = 5 -- seconds without an attack after which a combo starts over
-local STRIKE_BREAK = 3.4
 local TOO_FAST = 0.7 -- share of its time that a finisher needs to stay readable
 local FORM_SWING = { 0.94, 1, 1.08, 1.12 } -- higher forms swing wider
 local READY = 4 -- seconds a hero stays on edge after an attack
@@ -152,12 +151,9 @@ function HeroMotion.attach(view)
 	view.move, view.moveAt, view.moveTime = nil, -100, 1
 	view.busyUntil = -100 -- a move that ordinary attacks may not interrupt
 	view.attackAt, view.combo = -100, 0
-	view.strikeAt, view.strikes = -100, 0
 	view.cue, view.cueAt = nil, 0
 	view.wind, view.pace, view.room = 0, 1, 1
 	view.cheer = 0
-	view.stride, view.running = 0, 0 -- run cycle, and how much of it shows
-	view.moving, view.turning, view.lean, view.leanSpeed = false, 0, 0, 0
 end
 
 function HeroMotion.start(view, move, seconds: number?, lock: boolean?)
@@ -210,19 +206,6 @@ function HeroMotion.attack(view): (number, number)
 	return view.wind, view.pace
 end
 
--- The blow of a player: three steps, then from the start. Returns the seconds until it lands.
-function HeroMotion.strike(view): number
-	local now = Effects.clock()
-	local steps = HeroMoves.strikes[view.heroId]
-	view.strikes = if now - view.strikeAt > STRIKE_BREAK then 1 else view.strikes % #steps + 1
-	view.strikeAt = now
-	HeroMotion.strikeStep[view.heroId] = view.strikes
-	HeroMotion.start(view, steps[view.strikes], nil, true)
-	return HeroMoves.STRIKE
-end
-
--- The last step per hero, for the effects of the blow.
-HeroMotion.strikeStep = {}
 -- The view that attacked last. HeroSpecials gives it the move that belongs to the special.
 HeroMotion.actor = nil :: any
 
@@ -289,30 +272,6 @@ local function mood(view, clock, dt, out)
 	end
 end
 
--- A heavy run. stride goes up by pi per step; share is 0 standing, 1 running.
-local function run(view, dt, out, free)
-	local share, phase = view.running, view.stride
-	-- leaning into a dash overshoots, and stopping throws the weight back
-	local pull = (view.moving and 1 or 0) - view.lean
-	view.leanSpeed += (pull * 190 - view.leanSpeed * 15) * dt
-	view.lean += view.leanSpeed * dt
-	out[PITCH] -= view.lean * 0.36
-	out[ROLL] += math.clamp(view.turning * 0.075, -0.32, 0.32)
-	if share < 0.02 then
-		return
-	end
-	-- up fast, down like a weight
-	out[Y] += abs(sin(phase)) ^ 0.7 * 0.95 * share
-	out[PITCH] -= cos(phase * 2) * 0.07 * share
-	out[YAW] += sin(phase) * 0.2 * share
-	out[ROLL] += cos(phase) * 0.12 * share
-	if free then
-		out[ARM] += (sin(phase) * 0.6 - 0.35) * share
-		out[ARM_Y] += abs(cos(phase)) * 0.4 * share
-		out[WINGS] += sin(phase) * 0.6 * share
-	end
-end
-
 -- Bent over, pulling at the chains.
 local function stunned(clock, out)
 	local pull = math.max(0, sin(clock * 5)) ^ 2
@@ -356,9 +315,6 @@ function HeroMotion.sample(view, clock: number, now: number, dt: number)
 	end
 	idle(view, clock, out)
 	mood(view, clock, dt, out)
-	if view.driver or view.away then
-		run(view, dt, out, not playing)
-	end
 	local share = since / math.min(BLEND, view.moveTime * 0.2)
 	if share < 1 and move ~= nil and not move.cut then
 		local left = 1 - share * share * (3 - 2 * share)
@@ -428,15 +384,13 @@ function HeroMotion.joint(view, name: string, pose): CFrame
 		-- the free arm swings against the shoulders, helps to lift and to strike, and opens in the air
 		local help = math.clamp(pose[ARM_Y] * 0.45, 0, 1.8) + math.clamp(pose[PITCH] * -0.9, 0, 0.8)
 		return ANG(
-			help - 0.7 * sin(pose[YAW]) * side - sin(view.stride) * 0.9 * view.running,
+			help - 0.7 * sin(pose[YAW]) * side,
 			0,
 			-math.clamp(pose[Y] * 0.12, 0, 0.7) - math.clamp(pose[TALL] * -1.6, 0, 0.5)
 		)
 	end
-	-- legs: a stride while running, a split in a lunge or a hard landing, pulled up in a jump
-	local step = sin(view.stride) * 0.8 * view.running
-		+ math.clamp(pose[Z] * -0.2, -0.75, 0.75)
-		+ math.clamp(pose[TALL] * -2.4, 0, 0.6)
+	-- legs: a split in a lunge or a hard landing, pulled up in a jump
+	local step = math.clamp(pose[Z] * -0.2, -0.75, 0.75) + math.clamp(pose[TALL] * -2.4, 0, 0.6)
 	local tuck = math.clamp(pose[Y] * 0.14, 0, 0.8)
 	return ANG(if name == "LegL" then step + tuck else -step + tuck * 0.4, 0, 0)
 end

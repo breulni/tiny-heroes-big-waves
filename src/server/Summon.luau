@@ -69,7 +69,7 @@ function Summon.free(data, rng)
 	data.freeSummons -= 1
 	if not rarity then
 		data.stars += Rarities.SUMMON_COST
-		return false, "You own every hero, so you got the stars instead."
+		return false, "You own every defender, so you got the stars instead."
 	end
 	local heroId = pool[math.min(math.floor(rng() * #pool) + 1, #pool)]
 	local joined = give(data, heroId)

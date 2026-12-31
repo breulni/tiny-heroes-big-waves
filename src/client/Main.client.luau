@@ -52,7 +52,7 @@ end)
 
 require(script.Parent.world.Sound).start()
 RunView.start()
-require(script.Parent.world.Possess).init()
+require(script.Parent.world.Fight).init()
 require(script.Parent.world.Ambience).apply("Lobby")
 require(script.Parent.world.LobbyView).start()
 for _, name in
@@ -65,6 +65,7 @@ for _, name in
 		"PlayerListGuard",
 		"LobbyMenu",
 		"PlayScreen",
+		"HeroPick",
 		"TeamScreen",
 		"SummonScreen",
 		"ShopScreen",

@@ -20,7 +20,7 @@ Maps.defs = {
 		waves = 10, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
 		hpScale = 1.3,
-		tune = { Nightmare = 1.05 },
+		tune = { Nightmare = 0.92 },
 		startCoins = 500,
 		paths = {
 			{
@@ -83,7 +83,7 @@ Maps.defs = {
 		waves = 15,
 		blurb = "Two roads meet on the ice. Razor crabs move fast.",
 		hpScale = 0.82,
-		tune = { Nightmare = 1.2 },
+		tune = { Nightmare = 0.92 },
 		startCoins = 550,
 		paths = {
 			{
@@ -158,7 +158,7 @@ Maps.defs = {
 		waves = 20,
 		blurb = "Heavy armor and wings of ash. A second gate breaks open halfway.",
 		hpScale = 0.74,
-		tune = { Nightmare = 1.47 },
+		tune = { Nightmare = 1.35 },
 		startCoins = 600,
 		paths = {
 			{ { -65, -20 }, { -20, -20 }, { -20, 20 }, { 25, 20 }, { 25, -6 }, { 62, -6 } },
@@ -213,7 +213,7 @@ Maps.defs = {
 		waves = 20,
 		blurb = "Three gates, one crystal. Hold every side.",
 		hpScale = 0.68,
-		tune = { Hard = 1.08, Nightmare = 0.9 },
+		tune = { Hard = 0.95, Nightmare = 0.78 },
 		startCoins = 700,
 		paths = {
 			{ { -70, -28 }, { -42, -28 }, { -42, 24 }, { -18, 24 }, { -18, 8 }, { 0, 8 } },
@@ -278,7 +278,7 @@ Maps.defs = {
 		waves = 20,
 		blurb = "A drowned temple in a wide swamp. Brutes burst into drowners.",
 		hpScale = 0.57,
-		tune = { Hard = 1.03, Nightmare = 0.83 },
+		tune = { Hard = 1.15, Nightmare = 1.0 },
 		startCoins = 800,
 		stars = 1.15,
 		half = { 94, 56 },
@@ -371,7 +371,7 @@ Maps.defs = {
 		waves = 20,
 		blurb = "Long roads through a buried city. The guards rise again.",
 		hpScale = 0.36,
-		tune = { Hard = 1.12, Nightmare = 0.92 },
+		tune = { Hard = 1.08, Nightmare = 0.88 },
 		startCoins = 900,
 		stars = 1.3,
 		half = { 110, 64 },
@@ -488,7 +488,7 @@ Maps.defs = {
 		waves = 20,
 		blurb = "Four gates around one crystal, at the end of the world.",
 		hpScale = 0.33,
-		tune = { Hard = 1.08, Nightmare = 0.93 },
+		tune = { Hard = 0.92, Nightmare = 0.8 },
 		startCoins = 1000,
 		stars = 1.5,
 		half = { 126, 72 },

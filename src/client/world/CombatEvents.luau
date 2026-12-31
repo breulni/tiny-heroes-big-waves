@@ -1,15 +1,12 @@
 -- Turns the fight on the server into one readable blow at a time: swing, shot, impact, and only then the death.
 -- The server decides hits at once; here a monster waits to fall until the projectile has arrived.
 local Shared = game:GetService("ReplicatedStorage").Shared
-local Balance = require(Shared.config.Balance)
 local Heroes = require(Shared.config.Heroes)
 local HeroStats = require(Shared.HeroStats)
 local HeroModels = require(Shared.models.HeroModels)
-local Store = require(script.Parent.Parent.Store)
 local Effects = require(script.Parent.Effects)
 local HeroAttacks = require(script.Parent.HeroAttacks)
 local HeroSpecials = require(script.Parent.HeroSpecials)
-local HeroStrikes = require(script.Parent.HeroStrikes)
 local HeroView = require(script.Parent.HeroView)
 local MonsterView = require(script.Parent.MonsterView)
 local Numbers = require(script.Parent.Numbers)
@@ -45,8 +42,8 @@ local SPECIAL_FACTOR = {
 	Inferno = 5,
 }
 local NUMBER_GAP = 0.7
-local STRIKE_FORCE = 2.2 -- lifts what survives off its feet
-local STAGGER = 1.7 -- times the radius of a strike: how far the ground shakes
+local HERO_NUMBER = Color3.fromRGB(255, 224, 130)
+local NO_STATS = {}
 
 local blows = {} -- [monsterId] = { at, from, power, fire } of the blow that lands last
 local numberAt = {}
@@ -103,13 +100,10 @@ local function land(targets, first, step, from, power, fire)
 	end
 end
 
-local function number(target, amount, stats, driven, color, big, wait)
+local function number(target, amount, stats, color, big, wait)
 	local armor = target.def.armor
 	if armor > 0 then
 		amount *= (1 - armor * (1 - (stats.pierce or 0))) * (stats.armorBonus or 1)
-	end
-	if driven then
-		amount *= Balance.DRIVE_DAMAGE or 1
 	end
 	Effects.after(wait, function()
 		Numbers.damage(target.centre + Vector3.new(0, target.height * 0.4, 0), amount, color, big)
@@ -138,7 +132,7 @@ function CombatEvents.attack(event, run)
 	if (ctx.champion or heroId == "PiratePip") and now - (numberAt[event.tower] or 0) > NUMBER_GAP then
 		numberAt[event.tower] = now
 		local color = HeroModels.COLORS[heroId]
-		number(ctx.targets[1], event.damage or ctx.stats.damage, ctx.stats, tower.driver, color, false, first)
+		number(ctx.targets[1], event.damage or ctx.stats.damage, ctx.stats, color, false, first)
 	end
 end
 
@@ -166,35 +160,22 @@ function CombatEvents.special(event, run)
 		if i > 4 then
 			break
 		end
-		number(target, amount, ctx.stats, tower.driver, color, true, first + (i - 1) * step)
+		number(target, amount, ctx.stats, color, true, first + (i - 1) * step)
 	end
 end
 
-function CombatEvents.strike(event, run)
-	local ctx, tower = context(event, run)
-	if not ctx then
-		return
-	end
-	local spot = run.origin + Vector3.new(event.x, 0, event.z)
-	local mine = Store.get("possess") == event.tower
-	local _, wind = HeroView.attack(event.tower)
-	-- the blow has to answer the button, so hardly any wind up
-	wind = math.min(wind, 0.12)
-	local color = HeroModels.COLORS[tower.heroId]
-	Effects.after(wind, function()
-		HeroStrikes.play(tower.heroId, ctx.base, spot, event.radius, color, mine, #event.targets)
-		Sound.play("strike")
-		MonsterView.stagger(spot, event.radius * STAGGER)
-	end)
-	land(ctx.targets, wind, 0, ctx.base, STRIKE_FORCE, BURNS[tower.heroId])
-	if mine then
-		local amount = event.damage or ctx.stats.damage / ctx.stats.interval * Balance.STRIKE_POWER
-		for i, target in ctx.targets do
+-- What the hero of a player hits, `wait` seconds from now. Returns the monsters.
+function CombatEvents.hero(event, from: Vector3, wait: number, power: number, mine: boolean)
+	local targets = targetsOf(event.targets)
+	land(targets, wait, 0, from, power, false)
+	if mine and event.damage then
+		for i, target in targets do
 			if i <= 5 then
-				number(target, amount, ctx.stats, true, color, true, wind)
+				number(target, event.damage, NO_STATS, HERO_NUMBER, power > 1, wait)
 			end
 		end
 	end
+	return targets
 end
 
 -- Seconds until the blow that belongs to this event batch lands on a monster.

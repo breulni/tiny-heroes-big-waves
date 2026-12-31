@@ -2,6 +2,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Balance = require(Shared.config.Balance)
 local Heroes = require(Shared.config.Heroes)
+local Classes = require(Shared.config.Classes)
 local Rarities = require(Shared.config.Rarities)
 local Skins = require(Shared.config.Skins)
 local Traits = require(Shared.config.Traits)
@@ -26,6 +27,7 @@ function PlayerData.template()
 		summons = 0,
 		heroes = heroes,
 		team = table.clone(Heroes.STARTERS),
+		class = Classes.FIRST, -- the hero this player is in a mission
 		extraTeamSlot = false,
 		wins = {},
 		daily = { lastDay = 0, streak = 0 },
@@ -66,6 +68,9 @@ function PlayerData.sanitize(data)
 		team = table.clone(Heroes.STARTERS)
 	end
 	data.team = team
+	if not Classes.get(data.class) then
+		data.class = Classes.FIRST
+	end
 	if data.pass.season ~= BattlePass.SEASON then
 		data.pass =
 			{ season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
@@ -94,11 +99,19 @@ function PlayerData.setTeam(data, team, flags)
 	return true
 end
 
+function PlayerData.setClass(data, classId)
+	if not Classes.get(classId) then
+		return false, "You can't pick that hero yet."
+	end
+	data.class = classId
+	return true
+end
+
 function PlayerData.unlockChampion(data, heroId)
 	local def = Heroes.get(heroId)
 	local owned = def and data.heroes[heroId]
 	if not owned then
-		return false, "You don't have this hero yet."
+		return false, "You don't have this defender yet."
 	end
 	if owned.champion then
 		return false, "Already unlocked."
@@ -119,7 +132,7 @@ end
 function PlayerData.rerollTrait(data, heroId, rng)
 	local owned = Heroes.get(heroId) and data.heroes[heroId]
 	if not owned then
-		return false, "You don't have this hero yet."
+		return false, "You don't have this defender yet."
 	end
 	if data.rerollTokens > 0 then
 		data.rerollTokens -= 1
@@ -135,7 +148,7 @@ end
 function PlayerData.equipSkin(data, heroId, skinId)
 	local owned = Heroes.get(heroId) and data.heroes[heroId]
 	if not owned then
-		return false, "You don't have this hero yet."
+		return false, "You don't have this defender yet."
 	end
 	if skinId == nil then
 		owned.skin = nil
@@ -169,7 +182,7 @@ function PlayerData.loadout(data)
 		local owned = data.heroes[heroId]
 		heroes[heroId] = { champion = owned.champion, trait = owned.trait, skin = owned.skin }
 	end
-	return { team = table.clone(data.team), heroes = heroes }
+	return { team = table.clone(data.team), heroes = heroes, class = data.class }
 end
 
 return PlayerData

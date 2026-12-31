@@ -27,7 +27,7 @@ return {
 	},
 	Grumblestump = {
 		name = "Grovebreaker",
-		hint = "Stuns heroes",
+		hint = "Stuns defenders",
 		hp = 5,
 		speed = 7,
 		armor = 0,
@@ -39,7 +39,7 @@ return {
 	},
 	KingMossback = {
 		name = "Mossback the Devourer",
-		hint = "Calls Rotlings, stuns heroes",
+		hint = "Calls Rotlings, stuns defenders",
 		hp = 5,
 		speed = 5.2,
 		armor = 0,
@@ -76,7 +76,7 @@ return {
 	},
 	WalrusWarden = {
 		name = "Tusk Warden",
-		hint = "Armored, stuns heroes",
+		hint = "Armored, stuns defenders",
 		hp = 4.5,
 		speed = 7.4,
 		armor = 0.25,
@@ -188,7 +188,7 @@ return {
 	},
 	Siegebreaker = {
 		name = "Siegebreaker",
-		hint = "Stuns heroes, rages",
+		hint = "Stuns defenders, rages",
 		hp = 5,
 		speed = 6.8,
 		armor = 0.2,
@@ -239,7 +239,7 @@ return {
 	},
 	MireHydra = {
 		name = "Mire Hydra",
-		hint = "Stuns heroes, calls Leapers",
+		hint = "Stuns defenders, calls Leapers",
 		hp = 5,
 		speed = 8.2,
 		armor = 0.1,
@@ -300,7 +300,7 @@ return {
 	},
 	JackalColossus = {
 		name = "Obsidian Colossus",
-		hint = "Shielded, stuns heroes",
+		hint = "Shielded, stuns defenders",
 		hp = 4.5,
 		speed = 10.5,
 		armor = 0.25,

@@ -1,4 +1,4 @@
--- Camera shake: every hit adds an amount that dies out. CameraRig and Possess multiply Shake.offset() into the camera.
+-- Camera shake: every hit adds an amount that dies out. CameraRig and Fight multiply Shake.offset() into the camera.
 local Effects = require(script.Parent.Effects)
 
 local Shake = {}

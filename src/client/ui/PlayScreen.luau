@@ -6,6 +6,7 @@ local Difficulties = require(Shared.config.Difficulties)
 local Maps = require(Shared.config.Maps)
 local Progress = require(Shared.Progress)
 local Store = require(script.Parent.Parent.Store)
+local HeroPick = require(script.Parent.HeroPick)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
 local MapArt = require(script.Parent.MapArt)
@@ -38,16 +39,18 @@ local function start(solo: boolean)
 	if selected.endless then
 		mapId, difficultyId = lobby and lobby.endlessMap or Maps.ORDER[1], Difficulties.ORDER[1]
 	end
-	local ok = ScreenUtil.request("createParty", {
+	local order = {
 		mapId = mapId,
 		difficultyId = difficultyId,
 		mode = if selected.endless then "endless" else "story",
 		privacy = if friendsOnly and not solo then "friends" else "open",
 		solo = solo,
-	})
-	if ok then
-		ScreenUtil.close()
-	end
+	}
+	HeroPick.open(function()
+		if ScreenUtil.request("createParty", order) then
+			ScreenUtil.close()
+		end
+	end)
 end
 
 -- What keeps the current choice closed, nil when it is open.
@@ -307,9 +310,11 @@ local function partyRow(list: Instance, order: number, party)
 		Position = UDim2.new(1, -6, 0.5, 0),
 		Parent = row,
 	}, function()
-		if ScreenUtil.request("joinParty", { partyId = party.id }) then
-			ScreenUtil.close()
-		end
+		HeroPick.open(function()
+			if ScreenUtil.request("joinParty", { partyId = party.id }) then
+				ScreenUtil.close()
+			end
+		end)
 	end)
 end
 

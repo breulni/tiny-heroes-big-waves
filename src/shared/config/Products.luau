@@ -59,7 +59,7 @@ local Products = {
 			robux = 199,
 			flag = "teamSlot",
 			starPrice = 400,
-			text = "Bring 6 heroes instead of 5",
+			text = "Bring 6 defenders instead of 5",
 		},
 		PremiumPass = {
 			name = "Premium Pass",

@@ -220,13 +220,6 @@ IconArt.icons = {
 			"fill d 30,40 44,40 44,51 62,34 30,34",
 		},
 	},
-	swap = {
-		"ffbe46",
-		{
-			"FILL m 6,20 36,20 36,8 60,25 36,42 36,30 6,30",
-			"FILL steelL 58,46 28,46 28,58 4,41 28,34 28,36 58,36",
-		},
-	},
 	lock = {
 		"e0a240",
 		{
@@ -340,7 +333,39 @@ IconArt.icons = {
 			"line gold 4 17,23 11,31",
 		},
 	},
-	-- BECOME: a warrior's mask, half of it lit by the player's crystal.
+	bow = {
+		"82dc64",
+		{
+			"LINE wood 7 16,4 34,10 46,24 48,40 40,56 30,62",
+			"LINE m 2 16,4 30,62",
+			"LINE m 4 4,44 54,20",
+			"FILL m 62,16 48,16 53,28",
+			"LINE m 5 4,44 12,34",
+			"LINE m 5 4,44 16,46",
+		},
+	},
+	arrows = {
+		"82dc64",
+		{
+			"LINE m 5 12,4 12,38",
+			"FILL m 4,34 20,34 12,50",
+			"LINE m 5 32,14 32,46",
+			"FILL m 24,42 40,42 32,60",
+			"LINE m 5 52,2 52,34",
+			"FILL m 44,30 60,30 52,46",
+		},
+	},
+	quake = {
+		"ff6a28",
+		{
+			"FILL m 32,4 40,34 24,34",
+			"FILL m 12,16 24,40 10,42",
+			"FILL m 52,16 54,42 40,40",
+			"LINE m 5 4,48 22,46 32,54 44,46 60,48",
+			"LINE m 4 32,54 28,62",
+		},
+	},
+	-- FIGHT: a warrior's mask, half of it lit by the player's crystal.
 	become = {
 		"e0a240",
 		{

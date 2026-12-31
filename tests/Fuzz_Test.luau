@@ -54,12 +54,12 @@ local function act(sim, random)
 	elseif roll < 0.88 then
 		sim:chooseRelic(user, random:NextInteger(1, 3))
 	elseif roll < 0.9 then
-		sim:possess(user, anyTower)
+		sim:skill(user)
 	elseif roll < 0.92 then
-		sim:steer(user, random:NextNumber() * 4 - 2, random:NextNumber() * 4 - 2)
-		sim:strike(user)
+		sim:walk(user, random:NextNumber() * 200 - 100, random:NextNumber() * 200 - 100, 1, 0)
+		sim:attack(user)
 	elseif roll < 0.93 then
-		sim:release(user)
+		sim:attack(user)
 	elseif roll < 0.95 then
 		sim:startWave()
 	else
@@ -69,9 +69,8 @@ local function act(sim, random)
 			"nonsense slot accepted"
 		)
 		assert(not sim:upgrade(user, nonsense), "nonsense tower accepted")
-		assert(not sim:possess(user, if nonsense == 1 then 0 else nonsense), "nonsense hero accepted")
 		assert(not sim:target(user, anyTower, nonsense), "nonsense target accepted")
-		sim:steer(user, nonsense, nonsense)
+		sim:walk(user, nonsense, nonsense, nonsense, nonsense)
 		assert(nonsense == 1.5 or not sim:setSpeed(nonsense), "nonsense speed accepted")
 	end
 end
@@ -82,11 +81,6 @@ local function verify(sim)
 	assert(sim:playerCount() <= Balance.MAX_PLAYERS_PER_RUN, "too many players")
 	for slot, id in sim.slots do
 		assert(sim.towers[id] and sim.towers[id].slot == slot, "slot table broken")
-	end
-	local halfX, halfZ = Maps.half(sim.mapId)
-	for _, tower in sim.towers do
-		assert(math.abs(tower.x) <= halfX and math.abs(tower.z) <= halfZ, "hero outside the arena")
-		assert(tower.def.hunt or tower.driver or tower.x == tower.homeX, "hero away from its spot")
 	end
 	for _, monster in sim.monsters do
 		assert(monster.hp > 0 and monster.hp <= monster.maxHp, "monster health " .. monster.hp)

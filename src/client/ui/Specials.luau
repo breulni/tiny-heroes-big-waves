@@ -125,7 +125,7 @@ end
 local function visibility()
 	local selection = Store.get("selection")
 	-- They hang over the lowest spots of the map, so they make room while the player picks one.
-	row.Visible = Store.get("possess") == nil and not (selection and selection.kind == "place")
+	row.Visible = Store.get("fighting") ~= true and not (selection and selection.kind == "place")
 end
 
 local function refresh(run)
@@ -203,7 +203,7 @@ function Specials.start(root: Frame)
 	})
 	Store.observe("run", refresh)
 	Store.observe("selection", visibility)
-	Store.observe("possess", visibility)
+	Store.observe("fighting", visibility)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

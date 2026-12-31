@@ -157,6 +157,12 @@ function MonsterView.get(id: number)
 	return monsters[id]
 end
 
+function MonsterView.each(action: (any) -> ())
+	for _, monster in monsters do
+		action(monster)
+	end
+end
+
 function MonsterView.position(id: number): Vector3?
 	local target = MonsterView.target(id)
 	return target and target.foot

@@ -69,9 +69,8 @@ local RUN_ACTIONS = {
 	"target",
 	"overdrive",
 	"relic",
-	"possess",
-	"release",
-	"strike",
+	"attack",
+	"skill",
 	"startWave",
 	"setSpeed",
 	"again",
@@ -223,6 +222,9 @@ withData("summon", function(data, payload, _, player)
 end)
 withData("setTeam", function(data, payload, flags)
 	return PlayerData.setTeam(data, payload.team, flags)
+end)
+withData("setClass", function(data, payload)
+	return PlayerData.setClass(data, payload.classId)
 end)
 withData("unlockChampion", function(data, payload)
 	return PlayerData.unlockChampion(data, payload.heroId)

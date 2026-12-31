@@ -1,10 +1,9 @@
 -- Overview camera for a run: every road that is in use in view, with drag to pan and wheel or pinch to zoom.
 -- When a gate is about to open the view widens to its road, until the player takes the camera.
--- The player can switch to the normal avatar camera and back.
+-- While the player fights (see Fight) the normal avatar camera is used.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
 local Maps = require(game:GetService("ReplicatedStorage").Shared.config.Maps)
 local Shake = require(script.Parent.Shake)
 
@@ -15,8 +14,9 @@ local PITCH = math.rad(54)
 local CLOSEST = 45 -- studs, the furthest a player can zoom in
 local COMFORT = 125 -- studs: closer than this the camera does not come by itself
 local ROADSIDE = 20 -- hero spots this close to a road belong to the view of that road
-local active, overview = false, true
-local held = false -- Possess has the camera
+local active = false
+local held = false -- the player fights: Fight and the normal avatar camera have the view
+local controls -- of the avatar, from the PlayerModule
 local origin = Vector3.zero
 local zoom, pan = 1, Vector2.zero
 local dragging: InputObject? = nil
@@ -189,10 +189,6 @@ local function update()
 	if held or not active or not camera then
 		return
 	end
-	if not overview then
-		camera.CFrame *= Shake.offset(24)
-		return
-	end
 	camera.CameraType = Enum.CameraType.Scriptable
 	fit(camera.ViewportSize)
 	local frame, distance = overviewFrame()
@@ -219,9 +215,18 @@ local function setZoom(value)
 	clampPan()
 end
 
--- Thumbstick and jump button only take up space while looking at the whole map.
+-- Over the map the avatar stands still and its thumbstick is gone. This asks the controls of the avatar themselves:
+-- GuiService.TouchControlsEnabled hides them too, but we never saw it bring them back on a real phone.
 local function updateControls()
-	GuiService.TouchControlsEnabled = held or not (active and overview)
+	if not controls then
+		local scripts = Players.LocalPlayer:WaitForChild("PlayerScripts")
+		controls = require(scripts:WaitForChild("PlayerModule")):GetControls()
+	end
+	if held or not active then
+		controls:Enable()
+	else
+		controls:Disable()
+	end
 end
 
 local function use(mapId, wave)
@@ -240,7 +245,7 @@ function CameraRig.enter(arenaOrigin: Vector3, mapId: string, wave: number)
 	use(mapId, wave)
 	halfX, halfZ = Maps.half(mapId)
 	fitted.viewport, touched = Vector2.zero, false
-	origin, active, overview = arenaOrigin, true, true
+	origin, active = arenaOrigin, true
 	lobbyFrames = 0
 	glide, swoop = nil, nil
 	zoom, pan = 1, Vector2.zero
@@ -257,7 +262,7 @@ function CameraRig.widen(mapId: string, wave: number)
 	if touched then
 		return
 	end
-	if overview and not held then
+	if not held then
 		local camera = workspace.CurrentCamera
 		glide = { from = camera.CFrame, fov = camera.FieldOfView, at = os.clock(), time = 1.6 }
 	end
@@ -274,29 +279,14 @@ function CameraRig.exit()
 	camera.FieldOfView = 70
 end
 
-function CameraRig.toggle(): boolean
-	glide, swoop = nil, nil
-	overview = not overview
-	updateControls()
-	if not overview then
-		local camera = workspace.CurrentCamera
-		camera.CameraType = Enum.CameraType.Custom
-		camera.FieldOfView = 70
-	end
-	return overview
-end
-
--- While a player is a hero, Possess moves the camera. Letting go gives back the view they had.
+-- While a player fights the camera follows the avatar. Stopping gives back the view over the map.
 function CameraRig.hold(on: boolean)
 	held = on
 	dragging, swoop, glide = nil, nil, nil
 	updateControls()
-	if not on and active and overview then
+	if not on and active then
 		local camera = workspace.CurrentCamera
 		glide = { from = camera.CFrame, fov = camera.FieldOfView, at = os.clock(), time = 0.7 }
-	end
-	if not on and active and not overview then
-		workspace.CurrentCamera.FieldOfView = 70
 	end
 end
 
@@ -313,7 +303,7 @@ CameraRig.shake = Shake.add
 CameraRig.offset = Shake.offset
 
 function CameraRig.isOverview()
-	return active and overview and not held
+	return active and not held
 end
 
 function CameraRig.start()

@@ -65,7 +65,7 @@ Relics.defs = {
 	},
 	HawkEye = {
 		name = "Hawk Eye",
-		text = "All heroes see 15% further.",
+		text = "All defenders see 15% further.",
 		icon = "eye",
 		color = c(120, 230, 140),
 		range = 0.15,
@@ -79,7 +79,7 @@ Relics.defs = {
 	},
 	LoneWolf = {
 		name = "Lone Wolf",
-		text = "Heroes with no other hero close by deal 45% more damage.",
+		text = "Defenders with no other defender close by deal 45% more damage.",
 		icon = "wolf",
 		color = c(170, 180, 200),
 		radius = 14,
@@ -87,7 +87,7 @@ Relics.defs = {
 	},
 	IronPhalanx = {
 		name = "Iron Phalanx",
-		text = "Heroes deal 7% more damage for every hero close by, up to 28%.",
+		text = "Defenders deal 7% more damage for every defender close by, up to 28%.",
 		icon = "shield",
 		color = c(150, 170, 200),
 		radius = 14,
@@ -112,7 +112,7 @@ Relics.defs = {
 	},
 	GiantSlayer = {
 		name = "Giant Slayer",
-		text = "Heroes deal 35% more damage to bosses.",
+		text = "Defenders deal 35% more damage to bosses.",
 		icon = "skull",
 		color = c(255, 90, 90),
 		bonus = 0.35,
