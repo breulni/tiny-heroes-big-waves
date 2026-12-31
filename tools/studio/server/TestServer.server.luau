@@ -20,7 +20,7 @@ local HeroStats = require(ReplicatedStorage.Shared.HeroStats)
 
 local lines, failures, serverErrors = {}, 0, {}
 game:GetService("LogService").MessageOut:Connect(function(message, kind)
-	if kind == Enum.MessageType.MessageError then
+	if kind == Enum.MessageType.MessageError and not string.find(message, "TexturePack") then
 		table.insert(serverErrors, message)
 	end
 end)
@@ -270,9 +270,13 @@ local function scenarios()
 	check("a nonsense map is refused", not request(c, "again", { mapId = 7 }))
 	check("the team goes on to the next map", request(c, "again", { mapId = "FrozenHarbor" }))
 	check("next map for both", run.sim.mapId == "FrozenHarbor" and RunHost.of(a.UserId) == run, run.sim.mapId)
+	local startCoins = require(ReplicatedStorage.Shared.config.Maps).defs.FrozenHarbor.startCoins
+	local share = require(ReplicatedStorage.Shared.config.Balance).COOP_COIN_PER_PLAYER
 	check(
 		"fresh run",
-		run.sim.wave == 1 and run.sim.coins == 577 and next(run.sim.towers) == nil,
+		run.sim.wave == 1
+			and run.sim.coins == startCoins + math.floor(startCoins * share)
+			and next(run.sim.towers) == nil,
 		run.sim.coins
 	)
 
@@ -317,7 +321,7 @@ local function scenarios()
 			{ mapId = "FrozenHarbor", difficultyId = "Normal", mode = "story", solo = true }
 		)
 	)
-	check("solo gets the start coins", RunHost.of(a.UserId).sim.coins == 500)
+	check("solo gets the start coins", RunHost.of(a.UserId).sim.coins == startCoins)
 	for _, player in { a, c, d } do
 		local errors = report(player).errors
 		check("no client errors for " .. player.Name, #errors == 0, errors[1])

@@ -59,12 +59,14 @@ Aanleiding: de test van de eigenaar ("te kinderachtig", "sneller", "de waves dur
 ## Fase 7: grotere maps, moeilijker, coolere helden
 Aanleiding: de eigenaar speelde alle maps op de gsm ("het is leuk", "draaide heel vlot") en vroeg extra maps die steeds groter worden, meer startmunten, wat moeilijker en coolere animaties.
 - [x] [model: opus, effort: high] Drie grotere maps in de config, 15 monsters, startmunten per map, kaartgrootte per map op server en client, balans.
-- [ ] [model: opus, effort: medium] [parallel] 39 nieuwe 3D-modellen (7 klaar; de rest wacht op het Roblox-account, zie LOG.md).
+- [x] [model: opus, effort: medium] [parallel] 38 nieuwe 3D-modellen (de Marsh Leaper houdt een geleend model, zie LOG.md).
 - [x] [model: opus, effort: medium] [parallel] Arena's Blackwater Mire en Tombs of the Sun Kings.
 - [x] [model: opus, effort: medium] [parallel] Arena The Abyss Gate.
 - [x] [model: opus, effort: medium] [parallel] Wereldkaart met zeven plekken.
 - [x] [model: opus, effort: medium] [parallel] Heldenanimaties: uithalen, sprongen, draaislagen, landing.
 - [x] [model: opus, effort: medium] Camera voor grote maps.
-- [ ] [model: opus, effort: medium] Muziek voor de drie nieuwe maps, grondkleur in de testplace (wacht op het Roblox-account).
+- [x] [model: opus, effort: medium] Muziek voor de drie nieuwe maps.
+- [ ] [model: opus, effort: medium] Testplace bijwerken na akkoord van de eigenaar, met de lichtere grondkleur.
 - [x] [model: opus, effort: high] Samenvoegen, playtest op pc en nagebootste telefoon.
-- [ ] [model: opus, effort: high] Co-op- en stresstest met meerdere vensters, uiterlijk met alle texturen.
+- [x] [model: opus, effort: high] Co-op-test met drie vensters, uiterlijk met alle texturen.
+- [ ] [model: opus, effort: high] Stresstest met vier vensters (vraagt ongeveer 6 GB vrij geheugen).

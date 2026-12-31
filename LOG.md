@@ -263,3 +263,26 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 2. Alles op beeld nalopen met texturen, vooral de monsters met een geleend model, de poort van The Abyss Gate en de losse armen.
 3. Co-op- en stresstest, eigen muziek voor de drie nieuwe maps.
 4. Na akkoord van de eigenaar: testplace bijwerken.
+
+## 31 december 2026: account terug, modellen af (Claude Code, Opus 5.6)
+
+**Waarom het account dicht ging**
+- De eigenaar stuurde het bericht van Roblox: "seksuele content", met een plaatje van één model. Dat was het beeld "kneeling horned demon statue" voor The Abyss Gate. De modelgenerator maakte daar zelf een knielende vrouw met een bijna bloot lijf van. De fout zat in onze beschrijving: een mensfiguur zonder een woord over kleding.
+- Nagekeken: alle 402 onderdelen die in de game zitten, zijn goedgekeurd.
+
+**Wat dit moet voorkomen**
+- Alle beschrijvingen herschreven: alleen pantser, stof en materiaal. Beelden zijn nu een stenen helm of een stenen gezicht in plaats van een figuur.
+- `tools/models/safety.luau`: lijst met woorden die nooit verstuurd worden. `lune run tools/models/check` controleert alles.
+- `generate.luau` stopt helemaal bij de eerste weigering en laat `STOPPED.txt` achter. Weigering binnen enkele seconden: alleen de tekst, niets gemaakt. Weigering later: het plaatje, en dan eerst de eigenaar vragen.
+- De andere 24 heldvormen worden niet gesplitst. Losse lichaamsdelen uploaden is het risico niet waard; de helden bewegen als één geheel ook goed.
+
+**Gemaakt**
+- 14 monsters en 17 decorstukken. De Marsh Leaper werd twee keer op de tekst geweigerd en houdt een geleend model in een andere kleur.
+- Eigen muziek voor de drie maps (APMOfficial): Threat Of Death, Foundation Of An Empire A, Domination A. Claude kan niet luisteren, dus de eigenaar moet oordelen.
+- Heksenhut, totems, tempel en steenkoppen donkerder; het moeras iets lichter.
+
+**Getest**
+- 160 unittests. Gevechten op alle drie de maps op een nagebootste iPhone 7, met alle texturen.
+- Co-op met drie vensters: 87 van 92 goed. Twee controles verwachtten nog het oude startgeld (test aangepast, leest het nu uit de config), drie zagen een melding van Studio over texturen. In de logboeken staat geen enkele scriptfout. De test is na die aanpassing niet opnieuw gedraaid: het geheugen liep vol omdat er ook vensters van andere games openstonden.
+- Niet gedaan: de stresstest met vier vensters, om dezelfde reden.
+- Geleerd: controleer het vrije geheugen vlak voor een test met meerdere vensters, niet erna. Vier vensters vragen ongeveer 6 GB.
