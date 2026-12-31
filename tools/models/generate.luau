@@ -1,18 +1,28 @@
 -- Generates every model in manifest.luau that meshes.json does not have yet, several at once.
 -- lune run tools/models/generate <bridge dir> [workers] [only pattern]
+-- One refusal by the moderation can block the whole Roblox account, so the first one ends everything: a stop file
+-- is left behind and nothing is sent until a human has looked at it and removed it.
 -- The bridge is a small relay to the Studio MCP server; meshes are uploaded to the account that is logged in there.
 local process = require("@lune/process")
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 local task = require("@lune/task")
 local manifest = require("./manifest")
+local safety = require("./safety")
 
 local bridge, workers, only = process.args[1], tonumber(process.args[2] or "6"), process.args[3] or ""
 local FILE = "tools/models/meshes.json"
 local meshes = if fs.isFile(FILE) then serde.decode("json", fs.readFile(FILE)) else {}
 
+local STOP = "tools/models/STOPPED.txt"
+assert(not fs.isFile(STOP), "The moderation refused something, read " .. STOP)
+local stopped = false
+
 local serial = 0
 local function send(tool, arguments)
+	if stopped then
+		return nil, "stopped"
+	end
 	serial += 1
 	local name = `gen_{math.floor(os.clock() * 1e6)}_{serial}.json`
 	local studio = string.match(fs.readFile(bridge .. "/call.luau"), 'args%.studio_id = "([^"]+)"')
@@ -97,6 +107,10 @@ print(#queue, "to generate")
 
 local function make(key)
 	local prompt, size, triangles, parts = table.unpack(manifest[key], 1, 4)
+	local risky = safety(prompt)
+	if risky then
+		return "not sent, risky word: " .. risky
+	end
 	local result, problem = call("generate_mesh", {
 		textPrompt = prompt,
 		maxTriangles = triangles,
@@ -134,6 +148,11 @@ for _ = 1, workers do
 			local key = table.remove(queue, 1) :: string
 			local from = os.clock()
 			local problem = make(key)
+			local lower = string.lower(problem or "")
+			if string.find(lower, "moderat") or string.find(lower, "403") then
+				stopped, queue = true, {}
+				fs.writeFile(STOP, `{key}: {problem}\n`)
+			end
 			if problem and string.find(problem, "Rate limit") then
 				table.insert(queue, 1, key)
 				print("rate limit, waiting", key)
