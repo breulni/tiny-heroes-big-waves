@@ -26,12 +26,12 @@ Tiny Heroes, Big Waves [Tower Defense]
 **Beschrijving** (onder 1000 tekens; de limiet zelf is [niet geverifieerd])
 
 ```
-Place your heroes. Then BECOME them.
+Build the defense. Then fight in it yourself.
 
-Hold the path against the horde, jump into any hero you placed, and fight in the middle of the battle.
+Hold the path against the horde. Pick your hero, put on the armor and fight in the middle of the battle.
 
-⚔️ 8 heroes with 4 forms each: from Oven Hand to Oven Titan, from Hatchling to Sky Tyrant
-👑 Become your hero: walk, strike, and dodge the slam of a giant boss
+⚔️ 8 defenders with 4 forms each: from Oven Hand to Oven Titan, from Hatchling to Sky Tyrant
+👑 Be the hero: a Warrior who shatters the ground or a Ranger who makes it rain arrows, and dodge the slam of a giant boss
 🔮 Choose a relic between waves, every run plays differently
 🗺️ 7 maps, each one bigger than the last: from Duskfall Village to The Abyss Gate
 🔥 Normal, Hard and Nightmare

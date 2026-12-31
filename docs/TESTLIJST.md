@@ -17,11 +17,12 @@ Telefoon nabootsen: boven het speelveld staat een apparaatkeuze ("Current device
 | STRIKE | spatie of klik | knop |
 | Speciale aanval | Q | knop |
 | WAR CRY | E | knop |
-| Loslaten | X | LEAVE |
+| Aanvallen | spatie of linkermuisknop, ingedrukt houden | ATTACK |
+| Kaart / vechten | R | BUILD / FIGHT |
 
 ## 1. Eerste minuut (als nieuwe speler)
 - [ ] Is zonder uitleg duidelijk wat je moet doen? Heb je binnen 20 seconden iets gedaan?
-- [ ] **FIGHT**: tik op de grote knop linksonder, word een held en sla een groep monsters weg. Voelt dat goed? Zou je dit aan een vriend tonen?
+- [ ] **Kies je held** (Warrior of Ranger) en start de eerste golf. Loop met de duimstick naar de monsters en houd ATTACK ingedrukt. Voelt dat goed? Zou je dit aan een vriend tonen?
 - [ ] Is de stijl nu stoer genoeg?
 
 ## 2. Een hele run

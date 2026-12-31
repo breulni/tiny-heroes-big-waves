@@ -79,3 +79,14 @@ Aanleiding: de eigenaar speelde fase 7 ("wel nice"), had niet ontdekt dat je zel
 - [x] [model: opus, effort: medium] Test met twee spelers en op een nagebootste telefoon.
 - [ ] [model: opus, effort: high] Co-op-test met drie en stresstest met vier vensters, zodra er 6 GB geheugen vrij is.
 - [x] [model: opus, effort: medium] Testplace bijgewerkt (versie 6, privé).
+
+## Fase 9: kies je held
+Aanleiding: "Voeg aparte Hero's toe die je moet selecteren voor de missie. ik denk aan warrior, paladin, mage, ranger. Met eigen equipment en talentree. Dat zijn de heroes die kunnen rondlopen. De towers moeten niet bewegen" en "Voeg ook xp toe zodat we kunnen customizen".
+- [x] [model: opus, effort: high] Stap 1, server: Warrior en Ranger volgen de avatar, aanval, speciale aanval, neergaan. Overnemen en jagers weg. Unittests.
+- [x] [model: opus, effort: high] Stap 1, client: heldenkeuze, harnas op de eigen avatar, camera, knoppen, effecten, geluid.
+- [x] [model: opus, effort: high] Stap 1: balans opnieuw, test met twee spelers en valsspeler, nagebootste iPhone 7.
+- [ ] Stap 1: versie 7 in de privé-testplace (na akkoord) en test door de eigenaar op de gsm.
+- [ ] [model: opus, effort: high] Skins: veel skins voor klassehelden, verdedigers en kristal. Alleen uiterlijk, een groot deel gratis te verdienen. *(Vraag van de eigenaar, doorgestuurd vanuit het Fish the Deep-venster op 31 december 2026: "Steek in alle games veel skins. [...] Geen pay 2 win maar veel skins". Bestaande modellen met andere kleuren en materialen, geen nieuwe generaties.)*
+- [ ] [model: opus, effort: high] Stap 2: ervaring, levels en een talentenboom per klasse.
+- [ ] [model: opus, effort: high] Stap 3: uitrusting (wapen, harnas, amulet) die je wint en op je avatar ziet.
+- [ ] [model: opus, effort: high] Stap 4: Paladin en Mage.

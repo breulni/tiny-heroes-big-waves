@@ -7,7 +7,8 @@ src/shared/config   numbers: heroes, monsters, maps, odds, balance
 src/shared/models   HeroModels, MonsterModels: assemble the meshes from ReplicatedStorage.Models (client only draws them)
 src/shared          pure helpers used on both sides (PathMath, Progress, ...)
 src/server/run      RunSim (pure simulation, no Roblox instances) and RunService (hosts runs, replicates)
-                    Combat, Waves, Abilities (monsters), Relics, Possession (FIGHT), Hunters: the parts RunSim is made of
+                    Combat, Waves, Abilities (monsters), Relics, Fighters (class heroes): the parts RunSim is made of
+                    Avatars: reads where the avatars walk and dresses them
 src/server/world    ArenaBuilder, LobbyBuilder: the 3D world, built from code
 src/server          one file per system: PlayerData, Summon, Parties, Shop, Daily, BattlePass, Router
 src/client          Store, Api, Main.client
@@ -60,8 +61,8 @@ The table is replaced on every change, so always read the newest value. `selecti
 ```
 { won, wave, totalWaves, mode, mapId, difficultyId, stars, luckyTickets, newBest, unlocked = text|nil, stats = { kills, damage, placed } }
 ```
-### Store "possess" and "events"
-`possess` is the towerId of the hero this player is, or nil. `events` holds the last batch of run events for the interface.
+### Store "fighting" and "events"
+`fighting` is true while the player controls their own hero instead of looking at the map. `events` holds the last batch of run events for the interface.
 
 ### Store "screen"
 Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "Pass", "Endless".
@@ -78,7 +79,8 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | target | towerId, mode = "first", "strong", "fast" or "near" | |
 | overdrive | | WAR CRY, needs full energy |
 | relic | index 1..3 | a vote; the most votes win |
-| possess / release / strike | towerId / / | become a hero, let go, big blow |
+| setClass | classId | the hero for the next mission |
+| attack / skill | | skill returns { wait } in seconds |
 | startWave | | (leader only) |
 | setSpeed | speed | (leader only) |
 | leaveRun | | |
@@ -98,9 +100,8 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | buyWithStars | itemKey | |
 | endlessBoard | | { week, entries = { { rank, name, score } }, mine } |
 
-`Api.steer(x, z)` is an unreliable remote with only a direction. The server moves the hero, keeps it inside the arena and decides
-every hit; `client/world/Possess` predicts the own hero and corrects itself with the tail of the snapshot.
-`SeeThrough` makes models between the camera and the own hero glassy; `GroundRing` draws the ring under a driven hero, a
+There is no remote for walking: the server reads the position of the avatar, limits its speed and decides every hit.
+`SeeThrough` makes models between the camera and the own hero glassy; `GroundRing` draws the ring under a hero, a
 champion and a boss slam; `Shake` is camera shake.
 
 ## 3D conventions

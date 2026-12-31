@@ -65,16 +65,15 @@ Resultaat (`result`): zoals voorheen plus `nextMap` (id van de net vrijgespeelde
 `relics`, `freeSummon` (true als er een gratis gegarandeerd nieuwe held klaarstaat), `wavesShort`.
 `profile.freeSummons` = aantal gratis oproepen met gegarandeerd een nieuwe held: `Api.request("summon", { free = true })`.
 
-## De twist: BECOME your heroes
-Eén zin: "Place your heroes. Then BECOME them." Een speler neemt een eigen geplaatste held over, loopt er zelf mee rond over de hele
-arena, slaat met STRIKE en ontwijkt de klap van een baas. De server bepaalt alles; de client stuurt alleen een richting.
-- `Api.request("possess", { towerId = id })`, `Api.request("release", {})`, `Api.request("strike", {})`.
-- `towers[id].driver` = userId of nil. `run.strikeIn` staat niet in de stand: na een gelukte strike is de volgende pas na
-  `Balance.STRIKE_COOLDOWN` seconden mogelijk.
-- Events: `possess` {tower, user}, `release` {tower, user}, `strike` {tower, x, z, radius, targets}, `windup` {id, radius, time} (de
-  baas haalt uit voor een slam: toon een rode cirkel op de grond, wie eruit loopt ontwijkt de klap).
-- `client/world/Possess.luau` (hoofdsessie) doet besturing, camera en positie: `Possess.active()` -> towerId of nil,
-  `Possess.start(towerId)`, `Possess.stop()`, `Possess.frame(towerId)` -> CFrame, isMoving of nil voor elke bestuurde held (ook die van
-  teamgenoten). Store-sleutel `possess` = towerId van je eigen held of nil, voor de HUD.
-- Knoppen (hud): FIGHT als grote gouden knop linksonder en in TowerPanel, en tijdens besturen rechtsonder STRIKE, de special van de held, WAR CRY
-  en een kleine LEAVE; de heldenbalk verdwijnt dan. Links onder blijft vrij voor de duimstick.
+## Klassehelden (fase 9)
+De speler vecht zelf mee met de eigen avatar in het harnas van een klasse. Verdedigers staan stil. De server bepaalt alles; de client
+stuurt alleen "ik val aan" en "speciale aanval". Waar de held staat leest de server van de avatar af, met een maximale snelheid.
+- `Api.request("setClass", { classId })` buiten een missie, `Api.request("attack")`, `Api.request("skill")` -> `{ wait }`.
+- Attributen op de speler: `Hero` (klasse), `HeroHealth` (0 tot 1), `HeroDown`.
+- Events: `blow` {user, step, x, z, targets, damage}, `skill` {user, id, x, z, targets, damage}, `rain` {user, x, z, targets, damage},
+  `down` {user, x, z}, `up` {user}. `windup` {id, radius, time} is de rode cirkel van een baas: wie eruit loopt ontwijkt de klap.
+- `client/world/Fight.luau` doet camera, toetsen en de aanval; `FighterView` en `FighterFx` tekenen hem. Store-sleutel `fighting` = true
+  zolang je je held bestuurt.
+- Knoppen: ATTACK rechtsonder (ingedrukt houden), speciale aanval ernaast, levensbalk in het midden, BUILD rechtsboven. Links onder
+  blijft vrij voor de duimstick. Op de kaart staat daar de gouden FIGHT-knop.
+- Harnas: `shared/models/Gear.luau` hangt losse stukken aan elke avatar. Alleen harnas en wapens, nooit een lichaam.

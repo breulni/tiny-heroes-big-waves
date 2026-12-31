@@ -319,3 +319,26 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 **Testplace bijgewerkt (31 december 2026, met akkoord van de eigenaar)**
 - Tiny-Heroes-Test staat op versie 6 en is gepubliceerd: code gelijk aan deze branch. Door Roblox goedgekeurd, nog steeds privé. Versie 5 is de vorige stand.
 - Nog bij te stellen: de vulkaan op Nightmare is met vier spelers en het sterkste team makkelijker geworden (1,98, was 1,53).
+
+## Fase 9, stap 1: Warrior en Ranger (31 december 2026)
+**Gedaan**
+- Voor elke missie kies je een held. Je eigen Roblox-avatar krijgt het harnas en het wapen van die klasse, loopt met de gewone Roblox-besturing en vecht met ATTACK (ingedrukt houden) en een speciale aanval. Zodra de eerste golf komt, sta je vanzelf op het slagveld. BUILD en FIGHT wisselen tussen kaart en held.
+- Een geplaatste held overnemen en de drie jagers zijn weg. Verdedigers staan weer stil, met de balans van fase 7 als begin.
+- Zeven modellen gemaakt, alleen harnas en wapens. Niets geweigerd.
+
+**Keuzes**
+- In de game heet de speler "hero" en heten de geplaatste figuren "defenders". Anders is "hero" twee dingen tegelijk. In de code blijft het heroId, om opgeslagen gegevens niet te breken.
+- Schade van een held is een deel van de levenspunten van een gewoon monster in die golf, zodat hij nooit nutteloos of te sterk wordt.
+- De server leest waar de avatar staat en laat de held daar met een maximale snelheid naartoe gaan. Teleporteren levert dus niets op.
+- Op de kaart zet het spel de besturing van de avatar uit via de PlayerModule in plaats van GuiService.TouchControlsEnabled. Het kan de oorzaak zijn dat lopen op de echte gsm niet lukte. Dat is niet bewezen: in Studio was de fout nooit te zien.
+
+**Balans**
+- Met een held werd het spel 1,3 tot 2 keer makkelijker, dus de monsters zijn per map 19 tot 37% taaier. Een extra speler telt voor 100% mee (was 75%). De testspeler wint alles, met op Normal een marge van 1,27 tot 1,98 en op Nightmare van 1,03 tot 1,76. De testspeler vecht zonder pauze; een mens heeft minder marge.
+- Bekend: de Ranger scoort op de late maps wat hoger dan de Warrior.
+
+**Getest**
+- 168 unittests. Twee spelers met echte verzoeken: 36 controles, ook teleporteren, dubbel aanvallen, een gesloten klasse, neergaan en vertrekken midden in een gevecht.
+- Nagebootste iPhone 7: lopen met de duimstick voor en tijdens een golf, ATTACK ingedrukt houden, speciale aanval, knock-out, BUILD. 60 beelden per seconde op The Abyss Gate, gemeten op de pc.
+- Stuk en opgelost: harnas bleef aan na een missie; haar en hoed bleven onzichtbaar.
+- Nog niet: de echte gsm, en drie of vier spelers tegelijk.
+- Geen subagents ingezet: server, besturing en knoppen hingen te nauw samen.

@@ -35,16 +35,14 @@ local function find(character: Model, names): BasePart?
 	return nil
 end
 
--- Hair and hats would stick through the helmet.
-local function tidyHead(character: Model)
+-- Hair and hats would stick through the helmet. They come back when the helmet goes off.
+local function hideHats(character: Model, hidden: boolean)
 	for _, item in character:GetChildren() do
-		if item:IsA("Accessory") then
-			local handle = item:FindFirstChild("Handle")
-			local attachment = handle and handle:FindFirstChildOfClass("Attachment")
-			local name = attachment and attachment.Name or ""
-			if name == "HatAttachment" or name == "HairAttachment" then
-				(handle :: BasePart).Transparency = 1
-			end
+		local handle = item:IsA("Accessory") and item:FindFirstChild("Handle")
+		local attachment = handle and handle:FindFirstChildOfClass("Attachment")
+		local name = attachment and attachment.Name
+		if name == "HatAttachment" or name == "HairAttachment" then
+			(handle :: BasePart).Transparency = if hidden then 1 else 0
 		end
 	end
 end
@@ -53,6 +51,7 @@ function Gear.remove(character: Model)
 	local old = character:FindFirstChild("HeroGear")
 	if old then
 		old:Destroy()
+		hideHats(character, false)
 	end
 end
 
@@ -93,7 +92,7 @@ function Gear.wear(character: Model, classId: string)
 		model:Destroy()
 	end
 	if folder:FindFirstChild("Helmet") then
-		tidyHead(character)
+		hideHats(character, true)
 	end
 	folder.Parent = character
 end

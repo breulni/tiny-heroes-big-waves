@@ -3,20 +3,35 @@
 *Fase 6 (30 december 2026): na de eerste test door de eigenaar ("te kinderachtig", "sneller", "de waves duren te lang") omgebouwd van schattig naar duistere heroïsche fantasy. Wat hieronder staat is de huidige versie.*
 
 ## Hook
-**Place your heroes. Then BECOME them.**
+**Build the defense. Then fight in it yourself.**
 
-Je zet helden langs het pad zoals in elke tower defense, maar op elk moment kruip je in één van hen: je loopt zelf rond over het slagveld, slaat monsters terug en ontwijkt de klap van de eindbaas. Dat is de ene zin die op de thumbnail te zien moet zijn. "Fantasy tower defense" alleen is geen reden om te klikken: zie het onderzoek onderaan.
+Je zet verdedigers langs het pad zoals in elke tower defense, maar jij bent zelf de held: je eigen Roblox-avatar, in het harnas van een klasse die je voor de missie kiest. Je loopt over het slagveld, slaat monsters terug en gaat neer als je te veel klappen krijgt. "Fantasy tower defense" alleen is geen reden om te klikken: zie het onderzoek onderaan.
+
+*Fase 9 (31 december 2026): de eigenaar wil aparte helden om te kiezen (Warrior, Paladin, Mage, Ranger) die rondlopen, en torens die stilstaan. Een geplaatste held overnemen (BECOME) en de jagers zijn daarom weg. In de game heet de speler "hero" en heten de geplaatste figuren "defenders".*
 
 ## Kernloop
 1. Kies een map op de wereldkaart en een moeilijkheid, solo of co-op met 2 tot 4 spelers.
-2. Plaats helden langs het pad met munten uit de run. Ze vallen vanzelf aan.
-3. **FIGHT**: één tik op de grote knop linksonder en je bent zelf een van je helden. Lopen, STRIKE, met één tik naar je volgende held wisselen, de speciale aanval, en WAR CRY die het hele team versnelt.
+2. Kies je **held**: Warrior of Ranger (Paladin en Mage volgen).
+3. Zet verdedigers langs het pad met munten uit de run. Ze vallen vanzelf aan en blijven op hun plek. Zodra de eerste golf komt, sta je zelf op het slagveld: lopen, ATTACK ingedrukt houden, je speciale aanval en WAR CRY die het hele team versnelt. BUILD brengt je terug naar de kaart, FIGHT weer naar je held.
 4. Na golf 3, 7, 11 en 15 kiest iedereen één van drie **relieken**, zodat elke run anders loopt.
 5. Na de laatste golf: sterren, een nieuwe map en na je eerste run een gratis held.
 
 Een run op map 1 duurt 5 tot 7 minuten, op de latere maps 10 tot 14 (zonder versnellen). De oude 12 tot 18 minuten waren te lang: de gemiddelde Roblox-sessie is ongeveer 10 minuten.
 
-## Helden, origineel, geen franchise
+## Klassehelden: wie je zelf bent
+| Klasse | Rol | Sterk | Zwak | Speciale aanval |
+|---|---|---|---|---|
+| Warrior | vooraan | raakt hele groepen, taai | vliegende monsters | Earthbreaker: raakt en verdooft alles rondom |
+| Ranger | jager op afstand | schiet ver, vliegende monsters | snel gewond | Arrow Storm: pijlenregen op de drukste plek |
+| Paladin | beschermer (volgt) | houdt monsters tegen, versterkt verdedigers | weinig schade | volgt |
+| Mage | vernietiger (volgt) | grote magie van ver | breekbaar | volgt |
+
+- Schade van een held is een deel van de levenspunten van een gewoon monster in die golf. Zo blijft hij van de eerste tot de laatste golf nuttig zonder verdedigers overbodig te maken.
+- Neergeslagen: 6 seconden uitgeschakeld en terug bij het begin. Drie seconden zonder klap: je geneest vanzelf.
+- De monsters zijn per map 19 tot 37% taaier dan in fase 7, omdat iedereen nu meevecht. Een extra speler telt zwaarder mee (100% in plaats van 75%).
+- Daarna: ervaring en een talentenboom, uitrusting die je wint en op je avatar ziet, en skins. Uitrusting en talenten verdien je alleen door te spelen. Skins veranderen alleen het uiterlijk.
+
+## Verdedigers, origineel, geen franchise
 Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zichtbaar groter en gevaarlijker.
 
 | Held | Rol | Zeldzaamheid | Laatste vorm |
@@ -24,13 +39,11 @@ Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zi
 | Bram Blackoven | brandende broden, schade in een gebied | common | Oven Titan |
 | Finn Deephook | harpoen, trekt terug en vertraagt | common | Lord of the Abyss |
 | Bea Hivemother | gifzwermen over meerdere monsters | common | Queen of Venom |
-| Berta Forgebreaker | **jager**, snelle hamer, sterk tegen pantser | common | Iron Colossus |
-| Gwen Thornveil | **jager**, wortels houden monsters vast | rare | Wrath of the Wild |
+| Berta Forgebreaker | snelle hamer, sterk tegen pantser | common | Iron Colossus |
+| Gwen Thornveil | wortels houden monsters vast | rare | Wrath of the Wild |
 | Pip Blackpowder | kanon met lange reikwijdte | rare | Terror of the Tides |
 | Wisp Stormcaller | kettingbliksem | epic | Living Storm |
-| Cinderwing | **jager**, vuuradem in een kegel | legendary | Sky Tyrant |
-
-**Jagers** blijven niet op hun plek. Ze lopen zelf op monsters af, binnen een vaste afstand van huis (34 tot 48 studs), en lopen terug als het rustig is. Laat je zelf een jager los, dan is dat zijn nieuwe huis; andere helden gaan terug naar hun plek. Precies drie van de acht helden jagen: als iedereen loopt, doet plaatsen er niet meer toe. Ze bereiken meer monsters en doen daarom minder schade per slag (Berta en Cinderwing ongeveer de helft).
+| Cinderwing | vuuradem in een kegel | legendary | Sky Tyrant |
 
 ## Maps
 Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken onderweg extra poorten open, zodat monsters van meer kanten komen.
@@ -92,6 +105,7 @@ Geen betaalde held die gratis onbereikbaar is, geen kansen verbergen, geen tradi
 2. Fase 6: stoere stijl, kortere runs, BECOME, relieken, monsterkrachten, vierde map.
 3. Fase 7: drie grotere maps (zeven in totaal), 15 nieuwe monsters, meer startmunten, moeilijker, heldenanimaties en een wereldkaart.
 4. Fase 8: FIGHT-knop, wisselen van held en drie jagers die zelf lopen.
+5. Fase 9: klassehelden Warrior en Ranger, met je eigen avatar. BECOME en de jagers zijn weg.
 
 ## Stopcriteria na launch
 - Dag 7: bounce onder 60 seconden en retentie dag 1 bekijken. Dag 1 onder 5% en sessie onder 5 minuten betekent kernloop stuk, één keer groot fixen, anders stoppen. Dag 1 vanaf 10% is mediaan, vanaf 15% sterk, dan pas ads overwegen.
