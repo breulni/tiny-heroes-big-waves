@@ -387,3 +387,17 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - 188 unittests, 46 controles met twee spelers, ook looks dragen die niet van jou zijn en of de ander ze ziet. Gespeeld op een nagebootste iPhone 7: passen, kopen, dragen, vechten met zwaard, hamer en boog.
 - Stuk en opgelost: de comboteller stond over WAR CRY.
 - Niet gemeten: beeldsnelheid op een echte gsm. Geen subagents ingezet: model, opslag en schermen hingen aan dezelfde lijst.
+
+**Levels, talenten, uitrusting, Paladin en Mage (stap 2 tot 4, vraag van de eigenaar, 31 december 2026)**
+- "Nee doe verder met de rest daarna zal ik testen." Niets gepubliceerd; versie 11 blijft staan tot de eigenaar akkoord geeft.
+- **Levels:** per held, tot 20. Elke golf en elke overwinning geeft ervaring, meer op zwaardere standen en latere maps. De server telt, de client kan niets melden.
+- **Talenten:** drie takken van vier per held, 19 punten voor 30 plaatsen, gratis opnieuw te kiezen. De laatste van een tak doet iets bijzonders, zoals een tweede meteoor of één keer een dodelijke klap overleven.
+- **Uitrusting:** 32 wapens en harnassen en 6 amuletten. Eén voorwerp per gewonnen gevecht. Zichtbaar op de avatar, een look gaat eroverheen. Niets is te koop.
+- **Paladin:** verdedigers in zijn licht slaan 15% harder, plus Holy Ground. **Mage:** ontploffende schoten en Meteor. Modellen uit losse onderdelen: niets gegenereerd, dus niets langs de moderatie. Beide kregen ook 19 looks.
+- **Eerste minuut:** een nieuwe speler staat meteen voor de monsters en bouwt pas na een paar klappen. Doorgerekend: elke held houdt golf 1 alleen vol (12 tot 17 van de 20 levens over). Voorstel uit een andere sessie van de eigenaar.
+- Helden starten nu voor het kristal in plaats van erachter, zodat je de weg ziet.
+- **Balans:** de testspeler wint alles. Paladin 1,27 tot 1,89, Mage eerst 1,30 tot 2,03 en daarna 8% zwakker gemaakt. Een volgroeide held maakt het makkelijker maar niet gratis: met 40% taaiere monsters verliest level 20 The Abyss Gate op Nightmare nog.
+- **Getest:** 204 unittests, ook punten vervalsen, uitrusting dragen die niet van jou is en kapotte opslag. Op een nagebootste iPhone 7: eerste minuut, talenten, uitrusting, heldenkeuze, gevecht met beide nieuwe helden, eindscherm met voorwerp.
+- **Stuk en opgelost:** voorwerp stond over de sterrenbalk en de naam van de nieuwe map; ontploffingen van de Mage verblindden het scherm; uitrusting was op een gsm onleesbaar, nu staat de uitleg in een balk onderaan.
+- **Les:** Studio-tests met meerdere spelers van twee games op dezelfde pc stoppen elkaar, met een leeg resultaat. Nu één tegelijk op de hele pc.
+- Geen subagents ingezet, behalve de dashboardvolger: opslag, gevecht en schermen hingen aan dezelfde regels.

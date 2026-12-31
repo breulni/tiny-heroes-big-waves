@@ -605,6 +605,9 @@ local function build(result)
 		})
 		rewardRow(reward, result, counters, pieces)
 		sequence.reveal = newMap(right, result.nextMap)
+		if result.loot and #result.loot > 0 then
+			Kit.make("UIScale", { Scale = 0.84, Parent = right }) -- room for the item below
+		end
 	else
 		rewardRow(right, result, counters, pieces)
 		local headline = label(right, 92, 84, {
@@ -614,7 +617,11 @@ local function build(result)
 			TextColor3 = if won then Kit.colors.text else Kit.colors.gold,
 		})
 		table.insert(pieces, { at = 1.3, gui = headline })
-		starGoal(right, 196)
+		-- an item that was won lies where the stars for the next summon are otherwise
+		local looted = result.loot ~= nil and #result.loot > 0
+		if not looted then
+			starGoal(right, 196)
+		end
 		local extra = {}
 		if result.newBest then
 			table.insert(extra, "New best!")
@@ -623,7 +630,7 @@ local function build(result)
 			table.insert(extra, `Unlocked: {result.unlocked}`)
 		end
 		if #extra > 0 then
-			local unlocked = label(right, 288, 40, {
+			local unlocked = label(right, if looted then 190 else 288, 40, {
 				Text = table.concat(extra, "  "),
 				FontFace = Kit.fontBold,
 				TextSize = 23,

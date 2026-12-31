@@ -19,6 +19,7 @@ local Daily = require(Server.Daily)
 local Leaderboard = require(Server.Leaderboard)
 local Analytics = require(Server.Analytics)
 local Progress = require(Shared.Progress)
+local Terrain = require(Shared.Terrain)
 local Build = require(Shared.Build)
 local Difficulties = require(Shared.config.Difficulties)
 
@@ -143,9 +144,21 @@ local function teleport(player: Player, cframe: CFrame)
 	end
 end
 
+local START_AHEAD = 17 -- studs from the crystal towards the middle
+
+-- In front of the crystal with the road in sight, unless something else is there.
 local function spawnCFrame(run)
 	local spot = run.arena:FindFirstChild("PlayerSpawn", true)
-	return CFrame.new(if spot then spot.Position else run.origin)
+	local at = if spot then spot.Position else run.origin
+	local x, z = run.sim.map.crystal[1], run.sim.map.crystal[2]
+	local far = math.sqrt(x * x + z * z)
+	if far > START_AHEAD * 2 then
+		local share = 1 - START_AHEAD / far
+		if not Terrain.at(run.sim.mapId, x * share, z * share) then
+			at = run.origin + Vector3.new(x * share, at.Y - run.origin.Y, z * share)
+		end
+	end
+	return CFrame.new(at)
 end
 
 -- Heroes start and come back where the avatars of the players appear.

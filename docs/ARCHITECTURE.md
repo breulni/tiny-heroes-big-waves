@@ -36,6 +36,8 @@ Pure modules never touch Roblox services, so the same specs run in Lune and in S
   pass = { season, xp, premium = bool, claimedFree = { [tierString] = true }, claimedPremium = {...} },
   skins = { [skinId] = true }, crystalSkin = skinId|nil,
   looks = { [lookId] = true },                    -- bought; earned ones follow from stats, see shared/Wardrobe
+  builds = { [classId] = { xp, talents = { [talentId] = rank }, weapon, armor, amulet = itemId } },
+  items = { [itemId] = level },                   -- gear won in battle, never sold
   wear = { [classId] = { weapon = lookId|nil, armor = lookId|nil } },
   stats = { runs, wins, bestEndless, ... },
   flags = { doubleStars = bool, randomItemsRestricted = bool },
@@ -67,7 +69,7 @@ The table is replaced on every change, so always read the newest value. `selecti
 `fighting` is true while the player controls their own hero instead of looking at the map. `events` holds the last batch of run events for the interface.
 
 ### Store "screen"
-Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "Pass", "Endless", "HeroPick", "Wardrobe".
+Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "Pass", "Endless", "HeroPick", "Wardrobe", "Hero".
 
 ## Client to server
 `Api.request(action, payload)` returns `ok, resultOrMessage`. Actions:
@@ -98,6 +100,9 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | equipCrystal | skinId or nil | |
 | buyLook | id of a look, or of a skin with source "stars" | |
 | wearLook | classId, slot = "weapon" or "armor", id or nil | |
+| learnTalent | classId, talentId | one point, server checks level and row |
+| resetTalents | classId | gives all points back, free |
+| equipItem | classId, slot = "weapon", "armor" or "amulet", itemId or nil | only what was won |
 | claimDaily / claimQuest | | { stars } |
 | claimPass | tier, premium = bool | |
 | buy | productKey (opens the Robux prompt from the server) | |

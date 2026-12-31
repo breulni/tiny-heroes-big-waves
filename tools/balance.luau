@@ -135,16 +135,12 @@ local function run(o)
 		for _, id in team do
 			heroes[id] = { champion = champions or id == "BakerBram" }
 		end
-		sim:addPlayer(
-			p,
-			"Bot" .. p,
-			{
-				team = team,
-				heroes = heroes,
-				class = o.class,
-				hero = if GROWN and o.class then grown(o.class) else nil,
-			}
-		)
+		sim:addPlayer(p, "Bot" .. p, {
+			team = team,
+			heroes = heroes,
+			class = o.class,
+			hero = if GROWN and o.class then grown(o.class) else nil,
+		})
 		if not o.class then
 			sim.fighters[p] = nil
 		end

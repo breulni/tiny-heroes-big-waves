@@ -91,7 +91,8 @@ Aanleiding: "Voeg aparte Hero's toe die je moet selecteren voor de missie. ik de
 - [x] Reliëf in de privé-testplace gezet (versie 11, met akkoord).
 - [x] [model: opus, effort: high] Skins: veel skins voor klassehelden, verdedigers en kristal. Alleen uiterlijk, een groot deel gratis te verdienen. *(Vraag van de eigenaar, doorgestuurd vanuit het Fish the Deep-venster op 31 december 2026: "Steek in alle games veel skins. [...] Geen pay 2 win maar veel skins". Bestaande modellen met andere kleuren en materialen, geen nieuwe generaties.)*
 - [x] [model: opus, effort: high] Combo's: eigen slagen per wapensoort, treffers op rij met een kleine bonus voor wie zelf vecht. *(Vraag van de eigenaar, 31 december 2026: "En misschien combos?")*
-- [ ] Skins en combo's in de privé-testplace (wacht op akkoord).
-- [ ] [model: opus, effort: high] Stap 2: ervaring, levels en een talentenboom per klasse.
-- [ ] [model: opus, effort: high] Stap 3: uitrusting (wapen, harnas, amulet) die je wint en op je avatar ziet.
-- [ ] [model: opus, effort: high] Stap 4: Paladin en Mage.
+- [x] [model: opus, effort: high] Stap 2: ervaring, levels en een talentenboom per klasse.
+- [x] [model: opus, effort: high] Stap 3: uitrusting (wapen, harnas, amulet) die je wint en op je avatar ziet.
+- [x] [model: opus, effort: high] Stap 4: Paladin en Mage.
+- [x] [model: opus, effort: medium] Eerste minuut: een nieuwe speler vecht eerst zelf en zet daarna de eerste verdediger.
+- [ ] Alles van stap 2 tot 4, skins en combo's in de privé-testplace (wacht op akkoord; de eigenaar wil eerst alles af en test daarna).

@@ -81,3 +81,9 @@ stuurt alleen "ik val aan" en "speciale aanval". Waar de held staat leest de ser
 - Looks: `config/Looks` zegt wat er is, `Wardrobe` wie het heeft, `server/Closet` koopt en draagt. `models/Weapons` en `models/Extras` bouwen wapens, hoorns, capes en vleugels uit losse onderdelen; `config/Finishes` geeft de kleuren. Nieuw wapen: een vorm in `Weapons`, een regel in `Looks`.
 - Elke wapensoort heeft drie eigen slagen (`STYLES` in `FighterView`), even snel en even sterk. Attribuut `HeroWeapon` zegt welk wapen iemand draagt.
 - Gebeurtenis `blow` heeft bij een eigen slag `streak`: treffers op rij. `ui/ComboMeter` toont ze, `Classes.STREAKS` geeft de rangen.
+- Levels, talenten en uitrusting: `config/Talents`, `config/Items`, `shared/Build` rekent ze uit, `server/Training` geeft ervaring en voorwerpen en controleert elke keuze. `Build.class(data, classId)` geeft de klasse met alle bonussen erin; `Fighters` vecht daarmee via `fighter.class` en `fighter.mods`. Het scherm is `ui/HeroScreen`.
+- Uiterlijk: `Wardrobe.outfit(data, classId)`: eerst de look, dan de gewonnen uitrusting, anders de standaard.
+- Klassen zonder eigen meshes (Paladin, Mage) staan in `STANDARD` in `Gear`: losse onderdelen uit `Weapons` en `Extras`, de Paladin met de platen van de Warrior in een andere kleur.
+- Event `rain` heeft `id` van de speciale aanval en `left`: hoeveel er nog komen. Event `saved` {user, x, z}: de held overleeft een dodelijke klap (talent Last Breath).
+- `tower.blessed`: hoeveel harder een verdediger slaat in het licht van een Paladin. Twee lichten tellen niet op.
+- Eerste gevecht: `firstBattle` in `world/Fight` zet een nieuwe speler meteen in het gevecht en start golf 1; `ui/Tutorial` wijst daarna naar BUILD.

@@ -1,5 +1,5 @@
 -- Studio multiplayer test, server half: drives real clients through co-op scenarios and checks the server state.
--- Started by StudioTestService:ExecuteMultiplayerTestAsync(n, "coop" | "duo" | "stress"); does nothing in a normal playtest.
+-- Started by StudioTestService:ExecuteMultiplayerTestAsync(n, "coop" | "duo" | "heroes" | "stress"); does nothing in a normal playtest.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -7,7 +7,7 @@ local StudioTestService = game:GetService("StudioTestService")
 local ok, args = pcall(function()
 	return StudioTestService:GetTestArgs()
 end)
-if not ok or not table.find({ "coop", "duo", "stress" }, args) then
+if not ok or not table.find({ "coop", "duo", "heroes", "stress" }, args) then
 	return
 end
 
@@ -164,6 +164,10 @@ local function scenarios()
 			{ "special", {} },
 			{ "setClass", { classId = "Monk" } },
 			{ "setClass", { classId = {} } },
+			{ "learnTalent", { classId = "Warrior", talentId = "rage", points = 99 } },
+			{ "learnTalent", { classId = {}, talentId = {} } },
+			{ "equipItem", { classId = "Warrior", slot = "weapon", itemId = "Gear_Warrior_Worldsplitter" } },
+			{ "equipItem", { classId = "Warrior", slot = "xp", itemId = 1e9 } },
 			{ "attack", { damage = 1e9 } },
 			{ "skill", { wait = 0 } },
 			{ "relic", { index = 1.5 } },
@@ -475,6 +479,136 @@ local function duo()
 	check("no server errors", #serverErrors == 0, serverErrors[1])
 end
 
+-- Two clients: a paladin and a mage with talents and gear, up to a win that pays experience and an item.
+local function heroes()
+	local Classes = require(ReplicatedStorage.Shared.config.Classes)
+	check("two clients loaded", ready(2))
+	task.wait(2)
+	local list = Players:GetPlayers()
+	local a, b = list[1], list[2]
+	local mace = "Gear_Paladin_HandofLight"
+	check("a is a paladin", request(a, "setClass", { classId = "Paladin" }))
+	check("b is a mage", request(b, "setClass", { classId = "Mage" }))
+	check("no points, no talent", not request(a, "learnTalent", { classId = "Paladin", talentId = "guide" }))
+	check(
+		"gear that was not won is refused",
+		not request(a, "equipItem", { classId = "Paladin", slot = "weapon", itemId = mace })
+	)
+	local data = Profiles.get(a)
+	data.builds.Paladin = { xp = 1000, talents = {} }
+	data.items[mace] = 2
+	for _ = 1, 3 do
+		check("learn", request(a, "learnTalent", { classId = "Paladin", talentId = "guide" }))
+	end
+	check("not above the top", not request(a, "learnTalent", { classId = "Paladin", talentId = "guide" }))
+	check("start over", request(a, "resetTalents", { classId = "Paladin" }))
+	check("learn again", request(a, "learnTalent", { classId = "Paladin", talentId = "guide" }))
+	check("wear", request(a, "equipItem", { classId = "Paladin", slot = "weapon", itemId = mace }))
+	task.wait(0.3)
+	local gear = a.Character:FindFirstChild("HeroGear")
+	local weapon = gear and gear:FindFirstChild("Weapon")
+	check("everybody sees it in the lobby", weapon ~= nil and weapon:IsA("Model"))
+	local choice = { mapId = "SunnyVillage", difficultyId = "Normal", mode = "story", privacy = "open" }
+	check("create party", request(a, "createParty", choice))
+	check("b joins", request(b, "joinParty", { partyId = 1 }))
+	check("leader starts", request(a, "startParty"))
+	local run = RunHost.of(a.UserId)
+	local sim = run.sim
+	local paladin, mage = sim.fighters[a.UserId], sim.fighters[b.UserId]
+	check("both classes", paladin.classId == "Paladin" and mage.classId == "Mage")
+	check("talents and gear count", paladin.class.attack.power > Classes.defs.Paladin.attack.power)
+	check(
+		"no talents during the battle change it",
+		paladin.class.aura.bonus > Classes.defs.Paladin.aura.bonus
+	)
+	sim.coins = 5000
+	for slot = 1, 6 do
+		request(a, "place", { heroId = "BakerBram", slot = slot })
+		task.wait(0.1)
+	end
+	check("start", request(a, "startWave"))
+	check(
+		"monsters come",
+		waitUntil(15, function()
+			return #sim.monsters >= 2
+		end)
+	)
+	local function hurts(player, fighter, action)
+		-- strong monsters, so the towers do not take them away
+		for _, monster in sim.monsters do
+			monster.hp, monster.maxHp = 1e5, 1e5
+		end
+		local monster = sim.monsters[1]
+		if not monster then
+			return check(player.Name .. " " .. action, false, "no monster")
+		end
+		channel:InvokeClient(player, "teleport", monster.x + 3, monster.z)
+		waitUntil(6, function()
+			return math.abs(fighter.x - monster.x) + math.abs(fighter.z - monster.z) < 11
+		end)
+		local total = fighter.damage
+		task.wait(0.9)
+		check(player.Name .. " " .. action, request(player, action))
+		task.wait(1.4)
+		check(action .. " hurts", fighter.damage > total, fighter.damage - total)
+	end
+	hurts(a, paladin, "attack")
+	hurts(b, mage, "attack")
+	hurts(a, paladin, "skill")
+	hurts(b, mage, "skill")
+	local tower
+	for _, item in sim.towers do
+		tower = item
+	end
+	channel:InvokeClient(a, "teleport", tower.x + 5, tower.z)
+	check(
+		"the light reaches a defender",
+		waitUntil(10, function()
+			return (tower.blessed or 1) > 1
+		end)
+	)
+	-- The rest of the battle, quickly.
+	local before = {}
+	for _, player in { a, b } do
+		local own = Profiles.get(player)
+		local items = 0
+		for _, level in own.items do
+			items += level
+		end
+		before[player] = items
+	end
+	workspace:SetAttribute("TestSpeed", 8)
+	sim.mercy = 0.02
+	local won = waitUntil(80, function()
+		for _, monster in sim.monsters do
+			monster.hp = math.min(monster.hp, 5)
+		end
+		if sim.relicChoice then
+			task.spawn(request, a, "relic", { index = 1 })
+			task.spawn(request, b, "relic", { index = 1 })
+		end
+		return run.finished
+	end)
+	workspace:SetAttribute("TestSpeed", 1)
+	check("won", won and sim.phase == "won", `{sim.phase} {sim.wave}`)
+	task.wait(1)
+	for player, class in { [a] = "Paladin", [b] = "Mage" } do
+		local own = Profiles.get(player)
+		local items = 0
+		for _, level in own.items do
+			items += level
+		end
+		check(player.Name .. " got one item", items == before[player] + 1, items - before[player])
+		check(player.Name .. " learned", own.builds[class].xp >= 100, own.builds[class].xp)
+	end
+	task.wait(1)
+	for _, player in { a, b } do
+		local errors = report(player).errors
+		check("no client errors for " .. player.Name, #errors == 0, errors[1])
+	end
+	check("no server errors", #serverErrors == 0, serverErrors[1])
+end
+
 -- Four players with evolved heroes on Nightmare and then endless, at high speed, while people keep
 -- leaving and coming back at random moments. The run must always end and never raise an error.
 local function stress()
@@ -607,8 +741,14 @@ local function stress()
 end
 
 task.spawn(function()
-	local finished, err =
-		xpcall(if args == "stress" then stress elseif args == "duo" then duo else scenarios, debug.traceback)
+	local finished, err = xpcall(
+		if args == "stress"
+			then stress
+			elseif args == "duo" then duo
+			elseif args == "heroes" then heroes
+			else scenarios,
+		debug.traceback
+	)
 	if not finished then
 		check("scenario crashed", false, err)
 	end

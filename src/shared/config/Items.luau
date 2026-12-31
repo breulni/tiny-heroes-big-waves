@@ -82,14 +82,9 @@ armor("Ranger", "legendary", "Skypiercer Leather", "sun", { "wings" }, { health 
 
 amulet("common", "Wolf Tooth", rgb(226, 214, 188), { heavy = 0.05 })
 amulet("common", "Healing Leaf", rgb(110, 230, 100), { regen = 0.15 })
-amulet("rare", "Hourglass Charm", rgb(255, 206, 90), { cooldown = 0.04 })
+amulet("rare", "Hourglass", rgb(255, 206, 90), { cooldown = 0.04 })
 amulet("rare", "Stone Heart", rgb(140, 150, 170), { armor = 0.04 })
 amulet("epic", "Dragon Eye", rgb(255, 90, 50), { boss = 0.08, power = 0.02 })
-amulet(
-	"legendary",
-	"Star of the Gate",
-	rgb(150, 120, 255),
-	{ power = 0.05, skillPower = 0.08, cooldown = 0.04 }
-)
+amulet("legendary", "Gate Star", rgb(150, 120, 255), { power = 0.05, skillPower = 0.08, cooldown = 0.04 })
 
 return Items

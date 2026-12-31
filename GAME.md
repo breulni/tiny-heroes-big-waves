@@ -11,10 +11,12 @@ Je zet verdedigers langs het pad zoals in elke tower defense, maar jij bent zelf
 
 ## Kernloop
 1. Kies een map op de wereldkaart en een moeilijkheid, solo of co-op met 2 tot 4 spelers.
-2. Kies je **held**: Warrior of Ranger (Paladin en Mage volgen).
+2. Kies je **held**: Warrior, Paladin, Mage of Ranger.
 3. Zet verdedigers langs het pad met munten uit de run. Ze vallen vanzelf aan en blijven op hun plek. Zodra de eerste golf komt, sta je zelf op het slagveld: lopen, ATTACK ingedrukt houden, je speciale aanval en WAR CRY die het hele team versnelt. BUILD brengt je terug naar de kaart, FIGHT weer naar je held.
 4. Na golf 3, 7, 11 en 15 kiest iedereen één van drie **relieken**, zodat elke run anders loopt.
-5. Na de laatste golf: sterren, een nieuwe map en na je eerste run een gratis held.
+5. Na de laatste golf: sterren, ervaring, een voorwerp, een nieuwe map en na je eerste run een gratis held.
+
+De allereerste run begint anders: geen menu, meteen de monsters tegemoet. Pas na een paar klappen wijst het spel naar BUILD voor de eerste verdediger. Je held houdt golf 1 alleen vol.
 
 Een run op map 1 duurt 4 tot 5 minuten, op de latere maps 6 tot 10 (zonder versnellen). De eigenaar vond 20 golven te veel; vanaf 31 december 2026 zijn het er 8 tot 15. De oude 12 tot 18 minuten waren te lang: de gemiddelde Roblox-sessie is ongeveer 10 minuten.
 
@@ -22,9 +24,9 @@ Een run op map 1 duurt 4 tot 5 minuten, op de latere maps 6 tot 10 (zonder versn
 | Klasse | Rol | Sterk | Zwak | Speciale aanval |
 |---|---|---|---|---|
 | Warrior | vooraan | raakt hele groepen, taai | vliegende monsters | Earthbreaker: raakt en verdooft alles rondom |
+| Paladin | beschermer | verdedigers bij hem slaan 15% harder, de taaiste | doet zelf weinig schade | Holy Ground: heilige grond die helden geneest, monsters vertraagt en verdedigers veel sterker maakt |
+| Mage | vernietiger | schoten ontploffen in groepen, de grootste speciale aanval | gaat heel snel neer | Meteor: een brandende rots op de drukste plek |
 | Ranger | jager op afstand | schiet ver, vliegende monsters | snel gewond | Arrow Storm: pijlenregen op de drukste plek |
-| Paladin | beschermer (volgt) | houdt monsters tegen, versterkt verdedigers | weinig schade | volgt |
-| Mage | vernietiger (volgt) | grote magie van ver | breekbaar | volgt |
 
 - Schade van een held is een deel van de levenspunten van een gewoon monster in die golf. Zo blijft hij van de eerste tot de laatste golf nuttig zonder verdedigers overbodig te maken.
 - Val je niet zelf aan, dan vecht je held alleen tegen monsters binnen zijn bereik, ook als je op de kaart kijkt. Dat gaat trager en zonder de zware derde klap: ongeveer de helft van de schade. De speciale aanval blijft aan de speler, zodat zelf vechten altijd loont.
@@ -32,7 +34,11 @@ Een run op map 1 duurt 4 tot 5 minuten, op de latere maps 6 tot 10 (zonder versn
 - Skins: wapens en harnassen veranderen alleen het uiterlijk en de zwaai, nooit de kracht. Ongeveer de helft verdien je door te spelen, de rest koop je met sterren. Geen enkele is alleen voor Robux.
 - Neergeslagen: 6 seconden uitgeschakeld en terug bij het begin. Drie seconden zonder klap: je geneest vanzelf.
 - De monsters zijn per map 19 tot 37% taaier dan in fase 7, omdat iedereen nu meevecht. Een extra speler telt zwaarder mee (100% in plaats van 75%).
-- Daarna: ervaring en een talentenboom, uitrusting die je wint en op je avatar ziet. Uitrusting en talenten verdien je alleen door te spelen.
+- **Ervaring:** elke golf geeft 10 en een overwinning 50, meer op Hard (x1,5), Nightmare (x2) en latere maps. Alleen de held waarmee je speelt leert. Hoogste level: 20.
+- **Talenten:** elk level geeft een punt. Elke held heeft drie takken van vier talenten. Er zijn 30 punten te verdelen en je krijgt er 19, dus je kiest. Opnieuw beginnen is gratis.
+- **Uitrusting:** wapen, harnas en amulet. Een gewonnen gevecht geeft een voorwerp, endless elke tien golven. Vier zeldzaamheden; legendarisch alleen op Hard (3%) en Nightmare (10%). Een dubbel voorwerp wordt een level hoger, tot 5; daarna geeft het sterren.
+- Je ziet je uitrusting op je avatar. Een look uit de Wardrobe gaat eroverheen en verandert de kracht niet.
+- Uitrusting en talenten verdien je alleen door te spelen. Niets hiervan is te koop, ook niet met sterren.
 
 ## Verdedigers, origineel, geen franchise
 Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zichtbaar groter en gevaarlijker.
@@ -116,7 +122,7 @@ Geen betaalde held die gratis onbereikbaar is, geen kansen verbergen, geen tradi
 2. Fase 6: stoere stijl, kortere runs, BECOME, relieken, monsterkrachten, vierde map.
 3. Fase 7: drie grotere maps (zeven in totaal), 15 nieuwe monsters, meer startmunten, moeilijker, heldenanimaties en een wereldkaart.
 4. Fase 8: FIGHT-knop, wisselen van held en drie jagers die zelf lopen.
-5. Fase 9: klassehelden Warrior en Ranger, met je eigen avatar. BECOME en de jagers zijn weg.
+5. Fase 9: vier klassehelden met je eigen avatar, looks, levels, talenten en uitrusting. BECOME en de jagers zijn weg.
 
 ## Stopcriteria na launch
 - Dag 7: bounce onder 60 seconden en retentie dag 1 bekijken. Dag 1 onder 5% en sessie onder 5 minuten betekent kernloop stuk, één keer groot fixen, anders stoppen. Dag 1 vanaf 10% is mediaan, vanaf 15% sterk, dan pas ads overwegen.

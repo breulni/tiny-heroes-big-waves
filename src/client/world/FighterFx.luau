@@ -124,7 +124,7 @@ end
 -- A bolt of the Mage: a burning ball with a thin light in front of it, that bursts on the horde.
 function FighterFx.bolt(from: Vector3, to: Vector3, heavy: boolean, mine: boolean, color: Color3)
 	local seconds = FighterFx.flight(from, to) * 1.6
-	Bursts.at("blast", from, color, if heavy then 1.6 else 1)
+	Bursts.at("sparks", from, color, 0.9, 6)
 	Fx.shot(from, to, 1.2, if heavy then 2.2 else 1.3, WHITE_HOT, Enum.Material.Neon, color, seconds)
 	Fx.light(from, color, 16, 4, 0.2)
 	Shake.add(if mine then (if heavy then 0.3 else 0.1) else 0.03, 0.2)
@@ -139,12 +139,13 @@ function FighterFx.boltHit(
 	color: Color3
 )
 	bite(mine, hits, if heavy then 0.9 else 0.3, if heavy then color else nil)
-	Bursts.at("blast", at, color, radius * (if heavy then 0.8 else 0.5))
+	Bursts.at("blast", at, color, radius * (if heavy then 0.32 else 0.2))
 	Bursts.at("ring", V3(at.X, at.Y - 2, at.Z), color, radius * (if heavy then 1.4 else 1))
 	Bursts.at("sparks", at, color, 1.4, if heavy then 22 else 10)
 	if heavy then
-		Fx.explosion(at, radius * 0.6, color, false)
-		Fx.light(at + V3(0, 3, 0), color, 34, 5, 0.35)
+		Bursts.at("embers", at, color, 1.8, 20)
+		Fx.cracks(V3(at.X, at.Y - 2.4, at.Z), radius, color, 0.9, 0, 5)
+		Fx.light(at + V3(0, 3, 0), color, 30, 3, 0.3)
 	end
 end
 
@@ -153,7 +154,7 @@ function FighterFx.meteorFalls(spot: Vector3, radius: number, seconds: number, m
 	Bursts.at("rune", spot + LIFT, EMBER, radius * 1.1)
 	Bursts.at("ring", spot + LIFT, EMBER, radius * 1.4)
 	Fx.shot(spot + V3(-26, 78, 14), spot, 0, 9, C(96, 44, 26), Enum.Material.CrackedLava, EMBER, seconds)
-	Fx.light(spot + V3(0, 14, 0), EMBER, 48, 4, seconds + 0.2)
+	Fx.light(spot + V3(0, 14, 0), EMBER, 44, 2, seconds + 0.2)
 	Shake.add(if mine then 0.5 else 0.12, seconds)
 end
 
@@ -180,15 +181,15 @@ function FighterFx.HolyGround(spot: Vector3, radius: number, mine: boolean)
 	for i = 1, count do
 		Fx.pillar(spot + Fx.flat(i / count * math.pi * 2) * radius * 0.92, HOLY, 22, 1.4, 1.1, i * 0.03)
 	end
-	Fx.pillar(spot, PURE, 44, 5, 0.9)
-	Fx.light(spot + V3(0, 8, 0), HOLY, 46, 4, 1.2)
+	Fx.pillar(spot, PURE, 44, 3, 0.8)
+	Fx.light(spot + V3(0, 8, 0), HOLY, 42, 1.8, 1.2)
 end
 
 function FighterFx.holyBeat(spot: Vector3, radius: number)
 	Bursts.at("ring", spot + LIFT, HOLY, radius * 1.15)
 	Bursts.at("embers", spot + V3(0, 1, 0), HOLY, radius / 7, 12)
 	Fx.pillar(spot + Fx.randomFlat() * radius * 0.7, HOLY, 14, 1.2, 0.6)
-	Fx.light(spot + V3(0, 5, 0), HOLY, 36, 2, 0.45)
+	Fx.light(spot + V3(0, 5, 0), HOLY, 32, 1.2, 0.45)
 end
 
 -- The heavy blow of a Paladin comes with a flash from above.

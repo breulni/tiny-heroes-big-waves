@@ -28,10 +28,12 @@ Tiny Heroes, Big Waves [Tower Defense]
 ```
 Build the defense. Then fight in it yourself.
 
-Hold the path against the horde. Pick your hero, put on the armor and fight in the middle of the battle.
+Place defenders, pick your hero and fight in the middle of the battle.
 
 ⚔️ 8 defenders with 4 forms each: from Oven Hand to Oven Titan, from Hatchling to Sky Tyrant
-👑 Be the hero: a Warrior who shatters the ground or a Ranger who makes it rain arrows, and dodge the slam of a giant boss
+👑 Be the hero: Warrior, Paladin, Mage or Ranger, each with its own attacks and special
+📈 Level up, pick talents and win gear you can see on your avatar
+⚒️ 100 looks for weapons and armor
 🔮 Choose a relic between waves, every run plays differently
 🗺️ 7 maps, each one bigger than the last: from Duskfall Village to The Abyss Gate
 🔥 Normal, Hard and Nightmare
