@@ -5,6 +5,8 @@ local HERO = ", dark heroic fantasy game character, stylized realistic, hand pai
 	.. "determined and dangerous, complete figure, fully clothed and armored, standing upright, feet on the ground, facing forward"
 local MONSTER =
 	", dark fantasy game monster, stylized realistic, hand painted texture, strong silhouette, menacing, complete figure, fully armored or covered"
+-- for animals: a word about clothes or covering reads wrong there
+local ANIMAL = ", dark fantasy game creature, stylized realistic, hand painted texture, strong silhouette"
 local PROP = ", dark fantasy game environment prop, stylized realistic, hand painted texture"
 
 local list = {}
@@ -91,7 +93,7 @@ dragon(
 
 local WALK = { "body", "left leg", "right leg" }
 local function monster(id, size, triangles, parts, text)
-	list[`monster/{id}`] = { text .. MONSTER, size, triangles, parts }
+	list[`monster/{id}`] = { text .. (if parts then MONSTER else ANIMAL), size, triangles, parts }
 end
 
 monster(
@@ -245,13 +247,7 @@ monster(
 	WALK,
 	"Bulky swamp zombie soldier in a rusted closed helmet and heavy rusted plate armor, covered in mud and hanging water weeds, glowing pale green visor, iron gauntlets, walking pose"
 )
-monster(
-	"MarshLeaper",
-	{ 3.4, 3, 5 },
-	2500,
-	nil,
-	"Monstrous predatory swamp toad lizard on four legs, spiked back, large teeth, glowing yellow eyes, dark green armored scales"
-)
+-- MarshLeaper has no entry: its description was refused twice, so it keeps the tinted stand-in from build.luau.
 monster(
 	"BogBrute",
 	{ 5.5, 5.5, 4.5 },
@@ -320,7 +316,7 @@ monster(
 	{ 3.4, 3.4, 5.8 },
 	2500,
 	nil,
-	"Armored black void panther beast running on four legs, crystal spines, glowing cyan and magenta cracks, long tail"
+	"Armored black void panther running on four legs, crystal spines, glowing cyan and magenta cracks, long tail"
 )
 monster(
 	"Juggernaut",

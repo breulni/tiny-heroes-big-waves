@@ -1,7 +1,8 @@
 -- Generates every model in manifest.luau that meshes.json does not have yet, several at once.
--- lune run tools/models/generate <bridge dir> [workers] [only pattern]
--- One refusal by the moderation can block the whole Roblox account, so the first one ends everything: a stop file
--- is left behind and nothing is sent until a human has looked at it and removed it.
+-- lune run tools/models/generate <bridge dir> [workers] [only patterns, comma separated]
+-- Any refusal by the moderation ends the run and leaves a stop file; remove it only after finding out why.
+-- Refused within a few seconds: only the text, nothing was made. Rewrite it honestly, never try the same text again.
+-- Refused later: the picture itself. That blocked the whole account on 30 December 2026: stop and ask the owner.
 -- The bridge is a small relay to the Studio MCP server; meshes are uploaded to the account that is logged in there.
 local process = require("@lune/process")
 local fs = require("@lune/fs")
@@ -96,9 +97,18 @@ model.Parent = shelf
 return game:GetService("HttpService"):JSONEncode(parts)
 ]]
 
+local function wanted(key)
+	for _, pattern in string.split(only, ",") do
+		if string.find(key, pattern) then
+			return true
+		end
+	end
+	return false
+end
+
 local queue = {}
 for key in manifest do
-	if not meshes[key] and string.find(key, only) then
+	if not meshes[key] and wanted(key) then
 		table.insert(queue, key)
 	end
 end
@@ -150,8 +160,10 @@ for _ = 1, workers do
 			local problem = make(key)
 			local lower = string.lower(problem or "")
 			if string.find(lower, "moderat") or string.find(lower, "403") then
-				stopped, queue = true, {}
-				fs.writeFile(STOP, `{key}: {problem}\n`)
+				local seconds = math.floor(os.clock() - from)
+				queue = {}
+				stopped = seconds > 5 -- what is already being made may finish when only a text was refused
+				fs.writeFile(STOP, `{key} after {seconds} seconds: {problem}\n`)
 			end
 			if problem and string.find(problem, "Rate limit") then
 				table.insert(queue, 1, key)

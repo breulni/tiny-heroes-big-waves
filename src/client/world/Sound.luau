@@ -12,10 +12,9 @@ local MUSIC = {
 	FrozenHarbor = 9038840522, -- Chasing Leviathan A
 	VolcanoPath = 9038842020, -- Dragons Attack B
 	ShatteredCrown = 9038837344, -- March To The Valley Of Death A
-	-- the bigger maps borrow a track until they get their own
-	BlackMire = 9038840522,
-	SunTombs = 9038840193,
-	AbyssGate = 9038837344,
+	BlackMire = 9043121516, -- Threat Of Death
+	SunTombs = 1846738140, -- Foundation Of An Empire A
+	AbyssGate = 1846799749, -- Domination A
 	Boss = 9038839421, -- Storm The Fortress A
 }
 -- Always well below the effects; between waves it sinks to a rumour.
