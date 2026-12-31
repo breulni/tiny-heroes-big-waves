@@ -86,7 +86,7 @@ Aanleiding: "Voeg aparte Hero's toe die je moet selecteren voor de missie. ik de
 - [x] [model: opus, effort: high] Stap 1, client: heldenkeuze, harnas op de eigen avatar, camera, knoppen, effecten, geluid.
 - [x] [model: opus, effort: high] Stap 1: balans opnieuw, test met twee spelers en valsspeler, nagebootste iPhone 7.
 - [x] [model: opus, effort: high] Stap 1: in de privé-testplace gezet (versie 10, met akkoord).
-- [ ] Stap 1: test door de eigenaar op de gsm.
+- [x] Stap 1: test door de eigenaar op de gsm. *(1 januari 2027: alle maps op Normal uitgespeeld op een iPhone.)*
 - [x] [model: opus, effort: high] Reliëf op alle maps (heuvels met bereik, lava, ijs, water, drijfzand), speciale aanvallen vanzelf, minder golven, balans opnieuw.
 - [x] Reliëf in de privé-testplace gezet (versie 11, met akkoord).
 - [x] [model: opus, effort: high] Skins: veel skins voor klassehelden, verdedigers en kristal. Alleen uiterlijk, een groot deel gratis te verdienen. *(Vraag van de eigenaar, doorgestuurd vanuit het Fish the Deep-venster op 31 december 2026: "Steek in alle games veel skins. [...] Geen pay 2 win maar veel skins". Bestaande modellen met andere kleuren en materialen, geen nieuwe generaties.)*

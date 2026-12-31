@@ -409,3 +409,8 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Niet getest: laden van een oude opslag in de echte place (Studio mag daar niet bij de opslag; de unittests dekken het wel) en een echte gsm.
 - **Pc-crash om 17:05:** Windows meldt een hardwarefout (0x124), dezelfde als op 18 december. Niets verloren.
 - Dashboardvolger viel stil: door die crash bestond één metabestand van een subagent alleen nog uit nulbytes, en `collect.ps1` stopte daarop. Onleesbare metabestanden worden nu overgeslagen; die ene subagent ontbreekt dus op het dashboard. Het bestand zelf is niet aangeraakt.
+
+## 1 januari 2027: de eigenaar speelde de game uit
+- Alle maps op Normal uitgespeeld op een echte iPhone. Oordeel: "Ik vind Tiny heroes leuk". De voortgang stond er nog bij het terugkomen, dus opslaan werkt in de echte place.
+- Niet bekend: of alle vier de klassehelden, talenten en uitrusting geprobeerd zijn. Die test blijft open.
+- Aandachtspunt: na Normal voelde de game "uitgespeeld". Het eindscherm toont dan alleen de regel "Next: Hard, for ... stars", en Hard is vooral 45% meer levens voor de monsters. Idee voor de eerste update na de lancering: een echt slotmoment en iets nieuws op Hard.
