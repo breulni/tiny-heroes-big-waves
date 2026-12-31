@@ -109,11 +109,11 @@ Classes.defs = {
 		attack = {
 			interval = 0.8,
 			reach = 40,
-			radius = 6.5, -- of the explosion
+			radius = 5.5, -- of the explosion
 			power = 0.078,
 			heavy = 1.8,
 			push = 0,
-			most = 7,
+			most = 5,
 			air = 1.1,
 		},
 		skill = {
@@ -124,7 +124,7 @@ Classes.defs = {
 			cooldown = 15,
 			reach = 52,
 			radius = 14,
-			power = 0.55,
+			power = 0.5,
 			wait = 0.6, -- seconds the rock is falling
 			hold = 0.6,
 		},
