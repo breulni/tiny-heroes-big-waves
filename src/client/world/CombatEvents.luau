@@ -155,7 +155,7 @@ function CombatEvents.special(event, run)
 	end)
 	land(ctx.targets, first, step, ctx.base, 1.3, BURNS[tower.heroId])
 	local color = HeroModels.COLORS[tower.heroId]
-	local amount = event.damage or ctx.stats.damage * SPECIAL_FACTOR[special.id]
+	local amount = event.damage or ctx.stats.damage * SPECIAL_FACTOR[special.id] * (event.power or 1)
 	for i, target in ctx.targets do
 		if i > 4 then
 			break

@@ -38,6 +38,10 @@ return {
 	OVERDRIVE_PER_KILL = 1 / 40,
 	OVERDRIVE_TIME = 6,
 	OVERDRIVE_RATE = 2,
+	-- A special attack nobody uses goes off by itself: a moment later and weaker, so pressing it yourself pays.
+	AUTO_SPECIAL_WAIT = 4, -- seconds the player gets first
+	AUTO_SPECIAL_POWER = 0.65, -- share of the damage
+	AUTO_SPECIAL_CROWD = 2, -- not for a single monster, unless it is a boss
 	EARLY_COINS = 3, -- per second of waiting that is skipped by calling the wave
 	-- Last Stand: once per run, when this few lives are left, the crystal throws everything back.
 	LAST_STAND_LIVES = 5,

@@ -330,6 +330,25 @@ function RunSim:sell(userId, towerId)
 	return true
 end
 
+function RunSim:_specialUsed(tower)
+	tower.specialAt = self.time
+		+ HeroStats.specialCooldown(tower.heroId, tower.trait) * Relics.cooldownFactor(self)
+	self.dirty = true
+end
+
+-- Somebody who fights along cannot see the buttons of the defenders, so they also do it by themselves.
+function RunSim:_autoSpecial(tower)
+	if self.time < tower.specialAt + Balance.AUTO_SPECIAL_WAIT then
+		return
+	end
+	local power = Balance.AUTO_SPECIAL_POWER
+	local targets = Combat.special(self, tower, power, true)
+	if targets then
+		self:_specialUsed(tower)
+		self:_event({ t = "special", tower = tower.id, targets = targets, auto = true, power = power })
+	end
+end
+
 function RunSim:special(userId, towerId)
 	local tower, message = self:_controlled(userId, towerId)
 	if not tower then
@@ -345,10 +364,8 @@ function RunSim:special(userId, towerId)
 	if not targets then
 		return false, "No monsters in range."
 	end
-	tower.specialAt = self.time
-		+ HeroStats.specialCooldown(tower.heroId, tower.trait) * Relics.cooldownFactor(self)
+	self:_specialUsed(tower)
 	self.players[userId].specials += 1
-	self.dirty = true
 	self:_event({ t = "special", tower = tower.id, targets = targets })
 	return true
 end
@@ -779,6 +796,7 @@ function RunSim:step(dt)
 	for id = 1, self.nextTowerId - 1 do
 		local tower = self.towers[id]
 		if tower and self.time >= tower.stunnedUntil then
+			self:_autoSpecial(tower)
 			tower.timer -= towerDt
 			if tower.timer <= 0 then
 				local targets = Combat.attack(self, tower)

@@ -1,4 +1,5 @@
 -- Target selection, damage and status effects. Works on the plain tables owned by RunSim.
+local Balance = require(game:GetService("ReplicatedStorage").Shared.config.Balance)
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
 
@@ -356,12 +357,24 @@ function specials.Inferno(sim, tower, candidates)
 	return forAll(sim, tower, candidates, { burn = tower.stats.burn * 2, burnTime = 4 }, 5)
 end
 
-function Combat.special(sim, tower)
+-- power = share of the damage. alone = nobody pressed the button: then it waits for a crowd or a boss.
+function Combat.special(sim, tower, power, alone)
 	local candidates = Combat.inRange(sim, tower, Relics.range(sim, tower.stats.range) * 1.2)
 	if #candidates == 0 then
 		return nil
 	end
-	return specials[tower.def.special.id](sim, tower, candidates)
+	if alone and #candidates < Balance.AUTO_SPECIAL_CROWD and not candidates[1].boss then
+		return nil
+	end
+	local full = tower.stats
+	if power and power ~= 1 then
+		tower.stats = table.clone(full)
+		tower.stats.damage *= power
+		tower.stats.burn = full.burn and full.burn * power
+	end
+	local targets = specials[tower.def.special.id](sim, tower, candidates)
+	tower.stats = full
+	return targets
 end
 
 return Combat

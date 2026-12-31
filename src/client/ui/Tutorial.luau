@@ -180,7 +180,7 @@ local function onEvents(events)
 		local mine = tower and tower.owner == localId
 		if event.t == "overdrive" then
 			finish("warcry")
-		elseif mine and (event.t == "special" or event.t == "upgrade") then
+		elseif mine and (event.t == "special" and not event.auto or event.t == "upgrade") then
 			finish(event.t)
 		elseif event.t == "blow" and event.user == localId and not event.auto then
 			finish("fight")

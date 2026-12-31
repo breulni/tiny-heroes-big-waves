@@ -303,6 +303,38 @@ return function(t)
 		expect.truthy(m.hp < 1e6)
 		expect.falsy(sim:special(1, id))
 	end)
+	t.test("specials also go off alone: later, weaker, and not for one ordinary monster", function()
+		local function dealt(auto)
+			local sim = newRun()
+			local _, id = sim:place(1, "BakerBram", 2)
+			local tower = sim.towers[id]
+			tower.timer = 1e9 -- only the special
+			local a, b = monster(sim, "Blobbin", 20, 1e6), monster(sim, "Blobbin", 20, 1e6)
+			a.heldUntil, b.heldUntil = 1e9, 1e9
+			tower.specialAt = sim.time
+			if auto then
+				sim:_autoSpecial(tower)
+				expect.equal(a.hp, 1e6, "the player goes first")
+				sim.time += Balance.AUTO_SPECIAL_WAIT
+				b.hp = 0
+				sim.monsters[2] = nil
+				sim:_autoSpecial(tower)
+				expect.equal(a.hp, 1e6, "waits for a crowd")
+				b.hp = 1e6
+				sim.monsters[2] = b
+				sim:_autoSpecial(tower)
+				expect.truthy(tower.specialAt > sim.time, "cooldown")
+				expect.equal(sim.players[1].specials, 0, "not counted as pressed")
+			else
+				expect.truthy(sim:special(1, id))
+			end
+			return 1e6 - a.hp, tower.stats.damage
+		end
+		local own, before = dealt(false)
+		local alone, after = dealt(true)
+		expect.near(alone, own * Balance.AUTO_SPECIAL_POWER, 0.01)
+		expect.equal(before, after)
+	end)
 	t.test("ground heroes cannot hit flying monsters", function()
 		local sim = newRun(1, "Normal", "story", "VolcanoPath")
 		local _, bram = sim:place(1, "BakerBram", 1)
