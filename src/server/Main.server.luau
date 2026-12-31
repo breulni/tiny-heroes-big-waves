@@ -42,8 +42,14 @@ lobby.Parent = workspace
 RunHost.onPartyChanged = function()
 	lobbyDirty = true
 end
+local lobbySpawn = lobby:FindFirstChildWhichIsA("SpawnLocation", true)
 RunHost.onReturnToLobby = function(player)
 	lobbyDirty = true
+	-- A new avatar can take seconds to load. Until then the old one stands in the lobby, so the camera has something
+	-- to look at instead of the place where the map was.
+	if player.Character and lobbySpawn then
+		player.Character:PivotTo(lobbySpawn.CFrame + Vector3.new(0, 3, 0))
+	end
 	task.spawn(function()
 		player:LoadCharacterAsync()
 	end)
