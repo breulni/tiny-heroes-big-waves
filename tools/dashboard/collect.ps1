@@ -108,7 +108,8 @@ function Get-Agents([string]$folder, [bool]$alive) {
         if (-not $log -or $log.LastWriteTime -lt (Get-Date).AddHours(-24)) { continue }
         $key = "$($log.FullName)|$($log.Length)"
         if ($finished[$key]) { $finished[$key]; continue }
-        $meta = [IO.File]::ReadAllText($m.FullName, $utf8) | ConvertFrom-Json
+        # A crash of the pc can leave a file full of zero bytes; one bad file must not stop the dashboard.
+        try { $meta = [IO.File]::ReadAllText($m.FullName, $utf8) | ConvertFrom-Json } catch { continue }
         $t = Read-Transcript $log.FullName
         $quiet = ((Get-Date) - $log.LastWriteTime).TotalMinutes
         $done = $t.tool -eq 'SubagentHandback' -or $t.stop -eq 'end_turn'

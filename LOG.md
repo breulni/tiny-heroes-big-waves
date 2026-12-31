@@ -408,3 +408,4 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - **Tiny-Heroes-Test staat op versie 13 en is gepubliceerd**, met akkoord van de eigenaar ("publiceer als je klaar bent"). Nog steeds privé. Vooraf in die place gespeeld op een nagebootste iPhone 7 met Warrior en Mage. Versie 12 is bewaard maar nooit gepubliceerd.
 - Niet getest: laden van een oude opslag in de echte place (Studio mag daar niet bij de opslag; de unittests dekken het wel) en een echte gsm.
 - **Pc-crash om 17:05:** Windows meldt een hardwarefout (0x124), dezelfde als op 18 december. Niets verloren.
+- Dashboardvolger viel stil: door die crash bestond één metabestand van een subagent alleen nog uit nulbytes, en `collect.ps1` stopte daarop. Onleesbare metabestanden worden nu overgeslagen; die ene subagent ontbreekt dus op het dashboard. Het bestand zelf is niet aangeraakt.
