@@ -73,6 +73,7 @@ Classes.defs = {
 		color = rgb(110, 230, 100),
 		open = true,
 		speed = 30,
+		ranged = true,
 		health = 130,
 		-- pierce = monsters behind the first one that the arrow still goes through
 		attack = {

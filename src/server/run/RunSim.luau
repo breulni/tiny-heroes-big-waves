@@ -8,6 +8,7 @@ local Maps = require(Shared.config.Maps)
 local Difficulties = require(Shared.config.Difficulties)
 local PathMath = require(Shared.PathMath)
 local HeroStats = require(Shared.HeroStats)
+local Terrain = require(Shared.Terrain)
 local Waves = require(script.Parent.Waves)
 local Combat = require(script.Parent.Combat)
 local Relics = require(script.Parent.Relics)
@@ -257,7 +258,7 @@ function RunSim:place(userId, heroId, slotIndex)
 		trait = owned.trait,
 		skin = owned.skin,
 		champion = owned.champion == true,
-		stats = HeroStats.form(heroId, 1, owned.trait),
+		stats = HeroStats.form(heroId, 1, owned.trait, Terrain.isHigh(self.mapId, slotIndex)),
 		timer = 0.3,
 		damage = 0,
 		-- Half a cooldown at first, so selling and placing again is never faster.
@@ -307,7 +308,7 @@ function RunSim:upgrade(userId, towerId)
 	self.coins -= cost
 	tower.level = nextLevel
 	tower.spent += cost
-	tower.stats = HeroStats.form(tower.heroId, nextLevel, tower.trait)
+	tower.stats = HeroStats.form(tower.heroId, nextLevel, tower.trait, Terrain.isHigh(self.mapId, tower.slot))
 	if nextLevel == Heroes.CHAMPION then
 		self.players[userId].evolved += 1
 	end

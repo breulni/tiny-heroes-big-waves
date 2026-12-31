@@ -56,7 +56,7 @@ return {
 	-- Consolation for a lost run, as share of the win reward, scaled by waves cleared.
 	LOSS_STAR_SHARE = 0.6,
 	-- Joining at or before this wave still counts as a full run.
-	FULL_REWARD_JOIN_WAVE = 3,
-	STAR_WAVES = 15, -- a map with this many waves pays exactly the stars of its difficulty
+	FULL_REWARD_JOIN_WAVE = 2,
+	STAR_WAVES = 12, -- a map with this many waves pays exactly the stars of its difficulty
 	COOP_STAR_BONUS = 0.1, -- extra stars per teammate who played at least half the waves
 }

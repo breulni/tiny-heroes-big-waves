@@ -2,6 +2,7 @@
 local Heroes = require(script.Parent.config.Heroes)
 local Traits = require(script.Parent.config.Traits)
 local Balance = require(script.Parent.config.Balance)
+local Terrain = require(script.Parent.Terrain)
 
 local HeroStats = {}
 
@@ -22,7 +23,8 @@ function HeroStats.upgradeCost(heroId, traitId, nextLevel)
 	return factor and round(HeroStats.placeCost(heroId, traitId) * factor)
 end
 
-function HeroStats.form(heroId, level, traitId)
+-- high = it stands on a hill
+function HeroStats.form(heroId, level, traitId, high)
 	local def = Heroes.defs[heroId]
 	local stats = table.clone(def.forms[level])
 	local trait = traitId and Traits.defs[traitId]
@@ -30,6 +32,9 @@ function HeroStats.form(heroId, level, traitId)
 		stats.damage *= trait.damage or 1
 		stats.interval *= trait.interval or 1
 		stats.range *= trait.range or 1
+	end
+	if high and not def.melee then
+		stats.range *= Terrain.RANGE
 	end
 	return stats
 end

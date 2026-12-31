@@ -195,12 +195,12 @@ function HeroBar.start(root: Frame)
 		}),
 	})
 	hint = Kit.title({
-		Text = "Pick a glowing spot",
-		TextSize = 26,
+		Text = "Pick a spot. Blue ones are hills: +25% range",
+		TextSize = 22,
 		TextColor3 = Kit.colors.gold,
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -146),
-		Size = UDim2.fromOffset(360, 34),
+		Size = UDim2.fromOffset(520, 34),
 		Visible = false,
 		Parent = root,
 	})

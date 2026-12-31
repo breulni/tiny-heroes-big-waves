@@ -16,7 +16,7 @@ Je zet verdedigers langs het pad zoals in elke tower defense, maar jij bent zelf
 4. Na golf 3, 7, 11 en 15 kiest iedereen één van drie **relieken**, zodat elke run anders loopt.
 5. Na de laatste golf: sterren, een nieuwe map en na je eerste run een gratis held.
 
-Een run op map 1 duurt 5 tot 7 minuten, op de latere maps 10 tot 14 (zonder versnellen). De oude 12 tot 18 minuten waren te lang: de gemiddelde Roblox-sessie is ongeveer 10 minuten.
+Een run op map 1 duurt 4 tot 5 minuten, op de latere maps 6 tot 10 (zonder versnellen). De eigenaar vond 20 golven te veel; vanaf 31 december 2026 zijn het er 8 tot 15. De oude 12 tot 18 minuten waren te lang: de gemiddelde Roblox-sessie is ongeveer 10 minuten.
 
 ## Klassehelden: wie je zelf bent
 | Klasse | Rol | Sterk | Zwak | Speciale aanval |
@@ -51,13 +51,21 @@ Een map komt vrij zodra je de vorige op Normal wint. Op de latere maps breken on
 
 | Map | Golven | Startmunten | Nieuw |
 |---|---|---|---|
-| Duskfall Village | 10 | 500 | één pad, leert het spel |
-| Frostbreak Harbor | 15 | 550 | twee paden, ijsschilden, zeer snelle monsters |
-| Dragonfire Pass | 20 | 600 | tweede poort halverwege, pantser, vliegers, monsters die in tweeën breken |
-| The Shattered Crown | 20 | 700 | drie kanten, doden die weer opstaan |
-| Blackwater Mire | 20 | 800 | 1,4x zo groot, 44 plekken, drie poorten, bruten die in drenkelingen uiteenvallen |
-| Tombs of the Sun Kings | 20 | 900 | 1,9x zo groot, 52 plekken, lange wegen, snelle en vliegende monsters, zwaar pantser |
-| The Abyss Gate | 20 | 1000 | 2,4x zo groot, 60 plekken, vier poorten in de hoeken, kristal in het midden, alle krachten samen |
+| Duskfall Village | 8 | 500 | één pad, leert het spel |
+| Frostbreak Harbor | 10 | 550 | twee paden, ijsschilden, zeer snelle monsters |
+| Dragonfire Pass | 12 | 600 | tweede poort halverwege, pantser, vliegers, monsters die in tweeën breken |
+| The Shattered Crown | 12 | 700 | drie kanten, doden die weer opstaan |
+| Blackwater Mire | 15 | 800 | 1,4x zo groot, 44 plekken, drie poorten, bruten die in drenkelingen uiteenvallen |
+| Tombs of the Sun Kings | 15 | 900 | 1,9x zo groot, 52 plekken, lange wegen, snelle en vliegende monsters, zwaar pantser |
+| The Abyss Gate | 15 | 1000 | 2,4x zo groot, 60 plekken, vier poorten in de hoeken, kristal in het midden, alle krachten samen |
+
+### Reliëf
+- **Heuvels:** 4 tot 6 per map, met een helling. Een verdediger op een heuvel heeft 25% meer bereik (Berta met haar hamer niet). Een Ranger die bovenop staat ook. Bij het plaatsen licht een heuvel blauw op. Hoge heuvels liggen ver van de weg, anders verbergen ze monsters.
+- **Lava** (Dragonfire Pass) kost je held 26 leven per seconde, de **scheuren** in The Abyss Gate 16. De weg is een brug.
+- **IJs** (Frostbreak Harbor) maakt je held 35% sneller, **diep water** (Blackwater Mire) 30% en **drijfzand** (Tombs) 35% trager.
+- Monsters blijven op de vlakke weg. De plekken staan in `config/Maps`, de regels in `shared/Terrain`.
+
+Speciale aanvallen van verdedigers gaan vanzelf af als niemand ze gebruikt: 4 seconden later, met 65% van de schade, en alleen op een groep of een baas. Zelf drukken loont dus.
 
 De drie laatste maps hebben grotere hordes (10, 25 en 40% meer monsters) en betalen 15, 30 en 50% meer sterren. De camera toont eerst alleen de wegen die in gebruik zijn en zoomt uit als er een poort gaat openbreken.
 
@@ -71,8 +79,8 @@ De drie laatste maps hebben grotere hordes (10, 25 en 40% meer monsters) en beta
 Alle getallen staan in `src/shared/config`. `lune run tools/balance matrix` speelt elke map met een bot die niet zelf vecht.
 - Startmunten per map, van 500 tot 1000 (tabel hierboven); elke extra speler brengt 65% mee. Niveau 2 kost 1,5x en niveau 3 kost 2,5x de plaatsingsprijs, de laatste vorm 2,5x.
 - Kristal 20 levens: gewoon monster 1, mini-baas (elke 5e golf) 5, eindbaas alles.
-- Richtlijn map 1, Normal, solo met starthelden: wie één held laat evolueren (rond minuut 2,5) en speciale aanvallen gebruikt, wint in 5 tot 6 minuten. Wie breed speelt wint met verlies. Wie geen speciale aanvallen gebruikt en niet evolueert, verliest. De oude versie was volgens de eigenaar te makkelijk.
-- Sterren per gewonnen run van 15 golven: Normal 30, Hard 60, Nightmare 120, kortere maps naar verhouding minder. Verloren run: tot 60% naar verhouding van de gehaalde golven.
+- Richtlijn map 1, Normal, solo met starthelden: wie één held laat evolueren (rond minuut 2,5) en speciale aanvallen gebruikt, wint in 4 tot 5 minuten. Wie breed speelt wint met verlies. Wie geen speciale aanvallen gebruikt en niet evolueert, verliest. De oude versie was volgens de eigenaar te makkelijk.
+- Sterren per gewonnen run van 12 golven: Normal 30, Hard 60, Nightmare 120, kortere maps naar verhouding minder. Verloren run: tot 60% naar verhouding van de gehaalde golven.
 - Summon kost 50 sterren, kansen zichtbaar in de game: common 70%, rare 22%, epic 7%, legendary 1%. Pity: na 30 summons zonder epic of beter is de volgende gegarandeerd epic of beter.
 - Actief spelen loont merkbaar, rustig spelen blijft mogelijk.
 

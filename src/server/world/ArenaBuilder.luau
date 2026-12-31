@@ -1,9 +1,11 @@
 -- Builds one arena from config/Maps, centred on the origin with the ground surface at y = 0.
 local Maps = require(game:GetService("ReplicatedStorage").Shared.config.Maps)
+local Terrain = require(game:GetService("ReplicatedStorage").Shared.Terrain)
 local Landmarks = require(script.Parent.Landmarks)
 local Layout = require(script.Parent.Layout)
 local PathBuilder = require(script.Parent.PathBuilder)
 local Props = require(script.Parent.Props)
+local Relief = require(script.Parent.Relief)
 
 local themes = {
 	SunnyVillage = require(script.Parent.SunnyTheme),
@@ -28,6 +30,7 @@ local rgb = Color3.fromRGB
 local block, drum = Props.block, Props.drum
 local origin = CFrame.identity
 local PAD_RUNE = rgb(48, 106, 116)
+local HIGH_RUNE = rgb(255, 176, 40)
 
 local function folder(parent, name, className)
 	local instance = Instance.new(className or "Folder")
@@ -57,20 +60,22 @@ end
 
 -- Low worn flagstones with a thin rune ring cut into them. They stay quiet: heroes stand on them, and the client
 -- lights up the free ones while a player is placing.
-local function buildSlots(model, map, style)
+local function buildSlots(model, mapId, map, style)
 	local slots = folder(model, "Slots")
-	local rune = style.padRune or PAD_RUNE
 	-- darker than any hero, lighter than the ground
 	local stone = style.padRim:Lerp(style.padTop, 0.3)
 	for index, slot in map.slots do
 		local x, z = slot[1], slot[2]
-		local pad = block(slots, origin, x, 0.05, z, 6.6, 0.36, 6.6, style.padRim, style.padRimMaterial)
+		local high = Terrain.isHigh(mapId, index)
+		local y = Terrain.lift(mapId, index)
+		local rune = if high then HIGH_RUNE else style.padRune or PAD_RUNE
+		local pad = block(slots, origin, x, y + 0.05, z, 6.6, 0.36, 6.6, style.padRim, style.padRimMaterial)
 		pad.Name = tostring(index)
 		pad.CanQuery = true
 		pad.CastShadow = false
 		pad:SetAttribute("Slot", index)
-		drum(pad, origin, x, 0.16, z, 5.2, 0.2, rune, Enum.Material.Neon).CastShadow = false
-		local top = drum(pad, origin, x, 0.2, z, 4.84, 0.2, stone, style.padRimMaterial)
+		drum(pad, origin, x, y + 0.16, z, 5.2, 0.2, rune, Enum.Material.Neon).CastShadow = false
+		local top = drum(pad, origin, x, y + 0.2, z, 4.84, 0.2, stone, style.padRimMaterial)
 		top.Name = "Top"
 		top.CastShadow = false
 	end
@@ -103,6 +108,7 @@ function ArenaBuilder.build(mapId)
 	local layout = Layout.new(map)
 	layout:reserve(map.crystal[1], map.crystal[2], 8)
 	layout:reserve(theme.playerSpawn[1], theme.playerSpawn[2], 4)
+	Relief.reserve(layout, map)
 	for _, path in map.paths do
 		layout:reserve(path[1][1], path[1][2], 9)
 	end
@@ -115,7 +121,8 @@ function ArenaBuilder.build(mapId)
 	local pathFolder = folder(model, "Path")
 	local ground = folder(model, "GroundDetail")
 	PathBuilder.build(pathFolder, map, style)
-	buildSlots(model, map, style)
+	buildSlots(model, mapId, map, style)
+	Relief.build(model, ground, map, style)
 	Landmarks.crystal(model, map.crystal[1], map.crystal[2], style)
 	for index, path in map.paths do
 		Landmarks.gate(model, path, index, style)
@@ -137,6 +144,7 @@ function ArenaBuilder.build(mapId)
 		countParts = ArenaBuilder.countParts,
 	})
 
+	Relief.clear(decor, map)
 	model.WorldPivot = CFrame.new()
 	return model
 end

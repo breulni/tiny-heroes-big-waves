@@ -59,7 +59,7 @@ local function nextHint(profile, run): (string?, string?, any)
 				return "place", "Go back and place defenders", HudKit.anchors.build
 			end
 			if selection and selection.kind == "place" then
-				return "place", "Pick a glowing spot", nil
+				return "place", "Pick a spot. Blue: +25% range", nil
 			end
 			return "place", "Choose a defender", HudKit.anchors.bar
 		end

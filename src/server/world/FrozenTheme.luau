@@ -11,6 +11,7 @@ local Theme = {}
 
 Theme.playerSpawn = { 71, 24 }
 Theme.style = {
+	hillRock = "SnowRocks",
 	ground = rgb(150, 162, 184),
 	groundMaterial = SNOW,
 	path = rgb(206, 194, 182),

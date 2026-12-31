@@ -7,6 +7,7 @@ local Heroes = require(Shared.config.Heroes)
 local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
+local SlotView = require(script.Parent.Parent.world.SlotView)
 local HudKit = require(script.Parent.HudKit)
 local HeroIcon = require(script.Parent.HeroIcon)
 local Icons = require(script.Parent.Icons)
@@ -156,9 +157,9 @@ local function refresh()
 			else Kit.colors.gold
 	end
 
-	local now = HeroStats.form(tower.heroId, level, tower.trait)
+	local now = HeroStats.form(tower.heroId, level, tower.trait, SlotView.high(tower.slot))
 	local after = if level < Heroes.CHAMPION
-		then HeroStats.form(tower.heroId, level + 1, tower.trait)
+		then HeroStats.form(tower.heroId, level + 1, tower.trait, SlotView.high(tower.slot))
 		else nil
 	setStat(ui.damage, now.damage, after and after.damage, "%.0f")
 	setStat(ui.speed, 1 / now.interval, after and 1 / after.interval, "%.1f/s")

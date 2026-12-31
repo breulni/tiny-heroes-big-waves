@@ -1,5 +1,6 @@
 -- Map layout as plain numbers {x, z} in studs around the arena centre, ground at y = 0.
 -- Paths run from spawn to crystal. Monsters follow the lines exactly.
+-- hills, zones and rivers: see shared/Terrain.
 -- hpScale and tune (per difficulty) steer how hard a map is, crowd how many monsters a wave has,
 -- figures how much larger heroes and monsters are drawn (the camera is further away).
 local Maps = {}
@@ -17,10 +18,10 @@ Maps.defs = {
 	SunnyVillage = {
 		name = "Duskfall Village",
 		index = 1,
-		waves = 10, -- the first run is short: win, and see the next map open
+		waves = 8, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
-		hpScale = 1.75,
-		tune = { Hard = 1.25, Nightmare = 1.35 },
+		hpScale = 2.1,
+		tune = { Hard = 1.2, Nightmare = 1.35 },
 		startCoins = 500,
 		paths = {
 			{
@@ -67,6 +68,16 @@ Maps.defs = {
 			{ 58, 6 },
 			{ 46, 24 },
 			{ 58, 24 },
+			{ 22, 0 },
+			{ -46, -2 },
+			{ 56, -6 },
+			{ -14, -2 },
+		},
+		hills = {
+			{ 22, 0, 90, 7 },
+			{ -46, -2, 180, 6 },
+			{ 56, -6, 345, 7 },
+			{ -14, -2, 270, 6 },
 		},
 		monsters = {
 			basic = "Blobbin",
@@ -80,10 +91,10 @@ Maps.defs = {
 	FrozenHarbor = {
 		name = "Frostbreak Harbor",
 		index = 2,
-		waves = 15,
+		waves = 10,
 		blurb = "Two roads meet on the ice. Razor crabs move fast.",
-		hpScale = 1.12,
-		tune = { Hard = 1.1, Nightmare = 1.0 },
+		hpScale = 1.46,
+		tune = { Hard = 1.14, Nightmare = 0.9 },
 		startCoins = 550,
 		paths = {
 			{
@@ -142,6 +153,23 @@ Maps.defs = {
 			{ 59, -4 },
 			{ 47, 19 },
 			{ 59, 19 },
+			{ -42, 16 },
+			{ -42, -16 },
+			{ 4, -18 },
+			{ 66, -12 },
+		},
+		hills = {
+			{ -42, 16, 255, 6 },
+			{ -42, -16, 105, 6.5 },
+			{ 4, -18, 255, 6 },
+			{ 66, -12, 15, 7 },
+		},
+		zones = {
+			{ "ice", -42, 0, 7 },
+			{ "ice", -66, 0, 14 },
+			{ "ice", 6, 19, 10 },
+			{ "ice", 34, 6, 9 },
+			{ "ice", 32, -46, 9 },
 		},
 		monsters = {
 			basic = "SnowLump",
@@ -155,17 +183,17 @@ Maps.defs = {
 	VolcanoPath = {
 		name = "Dragonfire Pass",
 		index = 3,
-		waves = 20,
+		waves = 12,
 		blurb = "Heavy armor and wings of ash. A second gate breaks open halfway.",
-		hpScale = 0.96,
-		tune = { Hard = 1.08, Nightmare = 1.35 },
+		hpScale = 1.5,
+		tune = { Hard = 0.87, Nightmare = 1.2 },
 		startCoins = 600,
 		paths = {
 			{ { -65, -20 }, { -20, -20 }, { -20, 20 }, { 25, 20 }, { 25, -6 }, { 62, -6 } },
 			{ { 4, -42 }, { 4, -6 }, { 25, -6 }, { 62, -6 } },
 		},
 		-- Path index -> first wave it is used. Until then its gate is shut.
-		opensAt = { [2] = 10 },
+		opensAt = { [2] = 6 },
 		slots = {
 			{ -48, -28 },
 			{ -38, -28 },
@@ -197,6 +225,22 @@ Maps.defs = {
 			{ 44, 2 },
 			{ 50, -14 },
 			{ 54, 2 },
+			{ 28, -22 },
+			{ -44, -4 },
+			{ 42, 18 },
+			{ -20, -34 },
+		},
+		hills = {
+			{ 28, -22, 300, 7 },
+			{ -44, -4, 60, 6.5 },
+			{ 42, 18, 330, 6.5 },
+			{ -20, -34, 285, 7 },
+		},
+		-- lava comes down from the volcano, runs under the road and past the crystal; where two strips meet lies
+		-- under the road
+		rivers = {
+			{ "lava", { { -66, -96, 4, 26, 8 }, { -56.5, -20, 0, 28, 5.5 }, { -40, 66, 14, 26, 13 } } },
+			{ "lava", { { 128, -20, -30, 36, 7 }, { 34, 76, -10, 30, 12 } } },
 		},
 		monsters = {
 			basic = "CinderBug",
@@ -210,17 +254,17 @@ Maps.defs = {
 	ShatteredCrown = {
 		name = "The Shattered Crown",
 		index = 4,
-		waves = 20,
+		waves = 12,
 		blurb = "Three gates, one crystal. Hold every side.",
-		hpScale = 0.85,
-		tune = { Hard = 0.95, Nightmare = 0.78 },
+		hpScale = 1.045,
+		tune = { Hard = 1.02, Nightmare = 0.91 },
 		startCoins = 700,
 		paths = {
 			{ { -70, -28 }, { -42, -28 }, { -42, 24 }, { -18, 24 }, { -18, 8 }, { 0, 8 } },
 			{ { 70, 28 }, { 42, 28 }, { 42, -22 }, { 18, -22 }, { 18, 8 }, { 0, 8 } },
 			{ { 4, -42 }, { 4, -32 }, { -26, -32 }, { -26, -10 }, { 0, -10 }, { 0, 8 } },
 		},
-		opensAt = { [2] = 4, [3] = 9 },
+		opensAt = { [2] = 3, [3] = 6 },
 		slots = {
 			{ -60, -20 },
 			{ -50, -16 },
@@ -262,6 +306,16 @@ Maps.defs = {
 			{ 50, 20 },
 			{ 50, 36 },
 			{ 60, 20 },
+			{ -52, -6 },
+			{ 58, 4 },
+			{ 22, 24 },
+			{ 20, -40 },
+		},
+		hills = {
+			{ -52, -6, 165, 4.5 },
+			{ 58, 4, 330, 7 },
+			{ 22, 24, 105, 6.5 },
+			{ 20, -40, 0, 7 },
 		},
 		monsters = {
 			basic = "Husk",
@@ -275,10 +329,10 @@ Maps.defs = {
 	BlackMire = {
 		name = "Blackwater Mire",
 		index = 5,
-		waves = 20,
+		waves = 15,
 		blurb = "A drowned temple in a wide swamp. Brutes burst into drowners.",
-		hpScale = 0.71,
-		tune = { Hard = 1.05, Nightmare = 0.96 },
+		hpScale = 0.89,
+		tune = { Hard = 1.14, Nightmare = 1.03 },
 		startCoins = 800,
 		stars = 1.15,
 		half = { 94, 56 },
@@ -309,7 +363,7 @@ Maps.defs = {
 			},
 			{ { 84, -46 }, { 42, -46 }, { 42, -20 }, { 66, -20 }, { 66, 0 }, { 84, 0 } },
 		},
-		opensAt = { [2] = 4, [3] = 9 },
+		opensAt = { [2] = 3, [3] = 7 },
 		slots = {
 			{ -66, -46 },
 			{ -66, -26 },
@@ -355,6 +409,29 @@ Maps.defs = {
 			{ 66, -30 },
 			{ 74, 10 },
 			{ 76, -14 },
+			{ -34, -20 },
+			{ -16, 20 },
+		},
+		hills = {
+			{ -34, -20, 15, 6 },
+			{ -16, 20, 345, 4.5 },
+			{ 66, -30, 345, 4.5 },
+			{ 62, 10, 105, 4.5 },
+			{ -40, 42, 120, 4.5 },
+		},
+		-- the pools of the arena
+		zones = {
+			{ "mud", -84, 0, 21 },
+			{ "mud", -68, 10, 13 },
+			{ "mud", -32, -19, 10 },
+			{ "mud", 5, -7, 11 },
+			{ "mud", -14, 19, 10.5 },
+			{ "mud", 31, -7, 7.5 },
+			{ "mud", 55, -29, 8.5 },
+			{ "mud", 62, 42, 17 },
+			{ "mud", 82, 38, 14 },
+			{ "mud", 42, 45, 12.5 },
+			{ "mud", 90, -22, 12 },
 		},
 		monsters = {
 			basic = "Drowner",
@@ -368,10 +445,10 @@ Maps.defs = {
 	SunTombs = {
 		name = "Tombs of the Sun Kings",
 		index = 6,
-		waves = 20,
+		waves = 15,
 		blurb = "Long roads through a buried city. The guards rise again.",
-		hpScale = 0.43,
-		tune = { Hard = 1.08, Nightmare = 0.88 },
+		hpScale = 0.82,
+		tune = { Hard = 0.95, Nightmare = 0.8 },
 		startCoins = 900,
 		stars = 1.3,
 		half = { 110, 64 },
@@ -418,7 +495,7 @@ Maps.defs = {
 				{ 96, 36 },
 			},
 		},
-		opensAt = { [2] = 3, [3] = 8 },
+		opensAt = { [2] = 3, [3] = 7 },
 		slots = {
 			{ -86, 38 },
 			{ -86, 58 },
@@ -472,6 +549,23 @@ Maps.defs = {
 			{ 88, -24 },
 			{ 88, -12 },
 			{ 98, -6 },
+			{ -22, 38 },
+			{ 14, 26 },
+			{ -60, 36 },
+		},
+		hills = {
+			{ -22, 38, 270, 4.5 },
+			{ 14, 26, 90, 4.5 },
+			{ 60, -34, 90, 4.5 },
+			{ -46, 2, 45, 4.5 },
+			{ -60, 36, 90, 4.5 },
+		},
+		zones = {
+			{ "sand", -84, -20, 9 },
+			{ "sand", -18, -30, 7 },
+			{ "sand", 60, -8, 8 },
+			{ "sand", 16, 42, 8 },
+			{ "sand", 48, 28, 8 },
 		},
 		monsters = {
 			basic = "SandWight",
@@ -485,10 +579,10 @@ Maps.defs = {
 	AbyssGate = {
 		name = "The Abyss Gate",
 		index = 7,
-		waves = 20,
+		waves = 15,
 		blurb = "Four gates around one crystal, at the end of the world.",
-		hpScale = 0.395,
-		tune = { Hard = 0.92, Nightmare = 0.8 },
+		hpScale = 0.51,
+		tune = { Hard = 1.08, Nightmare = 0.91 },
 		startCoins = 1000,
 		stars = 1.5,
 		half = { 126, 72 },
@@ -538,7 +632,7 @@ Maps.defs = {
 				{ 0, 0 },
 			},
 		},
-		opensAt = { [2] = 3, [3] = 7, [4] = 12 },
+		opensAt = { [2] = 3, [3] = 6, [4] = 10 },
 		slots = {
 			{ -102, -66 },
 			{ -102, -46 },
@@ -600,6 +694,16 @@ Maps.defs = {
 			{ 98, 28 },
 			{ 102, 46 },
 			{ 102, 66 },
+			{ -72, 32 },
+			{ 76, -34 },
+		},
+		hills = {
+			{ 14, -10, 285, 4.5 },
+			{ -14, 10, 75, 4.5 },
+			{ 68, 42, 90, 4.5 },
+			{ -38, -36, 90, 4.5 },
+			{ -72, 32, 75, 4.5 },
+			{ 76, -34, 75, 4.5 },
 		},
 		monsters = {
 			basic = "Voidspawn",

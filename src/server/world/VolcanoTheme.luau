@@ -1,4 +1,5 @@
 -- Dragonfire Pass: a road over lava through the bones of an elder dragon, under the volcano that killed it.
+local Maps = require(game:GetService("ReplicatedStorage").Shared.config.Maps)
 local Dressing = require(script.Parent.Dressing)
 local Props = require(script.Parent.Props)
 
@@ -11,6 +12,7 @@ local Theme = {}
 
 Theme.playerSpawn = { 72, 8 }
 Theme.style = {
+	hillRock = "LavaRocks",
 	ground = rgb(108, 94, 92),
 	groundMaterial = BASALT,
 	shoulder = rgb(104, 82, 72),
@@ -160,10 +162,9 @@ function Theme.decorate(ctx)
 	smokeAt(parent, -34, 84, -190, rgb(96, 74, 74), 20, 2)
 	smokeAt(parent, -78, 30, 10, rgb(70, 58, 60), 3, 2)
 
-	-- lava comes down from the volcano, runs under the road and past the crystal; the seam between the two
-	-- strips lies under the road
-	river(ctx, { { -66, -96, 4, 26, 8 }, { -56.5, -20, 0, 28, 5.5 }, { -40, 66, 14, 26, 13 } })
-	river(ctx, { { 128, -20, -44, 22, 7 }, { 34, 72, -10, 40, 12 } })
+	for _, lava in Maps.defs.VolcanoPath.rivers do
+		river(ctx, lava[2])
+	end
 	-- cooled plates that broke off and drift along
 	local rng = Random.new(3)
 	for _, p in
@@ -176,12 +177,12 @@ function Theme.decorate(ctx)
 			{ -50, 30 },
 			{ -53, 38 },
 			{ -42, 46 },
-			{ 84, 11 },
-			{ 72, 20 },
-			{ 64, 23 },
-			{ 55, 29 },
-			{ 50, 40 },
-			{ 41, 46 },
+			{ 96, 11 },
+			{ 85, 20 },
+			{ 73, 30 },
+			{ 63, 39 },
+			{ 53, 49 },
+			{ 45, 57 },
 		}
 	do
 		local cf = Props.at(p[1], p[2], rng:NextInteger(0, 359), 0.02)
@@ -212,11 +213,11 @@ function Theme.decorate(ctx)
 	do
 		Dressing.stain(ctx, s[1], s[2], s[3], s[4], rgb(26, 20, 22), 0.35, s[1] * 3)
 	end
-	for _, s in { { -56, 20, 44, 62 }, { -57, -42, 28, 44 }, { 60, 28, 62, 40 }, { 100, 4, 50, 30 } } do
+	for _, s in { { -56, 20, 44, 62 }, { -57, -42, 28, 44 }, { 72, 34, 62, 40 }, { 100, 4, 50, 30 } } do
 		Dressing.stain(ctx, s[1], s[2], s[3], s[4], rgb(255, 84, 24), 0.45)
 	end
 	lavaLight(ctx, -54, 18)
-	lavaLight(ctx, 54, 28)
+	lavaLight(ctx, 66, 36)
 
 	Props.meshes(parent, {
 		{ "ObsidianSpire", -22, -46, 30, 1.7 },

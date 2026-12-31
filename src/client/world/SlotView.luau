@@ -2,6 +2,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Maps = require(Shared.config.Maps)
 local HeroStats = require(Shared.HeroStats)
+local Terrain = require(Shared.Terrain)
 local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
 local Kit = require(script.Parent.Parent.ui.Kit)
@@ -18,10 +19,18 @@ local slots = {}
 local boards, lights = {}, {}
 local ring: Part? = nil
 
+local map: string? = nil
+
 function SlotView.position(index: number): Vector3
-	return origin + Vector3.new(slots[index][1], 0.3, slots[index][2])
+	local lift = if map then Terrain.lift(map, index) else 0
+	return origin + Vector3.new(slots[index][1], 0.3 + lift, slots[index][2])
 end
 
+function SlotView.high(index: number): boolean
+	return map ~= nil and Terrain.isHigh(map, index)
+end
+
+-- The ring lies on the ground, also around somebody on a hill.
 function SlotView.ring(position: Vector3?, radius: number?)
 	if not ring then
 		ring = GroundRing.create("RangeRing", Kit.colors.crystal, 1.6)
@@ -31,7 +40,7 @@ function SlotView.ring(position: Vector3?, radius: number?)
 		disc.Parent = nil
 		return
 	end
-	GroundRing.place(disc, position + Vector3.new(0, 0.2, 0), radius)
+	GroundRing.place(disc, Vector3.new(position.X, origin.Y + 0.5, position.Z), radius)
 	disc.Parent = Effects.folder()
 end
 
@@ -54,14 +63,14 @@ local function place(index)
 	end
 end
 
-local function placingRange()
+local function placingRange(index)
 	local selection = Store.get("selection")
 	if not selection or selection.kind ~= "place" then
 		return nil
 	end
 	local profile = Store.get("profile")
 	local owned = profile and profile.heroes[selection.heroId]
-	return HeroStats.form(selection.heroId, 1, owned and owned.trait).range
+	return HeroStats.form(selection.heroId, 1, owned and owned.trait, SlotView.high(index)).range
 end
 
 local function addBoard(index)
@@ -91,14 +100,18 @@ local function addBoard(index)
 		Parent = dot,
 	})
 	button.MouseEnter:Connect(function()
-		local range = placingRange()
+		local range = placingRange(index)
 		if range then
 			SlotView.ring(position, range)
 		end
 	end)
 	board.Enabled = false
 	boards[index] = board
-	local light = GroundRing.create("SlotLight", Kit.colors.gold, 5)
+	local light = GroundRing.create(
+		"SlotLight",
+		if SlotView.high(index) then Kit.colors.crystal else Kit.colors.gold,
+		5
+	)
 	GroundRing.place(light, position + Vector3.new(0, 0.15, 0), 3.4)
 	lights[index] = light
 end
@@ -113,7 +126,7 @@ function SlotView.reset(mapId: string?, arenaOrigin: Vector3?)
 	if not mapId then
 		return
 	end
-	origin, slots = arenaOrigin :: Vector3, Maps.defs[mapId].slots
+	origin, slots, map = arenaOrigin :: Vector3, Maps.defs[mapId].slots, mapId
 	for index in slots do
 		addBoard(index)
 	end

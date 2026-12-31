@@ -4,7 +4,7 @@ local c = Color3.fromRGB
 
 local Relics = {}
 
-Relics.AFTER_WAVES = { 3, 7, 11, 15 }
+Relics.AFTER_WAVES = { 3, 6, 9, 12 }
 Relics.CHOICES = 3
 Relics.CHOOSE_TIME = 20 -- seconds; without a vote the first option is taken
 

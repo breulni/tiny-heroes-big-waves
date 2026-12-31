@@ -5,6 +5,7 @@ local Heroes = require(Shared.config.Heroes)
 local HeroStats = require(Shared.HeroStats)
 local HeroModels = require(Shared.models.HeroModels)
 local Effects = require(script.Parent.Effects)
+local SlotView = require(script.Parent.SlotView)
 local HeroAttacks = require(script.Parent.HeroAttacks)
 local HeroSpecials = require(script.Parent.HeroSpecials)
 local HeroView = require(script.Parent.HeroView)
@@ -71,7 +72,7 @@ local function context(event, run)
 	if not tower or not base then
 		return nil
 	end
-	local stats = HeroStats.form(tower.heroId, tower.level, tower.trait)
+	local stats = HeroStats.form(tower.heroId, tower.level, tower.trait, SlotView.high(tower.slot))
 	return {
 		base = base,
 		targets = targetsOf(event.targets, LEAD[tower.heroId]),

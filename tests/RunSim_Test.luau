@@ -63,7 +63,7 @@ return function(t)
 		expect.equal(sim.coins, 500)
 		expect.equal(sim.lives, 20)
 		expect.equal(sim.phase, "prep")
-		expect.equal(sim.totalWaves, 10)
+		expect.equal(sim.totalWaves, 8)
 	end)
 	t.test("placing pays the cost and takes the slot", function()
 		local sim = newRun()
@@ -164,9 +164,9 @@ return function(t)
 	end)
 	t.test("mini boss every 5 waves, final boss on the last wave, 18 percent growth", function()
 		expect.equal(Waves.kind("SunnyVillage", 5), "mini")
-		expect.equal(Waves.kind("SunnyVillage", 10), "final")
+		expect.equal(Waves.kind("SunnyVillage", 8), "final")
 		expect.equal(Waves.kind("VolcanoPath", 10), "mini")
-		expect.equal(Waves.kind("VolcanoPath", 20), "final")
+		expect.equal(Waves.kind("VolcanoPath", 12), "final")
 		expect.equal(Waves.kind("VolcanoPath", 7), "normal")
 		expect.near(
 			Waves.baseHp("SunnyVillage", "Normal", 2, 1) / Waves.baseHp("SunnyVillage", "Normal", 1, 1),
@@ -174,7 +174,7 @@ return function(t)
 			1e-9
 		)
 		local finals = 0
-		for _, entry in Waves.build("SunnyVillage", 20) do
+		for _, entry in Waves.build("SunnyVillage", 8) do
 			if entry.monster == "KingMossback" then
 				finals += 1
 			end
@@ -403,25 +403,25 @@ return function(t)
 	t.test("full win pays full stars, losing pays little, presence counts", function()
 		local sim = newRun(2, "Hard", "story", "VolcanoPath")
 		sim.phase = "won"
-		sim.cleared = 20
-		sim.players[1].wavesPresent = 20
+		sim.cleared = 12
+		sim.players[1].wavesPresent = 12
 		sim.players[2].wavesPresent = 1
-		expect.equal(sim:reward(1).stars, 80)
+		expect.equal(sim:reward(1).stars, 60)
 		expect.equal(sim:reward(1).luckyTickets, 1)
-		expect.equal(sim:reward(2).stars, 13, "a tenth extra for a real teammate")
+		expect.equal(sim:reward(2).stars, 11, "a tenth extra for a real teammate")
 		expect.equal(sim:reward(2).luckyTickets, 0)
 		expect.equal(sim:reward(42).stars, 0)
 		sim.phase = "lost"
-		expect.equal(sim:reward(1).stars, 48)
+		expect.equal(sim:reward(1).stars, 36)
 		sim.players[2].wavesPresent = 0
 		expect.equal(sim:reward(2).stars, 0)
 		sim.phase = "wave"
 		expect.equal(sim:reward(1).stars, 0)
 	end)
-	t.test("joining by wave 3 still earns the full reward", function()
+	t.test("joining by wave 2 still earns the full reward", function()
 		local sim = newRun(1)
 		sim.phase = "won"
-		sim.players[1].wavesPresent = 8
+		sim.players[1].wavesPresent = 7
 		expect.equal(sim:reward(1).stars, 20)
 	end)
 	t.test("endless goes past wave 20 and caps its stars", function()

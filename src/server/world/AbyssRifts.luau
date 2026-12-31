@@ -1,5 +1,6 @@
 -- The glowing cracks that tear the platform of The Abyss Gate apart: crimson in the west, cyan in the east.
 -- They are flat beams on one invisible part, so the whole network costs a single part.
+local Data = require(game:GetService("ReplicatedStorage").Shared.config.Rifts)
 local Props = require(script.Parent.Props)
 
 local Rifts = {}
@@ -10,155 +11,10 @@ local STEP = 12 -- studs between two kinks
 local Y = 0.05
 local WALL = rgb(9, 8, 17)
 local RIM = 0.45 -- studs of black edge, also where a crack is thin
--- The list below gives generous widths; this keeps the cracks quieter than the roads and the monsters.
-local THIN = 0.6
+local THIN = Data.THIN
 local CRIMSON = { deep = rgb(104, 8, 32), glow = rgb(226, 48, 70) }
 local CYAN = { deep = rgb(8, 66, 112), glow = rgb(60, 186, 226) }
-
--- { colour, width at the start, width at the end, points }. They stay clear of the pads and cross roads squarely.
-local RIFTS = {
-	-- the stream that runs from the great ring to the crystal
-	{
-		CYAN,
-		12,
-		2.6,
-		{
-			{ 0, -97 },
-			{ -2, -87 },
-			{ 1, -78 },
-			{ 5, -62 },
-			{ 3, -49 },
-			{ 6, -37 },
-			{ 7, -29 },
-			{ 8, -17 },
-			{ 8, -8 },
-		},
-	},
-	{ CRIMSON, 9, 2.4, { { 0, 78 }, { -5, 62 }, { -3, 49 }, { -6, 37 }, { -7, 29 }, { -8, 17 }, { -8, 8 } } },
-	{
-		CRIMSON,
-		8,
-		2,
-		{
-			{ -132, -14 },
-			{ -116, -6 },
-			{ -102, -11 },
-			{ -93, -1 },
-			{ -82, -5 },
-			{ -75, -9 },
-			{ -67, -3 },
-			{ -58, -5 },
-			{ -50, -10 },
-			{ -38, -6 },
-			{ -24, -7.6 },
-			{ -9, -7 },
-		},
-	},
-	{
-		CYAN,
-		8,
-		2,
-		{
-			{ 132, 14 },
-			{ 116, 6 },
-			{ 102, 12 },
-			{ 92, 9 },
-			{ 82, 9 },
-			{ 75, 3 },
-			{ 68, 8 },
-			{ 58, 6 },
-			{ 50, 10 },
-			{ 39, 8 },
-			{ 32, 14 },
-			{ 23, 17 },
-			{ 15, 15.5 },
-			{ 8, 16 },
-		},
-	},
-	{
-		CRIMSON,
-		5,
-		2.2,
-		{ { -76, -78 }, { -72, -64 }, { -75, -53 }, { -71, -39 }, { -66, -29 }, { -73, -19 }, { -75, -9 } },
-	},
-	{
-		CRIMSON,
-		4,
-		2.2,
-		{
-			{ -50, -78 },
-			{ -53, -67 },
-			{ -51, -56 },
-			{ -50, -41 },
-			{ -44, -38 },
-			{ -42, -27 },
-			{ -40, -16 },
-			{ -38, -6 },
-		},
-	},
-	{ CRIMSON, 4.4, 2.2, { { -70, 78 }, { -68, 64 }, { -70, 50 }, { -69, 34 }, { -70, 14 }, { -67, -3 } } },
-	{
-		CRIMSON,
-		4.4,
-		2.2,
-		{
-			{ -40, 78 },
-			{ -37, 64 },
-			{ -40, 50 },
-			{ -39, 38 },
-			{ -47, 33 },
-			{ -47, 22 },
-			{ -48, 9 },
-			{ -58, -5 },
-		},
-	},
-	{ CRIMSON, 4.4, 2.2, { { -132, -34 }, { -117, -40 }, { -110, -31 }, { -108, -19 }, { -102, -11 } } },
-	{
-		CRIMSON,
-		4.4,
-		2.2,
-		{ { -132, 40 }, { -118, 33 }, { -107, 37 }, { -105, 24 }, { -110, 10 }, { -116, -6 } },
-	},
-	{ CYAN, 5, 2.2, { { 76, 78 }, { 71, 64 }, { 73, 48 }, { 77, 38 }, { 79, 28 }, { 80, 18 }, { 82, 9 } } },
-	{
-		CYAN,
-		4,
-		2.2,
-		{ { 50, 78 }, { 53, 67 }, { 51, 56 }, { 50, 41 }, { 45, 37 }, { 44, 26 }, { 42, 15 }, { 39, 8 } },
-	},
-	{
-		CYAN,
-		4.4,
-		2.2,
-		{
-			{ 66, -78 },
-			{ 69, -66 },
-			{ 69, -55 },
-			{ 74, -51 },
-			{ 79, -44 },
-			{ 78, -33 },
-			{ 78, -20 },
-			{ 75, 3 },
-		},
-	},
-	{
-		CYAN,
-		4.4,
-		2.2,
-		{
-			{ 38, -78 },
-			{ 37, -64 },
-			{ 39, -50 },
-			{ 39, -37 },
-			{ 44, -29 },
-			{ 47, -19 },
-			{ 50, -9 },
-			{ 58, 6 },
-		},
-	},
-	{ CYAN, 4.4, 2.2, { { 132, 34 }, { 117, 40 }, { 110, 31 }, { 108, 19 }, { 102, 12 } } },
-	{ CYAN, 4.4, 2.2, { { 132, -40 }, { 118, -33 }, { 107, -37 }, { 105, -24 }, { 110, -10 }, { 116, 6 } } },
-}
+local LIGHT = { crimson = CRIMSON, cyan = CYAN }
 
 -- Cuts long stretches in pieces with a kink and an own width, so a crack never looks drawn with a ruler.
 local function tear(rift, rng)
@@ -237,9 +93,9 @@ function Rifts.build(ctx)
 	host.Name = "Rifts"
 	host.Transparency = 1
 	host.CastShadow = false
-	for _, rift in RIFTS do
+	for _, rift in Data.AbyssGate do
 		local list, widths = tear(rift, ctx.rng)
-		local light = rift[1]
+		local light = LIGHT[rift[1]]
 		-- The play camera looks from the south, so it sees the lit north wall of a chasm and not the south wall.
 		strip(host, list, widths, -0.5, -0.3, -RIM, WALL)
 		strip(host, list, widths, -0.3, 0.06, 0, light.deep)

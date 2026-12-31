@@ -84,7 +84,7 @@ function HeroView.refreshSelection()
 	end
 	local tower = run and selection and selection.kind == "tower" and run.towers[selection.towerId]
 	if tower and not driving then
-		local range = HeroStats.form(tower.heroId, tower.level, tower.trait).range
+		local range = HeroStats.form(tower.heroId, tower.level, tower.trait, SlotView.high(tower.slot)).range
 		SlotView.ring(SlotView.position(tower.slot), range)
 	elseif not placing then
 		SlotView.ring(nil)
@@ -174,7 +174,7 @@ local function buildModel(view, tower, pop: string?)
 		ribbons(orbit.model)
 	end
 	view.color = HeroModels.COLORS[tower.heroId]
-	view.range = HeroStats.form(tower.heroId, tower.level, tower.trait).range
+	view.range = HeroStats.form(tower.heroId, tower.level, tower.trait, SlotView.high(tower.slot)).range
 	local muzzle = model.PrimaryPart and model.PrimaryPart:FindFirstChild("Muzzle")
 	view.muzzle = if muzzle then muzzle.Position else Vector3.new(0, view.height * 0.6, -2)
 	view.flames, view.burning = nil, nil

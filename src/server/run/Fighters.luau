@@ -4,6 +4,7 @@
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Classes = require(Shared.config.Classes)
 local Maps = require(Shared.config.Maps)
+local Terrain = require(Shared.Terrain)
 local Waves = require(script.Parent.Waves)
 local Combat = require(script.Parent.Combat)
 
@@ -106,6 +107,12 @@ local function within(sim, x, z, radius)
 	return found
 end
 
+-- Archers see further from a hill.
+local function reachOf(sim, fighter, spec)
+	local high = fighter.class.ranged and Terrain.onTop(sim.mapId, fighter.x, fighter.z)
+	return spec.reach * (if high then Terrain.RANGE else 1)
+end
+
 local function hit(sim, fighter, monster, power, air)
 	Combat.damage(
 		sim,
@@ -151,7 +158,8 @@ function blows.Warrior(sim, fighter, spec, heavy)
 end
 
 function blows.Ranger(sim, fighter, spec, heavy)
-	local list = within(sim, fighter.x, fighter.z, spec.reach)
+	local reach = reachOf(sim, fighter, spec)
+	local list = within(sim, fighter.x, fighter.z, reach)
 	local aim = list[1]
 	for _, item in list do
 		local length = math.max(math.sqrt(item.distance), 0.1)
@@ -167,7 +175,7 @@ function blows.Ranger(sim, fighter, spec, heavy)
 		local length = math.sqrt(aim.distance)
 		dx, dz = (aim.monster.x - fighter.x) / length, (aim.monster.z - fighter.z) / length
 	end
-	local targets, far = {}, spec.reach
+	local targets, far = {}, reach
 	for _, item in list do
 		local mx, mz = item.monster.x - fighter.x, item.monster.z - fighter.z
 		local along, beside = mx * dx + mz * dz, math.abs(mx * dz - mz * dx)
@@ -218,7 +226,7 @@ local function fightAlone(sim, fighter)
 	if now < fighter.autoAt or now < fighter.attackAt or sim:isOver() then
 		return
 	end
-	if not within(sim, fighter.x, fighter.z, spec.reach)[1] then
+	if not within(sim, fighter.x, fighter.z, reachOf(sim, fighter, spec))[1] then
 		return
 	end
 	-- attackAt stays free: a press of the button right after this must never be refused
@@ -243,7 +251,7 @@ end
 -- Lands where most monsters are.
 function skills.ArrowStorm(sim, fighter, spec)
 	local best, most
-	for _, item in within(sim, fighter.x, fighter.z, spec.reach) do
+	for _, item in within(sim, fighter.x, fighter.z, reachOf(sim, fighter, spec)) do
 		local count = #within(sim, item.monster.x, item.monster.z, spec.radius)
 		if not most or count > most then
 			best, most = item.monster, count
@@ -332,8 +340,8 @@ function Fighters.slam(sim, x, z, radius)
 	end
 end
 
-local function walk(fighter, dt)
-	local speed = fighter.class.speed * HASTE
+local function walk(sim, fighter, dt)
+	local speed = fighter.class.speed * HASTE * Terrain.speed(sim.mapId, fighter.x, fighter.z)
 	fighter.slack = math.min(fighter.slack + speed * dt, speed * BUFFER)
 	local dx, dz = fighter.toX - fighter.x, fighter.toZ - fighter.z
 	local distance = math.sqrt(dx * dx + dz * dz)
@@ -373,12 +381,14 @@ function Fighters.step(sim, dt)
 			end
 			continue
 		end
-		walk(fighter, dt)
+		walk(sim, fighter, dt)
 		if fighter.storm then
 			rain(sim, fighter, dt)
 		end
 		fightAlone(sim, fighter)
 		touched(sim, fighter, dt)
+		local ground = Terrain.at(sim.mapId, fighter.x, fighter.z)
+		hurt(sim, fighter, (ground and Terrain.KINDS[ground].hurt or 0) * dt)
 		if sim.clock - fighter.hurtAt > Classes.REGEN_AFTER then
 			fighter.hp = math.min(fighter.maxHp, fighter.hp + fighter.maxHp * Classes.REGEN * dt)
 		end

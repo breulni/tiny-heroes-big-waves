@@ -364,3 +364,13 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - 170 unittests. Gespeeld op een nagebootste iPhone 7: vanzelf, op de kaart, ATTACK vasthouden en weer loslaten.
 - Test met twee spelers: 38 controles, ook dat je de ander ziet rennen en zwaaien. Die test vond dat een druk op ATTACK vlak na een automatische slag geweigerd werd; de eigen slag gaat nu altijd voor.
 - Tiny-Heroes-Test staat op versie 10 en is gepubliceerd, met akkoord van de eigenaar. Vooraf in die place gespeeld op een nagebootste iPhone 7: duimstick, vanzelf aanvallen, ATTACK en de speciale aanval. Nog steeds privé.
+
+**Reliëf, speciale aanvallen vanzelf en minder golven (vragen van de eigenaar, 31 december 2026)**
+- "Kan je de maps ook wat relief geven? Bergen, lava,... als een ranged op een berg staat is zijn range wat grooter." Advies was eerst alleen de vulkaan; de eigenaar koos "doe de rest ook", dus alle zeven maps.
+- "De special skills van de toren moeten ook automatisch kunnen gaan. Misschien iets minder sterk." Gebeurt na 4 seconden, met 65% van de schade. Telt niet mee voor de dagopdracht.
+- "Zijn er ook niet wat teveel waves?" Van 10/15/20/20/20/20/20 naar 8/10/12/12/15/15/15. Poorten en relikwieën komen vroeger, sterren per golf iets omhoog zodat map 1 evenveel betaalt als voorheen.
+- `shared/Terrain` beslist op de server en tekent op de client met dezelfde getallen. `world/Relief` bouwt de heuvels en haalt decor weg dat in de weg staat. `world/Footing` toont wat de grond met je held doet.
+- Balans: met de extra kracht en minder golven werd alles te makkelijk (marge tot 2,75), dus de monsters zijn sterker. Nu Normal 1,4 tot 1,8 en Nightmare 1,2 tot 1,7. Wie nooit op een knop drukt, verliest op map 1 vaak nipt.
+- Fouten gevonden door de nieuwe tests: wie maar 2 van de 8 golven meedeed kreeg een hele overwinning (nu telt meedoen vanaf golf 2), en de lava lag tegen de startplek van de vulkaan (rivier verlegd).
+- 176 unittests, 38 controles met twee spelers. Gespeeld op een nagebootste iPhone 7: toren op een berg, zelf de berg op, lava, ijs, water, speciale aanvallen vanzelf.
+- Niet gemeten: beeldsnelheid op een echte gsm. Elke map kreeg 44 tot 66 extra onderdelen.

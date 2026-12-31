@@ -92,6 +92,7 @@ Heroes.defs = {
 	},
 	BlacksmithBerta = {
 		name = "Berta Forgebreaker",
+		melee = true, -- a hill does nothing for her
 		rarity = "common",
 		cost = 150,
 		shape = "single",
