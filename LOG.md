@@ -403,4 +403,8 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - **Les:** Studio-tests met meerdere spelers van twee games op dezelfde pc stoppen elkaar, met een leeg resultaat. Nu één tegelijk op de hele pc, met een slotmap. Een test zonder resultaat lag één keer niet daaraan maar vermoedelijk aan te weinig geheugen: hij bleef hangen. De test heeft nu een tijdslimiet en meldt waar hij vastzat.
 - Geen subagents ingezet, behalve de dashboardvolger: opslag, gevecht en schermen hingen aan dezelfde regels.
 - **Winkelbeelden:** icoon en drie thumbnails in `assets/store`, gefotografeerd in Studio met de echte modellen op Dragonfire Pass en Duskfall Village. De tekst staat er achteraf op. Het zijn opstellingen, geen momentopnames uit een gevecht. Bewust alleen gepantserde figuren, vanwege de eerdere blokkade. Studio geeft beelden van 1452 breed, dus ze zijn iets vergroot.
-- Nog niet gedaan: de test met vier spelers op deze versie (te weinig geheugen zolang andere games testten).
+- Test met vier spelers: 26 controles, alles geslaagd, met spelers die midden in een gevecht weggaan en terugkomen.
+- **Stuk en opgelost in de testplace:** na het verlaten van een gevecht was de lobby soms seconden leeg. De camera keek naar de oude plek tot de nieuwe avatar geladen was. De speler staat nu eerst in de lobby. Nagebootst met een avatar die zes seconden laadt. De fout zat ook in versie 11.
+- **Tiny-Heroes-Test staat op versie 13 en is gepubliceerd**, met akkoord van de eigenaar ("publiceer als je klaar bent"). Nog steeds privé. Vooraf in die place gespeeld op een nagebootste iPhone 7 met Warrior en Mage. Versie 12 is bewaard maar nooit gepubliceerd.
+- Niet getest: laden van een oude opslag in de echte place (Studio mag daar niet bij de opslag; de unittests dekken het wel) en een echte gsm.
+- **Pc-crash om 17:05:** Windows meldt een hardwarefout (0x124), dezelfde als op 18 december. Niets verloren.

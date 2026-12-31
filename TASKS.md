@@ -95,4 +95,5 @@ Aanleiding: "Voeg aparte Hero's toe die je moet selecteren voor de missie. ik de
 - [x] [model: opus, effort: high] Stap 3: uitrusting (wapen, harnas, amulet) die je wint en op je avatar ziet.
 - [x] [model: opus, effort: high] Stap 4: Paladin en Mage.
 - [x] [model: opus, effort: medium] Eerste minuut: een nieuwe speler vecht eerst zelf en zet daarna de eerste verdediger.
-- [ ] Alles van stap 2 tot 4, skins en combo's in de privé-testplace (wacht op akkoord; de eigenaar wil eerst alles af en test daarna).
+- [x] Alles van stap 2 tot 4, skins en combo's in de privé-testplace gezet (versie 13, met akkoord).
+- [ ] Test door de eigenaar op de gsm: vier helden, talenten, uitrusting, eerste minuut.
