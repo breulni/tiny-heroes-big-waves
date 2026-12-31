@@ -286,3 +286,8 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Co-op met drie vensters: 87 van 92 goed. Twee controles verwachtten nog het oude startgeld (test aangepast, leest het nu uit de config), drie zagen een melding van Studio over texturen. In de logboeken staat geen enkele scriptfout. De test is na die aanpassing niet opnieuw gedraaid: het geheugen liep vol omdat er ook vensters van andere games openstonden.
 - Niet gedaan: de stresstest met vier vensters, om dezelfde reden.
 - Geleerd: controleer het vrije geheugen vlak voor een test met meerdere vensters, niet erna. Vier vensters vragen ongeveer 6 GB.
+
+**Testplace bijgewerkt (31 december 2026, met akkoord van de eigenaar)**
+- Tiny-Heroes-Test staat op versie 5 en is gepubliceerd: code gelijk aan deze branch, 138 modellen. Door Roblox goedgekeurd, zichtbaarheid nog steeds privé. Versie 4 is de vorige stand.
+- Eén keer gestart in Studio: lobby goed, geen scriptfouten.
+- De branch gaat naar main zodra de eigenaar deze versie heeft gespeeld.

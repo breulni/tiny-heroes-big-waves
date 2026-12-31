@@ -66,7 +66,7 @@ Aanleiding: de eigenaar speelde alle maps op de gsm ("het is leuk", "draaide hee
 - [x] [model: opus, effort: medium] [parallel] Heldenanimaties: uithalen, sprongen, draaislagen, landing.
 - [x] [model: opus, effort: medium] Camera voor grote maps.
 - [x] [model: opus, effort: medium] Muziek voor de drie nieuwe maps.
-- [ ] [model: opus, effort: medium] Testplace bijwerken na akkoord van de eigenaar, met de lichtere grondkleur.
+- [x] [model: opus, effort: medium] Testplace bijgewerkt (versie 5, privé).
 - [x] [model: opus, effort: high] Samenvoegen, playtest op pc en nagebootste telefoon.
 - [x] [model: opus, effort: high] Co-op-test met drie vensters, uiterlijk met alle texturen.
 - [ ] [model: opus, effort: high] Stresstest met vier vensters (vraagt ongeveer 6 GB vrij geheugen).
