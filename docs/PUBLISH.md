@@ -63,6 +63,8 @@ Beloof nergens seizoenshelden: die komen later.
 
 ## 2. Icoon en thumbnails
 
+**Klaar om te uploaden, in `assets/store`:** `icon.png` (512×512), `thumbnail-1-become-the-hero.jpg`, `thumbnail-2-pick-your-hero.jpg` en `thumbnail-3-hold-the-gate.jpg` (1920×1080). Het zijn opstellingen met de echte modellen op de echte kaarten. Heb je zelf mooiere, dan gaan die voor; de teksten hieronder zijn daarvoor.
+
 Formaten: icoon vierkant, minstens 512×512. Thumbnails 1920×1080 (16:9), onder 3 MB, jpg of png.
 Controleer de tekst op spelfouten en of niets op een bekend personage lijkt. Zonder eigen thumbnail toont Roblox een standaardbeeld: niet publiceren voor er minstens drie klaar zijn.
 
