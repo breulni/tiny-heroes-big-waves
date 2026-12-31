@@ -49,8 +49,8 @@ local KINDS = {
 	Pyramid = { radius = 21, height = 34 },
 	SandRocks = { radius = 3.4, height = 5, other = { "Rubble", 1.4, DRY } },
 	Sarcophagus = { radius = 3.6, height = 5, other = { "Chest", 1.5, DRY } },
-	SunColossus = { radius = 6, height = 26, other = { "KingStatue", 1.1, DRY } },
-	TombColumn = { radius = 2.2, height = 14, other = { "Pillar", 1.25, DRY } },
+	SunColossus = { radius = 6, height = 26, tint = rgb(196, 180, 164), other = { "KingStatue", 1.1, DRY } },
+	TombColumn = { radius = 2.2, height = 14, tint = rgb(200, 184, 160), other = { "Pillar", 1.25, DRY } },
 	TombRuin = { radius = 7, height = 13, other = { "RuinArch", 1.5, DRY } },
 }
 

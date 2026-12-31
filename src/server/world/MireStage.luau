@@ -188,6 +188,7 @@ end
 
 -- items = { { key, x, z, yaw (0 faces the camera), scale, y } }
 -- kinds[key] = { radius, height: at scale 1; tall: how much the mesh is stretched upwards,
+--   tint: colour over a mesh that came out too bright,
 --   other: { key, scale, colour } to use as long as the library misses this mesh }
 -- One that would cover the path or a pad is left out with a warning.
 function Stage:props(kinds, items)
@@ -207,6 +208,9 @@ function Stage:props(kinds, items)
 				local model = Models.place(parent, key, cf, scale, shadow)
 				if kind.tall then
 					stretch(model, kind.tall)
+				end
+				if kind.tint then
+					paint(model, kind.tint)
 				end
 			elseif other and Models.has("prop/" .. other[1]) then
 				paint(Models.place(parent, other[1], cf, scale * other[2], shadow), other[3])

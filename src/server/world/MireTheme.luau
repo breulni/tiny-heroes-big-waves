@@ -44,13 +44,18 @@ local DAMP = rgb(150, 176, 140)
 -- see Stage:props
 local KINDS = {
 	Mushrooms = { radius = 2.2, height = 6 },
-	Rowboat = { radius = 3.4, height = 3.5, other = { "Cart", 0.9, DAMP } },
+	Rowboat = { radius = 3.4, height = 3.5, tint = rgb(140, 130, 136), other = { "Cart", 0.9, DAMP } },
 	SerpentIdol = { radius = 3, height = 13, other = { "Statue", 0.93, DAMP } },
-	SunkenTemple = { radius = 17, height = 24, other = { "CastleRuin", 1.05, DAMP } },
-	SwampRocks = { radius = 3.4, height = 5, other = { "Rubble", 1.4, DAMP } },
+	SunkenTemple = {
+		radius = 17,
+		height = 24,
+		tint = rgb(120, 128, 140),
+		other = { "CastleRuin", 1.05, DAMP },
+	},
+	SwampRocks = { radius = 3.4, height = 5, tint = rgb(130, 128, 134), other = { "Rubble", 1.4, DAMP } },
 	SwampTree = { radius = 3.6, height = 17, other = { "DeadTree", 1.5, rgb(140, 150, 130) } },
-	Totem = { radius = 1.4, height = 9, other = { "Pillar", 0.8, DAMP } },
-	WitchHut = { radius = 5, height = 15, other = { "House1", 0.95, DAMP } },
+	Totem = { radius = 1.4, height = 9, tint = rgb(120, 110, 126), other = { "Pillar", 0.8, DAMP } },
+	WitchHut = { radius = 5, height = 15, tint = rgb(112, 104, 128), other = { "House1", 0.95, DAMP } },
 }
 
 local function water(parent, part)
