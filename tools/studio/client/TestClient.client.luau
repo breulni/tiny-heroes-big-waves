@@ -75,6 +75,29 @@ channel.OnClientInvoke = function(command, a, b)
 			character:PivotTo(CFrame.new(origin.X + a, root.Position.Y, origin.Z + b))
 		end
 		return true
+	elseif command == "watch" then
+		-- how far the joints of another avatar move while it runs and attacks, as this client sees it
+		local other = Players:GetPlayerByUserId(a)
+		local character = other and other.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not root then
+			return nil
+		end
+		local ends = {}
+		local function note(name, value)
+			ends[name] = ends[name] or { value, value }
+			ends[name][1], ends[name][2] = math.min(ends[name][1], value), math.max(ends[name][2], value)
+		end
+		local from = os.clock()
+		while os.clock() - from < b do
+			game:GetService("RunService").RenderStepped:Wait()
+			local function at(part)
+				return root.CFrame:PointToObjectSpace(character[part].Position)
+			end
+			note("stride", at("LeftFoot").Z - at("RightFoot").Z)
+			note("hand", at("RightHand").Y)
+		end
+		return { stride = ends.stride[2] - ends.stride[1], hand = ends.hand[2] - ends.hand[1] }
 	elseif command == "leaveTest" then
 		task.delay(0.1, function()
 			StudioTestService:LeaveTest()

@@ -74,6 +74,7 @@ stuurt alleen "ik val aan" en "speciale aanval". Waar de held staat leest de ser
   `down` {user, x, z}, `up` {user}. `windup` {id, radius, time} is de rode cirkel van een baas: wie eruit loopt ontwijkt de klap.
 - `client/world/Fight.luau` doet camera, toetsen en de aanval; `FighterView` en `FighterFx` tekenen hem. Store-sleutel `fighting` = true
   zolang je je held bestuurt.
+- `blow.auto` = true als de held uit zichzelf aanviel (`Classes.AUTO_AFTER`, `AUTO_SLOWER`; de server beslist dat).
 - Knoppen: ATTACK rechtsonder (ingedrukt houden), speciale aanval ernaast, levensbalk in het midden, BUILD rechtsboven. Links onder
   blijft vrij voor de duimstick. Op de kaart staat daar de gouden FIGHT-knop.
 - Harnas: `shared/models/Gear.luau` hangt losse stukken aan elke avatar. Alleen harnas en wapens, nooit een lichaam.

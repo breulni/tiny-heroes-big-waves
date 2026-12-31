@@ -15,6 +15,9 @@ Classes.REGEN_AFTER = 3 -- seconds without a scratch
 Classes.DOWN_TIME = 6 -- seconds a beaten hero is out
 Classes.COMBO = 3 -- every third blow in a row is the heavy one
 Classes.COMBO_BREAK = 1.4
+-- A hero whose player does not attack keeps fighting alone: slower and without the heavy blow, so about half as strong.
+Classes.AUTO_AFTER = 1 -- seconds after the last attack of the player
+Classes.AUTO_SLOWER = 1.6
 
 Classes.defs = {
 	Warrior = {

@@ -184,6 +184,19 @@ local function attack()
 	task.spawn(Api.request, "attack")
 end
 
+-- The server let your hero attack by itself, because you did not. Your own next blow can follow as usual.
+local function onAuto(event)
+	local def = Fight.class()
+	local _, root, humanoid = parts()
+	if not def or not root or not humanoid then
+		return
+	end
+	attackAt = math.max(attackAt, os.clock() + def.attack.interval * 0.8)
+	if humanoid.MoveDirection.Magnitude < 0.1 then
+		face(root, humanoid, event.targets[1] and MonsterView.position(event.targets[1]))
+	end
+end
+
 function Fight.skill()
 	local def = Fight.class()
 	if not on or not def or Fight.isDown() or os.clock() < skillAt then
@@ -196,11 +209,8 @@ function Fight.skill()
 end
 
 local function beforeCamera()
-	if not on then
-		return
-	end
 	local now = os.clock()
-	if (held or tapped) and now >= attackAt and not Fight.isDown() then
+	if on and (held or tapped) and now >= attackAt and not Fight.isDown() then
 		tapped = false
 		attack()
 	end
@@ -258,6 +268,7 @@ local function onRun(run)
 end
 
 function Fight.init()
+	FighterView.onAuto = onAuto
 	context = Instance.new("InputContext")
 	context.Name = "FightKeys"
 	context.Priority = 2000

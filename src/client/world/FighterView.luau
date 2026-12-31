@@ -13,6 +13,9 @@ local Sound = require(script.Parent.Sound)
 
 local FighterView = {}
 
+-- Fight fills this in: your own hero attacked by itself.
+FighterView.onAuto = nil :: ((any) -> ())?
+
 -- per class and step: the move (see AvatarPose) and the light behind the weapon
 local MOVES = {
 	Warrior = {
@@ -91,11 +94,14 @@ function FighterView.blow(event, run)
 		return
 	end
 	local heavy = event.step == Classes.COMBO
-	if not ctx.mine then
+	if not ctx.mine or event.auto then
 		local first = event.targets[1]
 		FighterView.swing(ctx.player, ctx.classId, event.step, function()
 			return first and MonsterView.position(first)
 		end)
+	end
+	if ctx.mine and event.auto and FighterView.onAuto then
+		FighterView.onAuto(event)
 	end
 	local hits = #event.targets
 	if ctx.classId == "Ranger" then

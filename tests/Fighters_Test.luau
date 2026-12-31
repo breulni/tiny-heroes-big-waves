@@ -161,6 +161,7 @@ return function(t)
 		expect.falsy(sim:attack(1), "gone")
 		sim:addPlayer(1, "P1", { team = { "BakerBram" }, heroes = { BakerBram = {} }, class = "Warrior" })
 		expect.falsy(sim:skill(1), "still the cooldown")
+		sim.fighters[1].autoAt, sim.fighters[2].autoAt = math.huge, math.huge -- only the rain counts here
 		local before = m.hp
 		expect.truthy(sim:skill(2))
 		run(sim, 4)
@@ -219,4 +220,48 @@ return function(t)
 		end
 		expect.near(lost[2], lost[1] * 2, 0.01)
 	end)
+
+	t.test("a hero attacks alone when the player does not, about half as hard", function()
+		local function dealt(class, manual)
+			local sim = newRun(class)
+			field(sim)
+			local fighter = put(sim, 1, 0, 0)
+			local target = monster(sim, "Blobbin", 5, 0)
+			for _ = 1, 100 do
+				fighter.hp = fighter.maxHp
+				target.x, target.z = 5, 0
+				if manual then
+					sim:attack(1)
+				end
+				sim:step(Balance.TICK)
+			end
+			return 1e6 - target.hp
+		end
+		for _, class in { "Warrior", "Ranger" } do
+			local alone, manual = dealt(class, false), dealt(class, true)
+			expect.truthy(alone > 0)
+			expect.truthy(alone < manual * 0.65 and alone > manual * 0.35)
+		end
+	end)
+
+	t.test(
+		"a hero does not attack alone out of reach, while knocked out, or right after the player",
+		function()
+			local sim = newRun("Warrior")
+			field(sim)
+			local fighter = put(sim, 1, 0, 0)
+			local target = monster(sim, "Blobbin", 40, 0)
+			run(sim, 2)
+			expect.equal(#events(sim, "blow"), 0)
+			target.x = 5
+			sim:attack(1)
+			run(sim, 0.8)
+			local list = events(sim, "blow")
+			expect.equal(#list, 1)
+			expect.equal(list[1].auto, nil)
+			fighter.downLeft = 5
+			run(sim, 3)
+			expect.equal(#events(sim, "blow"), 0)
+		end
+	)
 end

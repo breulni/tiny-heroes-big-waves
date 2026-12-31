@@ -46,6 +46,8 @@ function Fighters.join(sim, userId, classId)
 		hurtAt = -100,
 		downLeft = if old then old.downLeft else 0,
 		attackAt = 0,
+		autoAt = 0,
+		autoBlow = 0,
 		-- leaving and coming back does not refill the skill, heal or wake you up
 		skillAt = old and old.skillAt or 0,
 		blow = 0,
@@ -178,6 +180,21 @@ function blows.Ranger(sim, fighter, spec, heavy)
 	return fighter.x + dx * far, fighter.z + dz * far, targets
 end
 
+local function blow(sim, fighter, step, auto)
+	local spec, heavy = fighter.class.attack, step == Classes.COMBO
+	local x, z, targets = blows[fighter.classId](sim, fighter, spec, heavy)
+	sim:_event({
+		t = "blow",
+		user = fighter.owner,
+		step = step,
+		auto = auto,
+		x = x,
+		z = z,
+		targets = targets,
+		damage = math.floor(spec.power * (if heavy then spec.heavy else 1) * worth(sim)),
+	})
+end
+
 function Fighters.attack(sim, userId)
 	local fighter, message = ready(sim, userId)
 	if not fighter then
@@ -190,18 +207,24 @@ function Fighters.attack(sim, userId)
 	fighter.attackAt = math.max(now, fighter.attackAt) + spec.interval
 	fighter.blow = if now - fighter.blowAt > Classes.COMBO_BREAK then 1 else fighter.blow % Classes.COMBO + 1
 	fighter.blowAt = now
-	local heavy = fighter.blow == Classes.COMBO
-	local x, z, targets = blows[fighter.classId](sim, fighter, spec, heavy)
-	sim:_event({
-		t = "blow",
-		user = userId,
-		step = fighter.blow,
-		x = x,
-		z = z,
-		targets = targets,
-		damage = math.floor(spec.power * (if heavy then spec.heavy else 1) * worth(sim)),
-	})
+	fighter.autoAt = now + Classes.AUTO_AFTER
+	blow(sim, fighter, fighter.blow)
 	return true
+end
+
+-- Whoever builds, runs or has no thumb free still has a hero that fights.
+local function fightAlone(sim, fighter)
+	local now, spec = sim.clock, fighter.class.attack
+	if now < fighter.autoAt or now < fighter.attackAt or sim:isOver() then
+		return
+	end
+	if not within(sim, fighter.x, fighter.z, spec.reach)[1] then
+		return
+	end
+	fighter.attackAt = now + spec.interval
+	fighter.autoAt = now + spec.interval * Classes.AUTO_SLOWER
+	fighter.autoBlow = fighter.autoBlow % (Classes.COMBO - 1) + 1
+	blow(sim, fighter, fighter.autoBlow, true)
 end
 
 local skills = {}
@@ -354,6 +377,7 @@ function Fighters.step(sim, dt)
 		if fighter.storm then
 			rain(sim, fighter, dt)
 		end
+		fightAlone(sim, fighter)
 		touched(sim, fighter, dt)
 		if sim.clock - fighter.hurtAt > Classes.REGEN_AFTER then
 			fighter.hp = math.min(fighter.maxHp, fighter.hp + fighter.maxHp * Classes.REGEN * dt)

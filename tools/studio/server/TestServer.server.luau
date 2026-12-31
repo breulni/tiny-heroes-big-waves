@@ -402,6 +402,18 @@ local function duo()
 	check("both see the blows", report(a).blows >= 2 and report(b).blows >= 2, report(b).blows)
 	check("the fight is counted once", Profiles.get(a).stats.fights == 1, Profiles.get(a).stats.fights)
 
+	-- What a sees of b: legs that keep running and an arm that swings.
+	channel:InvokeClient(b, "walk", 40, 0)
+	task.spawn(function()
+		for _ = 1, 4 do
+			request(b, "attack")
+			task.wait(0.4)
+		end
+	end)
+	local seen = channel:InvokeClient(a, "watch", b.UserId, 1.2)
+	check("a sees b run while attacking", seen and seen.stride > 2, seen and seen.stride)
+	check("a sees b swing", seen and seen.hand > 1, seen and seen.hand)
+
 	-- Knocked out: back to the start, no attacks, and on its feet again by itself.
 	warrior.hp = 0.01
 	sim.monsters[1].x, sim.monsters[1].z = warrior.x, warrior.z

@@ -70,7 +70,7 @@ local function nextHint(profile, run): (string?, string?, any)
 	-- However many runs somebody played: whoever never fought along gets told.
 	if run.phase == "wave" and fights <= 1 then
 		if fighting and not done.strike then
-			return "strike", "Hold ATTACK near monsters", HudKit.anchors.strike
+			return "strike", "Hold ATTACK to hit twice as hard", HudKit.anchors.strike
 		elseif not fighting and fights == 0 and not done.fight and not selection then
 			return "fight", "Go and FIGHT yourself", HudKit.anchors.fight
 		end
@@ -182,7 +182,7 @@ local function onEvents(events)
 			finish("warcry")
 		elseif mine and (event.t == "special" or event.t == "upgrade") then
 			finish(event.t)
-		elseif event.t == "blow" and event.user == localId then
+		elseif event.t == "blow" and event.user == localId and not event.auto then
 			finish("fight")
 			blows += 1
 			if blows >= 4 then

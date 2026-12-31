@@ -56,6 +56,9 @@ local function bestSlot(sim, scores, guarded, style)
 end
 
 -- A player who runs to the monster closest to the crystal, keeps hitting and backs off when it goes wrong.
+-- LAZY=1: the hero stands near the monsters, but its player never presses a button.
+local LAZY = require("@lune/process").env.LAZY ~= nil
+
 local function fight(sim, tick)
 	for user, fighter in sim.fighters do
 		local front, left
@@ -77,7 +80,7 @@ local function fight(sim, tick)
 			local keep = if ranged then 28 else 5
 			sim:walk(user, front.x + dx / far * keep, front.z + dz / far * keep, -dx, -dz)
 			-- people miss a beat now and then
-			if far < fighter.class.attack.reach and tick % 10 < 8 then
+			if far < fighter.class.attack.reach and tick % 10 < 8 and not LAZY then
 				sim:attack(user)
 				if #sim.monsters >= 4 then
 					sim:skill(user)

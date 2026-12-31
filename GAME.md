@@ -27,6 +27,7 @@ Een run op map 1 duurt 5 tot 7 minuten, op de latere maps 10 tot 14 (zonder vers
 | Mage | vernietiger (volgt) | grote magie van ver | breekbaar | volgt |
 
 - Schade van een held is een deel van de levenspunten van een gewoon monster in die golf. Zo blijft hij van de eerste tot de laatste golf nuttig zonder verdedigers overbodig te maken.
+- Val je niet zelf aan, dan vecht je held alleen tegen monsters binnen zijn bereik, ook als je op de kaart kijkt. Dat gaat trager en zonder de zware derde klap: ongeveer de helft van de schade. De speciale aanval blijft aan de speler, zodat zelf vechten altijd loont.
 - Neergeslagen: 6 seconden uitgeschakeld en terug bij het begin. Drie seconden zonder klap: je geneest vanzelf.
 - De monsters zijn per map 19 tot 37% taaier dan in fase 7, omdat iedereen nu meevecht. Een extra speler telt zwaarder mee (100% in plaats van 75%).
 - Daarna: ervaring en een talentenboom, uitrusting die je wint en op je avatar ziet, en skins. Uitrusting en talenten verdien je alleen door te spelen. Skins veranderen alleen het uiterlijk.
