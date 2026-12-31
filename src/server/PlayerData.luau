@@ -7,6 +7,8 @@ local Rarities = require(Shared.config.Rarities)
 local Skins = require(Shared.config.Skins)
 local Traits = require(Shared.config.Traits)
 local BattlePass = require(Shared.config.BattlePass)
+local Wardrobe = require(Shared.Wardrobe)
+local Closet = require(script.Parent.Closet)
 
 local PlayerData = {}
 
@@ -35,6 +37,8 @@ function PlayerData.template()
 		pass = { season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} },
 		skins = {},
 		crystalSkin = "",
+		looks = {}, -- bought looks of the player's own heroes; earned ones follow from the stats
+		wear = {}, -- [classId] = { weapon = lookId, armor = lookId }
 		stats = { runs = 0, wins = 0, kills = 0, bosses = 0, bestEndless = 0, waves = 0, fights = 0 },
 		receipts = {},
 	}
@@ -71,6 +75,7 @@ function PlayerData.sanitize(data)
 	if not Classes.get(data.class) then
 		data.class = Classes.FIRST
 	end
+	Closet.sanitize(data)
 	if data.pass.season ~= BattlePass.SEASON then
 		data.pass =
 			{ season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
@@ -155,7 +160,7 @@ function PlayerData.equipSkin(data, heroId, skinId)
 		return true
 	end
 	local skin = type(skinId) == "string" and Skins.defs[skinId]
-	if not skin or skin.heroId ~= heroId or not data.skins[skinId] then
+	if not skin or skin.heroId ~= heroId or not Wardrobe.owns(data, skinId) then
 		return false, "You don't own that skin."
 	end
 	owned.skin = skinId
@@ -168,7 +173,7 @@ function PlayerData.equipCrystal(data, skinId)
 		return true
 	end
 	local skin = type(skinId) == "string" and Skins.defs[skinId]
-	if not skin or skin.kind ~= "crystal" or not data.skins[skinId] then
+	if not skin or skin.kind ~= "crystal" or not Wardrobe.owns(data, skinId) then
 		return false, "You don't own that skin."
 	end
 	data.crystalSkin = skinId
@@ -182,7 +187,7 @@ function PlayerData.loadout(data)
 		local owned = data.heroes[heroId]
 		heroes[heroId] = { champion = owned.champion, trait = owned.trait, skin = owned.skin }
 	end
-	return { team = table.clone(data.team), heroes = heroes, class = data.class }
+	return { team = table.clone(data.team), heroes = heroes, class = data.class, look = Closet.look(data) }
 end
 
 return PlayerData

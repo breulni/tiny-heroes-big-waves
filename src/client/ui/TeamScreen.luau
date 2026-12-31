@@ -9,6 +9,7 @@ local HeroDetails = require(script.Parent.HeroDetails)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
 local ModelView = require(script.Parent.ModelView)
+local NewLooks = require(script.Parent.NewLooks)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
 local Toast = require(script.Parent.Toast)
@@ -355,6 +356,7 @@ function TeamScreen.start()
 		end
 	end, function()
 		detail, form = false, nil
+		NewLooks.seen(false)
 		local profile = Store.get("profile")
 		focus = profile and profile.team and profile.team[1] or Heroes.ORDER[1]
 		-- A hero that can grow right now goes first.

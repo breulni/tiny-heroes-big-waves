@@ -1,7 +1,7 @@
 -- Cosmetic only. Hero skins recolour a hero, crystal skins recolour the crystal. No stats, ever.
--- source: "shop" (Robux or stars) or "pass" (battle pass tier, also returns to the shop for stars later).
+-- source: "shop" (Robux or stars), "pass" (battle pass tier), "stars" (stars only) or "goal" (earned, see Wardrobe).
 local c = Color3.fromRGB
-return {
+local Skins = {
 	ORDER = {
 		"BramChocolate",
 		"FinnCoral",
@@ -137,3 +137,74 @@ return {
 		},
 	},
 }
+
+-- Four finishes for every defender. The two free ones come for all defenders at once.
+local DEFENDERS = {
+	{ "BakerBram", "Bram" },
+	{ "FisherFinn", "Finn" },
+	{ "BeeKeeperBea", "Bea" },
+	{ "BlacksmithBerta", "Berta" },
+	{ "GardenerGwen", "Gwen" },
+	{ "PiratePip", "Pip" },
+	{ "WizardWisp", "Wisp" },
+	{ "DragonPupDodo", "Cinderwing" },
+}
+local FINISHES = {
+	{
+		id = "Crimson",
+		goal = { "kills", 1000 },
+		palette = { primary = c(214, 44, 48), secondary = c(60, 20, 24), accent = c(255, 90, 80) },
+	},
+	{
+		id = "Shadow",
+		goal = { "waves", 120 },
+		palette = { primary = c(74, 58, 112), secondary = c(24, 20, 34), accent = c(178, 90, 255) },
+	},
+	{
+		id = "Frozen",
+		stars = 350,
+		palette = { primary = c(120, 200, 255), secondary = c(230, 246, 255), accent = c(150, 240, 255) },
+	},
+	{
+		id = "Golden",
+		stars = 600,
+		palette = { primary = c(255, 196, 60), secondary = c(120, 70, 20), accent = c(255, 232, 140) },
+	},
+}
+local function add(id, def)
+	def.source = if def.goal then "goal" else "stars"
+	Skins.defs[id] = def
+	table.insert(Skins.ORDER, id)
+end
+for _, finish in FINISHES do
+	for _, defender in DEFENDERS do
+		add(finish.id .. defender[2], {
+			name = `{finish.id} {defender[2]}`,
+			kind = "hero",
+			heroId = defender[1],
+			goal = finish.goal,
+			stars = finish.stars,
+			palette = finish.palette,
+		})
+	end
+end
+for _, crystal in
+	{
+		{ "CrystalSunfire", "Sunfire Crystal", c(255, 140, 40), goal = { "wins", 5 } },
+		{ "CrystalBlood", "Bloodstone", c(160, 10, 24), goal = { "bosses", 15 } },
+		{ "CrystalVoid", "Void Crystal", c(120, 30, 200), goal = { "bestEndless", 10 } },
+		{ "CrystalFrost", "Frost Crystal", c(170, 230, 255), stars = 250 },
+		{ "CrystalRose", "Rose Crystal", c(255, 130, 190), stars = 250 },
+		{ "CrystalVenom", "Venom Crystal", c(170, 255, 50), stars = 350 },
+	}
+do
+	add(crystal[1], {
+		name = crystal[2],
+		kind = "crystal",
+		color = crystal[3],
+		goal = crystal.goal,
+		stars = crystal.stars,
+	})
+end
+
+return Skins

@@ -1,16 +1,17 @@
 -- CHOOSE YOUR HERO: the last screen before a mission. HeroPick.open(go) shows it and calls go() once the player
 -- picked a class. The pictures are the player's own avatar in the armor of each class.
-local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Classes = require(Shared.config.Classes)
-local Gear = require(Shared.models.Gear)
 local Store = require(script.Parent.Parent.Store)
+local HeroFigure = require(script.Parent.HeroFigure)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
 local ModelView = require(script.Parent.ModelView)
+local NewLooks = require(script.Parent.NewLooks)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
 local Toast = require(script.Parent.Toast)
+local WardrobeScreen = require(script.Parent.WardrobeScreen)
 
 local HeroPick = {}
 
@@ -20,31 +21,6 @@ local MARCH_HEIGHT = 104
 local view, cards, bottom
 local picked: string = Classes.FIRST
 local go: (() -> ())? = nil
-
--- The avatar of the player in this armor, looking at the camera.
-local function figure(classId: string): Model?
-	local character = Players.LocalPlayer.Character
-	if not character then
-		return nil
-	end
-	character.Archivable = true
-	local model = character:Clone() :: Model
-	for _, item in model:GetDescendants() do
-		if item:IsA("LuaSourceContainer") or item:IsA("Sound") or item:IsA("BillboardGui") then
-			item:Destroy()
-		elseif item:IsA("BasePart") then
-			item.Anchored = true
-			item.LocalTransparencyModifier = 0
-		end
-	end
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	end
-	Gear.wear(model, classId)
-	model:PivotTo(CFrame.identity)
-	return model
-end
 
 local function picture(card: Frame, classId: string, open: boolean)
 	local def = Classes.defs[classId]
@@ -69,7 +45,8 @@ local function picture(card: Frame, classId: string, open: boolean)
 		}, Kit.colors.muted)
 		return
 	end
-	local model = figure(classId)
+	local profile = Store.get("profile")
+	local model = HeroFigure.build(classId, profile and profile.wear and profile.wear[classId])
 	if model then
 		local shown, turn = ModelView.create({ ZIndex = 2, Parent = stage }, model, {
 			yaw = 18,
@@ -132,17 +109,28 @@ local function card(index: number, classId: string)
 	end)
 end
 
-local function march()
+-- Tells the server which hero it is.
+local function choose(): boolean
 	local profile = Store.get("profile")
-	if not profile or profile.class ~= picked then
-		if not ScreenUtil.request("setClass", { classId = picked }) then
-			return
-		end
+	if profile and profile.class == picked then
+		return true
+	end
+	return (ScreenUtil.request("setClass", { classId = picked }))
+end
+
+local function march()
+	if not choose() then
+		return
 	end
 	local action = go
 	if action then
 		action()
 	end
+end
+
+local function profileRuns(): number
+	local profile = Store.get("profile")
+	return profile and profile.stats and profile.stats.runs or 0
 end
 
 local function render()
@@ -158,9 +146,25 @@ local function render()
 		TextColor3 = Kit.colors.gold,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Position = UDim2.fromOffset(4, 0),
-		Size = UDim2.new(1, -400, 1, 0),
+		Size = UDim2.new(1, -620, 1, 0),
 		Parent = bottom,
 	})
+	local looks = Kit.button({
+		Name = "Looks",
+		Text = "LOOKS",
+		Color = Kit.colors.purple,
+		TextSize = 34,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -396, 0, 0),
+		Size = UDim2.new(0, 200, 1, 0),
+		Parent = bottom,
+	}, function()
+		if choose() then
+			WardrobeScreen.open("HeroPick")
+		end
+	end)
+	looks.Visible = profileRuns() > 0 -- the first battle comes before any other menu
+	ScreenUtil.dot(looks).Visible = NewLooks.any(true)
 	ScreenUtil.fireButton({
 		Name = "Go",
 		Text = "MARCH",

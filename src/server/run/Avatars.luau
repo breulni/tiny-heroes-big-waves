@@ -1,6 +1,6 @@
 -- The avatar of a player during a run: it wears the armor of the class, runs at the speed of the class and tells the
 -- simulation where it is. Health travels as attributes on the player, so every client can show it.
---   Hero = class id, HeroHealth = 0..1, HeroDown = true while knocked out
+--   Hero = class id, HeroWeapon = look id of the weapon, HeroHealth = 0..1, HeroDown = true while knocked out
 local StarterPlayer = game:GetService("StarterPlayer")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Gear = require(Shared.models.Gear)
@@ -19,17 +19,27 @@ function Avatars.dress(run, player: Player)
 	if not fighter or not humanoid then
 		return
 	end
+	local look = run.sim.players[player.UserId].loadout.look
+	player:SetAttribute("HeroWeapon", look and look.weapon)
 	player:SetAttribute("Hero", fighter.classId)
 	humanoid.WalkSpeed = fighter.class.speed
-	Gear.wear(character, fighter.classId)
+	Gear.wear(character, fighter.classId, look)
 	local root = rootOf(player)
 	if root then
 		root.Anchored = fighter.downLeft > 0
 	end
 end
 
+-- In the lobby everybody can see what you wear.
+function Avatars.parade(player: Player, classId: string, look)
+	local character = player.Character
+	if character and character:FindFirstChild("Head") and not player:GetAttribute("Hero") then
+		Gear.wear(character, classId, look)
+	end
+end
+
 function Avatars.undress(player: Player)
-	for _, name in { "Hero", "HeroHealth", "HeroDown" } do
+	for _, name in { "Hero", "HeroWeapon", "HeroHealth", "HeroDown" } do
 		player:SetAttribute(name, nil)
 	end
 	local character = player.Character

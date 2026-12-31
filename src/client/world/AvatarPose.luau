@@ -120,6 +120,214 @@ local CLIPS = {
 			},
 		},
 	},
+	-- low, from the right hip up to the left shoulder
+	uppercut = {
+		time = 0.42,
+		frames = {
+			{
+				0,
+				{
+					waist = body(-45, -14),
+					rightArm = arm(-50, 20),
+					rightElbow = bend(20),
+					leftArm = arm(25, 40),
+				},
+			},
+			{
+				0.4,
+				{
+					waist = body(35, 14),
+					rightArm = arm(35, 170),
+					rightElbow = bend(10),
+					leftArm = arm(20, -20),
+				},
+			},
+			{
+				1,
+				{ waist = body(18, 4), rightArm = arm(25, 120), rightElbow = bend(30), leftArm = arm(10, 0) },
+			},
+		},
+	},
+	-- both hands, all the way round
+	sweep = {
+		time = 0.5,
+		frames = {
+			{
+				0,
+				{
+					waist = body(-62, 4),
+					rightArm = arm(-60, 95),
+					rightElbow = bend(30),
+					leftArm = arm(-70, 95),
+				},
+			},
+			{
+				0.45,
+				{
+					waist = body(66, -12),
+					rightArm = arm(62, 82),
+					rightElbow = bend(0),
+					leftArm = arm(40, 80),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(40, -6),
+					rightArm = arm(48, 60),
+					rightElbow = bend(20),
+					leftArm = arm(25, 40),
+				},
+			},
+		},
+	},
+	-- one arm straight down on a head
+	slam = {
+		time = 0.44,
+		frames = {
+			{
+				0,
+				{
+					waist = body(-28, 14),
+					rightArm = arm(-18, 190),
+					rightElbow = bend(50),
+					leftArm = arm(20, 60),
+				},
+			},
+			{
+				0.38,
+				{
+					waist = body(24, -26),
+					rightArm = arm(18, 55),
+					rightElbow = bend(0),
+					leftArm = arm(20, -30),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(12, -10),
+					rightArm = arm(10, 45),
+					rightElbow = bend(15),
+					leftArm = arm(10, 0),
+				},
+			},
+		},
+	},
+	thrust = {
+		time = 0.4,
+		frames = {
+			{
+				0,
+				{
+					waist = body(-50, 4),
+					rightArm = arm(-40, 60),
+					rightElbow = bend(95),
+					leftArm = arm(30, 80),
+				},
+			},
+			{
+				0.35,
+				{
+					waist = body(38, -14),
+					rightArm = arm(38, 92),
+					rightElbow = bend(0),
+					leftArm = arm(35, -30),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(15, -4),
+					rightArm = arm(20, 70),
+					rightElbow = bend(35),
+					leftArm = arm(10, 10),
+				},
+			},
+		},
+	},
+	-- from the hip, without drawing far
+	snapshot = {
+		time = 0.34,
+		frames = {
+			{
+				0,
+				{
+					waist = body(-30, -8),
+					leftArm = arm(30, 70),
+					leftWrist = bend(-60),
+					rightArm = arm(45, 65),
+					rightElbow = bend(80),
+				},
+			},
+			{
+				0.35,
+				{
+					waist = body(-42, -4),
+					leftArm = arm(42, 84),
+					leftWrist = bend(-74),
+					rightArm = arm(-40, 60),
+					rightElbow = bend(80),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(-25, -2),
+					leftArm = arm(30, 60),
+					leftWrist = bend(-55),
+					rightArm = arm(5, 35),
+					rightElbow = bend(50),
+				},
+			},
+		},
+	},
+	-- leaning far back for a heavy bow
+	fullDraw = {
+		time = 0.5,
+		frames = {
+			{
+				0,
+				{
+					waist = body(-52, 6),
+					leftArm = arm(52, 98),
+					leftWrist = bend(-82),
+					rightArm = arm(70, 92),
+					rightElbow = bend(95),
+				},
+			},
+			{
+				0.34,
+				{
+					waist = body(-66, 14),
+					leftArm = arm(64, 104),
+					leftWrist = bend(-82),
+					rightArm = arm(-40, 92),
+					rightElbow = bend(140),
+				},
+			},
+			{
+				0.46,
+				{
+					waist = body(-50, -10),
+					leftArm = arm(50, 88),
+					leftWrist = bend(-82),
+					rightArm = arm(-75, 70),
+					rightElbow = bend(30),
+				},
+			},
+			{
+				1,
+				{
+					waist = body(-35, 0),
+					leftArm = arm(40, 75),
+					leftWrist = bend(-70),
+					rightArm = arm(10, 40),
+					rightElbow = bend(60),
+				},
+			},
+		},
+	},
 	quake = {
 		time = 0.85,
 		frames = {

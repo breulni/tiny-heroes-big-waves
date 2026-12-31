@@ -64,6 +64,16 @@ channel.OnClientInvoke = function(command, a, b)
 			drawnMonsters = monsters and #monsters:GetChildren() or 0,
 			drawnHeroes = heroes and #heroes:GetChildren() or 0,
 		}
+	elseif command == "gear" then
+		-- what this client sees of the gear of another player
+		local other = Players:GetPlayerByUserId(a)
+		local gear = other and other.Character and other.Character:FindFirstChild("HeroGear")
+		local weapon = gear and gear:FindFirstChild("Weapon")
+		return {
+			weapon = weapon and weapon.ClassName,
+			cape = gear ~= nil and #gear:GetChildren() > 5,
+			look = other ~= nil and other:GetAttribute("HeroWeapon") == "Warrior_KnightsSword",
+		}
 	elseif command == "walk" or command == "teleport" then
 		-- a = east, b = south, in studs: from here for walking, from the middle of the arena for a teleport
 		local character = Players.LocalPlayer.Character

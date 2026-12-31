@@ -11,6 +11,7 @@ local Router = require(script.Parent.Router)
 local Profiles = require(script.Parent.Profiles)
 local PlayerData = require(script.Parent.PlayerData)
 local Summon = require(script.Parent.Summon)
+local Closet = require(script.Parent.Closet)
 local Daily = require(script.Parent.Daily)
 local PassTrack = require(script.Parent.PassTrack)
 local BattlePass = require(Shared.config.BattlePass)
@@ -20,6 +21,7 @@ local Parties = require(script.Parent.Parties)
 local Leaderboard = require(script.Parent.Leaderboard)
 local Analytics = require(script.Parent.Analytics)
 local RunHost = require(script.Parent.run.RunHost)
+local Avatars = require(script.Parent.run.Avatars)
 
 local parties = Parties.new()
 local lobbyDirty = false
@@ -43,6 +45,14 @@ RunHost.onReturnToLobby = function(player)
 	task.spawn(function()
 		player:LoadCharacterAsync()
 	end)
+end
+
+-- Shows the hero and the looks of a player who is not in a battle.
+local function parade(player)
+	local data = Profiles.get(player)
+	if data and not RunHost.of(player.UserId) then
+		Avatars.parade(player, data.class, Closet.look(data))
+	end
 end
 
 local function pushLobby()
@@ -223,8 +233,12 @@ end)
 withData("setTeam", function(data, payload, flags)
 	return PlayerData.setTeam(data, payload.team, flags)
 end)
-withData("setClass", function(data, payload)
-	return PlayerData.setClass(data, payload.classId)
+withData("setClass", function(data, payload, _, player)
+	local ok, message = PlayerData.setClass(data, payload.classId)
+	if ok then
+		parade(player)
+	end
+	return ok, message
 end)
 withData("unlockChampion", function(data, payload)
 	return PlayerData.unlockChampion(data, payload.heroId)
@@ -237,6 +251,16 @@ withData("equipSkin", function(data, payload)
 end)
 withData("equipCrystal", function(data, payload)
 	return PlayerData.equipCrystal(data, payload.skinId)
+end)
+withData("buyLook", function(data, payload)
+	return Closet.buy(data, payload.id)
+end)
+withData("wearLook", function(data, payload, _, player)
+	local ok, message = Closet.wear(data, payload.classId, payload.slot, payload.id)
+	if ok then
+		parade(player)
+	end
+	return ok, message
 end)
 withData("claimDaily", function(data)
 	return Daily.claim(data, Profiles.today())
@@ -272,11 +296,18 @@ end)
 local function onPlayer(player: Player)
 	player.CharacterAdded:Connect(function(character)
 		RunHost.onCharacter(player, character)
+		if not player:HasAppearanceLoaded() then
+			player.CharacterAppearanceLoaded:Wait()
+		end
+		if player.Character == character then
+			parade(player)
+		end
 	end)
 	if not Profiles.load(player) then
 		return
 	end
 	Profiles.changed(player)
+	parade(player)
 	lobbyDirty = true
 	Analytics.onboarding(player, "Joined")
 	Shop.loadFlags(player)

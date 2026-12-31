@@ -15,6 +15,7 @@ local Invite = require(script.Parent.Invite)
 local Kit = require(script.Parent.Kit)
 local MapArt = require(script.Parent.MapArt)
 local ModelView = require(script.Parent.ModelView)
+local NewLooks = require(script.Parent.NewLooks)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
 
@@ -27,6 +28,7 @@ local BUTTONS = {
 	{ screen = "Team", text = "Defenders" },
 	{ screen = "Summon", text = "Summon" },
 	{ screen = "Daily", text = "Daily" },
+	{ screen = "Wardrobe", text = "Looks", icon = "shield", later = true },
 	{ screen = "Shop", text = "Shop", later = true },
 	{ screen = "Pass", text = "Pass", later = true },
 	{ screen = "Endless", text = "Endless", later = true },
@@ -70,11 +72,12 @@ end
 local function attention(profile): { [string]: boolean }
 	local quest = profile.quest
 	return {
-		Team = canUnlockChampion(profile),
+		Team = canUnlockChampion(profile) or NewLooks.any(false),
 		Summon = (profile.stars or 0) >= Rarities.SUMMON_COST or (profile.freeSummons or 0) > 0,
 		Daily = (profile.daily and profile.daily.canClaim == true)
 			or (quest ~= nil and not quest.claimed and (quest.progress or 0) >= (quest.goal or math.huge)),
 		Pass = canClaimPass(profile.pass),
+		Wardrobe = NewLooks.any(true),
 	}
 end
 
@@ -219,7 +222,7 @@ local function menuButton(root: Instance, entry): (TextButton, Frame)
 		ScreenUtil.go(entry.screen)
 	end)
 	Kit.make("UIPadding", { PaddingBottom = UDim.new(0, 9), Parent = button })
-	Icons.create(string.lower(entry.screen), 38, {
+	Icons.create(entry.icon or string.lower(entry.screen), 38, {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 8),
 		Parent = button,
@@ -361,6 +364,7 @@ function LobbyMenu.start()
 	end
 	Store.observe("profile", update)
 	Store.observe("lobby", update)
+	Store.observe("newLooks", update)
 	Store.observe("run", function(run)
 		gui.Enabled = run == nil
 		if run and Store.get("screen") then

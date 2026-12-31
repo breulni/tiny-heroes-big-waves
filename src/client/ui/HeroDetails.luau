@@ -5,8 +5,10 @@ local Rarities = require(Shared.config.Rarities)
 local Skins = require(Shared.config.Skins)
 local Traits = require(Shared.config.Traits)
 local HeroStats = require(Shared.HeroStats)
+local Wardrobe = require(Shared.Wardrobe)
 local Kit = require(script.Parent.Kit)
 local ScreenUtil = require(script.Parent.ScreenUtil)
+local Toast = require(script.Parent.Toast)
 
 local HeroDetails = {}
 
@@ -166,41 +168,114 @@ local function renderTrait(body: Frame, profile, hero)
 	Kit.setButton(button, nil, nil, tokens > 0 or (profile.stars or 0) >= Traits.REROLL_STARS)
 end
 
-local function renderSkins(body: Frame, profile, hero)
-	local options: { any } = { false }
-	for _, skinId in Skins.ORDER do
-		local skin = Skins.defs[skinId]
-		if skin.kind == "hero" and skin.heroId == hero.id and profile.skins and profile.skins[skinId] then
-			table.insert(options, skinId)
-		end
+local CHIP = 118
+local asked: string? -- a skin costs stars, so buying takes a second tap
+local scrolled = { hero = "", at = Vector2.zero }
+
+local function chip(list: Frame, order: number, profile, hero, skinId: string?)
+	local skin = skinId and Skins.defs[skinId]
+	local mine = skinId == nil or Wardrobe.owns(profile, skinId)
+	local worn = hero.skin == skinId
+	local color = if skin then skin.palette.primary else hero.color
+	local card = ScreenUtil.card({
+		Name = skinId or "Default",
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(CHIP, 82),
+		Parent = list,
+	}, color, worn or (asked ~= nil and asked == skinId))
+	ScreenUtil.line({
+		Text = if skin then skin.name else "Default",
+		TextSize = 19,
+		Position = UDim2.fromOffset(4, 6),
+		Size = UDim2.new(1, -8, 0, 40),
+		Parent = card,
+	})
+	local spot = { Position = UDim2.fromOffset(5, 47), Size = UDim2.new(1, -10, 0, 28), Parent = card }
+	local priceLabel: TextLabel?
+	local function note(text: string, tint: Color3)
+		spot.Text, spot.TextSize, spot.TextColor3 = text, 19, tint
+		priceLabel = ScreenUtil.line(spot)
 	end
-	local worn = hero.skin and Skins.defs[hero.skin]
-	local card = half(
-		body,
-		2,
-		if worn then `Skin: {worn.name}` else "Skin: default",
-		if #options > 1 then "Looks only, no extra power." else "Find skins in the Shop and the Pass."
-	)
-	if #options == 1 then
-		return
+	if worn then
+		note("Wearing", Kit.colors.gold)
+	elseif mine then
+		note("Yours", Kit.colors.green)
+	elseif skin.goal then
+		local now, need = Wardrobe.progress(profile, skinId)
+		local _, set = Kit.bar(spot, Kit.colors.blue)
+		set(now / need, `{now}/{need}`)
+	elseif skin.source == "stars" then
+		note(if asked == skinId then "Tap to buy" else `{skin.stars} stars`, Kit.colors.gold)
+	else
+		note(if skin.source == "pass" then "Battle Pass" else "In the Shop", Kit.colors.muted)
 	end
-	for i, option in options do
-		local skinId = option or nil
-		local isSelected = hero.skin == skinId
-		Kit.button({
-			Text = if skinId then Skins.defs[skinId].name else "Default",
-			Color = if isSelected then Kit.colors.blue else Kit.colors.paperDark,
-			TextSize = 21,
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new((i - 1) / #options, 10, 1, -10),
-			Size = UDim2.new(1 / #options, -20, 0, 70),
-			Parent = card,
-		}, function()
-			if not isSelected then
+	ScreenUtil.tap(card, function()
+		if worn then
+			return
+		elseif mine then
+			ScreenUtil.request("equipSkin", { heroId = hero.id, skinId = skinId })
+		elseif skin.goal then
+			Toast.show(`{Wardrobe.goalText(skinId)} to earn this skin.`, Kit.colors.blue)
+		elseif skin.source == "stars" then
+			if asked ~= skinId then
+				asked = skinId
+				if priceLabel then
+					priceLabel:Destroy()
+				end
+				note("Tap to buy", Kit.colors.white)
+				return
+			end
+			asked = nil
+			if ScreenUtil.request("buyLook", { id = skinId }, `{skin.name} is yours!`) then
 				ScreenUtil.request("equipSkin", { heroId = hero.id, skinId = skinId })
 			end
+		else
+			Toast.show(
+				if skin.source == "pass"
+					then "A reward of the Battle Pass."
+					else "You find this skin in the Shop.",
+				Kit.colors.blue
+			)
+		end
+	end)
+end
+
+local function renderSkins(body: Frame, profile, hero)
+	local worn = hero.skin and Skins.defs[hero.skin]
+	local card =
+		half(body, 2, if worn then `Skin: {worn.name}` else "Skin: default", "Looks only, no extra power.")
+	local list = Kit.scroll({
+		Name = "Skins",
+		Position = UDim2.fromOffset(10, 66),
+		Size = UDim2.new(1, -20, 1, -70),
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		AutomaticCanvasSize = Enum.AutomaticSize.X,
+		Parent = card,
+	})
+	Kit.make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 8),
+		Parent = list,
+	})
+	Kit.padding(3).Parent = list
+	chip(list, 0, profile, hero, nil)
+	for order, skinId in Skins.ORDER do
+		if Skins.defs[skinId].heroId == hero.id then
+			chip(list, order + (if Wardrobe.owns(profile, skinId) then 0 else 1000), profile, hero, skinId)
+		end
+	end
+	-- wearing a skin draws the page again; the list should not jump back
+	if scrolled.hero == hero.id then
+		local at = scrolled.at
+		task.defer(function()
+			list.CanvasPosition = at
 		end)
 	end
+	scrolled.hero = hero.id
+	list:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		scrolled.at = list.CanvasPosition
+	end)
 end
 
 -- hero = { id, def, color, form, owned, skin, trait, shadow }

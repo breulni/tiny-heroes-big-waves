@@ -53,6 +53,9 @@ function Fighters.join(sim, userId, classId)
 		skillAt = old and old.skillAt or 0,
 		blow = 0,
 		blowAt = -100,
+		streak = 0, -- hits in a row
+		streakAt = -100,
+		force = 1, -- what a streak makes of a blow
 		storm = nil,
 	}
 end
@@ -118,7 +121,7 @@ local function hit(sim, fighter, monster, power, air)
 		sim,
 		fighter,
 		monster,
-		power * worth(sim) * (if monster.flying then air or 1 else 1),
+		power * fighter.force * worth(sim) * (if monster.flying then air or 1 else 1),
 		fighter.stats
 	)
 end
@@ -190,7 +193,21 @@ end
 
 local function blow(sim, fighter, step, auto)
 	local spec, heavy = fighter.class.attack, step == Classes.COMBO
+	local rank
+	if not auto then
+		if sim.clock - fighter.streakAt > Classes.STREAK_BREAK then
+			fighter.streak = 0
+		end
+		rank = Classes.streak(fighter.streak)
+	end
+	local force = 1 + (if rank then rank.bonus else 0)
+	fighter.force = force
 	local x, z, targets = blows[fighter.classId](sim, fighter, spec, heavy)
+	fighter.force = 1
+	if not auto and #targets > 0 then
+		fighter.streak += #targets
+		fighter.streakAt = sim.clock
+	end
 	sim:_event({
 		t = "blow",
 		user = fighter.owner,
@@ -199,7 +216,8 @@ local function blow(sim, fighter, step, auto)
 		x = x,
 		z = z,
 		targets = targets,
-		damage = math.floor(spec.power * (if heavy then spec.heavy else 1) * worth(sim)),
+		streak = if auto then nil else fighter.streak,
+		damage = math.floor(spec.power * force * (if heavy then spec.heavy else 1) * worth(sim)),
 	})
 end
 
@@ -325,6 +343,7 @@ local function hurt(sim, fighter, amount)
 	fighter.hurtAt = sim.clock
 	if fighter.hp <= 0 then
 		fighter.hp, fighter.downLeft, fighter.storm = 0, Classes.DOWN_TIME, nil
+		fighter.streak = 0
 		sim:_event({ t = "down", user = fighter.owner, x = fighter.x, z = fighter.z })
 		fighter.x, fighter.z = sim.spawn[1], sim.spawn[2]
 		fighter.toX, fighter.toZ = fighter.x, fighter.z

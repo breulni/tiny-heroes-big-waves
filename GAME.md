@@ -28,9 +28,11 @@ Een run op map 1 duurt 4 tot 5 minuten, op de latere maps 6 tot 10 (zonder versn
 
 - Schade van een held is een deel van de levenspunten van een gewoon monster in die golf. Zo blijft hij van de eerste tot de laatste golf nuttig zonder verdedigers overbodig te maken.
 - Val je niet zelf aan, dan vecht je held alleen tegen monsters binnen zijn bereik, ook als je op de kaart kijkt. Dat gaat trager en zonder de zware derde klap: ongeveer de helft van de schade. De speciale aanval blijft aan de speler, zodat zelf vechten altijd loont.
+- Combo: elke derde klap is de zware. Treffers op rij tellen op zolang je zelf aanvalt: vanaf 10 doe je 5% meer schade, vanaf 30 10%, vanaf 75 15%. Na 2,5 seconden zonder treffer of na een knock-out begint het opnieuw.
+- Skins: wapens en harnassen veranderen alleen het uiterlijk en de zwaai, nooit de kracht. Ongeveer de helft verdien je door te spelen, de rest koop je met sterren. Geen enkele is alleen voor Robux.
 - Neergeslagen: 6 seconden uitgeschakeld en terug bij het begin. Drie seconden zonder klap: je geneest vanzelf.
 - De monsters zijn per map 19 tot 37% taaier dan in fase 7, omdat iedereen nu meevecht. Een extra speler telt zwaarder mee (100% in plaats van 75%).
-- Daarna: ervaring en een talentenboom, uitrusting die je wint en op je avatar ziet, en skins. Uitrusting en talenten verdien je alleen door te spelen. Skins veranderen alleen het uiterlijk.
+- Daarna: ervaring en een talentenboom, uitrusting die je wint en op je avatar ziet. Uitrusting en talenten verdien je alleen door te spelen.
 
 ## Verdedigers, origineel, geen franchise
 Zelfde beroepen als eerst, maar als krijgers. Vier vormen per held, elke vorm zichtbaar groter en gevaarlijker.
@@ -91,7 +93,7 @@ Alles is gratis haalbaar, betalen versnelt of versiert alleen.
 - 2x sterren pas 299 Robux.
 - Extra team-slot 199 Robux, ook met sterren.
 - Battle pass per seizoen 499 Robux, cosmetica en sterren, geen exclusieve kracht.
-- Helden-skins en kristal-skins 99 tot 399 Robux.
+- Helden-skins en kristal-skins 99 tot 399 Robux. Ze zijn ook met sterren te koop. Looks van je eigen held en de afwerkingen Crimson, Shadow, Frozen en Golden kosten nooit Robux.
 - Private server 99 Robux.
 
 Geen betaalde held die gratis onbereikbaar is, geen kansen verbergen, geen trading van helden tegen Robux.

@@ -375,3 +375,15 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - 176 unittests, 38 controles met twee spelers. Gespeeld op een nagebootste iPhone 7: toren op een berg, zelf de berg op, lava, ijs, water, speciale aanvallen vanzelf.
 - Niet gemeten: beeldsnelheid op een echte gsm. Elke map kreeg 44 tot 66 extra onderdelen.
 - Tiny-Heroes-Test staat op versie 11 en is gepubliceerd, met akkoord van de eigenaar. Vooraf map 1 in die place gespeeld op een nagebootste iPhone 7: berg op, vanzelf aanvallen, speciale aanvallen vanzelf, 60 beelden per seconde op de pc. Nog steeds privé.
+
+**Skins en combo's (vragen van de eigenaar, 31 december 2026)**
+- "Steek in alle games veel skins. Geen pay 2 win maar veel skins", "Ja, zeker verschillende soorten zwaarden etc" en "En misschien combos?"
+- Honderd nieuwe looks: 42 wapens (10 soorten zwaarden, bijlen en hamers, 7 soorten bogen), 20 harnassen met hoorns, kroon, cape of vleugels, 32 skins voor verdedigers en 6 kristallen. 52 verdien je door te spelen, 48 koop je met sterren. Geen enkele kost Robux, dus ook geen nieuwe producten om in te stellen.
+- Nieuw scherm Wardrobe: passen voor je koopt. Bereikbaar vanuit de lobby en vanuit de heldenkeuze. In de lobby zien anderen nu wat je draagt. Een melding toont wat je net verdiende.
+- Wapens zijn uit losse onderdelen gebouwd, dus niets nieuw gegenereerd en niets langs de moderatie.
+- Combo's: elke wapensoort heeft drie eigen slagen, en treffers op rij tellen op met een teller in beeld. Bonus 5, 10 of 15%, alleen als je zelf aanvalt. Bewust geen knopreeksen: te druk op een gsm met torens erbij. De bonus hangt nooit aan een skin.
+- Verdiende looks worden niet opgeslagen maar volgen uit de statistieken. Zo kan niemand er een vervalsen en raakt er geen kwijt.
+- Balans opnieuw gemeten: alles gewonnen, bijna gelijk aan hiervoor (Warrior 1,2 tot 1,7, Ranger 1,3 tot 1,9 op de gewone teams).
+- 188 unittests, 46 controles met twee spelers, ook looks dragen die niet van jou zijn en of de ander ze ziet. Gespeeld op een nagebootste iPhone 7: passen, kopen, dragen, vechten met zwaard, hamer en boog.
+- Stuk en opgelost: de comboteller stond over WAR CRY.
+- Niet gemeten: beeldsnelheid op een echte gsm. Geen subagents ingezet: model, opslag en schermen hingen aan dezelfde lijst.

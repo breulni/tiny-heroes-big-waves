@@ -78,3 +78,6 @@ stuurt alleen "ik val aan" en "speciale aanval". Waar de held staat leest de ser
 - Knoppen: ATTACK rechtsonder (ingedrukt houden), speciale aanval ernaast, levensbalk in het midden, BUILD rechtsboven. Links onder
   blijft vrij voor de duimstick. Op de kaart staat daar de gouden FIGHT-knop.
 - Harnas: `shared/models/Gear.luau` hangt losse stukken aan elke avatar. Alleen harnas en wapens, nooit een lichaam.
+- Looks: `config/Looks` zegt wat er is, `Wardrobe` wie het heeft, `server/Closet` koopt en draagt. `models/Weapons` en `models/Extras` bouwen wapens, hoorns, capes en vleugels uit losse onderdelen; `config/Finishes` geeft de kleuren. Nieuw wapen: een vorm in `Weapons`, een regel in `Looks`.
+- Elke wapensoort heeft drie eigen slagen (`STYLES` in `FighterView`), even snel en even sterk. Attribuut `HeroWeapon` zegt welk wapen iemand draagt.
+- Gebeurtenis `blow` heeft bij een eigen slag `streak`: treffers op rij. `ui/ComboMeter` toont ze, `Classes.STREAKS` geeft de rangen.

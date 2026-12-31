@@ -66,6 +66,8 @@ for _, name in
 		"PlayerListGuard",
 		"LobbyMenu",
 		"PlayScreen",
+		"NewLooks",
+		"WardrobeScreen",
 		"HeroPick",
 		"TeamScreen",
 		"SummonScreen",

@@ -22,6 +22,7 @@ local PARTS = {
 	"WaveControls",
 	"WarCry",
 	"BattleButtons",
+	"ComboMeter",
 	"FightButton",
 	"RelicTray",
 	"CornerMenu",

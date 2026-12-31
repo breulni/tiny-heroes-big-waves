@@ -15,6 +15,13 @@ Classes.REGEN_AFTER = 3 -- seconds without a scratch
 Classes.DOWN_TIME = 6 -- seconds a beaten hero is out
 Classes.COMBO = 3 -- every third blow in a row is the heavy one
 Classes.COMBO_BREAK = 1.4
+-- Hits in a row, counted while you press attack yourself. It is the player that gets rewarded here, never a look.
+Classes.STREAK_BREAK = 2.5 -- seconds without a hit
+Classes.STREAKS = {
+	{ hits = 10, bonus = 0.05, name = "FIERCE" },
+	{ hits = 30, bonus = 0.1, name = "SAVAGE" },
+	{ hits = 75, bonus = 0.15, name = "UNSTOPPABLE" },
+}
 -- A hero whose player does not attack keeps fighting alone: slower and without the heavy blow, so about half as strong.
 Classes.AUTO_AFTER = 1 -- seconds after the last attack of the player
 Classes.AUTO_SLOWER = 1.6
@@ -106,6 +113,17 @@ Classes.defs = {
 function Classes.get(id: any)
 	local def = type(id) == "string" and Classes.defs[id] or nil
 	return if def and def.open then def else nil
+end
+
+-- The highest rank reached with this many hits in a row.
+function Classes.streak(hits: number)
+	local best
+	for _, rank in Classes.STREAKS do
+		if hits >= rank.hits then
+			best = rank
+		end
+	end
+	return best
 end
 
 return Classes

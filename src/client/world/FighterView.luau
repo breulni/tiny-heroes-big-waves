@@ -3,6 +3,8 @@
 local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Classes = require(Shared.config.Classes)
+local Finishes = require(Shared.config.Finishes)
+local Looks = require(Shared.config.Looks)
 local AvatarPose = require(script.Parent.AvatarPose)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
@@ -16,15 +18,60 @@ local FighterView = {}
 -- Fight fills this in: your own hero attacked by itself.
 FighterView.onAuto = nil :: ((any) -> ())?
 
--- per class and step: the move (see AvatarPose) and the light behind the weapon
-local MOVES = {
-	Warrior = {
-		{ pose = "slashLeft", arc = { roll = 0.5, from = 1.9, to = -1.5, time = 0.12, size = 1.25 } },
-		{ pose = "slashRight", arc = { roll = -0.35, from = -1.9, to = 1.6, time = 0.12, size = 1.25 } },
-		{ pose = "chop", arc = { front = true, roll = 0, from = -1.4, to = 1.5, time = 0.14, size = 1.45 } },
+-- Every kind of weapon has its own combo of three moves (see AvatarPose), with the light behind the weapon.
+-- Looks only: the moments of the blows and what they do are the same for all of them.
+local LEFT = { roll = 0.5, from = 1.9, to = -1.5, time = 0.12, size = 1.25 }
+local RIGHT = { roll = -0.35, from = -1.9, to = 1.6, time = 0.12, size = 1.25 }
+local DOWN = { front = true, roll = 0, from = -1.4, to = 1.5, time = 0.14, size = 1.45 }
+local UP = { front = true, roll = 0, from = 1.3, to = -1.5, time = 0.12, size = 1.3 }
+local ROUND = { roll = 0.12, from = 3, to = -2.6, time = 0.18, size = 1.5 }
+local STAB = { roll = 1.2, from = 0.5, to = -0.5, time = 0.08, size = 1.6 }
+local STYLES = {
+	sword = {
+		{ pose = "slashLeft", arc = LEFT },
+		{ pose = "slashRight", arc = RIGHT },
+		{ pose = "chop", arc = DOWN },
 	},
-	Ranger = { { pose = "shoot" }, { pose = "shoot" }, { pose = "shoot" } },
+	blade = {
+		{ pose = "slashRight", arc = RIGHT },
+		{ pose = "uppercut", arc = UP },
+		{ pose = "sweep", arc = ROUND },
+	},
+	rapier = {
+		{ pose = "thrust", arc = STAB },
+		{ pose = "slashLeft", arc = LEFT },
+		{ pose = "chop", arc = DOWN },
+	},
+	axe = {
+		{ pose = "slam", arc = DOWN },
+		{ pose = "uppercut", arc = UP },
+		{ pose = "sweep", arc = ROUND },
+	},
+	hammer = {
+		{ pose = "sweep", arc = LEFT },
+		{ pose = "slam", arc = DOWN },
+		{ pose = "chop", arc = DOWN },
+	},
+	bow = { { pose = "shoot" }, { pose = "shoot" }, { pose = "fullDraw" } },
+	quick = { { pose = "snapshot" }, { pose = "snapshot" }, { pose = "shoot" } },
+	heavy = { { pose = "fullDraw" }, { pose = "shoot" }, { pose = "fullDraw" } },
 }
+local STYLE_OF = {
+	crescent = "blade",
+	flame = "blade",
+	crystal = "rapier",
+	axe = "axe",
+	twinaxe = "axe",
+	saw = "axe",
+	hammer = "hammer",
+	mace = "hammer",
+	thorn = "quick",
+	recurve = "quick",
+	warbow = "heavy",
+	winged = "heavy",
+	horn = "heavy",
+}
+local STANDARD = { Warrior = "sword", Ranger = "bow" }
 local SKILLS = { Earthbreaker = "quake", ArrowStorm = "volley" }
 local HEIGHT = 6.4 -- of an avatar with its helmet, for the arcs
 local CHEST = Vector3.new(0, 2.6, 0)
@@ -42,10 +89,22 @@ local function feet(root: BasePart, humanoid: Humanoid?): CFrame
 	return CFrame.lookAlong(root.Position - Vector3.new(0, drop, 0), Vector3.new(look.X, 0, look.Z))
 end
 
+-- The weapon this player carries: how it swings and the colour of its light.
+local function weaponOf(player: Player, classId: string): (string, Color3)
+	local def = Looks.defs[player:GetAttribute("HeroWeapon") :: any]
+	local style = def and STYLE_OF[def.shape] or STANDARD[classId]
+	local finish = def and Finishes[def.finish]
+	return style, if finish then finish.edge else Classes.defs[classId].color
+end
+
 -- The swing itself. at = what the upper body turns to.
 function FighterView.swing(player: Player, classId: string, step: number, at: (() -> Vector3?)?)
 	local character, root = player.Character, rootOf(player)
-	local move = MOVES[classId] and MOVES[classId][step]
+	if not Classes.get(classId) then
+		return
+	end
+	local style, color = weaponOf(player, classId)
+	local move = STYLES[style][step]
 	if not character or not root or not move then
 		return
 	end
@@ -65,7 +124,7 @@ function FighterView.swing(player: Player, classId: string, step: number, at: ((
 				return if key == "shown" then feet(root, humanoid) else nil
 			end,
 		})
-		HeroMoments.arc(view, move.arc, Classes.defs[classId].color, 1)
+		HeroMoments.arc(view, move.arc, color, 1)
 	end
 end
 
@@ -83,6 +142,7 @@ local function context(event, run)
 		mine = player == Players.LocalPlayer,
 		classId = classId,
 		def = def,
+		color = select(2, weaponOf(player, classId)),
 		from = if root then root.Position else spot + CHEST,
 		spot = spot,
 	}
@@ -109,11 +169,11 @@ function FighterView.blow(event, run)
 		local to = if last then last.centre else ctx.spot + CHEST
 		local from = ctx.from + (to - ctx.from).Unit * 2
 		local seconds = FighterFx.flight(from, to)
-		FighterFx.arrow(from, to, heavy, ctx.mine)
+		FighterFx.arrow(from, to, heavy, ctx.mine, ctx.color)
 		local targets = CombatEvents.hero(event, ctx.from, seconds, if heavy then 1.1 else 0.45, ctx.mine)
 		Effects.after(seconds, function()
 			for _, target in targets do
-				FighterFx.arrowHit(target.centre, heavy)
+				FighterFx.arrowHit(target.centre, heavy, ctx.color)
 			end
 			if hits > 0 then
 				Sound.play("impact")
@@ -121,7 +181,7 @@ function FighterView.blow(event, run)
 		end)
 		return
 	end
-	FighterFx.cleave(ctx.spot, ctx.def.attack.radius, heavy, ctx.mine, hits)
+	FighterFx.cleave(ctx.spot, ctx.def.attack.radius, heavy, ctx.mine, hits, ctx.color)
 	CombatEvents.hero(event, ctx.from, 0, if heavy then 2 else 0.9, ctx.mine)
 	if heavy then
 		MonsterView.stagger(ctx.spot, ctx.def.attack.radius * STAGGER)

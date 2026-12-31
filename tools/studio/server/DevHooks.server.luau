@@ -31,6 +31,15 @@ function hooks.unlock(player)
 	return "unlocked"
 end
 
+-- Statistics decide which looks are earned.
+function hooks.stats(player, values)
+	local data = Profiles.get(player)
+	for key, value in values do
+		data.stats[key] = value
+	end
+	Profiles.changed(player)
+end
+
 -- Shows the shop as players in unrestricted regions see it.
 function hooks.policy(player, restricted)
 	local _, flags = Profiles.get(player)

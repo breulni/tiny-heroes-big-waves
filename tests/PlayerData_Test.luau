@@ -220,6 +220,7 @@ return function(t)
 			team = { "BakerBram" },
 			heroes = { BakerBram = { champion = true, trait = "Strong", skin = "BramChocolate" } },
 			class = "Warrior",
+			look = {},
 		})
 		loadout.team[2] = "PiratePip"
 		loadout.heroes.BakerBram.champion = false

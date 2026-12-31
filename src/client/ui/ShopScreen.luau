@@ -4,6 +4,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Products = require(Shared.config.Products)
 local Rarities = require(Shared.config.Rarities)
 local Skins = require(Shared.config.Skins)
+local Wardrobe = require(Shared.Wardrobe)
 local Store = require(script.Parent.Parent.Store)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
@@ -314,6 +315,9 @@ local function renderSkins(profile)
 	Kit.padding(3).Parent = grid
 	for i, skinId in Skins.ORDER do
 		local skin = Skins.defs[skinId]
+		if skin.kind == "hero" and (skin.source == "stars" or skin.source == "goal") then
+			continue -- on the page of the defender itself
+		end
 		local color = if skin.kind == "crystal" then skin.color else skin.palette.primary
 		local card = ScreenUtil.card({
 			Name = skinId,
@@ -347,11 +351,37 @@ local function renderSkins(profile)
 			ZIndex = 3,
 			Parent = card,
 		})
-		if profile.skins[skinId] == true then
+		if Wardrobe.owns(profile, skinId) then
 			wearButton(card, skinId, skin, profile)
 		elseif skin.source == "shop" then
 			local key = "Skin_" .. skinId
 			prices(card, key, Products.defs[key], profile, true)
+		elseif skin.source == "stars" then
+			Kit.button({
+				Text = `{skin.stars} STARS`,
+				Color = Kit.colors.purple,
+				TextSize = 26,
+				Position = UDim2.new(0, 10, 1, -BUTTON - 10),
+				Size = UDim2.new(1, -20, 0, BUTTON),
+				Parent = card,
+			}, function()
+				ScreenUtil.request("buyLook", { id = skinId }, `{skin.name} is yours!`)
+			end)
+		elseif skin.source == "goal" then
+			Kit.label({
+				Text = Wardrobe.goalText(skinId),
+				TextSize = 22,
+				Position = UDim2.new(0, 10, 1, -BUTTON - 44),
+				Size = UDim2.new(1, -20, 0, 52),
+				Parent = card,
+			})
+			local now, need = Wardrobe.progress(profile, skinId)
+			local _, set = Kit.bar({
+				Position = UDim2.new(0, 10, 1, -44),
+				Size = UDim2.new(1, -20, 0, 30),
+				Parent = card,
+			}, Kit.colors.blue)
+			set(now / need, `{now} / {need}`)
 		else
 			Kit.label({
 				Text = "Reward of the Battle Pass",

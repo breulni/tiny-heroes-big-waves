@@ -27,9 +27,16 @@ local function bite(mine: boolean, hits: number, shake: number, color: Color3?)
 end
 
 -- The greatsword lands. The first two throw dust and sparks, the third tears the road open.
-function FighterFx.cleave(spot: Vector3, radius: number, heavy: boolean, mine: boolean, hits: number)
-	bite(mine, hits, if heavy then 1 else 0.45, if heavy then EMBER else nil)
-	Bursts.at("ring", spot + LIFT, EMBER, radius * (if heavy then 1.2 else 0.8))
+function FighterFx.cleave(
+	spot: Vector3,
+	radius: number,
+	heavy: boolean,
+	mine: boolean,
+	hits: number,
+	color: Color3
+)
+	bite(mine, hits, if heavy then 1 else 0.45, if heavy then color else nil)
+	Bursts.at("ring", spot + LIFT, color, radius * (if heavy then 1.2 else 0.8))
 	Bursts.at("dust", spot, nil, 1.4, if heavy then 14 else 6)
 	if hits > 0 then
 		Bursts.at("sparks", spot + V3(0, 2, 0), C(255, 214, 130), 1.5, if heavy then 22 else 10)
@@ -44,8 +51,8 @@ function FighterFx.cleave(spot: Vector3, radius: number, heavy: boolean, mine: b
 		local size = Fx.rand(0.8, 1.25)
 		Fx.spike(spot + out * radius * 0.6, 3.4 * size, 1.4 * size, ROCK, Slate, 0.5, 0.015 * (i % 3), out)
 	end
-	Bursts.at("glow", spot + V3(0, 2, 0), EMBER, radius * 1.4)
-	Fx.cracks(spot, radius * 1.1, EMBER, 1.3, 0, 6)
+	Bursts.at("glow", spot + V3(0, 2, 0), color, radius * 1.4)
+	Fx.cracks(spot, radius * 1.1, color, 1.3, 0, 6)
 	Fx.scar(spot, radius * 0.65, C(8, 7, 9), 2.5)
 end
 
@@ -75,18 +82,18 @@ function FighterFx.flight(from: Vector3, to: Vector3): number
 	return math.clamp((to - from).Magnitude / 230, 0.04, 0.22)
 end
 
-function FighterFx.arrow(from: Vector3, to: Vector3, heavy: boolean, mine: boolean)
+function FighterFx.arrow(from: Vector3, to: Vector3, heavy: boolean, mine: boolean, color: Color3)
 	local seconds = FighterFx.flight(from, to)
-	Fx.shot(from, to, 0, if heavy then 0.75 else 0.45, PALE, Enum.Material.Neon, LEAF, seconds)
-	Fx.beam(from, to, if heavy then 0.42 else 0.2, LEAF, 0.16)
-	Bursts.at("sparks", from, LEAF, 0.7, 5)
+	Fx.shot(from, to, 0, if heavy then 0.75 else 0.45, PALE, Enum.Material.Neon, color, seconds)
+	Fx.beam(from, to, if heavy then 0.42 else 0.2, color, 0.16)
+	Bursts.at("sparks", from, color, 0.7, 5)
 	Shake.add(if mine then (if heavy then 0.35 else 0.12) else 0.03, 0.2)
 end
 
-function FighterFx.arrowHit(at: Vector3, heavy: boolean)
-	Bursts.at("sparks", at, LEAF, if heavy then 1.7 else 1, if heavy then 16 else 7)
+function FighterFx.arrowHit(at: Vector3, heavy: boolean, color: Color3)
+	Bursts.at("sparks", at, color, if heavy then 1.7 else 1, if heavy then 16 else 7)
 	if heavy then
-		Bursts.at("blast", at, LEAF, 2.2)
+		Bursts.at("blast", at, color, 2.2)
 	end
 end
 

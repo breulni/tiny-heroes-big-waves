@@ -345,6 +345,21 @@ local function duo()
 	check("b is a ranger", request(b, "setClass", { classId = "Ranger" }))
 	check("the mage is not open yet", not request(b, "setClass", { classId = "Mage" }))
 	check("no attack outside a mission", not request(a, "attack"))
+	-- Looks: only what you own, shown on the avatar in the lobby and in the mission.
+	local function wear(player, id)
+		return request(player, "wearLook", { classId = "Warrior", slot = "weapon", id = id })
+	end
+	check("a look that is not earned is refused", not wear(a, "Warrior_KnightsSword"))
+	check("a look without stars is refused", not request(a, "buyLook", { id = "Warrior_Starshard" }))
+	Profiles.get(a).stats.runs, Profiles.get(a).stars = 1, 1000
+	check("an earned look can be worn", wear(a, "Warrior_KnightsSword"))
+	check("a bought look can be worn", request(a, "buyLook", { id = "Warrior_FallenCaptain" }))
+	check(
+		"armor on",
+		request(a, "wearLook", { classId = "Warrior", slot = "armor", id = "Warrior_FallenCaptain" })
+	)
+	check("paid once", Profiles.get(a).stars == 500, Profiles.get(a).stars)
+	check("somebody else's class is refused", not wear(b, "Ranger_HuntersBow"))
 	check("create party", request(a, "createParty", choice))
 	check("b joins", request(b, "joinParty", { partyId = 1 }))
 	check("leader starts", request(a, "startParty"))
@@ -354,6 +369,12 @@ local function duo()
 	check("both classes", warrior.classId == "Warrior" and ranger.classId == "Ranger")
 	check("everybody can see it", a:GetAttribute("Hero") == "Warrior" and b:GetAttribute("Hero") == "Ranger")
 	check("armor on", a.Character:FindFirstChild("HeroGear") and b.Character:FindFirstChild("HeroGear"))
+	local seen = channel:InvokeClient(b, "gear", a.UserId)
+	check(
+		"b sees the sword and the cape of a",
+		seen.weapon == "Model" and seen.cape and seen.look,
+		seen.weapon
+	)
 	check("start", request(a, "startWave"))
 	check(
 		"monsters come",

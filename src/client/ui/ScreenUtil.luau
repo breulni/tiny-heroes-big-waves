@@ -141,7 +141,7 @@ end
 function ScreenUtil.stage(name: string, title: string?, accent: Color3, tickets: boolean?)
 	local root, gui = Kit.screen(name .. "Screen", 10)
 	gui.Enabled = false
-	local view = { gui = gui, root = root, open = false }
+	local view = { gui = gui, root = root, open = false } :: any
 	local bleed = Scene.bleed(root)
 	view.bleed = bleed
 
@@ -178,7 +178,14 @@ function ScreenUtil.stage(name: string, title: string?, accent: Color3, tickets:
 		})
 		view.purse = ScreenUtil.purse(root, UDim2.new(1, -ScreenUtil.EDGE - 116, 0, 18), tickets)
 	end
-	view.close = ScreenUtil.closeButton(root, ScreenUtil.close)
+	-- view.back = the screen this one was opened from, if it was not the lobby
+	view.close = ScreenUtil.closeButton(root, function()
+		if view.back then
+			ScreenUtil.go(view.back)
+		else
+			ScreenUtil.close()
+		end
+	end)
 	ScreenUtil.tall(gui, root, function(left, right)
 		view.close.Position = UDim2.new(1, -12 - right, 0, 6)
 		if view.title then
