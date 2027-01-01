@@ -2,7 +2,9 @@
 # for the phone dashboard. Read only: it never touches a session, repo or place.
 #   -Wait           block until there is something worth sending, then exit
 #   -Skip <id>      session id to leave out (the one that does the sending)
-param([switch]$Wait, [string]$Skip = '')
+#   -MaxWait <sec>  with -Wait: stop after this long and print WAIT when there is nothing to send yet.
+#                   Waiting then counts from the last snapshot, so the next run goes on where this one stopped.
+param([switch]$Wait, [string]$Skip = '', [int]$MaxWait = 0)
 
 $ErrorActionPreference = 'Stop'
 $claude = Join-Path $env:USERPROFILE '.claude'
@@ -281,6 +283,8 @@ function Get-Shots($snap) {
 $file = Join-Path $out 'now.json'
 $sigFile = Join-Path $out 'signature.txt'
 $began = Get-Date
+$started = $began
+if ($MaxWait -and (Test-Path $sigFile)) { $began = (Get-Item $sigFile).LastWriteTime }
 while ($true) {
     $snap = Get-Snapshot
     $sig = Get-Signature $snap
@@ -301,5 +305,6 @@ while ($true) {
         Get-Shots $snap
         exit 0
     }
+    if ($MaxWait -and ((Get-Date) - $started).TotalSeconds -ge $MaxWait) { 'WAIT'; exit 0 }
     Start-Sleep -Seconds 15
 }

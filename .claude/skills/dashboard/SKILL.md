@@ -23,9 +23,9 @@ Dashboard: https://claude.ai/artifact/8hQBUSVwAdYDDHej1EiqJx (slug `3e5401c7-bf4
 > First load the tools with ToolSearch: `select:mcp__claude-artifacts__db_write_files,mcp__claude-artifacts__db_write,mcp__claude-artifacts__db_get`. Then read `state/now` of slug `3e5401c7-bf42-432d-bcba-e9e2c100f009` once with db_get to learn its version.
 >
 > Repeat:
-> 1. Run with the PowerShell tool, in the foreground, timeout 600000:
->    `& "<repo>\tools\dashboard\collect.ps1" -Wait -Skip "${CLAUDE_SESSION_ID}"`
->    It blocks for 1 to 9 minutes and then prints a READY line, and sometimes lines `SHOT <path> <file>` and `DELETE <path>`.
+> 1. Run with the PowerShell tool, in the foreground, timeout 300000:
+>    `& "<repo>\tools\dashboard\collect.ps1" -Wait -MaxWait 120 -Skip "${CLAUDE_SESSION_ID}"`
+>    It blocks for up to about 2.5 minutes. If it prints only `WAIT`, there is nothing to send yet: run it again at once, without text, and do not count it as a round. Otherwise it prints a READY line, and sometimes lines `SHOT <path> <file>` and `DELETE <path>`.
 > 2. Call db_write_files with that slug and op `set`: path `state/now`, file_path `<repo>\tools\dashboard\out\now.json`, ifVersion the version from your latest read or write. Leave ifVersion out only if the document does not exist. In the same call add one entry per SHOT line: op `set`, its path and its file, without ifVersion, because it is always a new document.
 > 3. Only if there were DELETE lines: one db_write call with op `delete` and ifVersion 1 for each path. If that call fails, ignore it.
 >
