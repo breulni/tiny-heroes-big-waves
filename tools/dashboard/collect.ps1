@@ -43,9 +43,9 @@ function Get-Step($tool) {
     ($name -replace '_', ' ')
 }
 
-# Last step, last text and the game being worked on, from the end of a transcript.
+# Last step, last text, the model that answered and the game being worked on, from the end of a transcript.
 function Read-Transcript([string]$path) {
-    $r = @{ step = ''; tool = ''; text = ''; stop = ''; report = ''; game = '' }
+    $r = @{ model = ''; step = ''; tool = ''; text = ''; stop = ''; report = ''; game = '' }
     $lines = Get-Tail $path 4000000
     $hits = @{}
     $seen = 0
@@ -56,6 +56,8 @@ function Read-Transcript([string]$path) {
         if ($msg.role -ne 'assistant') { continue }
         $seen++
         if (-not $r.stop) { $r.stop = [string]$msg.stop_reason }
+        # "<synthetic>" marks a line Claude Code wrote itself, such as an error.
+        if (-not $r.model -and $msg.model -like 'claude-*') { $r.model = [string]$msg.model }
         foreach ($c in @($msg.content)) {
             if ($c.type -eq 'text' -and -not $r.text) { $r.text = Get-Short $c.text 420 }
             if ($c.type -ne 'tool_use') { continue }
@@ -120,7 +122,7 @@ function Get-Agents([string]$folder, [bool]$alive) {
         $agent = [ordered]@{
             id = $m.Name -replace '\.meta\.json$', ''
             title = Get-Short $meta.description 90
-            model = [string]$meta.model
+            model = if ($t.model) { $t.model } else { [string]$meta.model }
             status = $status
             start = Get-Stamp $log.CreationTime
             last = Get-Stamp $log.LastWriteTime
@@ -146,6 +148,7 @@ function Get-Snapshot {
             id = $s.sessionId
             name = [string]$s.name
             game = if ($t.game) { $t.game } else { Find-Game $log.FullName $s.name }
+            model = $t.model
             status = [string]$s.status
             since = Get-Iso $since
             started = Get-Iso $s.startedAt

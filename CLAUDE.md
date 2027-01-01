@@ -7,14 +7,14 @@ Lees bij elke sessie eerst GAME.md (ontwerp en balans), TASKS.md (taken in volgo
 
 Dit is de derde game van de studio. Grow a Moon Farm en Last Train Through the Fog lopen parallel in eigen repo's en eigen Studio-places. Raak die repo's en places nooit aan vanuit deze sessie.
 
-## Modelkeuze (Muse delegeert, jij voert uit)
-Muse bepaalt per taak welk model en welke effort nodig zijn en schrijft dat in TASKS.md bij de taak, bijvoorbeeld [model: sonnet, effort: low]. Volg die aanduiding:
-- Standaardmodus is opusplan: Opus plant, Sonnet bouwt.
-- Zware taken (architectuur, golf- en gevechtslogica op de server, co-op state, opslag, hardnekkige bugs): Opus 5.6, effort medium of high.
-- Routinetaken (helden en maps toevoegen, UI, geluid, kleine fixes): Sonnet 5.6, effort low of medium.
-- Staat er geen aanduiding bij een taak, gebruik dan opusplan met effort medium.
+## Modelkeuze (het venster kiest)
+Het venster dat aan de game werkt, kiest per taak en per subagent het model op basis van hoe moeilijk het is. Gevraagd door de eigenaar op 1 januari 2027. Aanduidingen van Muse in TASKS.md zijn een hint, geen opdracht.
+- Geef bij elke Agent-aanroep altijd `model` mee. Zonder `model` erft de subagent het model van het venster, en dat is bijna altijd Opus.
+- `haiku`: eenvoudig en mechanisch (zoeken, oplijsten, logs samenvatten, kleine tekstwijzigingen, dashboard bijwerken).
+- `sonnet`: gewoon bouwwerk met een duidelijke opdracht (helden en maps toevoegen, UI, geluid, unittests, kleine fixes, gewone review).
+- `opus`: alleen echt moeilijk (architectuur, golf- en gevechtslogica op de server, co-op state, opslag, hardnekkige bugs, review op vals spelen).
+- Twijfel je, neem het lichtste. Lukt het niet, start opnieuw met een zwaarder model en noteer dat in LOG.md. Een `fork` erft altijd het model van het venster.
 - Werk in korte sessies per taak. Begin elke sessie met CLAUDE.md, GAME.md, TASKS.md en LOG.md lezen in plaats van een lange oude sessie voort te zetten; dat spaart limiet.
-- Loop je vast op een taak met Sonnet, escaleer dan naar Opus voor die taak en noteer dat in LOG.md.
 
 ## Werkwijze
 - Sprintmodus, geen dagindeling. Werk TASKS.md af van boven naar beneden, fase per fase, tot de game lanceerbaar is. Stop alleen als je vastloopt of als een fase af is voor een playtest door de eigenaar.
@@ -49,7 +49,7 @@ Een taak is pas klaar als:
 Je mag en moet subagents ruim inzetten om sneller te werken. De eigenaar wil tempo, zeker tijdens de dubbele-usage-periode tot 4 januari 2027, en heeft expliciet gevraagd om meer subagents.
 - Taken in TASKS.md met [parallel] delegeer je aan subagents die tegelijk werken, elk op een eigen branch of worktree, zodat ze elkaar niet overschrijven.
 - Gebruik subagents ook voor onderzoek, code-review en het schrijven van tests terwijl jij doorbouwt aan de hoofdtaak.
-- Geef elke subagent een afgebakende taak met een duidelijke definitie van klaar, het model en de effort uit TASKS.md, en de relevante regels uit dit bestand.
+- Geef elke subagent een afgebakende taak met een duidelijke definitie van klaar, een model dat past bij de moeilijkheid (zie Modelkeuze), en de relevante regels uit dit bestand.
 - Jij blijft verantwoordelijk voor het geheel: voeg het werk samen, draai de playtest, los conflicten op en commit pas als alles samen werkt zonder errors.
 - Rapporteer in LOG.md welke subagents je hebt ingezet, waarvoor, en wat het opleverde.
 - Zet geen subagents in op dezelfde bestanden tegelijk. Splits het werk op bestanden of systemen, niet op dezelfde code.
