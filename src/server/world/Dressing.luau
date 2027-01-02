@@ -196,9 +196,12 @@ local function hub(parent, cf, size)
 end
 Dressing.hub = hub
 
+-- shadows are real now and lamps shine brighter with them: one place to turn every lamp down
+local LAMP = 0.6
+
 function Dressing.light(parent, cf, color, range, brightness)
 	local source = hub(parent, cf)
-	Props.glow(source, color, range, brightness)
+	Props.glow(source, color, range, brightness * LAMP)
 	return source
 end
 
@@ -256,7 +259,7 @@ function Dressing.brazier(ctx, x, z, scale)
 		return nil
 	end
 	Dressing.props(ctx, { item })
-	Dressing.stain(ctx, x, z, 15, 15, rgb(612, 230, 76), 0.45)
+	Dressing.stain(ctx, x, z, 15, 15, rgb(255, 120, 46), 0.62)
 	return Props.at(x, z, 0, 3.9 * scale)
 end
 

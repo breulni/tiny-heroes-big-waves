@@ -7,6 +7,7 @@ local Looks = require(Shared.config.Looks)
 local Models = require(Shared.Models)
 local Extras = require(script.Parent.Extras)
 local Smith = require(script.Parent.Smith)
+local Underlayer = require(script.Parent.Underlayer)
 local Weapons = require(script.Parent.Weapons)
 
 local Gear = {}
@@ -15,6 +16,22 @@ local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
 local rad = math.rad
 
 -- piece = { mesh, body part (R15, R6), width compared with that part (nil = own size), place in half sizes of the part, turn }
+-- A width per axis makes a piece that closes around the part, whatever the build of the avatar.
+-- cloth = the underlayer between the plates
+local CLOTH = {
+	Warrior = Color3.fromRGB(46, 42, 50),
+	Paladin = Color3.fromRGB(96, 84, 70),
+	Mage = Color3.fromRGB(38, 42, 92),
+	Ranger = Color3.fromRGB(50, 54, 40),
+}
+local BODY = {
+	{ "Cuirass", { "UpperTorso", "Torso" }, V3(1.2, 1.2, 1.5), Vector3.new(0, -0.02, 0) },
+	{ "Belt", { "LowerTorso" }, V3(1.3, 3.1, 1.6), Vector3.new(0, -0.9, 0) },
+	{ "Bracer", { "LeftLowerArm" }, V3(1.45, 1.15, 1.45), Vector3.new(0, 0.05, 0) },
+	{ "Bracer", { "RightLowerArm" }, V3(1.45, 1.15, 1.45), Vector3.new(0, 0.05, 0) },
+	{ "Boot", { "LeftLowerLeg" }, V3(1.45, 1.42, 1.75), Vector3.new(0, -0.3, -0.12) },
+	{ "Boot", { "RightLowerLeg" }, V3(1.45, 1.42, 1.75), Vector3.new(0, -0.3, -0.12) },
+}
 local PLATE = {
 	{ "Helmet", { "Head" }, 1.5, Vector3.new(0, 0.25, 0) },
 	{ "Shoulder", { "LeftUpperArm", "Left Arm" }, 1.65, Vector3.new(-0.2, 0.85, 0), ANG(0, rad(180), 0) },
@@ -74,6 +91,7 @@ function Gear.remove(character: Model)
 	if old then
 		old:Destroy()
 		hideHats(character, false)
+		Underlayer.off(character)
 	end
 end
 
@@ -167,12 +185,17 @@ function Gear.wear(character: Model, classId: string, worn: { weapon: string?, a
 	local armor = look(worn and worn.armor, classId, "armor")
 	local standard = STANDARD[classId]
 	local tint = armor or standard
-	for _, spec in SETS[classId] or {} do
+	local pieces = table.clone(SETS[classId] or {})
+	table.move(BODY, 1, #BODY, #pieces + 1, pieces)
+	for _, spec in pieces do
 		if spec[1] == "Weapon" and (weapon or standard) then
 			wearWeapon(character, classId, spec, weapon or standard, folder)
 			continue
 		end
 		local key = `gear/{if standard then "Warrior" else classId}/{spec[1]}`
+		if not Models.has(key) then
+			key = `gear/Warrior/{spec[1]}`
+		end
 		local limb = find(character, spec[2])
 		if not limb or not Models.has(key) then
 			continue
@@ -181,7 +204,9 @@ function Gear.wear(character: Model, classId: string, worn: { weapon: string?, a
 		local part = model:FindFirstChild("Body") :: BasePart
 		part.Name = spec[1]
 		local half, size = limb.Size / 2, part.Size
-		if spec[3] then
+		if typeof(spec[3]) == "Vector3" then
+			part.Size = limb.Size * spec[3]
+		elseif spec[3] then
 			part.Size = size * (math.max(limb.Size.X, limb.Size.Z) * spec[3] / math.max(size.X, size.Z))
 		end
 		local offset
@@ -208,6 +233,7 @@ function Gear.wear(character: Model, classId: string, worn: { weapon: string?, a
 	if folder:FindFirstChild("Helmet") or classId == "Mage" then
 		hideHats(character, true)
 	end
+	Underlayer.on(character, CLOTH[classId])
 	folder.Parent = character
 end
 

@@ -73,6 +73,18 @@ local function placingRange(index)
 	return HeroStats.form(selection.heroId, 1, owned and owned.trait, SlotView.high(index)).range
 end
 
+-- The rings cut into the stones glow while you build and go out while you fight.
+local function glow(on: boolean)
+	for _, arena in workspace:GetChildren() do
+		local stones = string.sub(arena.Name, 1, 6) == "Arena_" and arena:FindFirstChild("Slots")
+		for _, part in stones and stones:GetDescendants() or {} do
+			if part.Name == "Rune" then
+				part.Transparency = if on then 0 else 1
+			end
+		end
+	end
+end
+
 local function addBoard(index)
 	local position = SlotView.position(index)
 	local at = position + Vector3.new(0, 1, 0)
@@ -130,6 +142,9 @@ function SlotView.reset(mapId: string?, arenaOrigin: Vector3?)
 	for index in slots do
 		addBoard(index)
 	end
+	task.delay(1, function()
+		glow(not Store.get("fighting"))
+	end)
 end
 
 -- placing = the player holds a hero; taken = set of slot indices that are in use.
@@ -140,5 +155,9 @@ function SlotView.show(placing: boolean, taken: { [number]: boolean })
 		lights[index].Parent = if free then Effects.folder() else nil
 	end
 end
+
+Store.observe("fighting", function(fighting)
+	glow(not fighting)
+end)
 
 return SlotView

@@ -127,8 +127,7 @@ Theme.backdrop = {
 }
 
 local FIRELIGHT = rgb(255, 150, 70)
--- above 1 on purpose: a decal this bright looks lit
-local POOL = Color3.fromRGB(560, 230, 80)
+local POOL = rgb(255, 104, 40)
 
 local function burningHouse(ctx, x, z)
 	local parent = ctx.parent

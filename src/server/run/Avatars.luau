@@ -7,6 +7,8 @@ local Gear = require(Shared.models.Gear)
 
 local Avatars = {}
 
+local SIZE = 1.2 -- a hero of the players stands a head above the horde
+
 local function rootOf(player: Player?): BasePart?
 	local character = player and player.Character
 	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -23,6 +25,7 @@ function Avatars.dress(run, player: Player)
 	player:SetAttribute("HeroWeapon", look and look.weapon)
 	player:SetAttribute("Hero", fighter.classId)
 	humanoid.WalkSpeed = fighter.class.speed
+	character:ScaleTo(SIZE)
 	Gear.wear(character, fighter.classId, look)
 	local root = rootOf(player)
 	if root then
@@ -46,6 +49,7 @@ function Avatars.undress(player: Player)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if character and humanoid then
 		Gear.remove(character)
+		character:ScaleTo(1)
 		humanoid.WalkSpeed = StarterPlayer.CharacterWalkSpeed
 	end
 	Avatars.up(player)
