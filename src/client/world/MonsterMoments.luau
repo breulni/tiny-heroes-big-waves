@@ -2,7 +2,6 @@
 local Effects = require(script.Parent.Effects)
 local Bursts = require(script.Parent.Bursts)
 local Fx = require(script.Parent.Fx)
-local GroundRing = require(script.Parent.GroundRing)
 local ScreenFlash = require(script.Parent.ScreenFlash)
 local Shake = require(script.Parent.Shake)
 
@@ -103,36 +102,6 @@ end
 function MonsterMoments.footstep(position: Vector3, final: boolean)
 	Bursts.at("dust", position, nil, if final then 1.8 else 1.1, if final then 6 else 4)
 	Shake.add(if final then 0.24 else 0.12, 0.22)
-end
-
--- Red circle that fills up under a boss that is about to slam: the edge is the line you run for, a second ring
--- runs toward it and touches it when the blow lands. getPosition returns nil when the boss is gone.
-function MonsterMoments.windup(getPosition: () -> Vector3?, radius: number, seconds: number)
-	local edge = GroundRing.create("Danger", BLOOD, 2.6)
-	local fill = GroundRing.create("DangerFill", C(255, 120, 80), 2)
-	edge.Parent, fill.Parent = Effects.folder(), Effects.folder()
-	Effects.animate(seconds, function(a)
-		local at = getPosition()
-		if not at or a >= 1 then
-			edge:Destroy()
-			fill:Destroy()
-			return false
-		end
-		GroundRing.place(edge, V3(at.X, 0.5, at.Z), radius * math.min(a * 8, 1))
-		GroundRing.place(fill, V3(at.X, 0.55, at.Z), math.max(radius * a, 0.5))
-		return true
-	end)
-	-- the ground itself heats up
-	Effects.emit(0, seconds, "Plate", BLOOD, nil, function(p, a)
-		local at = getPosition()
-		p.Size = V3(radius * 2.6, 0.05, radius * 2.6)
-		p.Decal.Texture = "rbxasset://textures/particles/explosion01_implosion_main.dds"
-		p.Decal.Color3 = BLOOD
-		p.Decal.Transparency = if at then 0.75 - 0.5 * a else 1
-		if at then
-			p.CFrame = CF(at.X, 0.45, at.Z)
-		end
-	end)
 end
 
 function MonsterMoments.slam(position: Vector3, radius: number, color: Color3)

@@ -9,6 +9,7 @@ local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
 local Ambience = require(script.Parent.Ambience)
 local Bonds = require(script.Parent.Bonds)
+local BossWarnings = require(script.Parent.BossWarnings)
 local CameraRig = require(script.Parent.CameraRig)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
@@ -30,6 +31,10 @@ local LAST_WAIT = 1.4 -- seconds that a finished run stays in view for the last 
 local currentRun: number? = nil
 local bosses = {} -- [monsterId] = true while alive
 local handlers = {}
+
+local function mine(userId: number?): boolean
+	return userId == Players.LocalPlayer.UserId
+end
 
 local function crystalOf(run)
 	local crystal = Maps.defs[run.mapId].crystal
@@ -54,10 +59,6 @@ local function onImpact(id, action)
 			action(target)
 		end
 	end)
-end
-
-local function mine(userId: number?): boolean
-	return userId == Players.LocalPlayer.UserId
 end
 
 -- What is still known about these monsters.
@@ -205,11 +206,80 @@ end
 function handlers.windup(event, run)
 	local seconds = event.time / run.speed
 	MonsterView.act(event.id, "windup", seconds)
-	MonsterMoments.windup(function()
+	BossWarnings.windup(event, run.origin, function()
 		local boss = MonsterView.get(event.id)
 		return boss and boss.model:GetPivot().Position
-	end, event.radius, seconds)
+	end, seconds)
 	Sound.play("windup")
+end
+
+local function stun(towers: { number }?, seconds: number, run)
+	for _, id in towers or {} do
+		HeroView.stun(id, seconds / run.speed)
+	end
+	if towers and #towers > 0 then
+		Sound.play("stun")
+	end
+end
+
+-- The blow of a line or of spots.
+function handlers.strike(event, run)
+	MonsterView.act(event.id, "slam", 0.55)
+	BossWarnings.strike(event.id)
+	Shake.add(0.9, 0.6)
+	Sound.play("slam")
+	stun(event.towers, event.duration, run)
+end
+
+function handlers.ward(event)
+	local boss = MonsterView.get(event.id)
+	if boss then
+		BossWarnings.ward(boss, true)
+		MonsterView.act(event.id, "roar", 0.9)
+		Sound.play("ward_up")
+	end
+end
+
+function handlers.wardBreak(event, run)
+	local boss = MonsterView.get(event.id)
+	if boss then
+		BossWarnings.wardBreak(boss)
+		MonsterView.act(event.id, "stagger", event.time / run.speed)
+	end
+end
+
+function handlers.wardFail(event, run)
+	local boss = MonsterView.get(event.id)
+	if boss then
+		BossWarnings.ward(boss, false)
+		BossWarnings.wardFail(boss.model:GetPivot().Position)
+		MonsterView.act(event.id, "roar", 1)
+	end
+	stun(event.towers, event.duration, run)
+end
+
+function handlers.phase(event)
+	local boss = MonsterView.get(event.id)
+	if boss then
+		MonsterView.act(event.id, "roar", 1.2)
+		BossWarnings.phase(boss, event.phase)
+	end
+end
+
+function handlers.brace(event)
+	local monster = MonsterView.get(event.id)
+	if monster and not monster.def.boss then
+		BossWarnings.raiseWall(monster)
+	end
+end
+
+function handlers.braceBreak(event)
+	onImpact(event.id, function()
+		local monster = MonsterView.get(event.id)
+		if monster then
+			BossWarnings.breakWall(monster, mine(event.user))
+		end
+	end)
 end
 
 function handlers.slam(event, run)
@@ -221,12 +291,7 @@ function handlers.slam(event, run)
 	MonsterView.act(event.id, "slam", 0.55)
 	MonsterMoments.slam(target.foot, spec and spec.radius or 17, target.color)
 	Sound.play("slam")
-	for _, id in event.towers do
-		HeroView.stun(id, event.duration / run.speed)
-	end
-	if #event.towers > 0 then
-		Sound.play("stun")
-	end
+	stun(event.towers, event.duration, run)
 end
 
 function handlers.summon(event)
@@ -338,6 +403,7 @@ local function resetViews(run)
 	bosses = {}
 	CombatEvents.reset()
 	Bonds.reset()
+	BossWarnings.reset()
 	Gates.reset()
 	HeroView.reset(run and run.mapId, run and run.origin)
 	MonsterView.reset(run and run.mapId, run and run.origin)

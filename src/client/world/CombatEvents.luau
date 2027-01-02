@@ -5,6 +5,7 @@ local Heroes = require(Shared.config.Heroes)
 local HeroStats = require(Shared.HeroStats)
 local HeroModels = require(Shared.models.HeroModels)
 local Bonds = require(script.Parent.Bonds)
+local BossWarnings = require(script.Parent.BossWarnings)
 local Effects = require(script.Parent.Effects)
 local SlotView = require(script.Parent.SlotView)
 local HeroAttacks = require(script.Parent.HeroAttacks)
@@ -176,6 +177,14 @@ end
 function CombatEvents.hero(event, from: Vector3, wait: number, power: number, mine: boolean)
 	local targets = targetsOf(event.targets)
 	land(targets, wait, 0, from, power, false)
+	for _, target in targets do
+		local monster = target.boss and MonsterView.get(target.id)
+		if monster then
+			Effects.after(wait, function()
+				BossWarnings.wardHit(monster, from)
+			end)
+		end
+	end
 	if mine and event.damage then
 		for i, target in targets do
 			if i <= 5 then

@@ -1,6 +1,7 @@
 -- What a monster carries with it: its shield, fire, rage, and the marks the fight leaves on it. Made when first
 -- needed, removed with the model.
 local Bonds = require(script.Parent.Bonds)
+local BossWarnings = require(script.Parent.BossWarnings)
 local Bursts = require(script.Parent.Bursts)
 local Effects = require(script.Parent.Effects)
 local Signs = require(script.Parent.Signs)
@@ -10,7 +11,7 @@ local MonsterStatus = {}
 local V3 = Vector3.new
 local RAGE = Color3.fromRGB(255, 40, 40)
 local SHIELD = Color3.fromRGB(90, 205, 255)
-local BURNING, SHIELDED, ENRAGED = 4, 8, 16
+local BURNING, SHIELDED, ENRAGED, BRACED = 4, 8, 16, 128
 
 local function carrier(monster, height)
 	local at = Instance.new("Attachment")
@@ -43,6 +44,18 @@ end
 -- Called when the flags of a monster change.
 function MonsterStatus.apply(monster)
 	Bonds.apply(monster)
+	-- only when the bit itself changes: events raise and break these too
+	local braced = bit32.band(flags, BRACED) ~= 0
+	if braced ~= (monster.bracedBit == true) then
+		monster.bracedBit = braced
+		if monster.def.boss then
+			BossWarnings.ward(monster, braced)
+		elseif braced then
+			BossWarnings.raiseWall(monster)
+		else
+			BossWarnings.breakWall(monster)
+		end
+	end
 	local flags = monster.flags
 	local size = math.sqrt(monster.def.size)
 	local shielded = bit32.band(flags, SHIELDED) ~= 0
@@ -64,8 +77,10 @@ function MonsterStatus.apply(monster)
 	end
 end
 
-function MonsterStatus.follow(monster, position: Vector3, _clock: number)
+function MonsterStatus.follow(monster, position: Vector3, clock: number)
 	Bonds.follow(monster, position)
+	BossWarnings.follow(monster, position, clock)
+	BossWarnings.followWall(monster, position)
 	local shield = monster.shield
 	if shield then
 		Signs.lay(shield.ring, V3(position.X, 0.45, position.Z), shield.radius)
@@ -87,6 +102,7 @@ end
 -- The monster is gone, without any show.
 function MonsterStatus.clear(monster)
 	Bonds.clear(monster)
+	BossWarnings.clear(monster)
 	dropShield(monster)
 end
 
