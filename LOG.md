@@ -497,6 +497,6 @@ Nieuw wint elke ronde in totaal; held, effecten en leesbaarheid gaan het meest v
 
 **Privé-testplace** Tiny-Heroes-Test staat op versie 14 (gepubliceerd, zichtbaarheid nagekeken: privé). In die place zelf nagespeeld met tikken: lobby, held kiezen, vechten, bouwen, menu.
 
-**Niet getest:** een echte gsm, een echt mens (of het leuk is weten we dus niet), een bestaande opslag in de echte place (wel in unittests), en de vier andere maps op Hard met een eigen regel (die zijn er nog niet). De multiplayertests zijn van vóór beeldronde 3 en 4.
+**Niet getest:** een echte gsm, een echt mens (of het leuk is weten we dus niet), een bestaande opslag in de echte place (wel in unittests), en de vier andere maps op Hard met een eigen regel (die zijn er nog niet). De multiplayertests (duo 46, helden 38, co-op met drie spelers 97 controles) zijn op de eindversie opnieuw gedraaid: alles geslaagd.
 
 **Subagents:** één op opus (serverlogica van fase 10: samenspel, golven, regels, bazen, tests) in een eigen worktree; een nieuwe op sonnet per blinde beoordelingsronde. De rest in het hoofdvenster.
