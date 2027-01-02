@@ -19,7 +19,7 @@ return {
 	MERCY_MAX_LOSSES = 3,
 
 	-- Share of a solo run's value that every extra player adds.
-	COOP_HP_PER_PLAYER = 1,
+	COOP_HP_PER_PLAYER = 1.15,
 	COOP_COIN_PER_PLAYER = 0.65,
 
 	UPGRADE_COST = { [2] = 1.5, [3] = 2.5 }, -- times the placement cost

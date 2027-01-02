@@ -5,6 +5,7 @@ local RunSim = require(Server.run.RunSim)
 local Balance = require(Shared.config.Balance)
 local Heroes = require(Shared.config.Heroes)
 local Maps = require(Shared.config.Maps)
+local Classes = require(Shared.config.Classes)
 local Difficulties = require(Shared.config.Difficulties)
 
 -- Own generator, because Random does not exist outside Roblox and the runs must be repeatable.
@@ -31,7 +32,7 @@ local function loadout(random)
 			table.insert(team, id)
 		end
 	end
-	return { team = team, heroes = heroes }
+	return { team = team, heroes = heroes, class = Classes.ORDER[random:NextInteger(1, #Classes.ORDER)] }
 end
 
 local function act(sim, random)
@@ -82,7 +83,18 @@ local function verify(sim)
 	for slot, id in sim.slots do
 		assert(sim.towers[id] and sim.towers[id].slot == slot, "slot table broken")
 	end
+	local damage, bond = 0, 0
+	for _, player in sim.players do
+		damage += player.damage
+		bond += player.bond
+	end
+	assert(bond >= 0 and bond <= damage + 1e-3, `bond {bond} of {damage}`)
+	for _, tower in sim.towers do
+		assert(not tower.rootedUntil or (sim.rule and sim.phase == "wave"), "rooted without a reason")
+	end
+	assert(not sim.stormUntil or sim.phase == "wave", "a storm while building")
 	for _, monster in sim.monsters do
+		assert((monster.ward or 0) >= 0 and monster.brace >= 0, "broken shield")
 		assert(monster.hp > 0 and monster.hp <= monster.maxHp, "monster health " .. monster.hp)
 		assert(
 			monster.dist >= 0 and monster.dist <= monster.path.length,
