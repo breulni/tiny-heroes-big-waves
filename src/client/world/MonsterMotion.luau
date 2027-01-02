@@ -75,6 +75,16 @@ local acts = {
 		local open = sin(math.min(a * 2.2, 1) * pi / 2) * math.min((1 - a) * 5, 1)
 		return CF(sin(a * 70) * 0.05 * open, 0, 0) * ANG(open * 0.26, 0, 0), open * 1.5
 	end,
+	-- knocked off balance: sways with its guard down
+	stagger = function(a, height)
+		local deep = math.min(a * 14, 1) * math.min((1 - a) * 5, 1)
+		return CF(sin(a * 22) * height * 0.03 * deep, -height * 0.08 * deep, 0) * ANG(
+			-0.34 * deep,
+			0,
+			sin(a * 11) * 0.12 * deep
+		),
+			-0.5 * deep
+	end,
 	-- climbs out of the ground
 	crawl = function(a, height)
 		return CF(0, -height * 0.9 * (1 - a) ^ 2, 0) * ANG(-0.5 * (1 - a), 0, 0), 2 * (1 - a)

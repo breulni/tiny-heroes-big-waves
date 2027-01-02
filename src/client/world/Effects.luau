@@ -8,8 +8,8 @@ local Effects = {}
 local CAP = { low = 64, high = 230 }
 -- Shapes that cost more than a plain part have their own, lower limit.
 local SHAPE_CAP = {
-	low = { Coins = 5, Number = 4, Light = 0, Plate = 8, Streak = 10 },
-	high = { Coins = 10, Number = 10, Light = 5, Plate = 26, Streak = 30 },
+	low = { Coins = 5, Number = 4, Word = 3, Light = 0, Plate = 8, Streak = 10 },
+	high = { Coins = 10, Number = 10, Word = 4, Light = 5, Plate = 26, Streak = 30 },
 }
 local PARKED = CFrame.new(0, 9000, 0) -- moving a part away is much cheaper than unparenting it
 local SLOW_MOTION = 0.3
@@ -122,6 +122,9 @@ local extras = {
 	Number = function(part)
 		textBoard(part, OSWALD)
 	end,
+	Word = function(part)
+		textBoard(part, OSWALD)
+	end,
 	Light = function(part)
 		local light = Instance.new("PointLight")
 		light.Shadows = false
@@ -142,7 +145,7 @@ local extras = {
 		local trail = Instance.new("Trail")
 		trail.Attachment0, trail.Attachment1 = top, bottom
 		trail.FaceCamera = true
-		trail.LightEmission = 0.8
+		trail.LightEmission = 0.45
 		trail.LightInfluence = 0
 		trail.WidthScale = NumberSequence.new(1, 0)
 		trail.Transparency = NumberSequence.new(0.15, 1)
@@ -158,7 +161,7 @@ local extras = {
 		part.Shape = Enum.PartType.Wedge
 	end,
 }
-local INVISIBLE = { Coins = true, Number = true, Light = true, Plate = true }
+local INVISIBLE = { Coins = true, Number = true, Word = true, Light = true, Plate = true }
 
 local function createPart(shape)
 	local p = Instance.new("Part")

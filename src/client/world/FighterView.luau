@@ -5,12 +5,15 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Classes = require(Shared.config.Classes)
 local Finishes = require(Shared.config.Finishes)
 local Wardrobe = require(Shared.Wardrobe)
+local Store = require(script.Parent.Parent.Store)
 local AvatarPose = require(script.Parent.AvatarPose)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
 local FighterFx = require(script.Parent.FighterFx)
 local HeroMoments = require(script.Parent.HeroMoments)
+local HitStop = require(script.Parent.HitStop)
 local MonsterView = require(script.Parent.MonsterView)
+local Shake = require(script.Parent.Shake)
 local Sound = require(script.Parent.Sound)
 
 local FighterView = {}
@@ -82,6 +85,8 @@ local SKILLS = { Earthbreaker = "quake", HolyGround = "quake", Meteor = "summon"
 local HEIGHT = 6.4 -- of an avatar with its helmet, for the arcs
 local CHEST = Vector3.new(0, 2.6, 0)
 local STAGGER = 1.4
+local HEAVY_ARC = 1.4 -- the third blow sweeps this much wider
+local heavyArcs = {} -- [arc] = its wider copy
 
 local function rootOf(player: Player?): BasePart?
 	local character = player and player.Character
@@ -115,6 +120,9 @@ function FighterView.swing(player: Player, classId: string, step: number, at: ((
 		return
 	end
 	AvatarPose.play(character, move.pose, at)
+	if player == Players.LocalPlayer then
+		HitStop.swung()
+	end
 	Sound.play(`swing_{classId}`)
 	if move.arc then
 		-- what HeroMoments.arc wants to know about whoever swings; `shown` follows the avatar
@@ -130,7 +138,17 @@ function FighterView.swing(player: Player, classId: string, step: number, at: ((
 				return if key == "shown" then feet(root, humanoid) else nil
 			end,
 		})
-		HeroMoments.arc(view, move.arc, color, 1)
+		local arc = move.arc
+		if step == Classes.COMBO then
+			if not heavyArcs[arc] then
+				local wide = table.clone(arc)
+				wide.size *= HEAVY_ARC
+				wide.time *= 1.15
+				heavyArcs[arc] = wide
+			end
+			arc = heavyArcs[arc]
+		end
+		HeroMoments.arc(view, arc, color, 1)
 	end
 end
 
@@ -154,6 +172,18 @@ local function context(event, run)
 	}
 end
 
+-- What the own hero feels when a blow lands, in the same frame: the swing holds, and a heavy one sounds deeper
+-- and shoves the camera the way the blow went.
+local function feel(stop: number, heavy: boolean, way: Vector3)
+	HitStop.body(stop)
+	if heavy then
+		Sound.play("blow_heavy")
+		if Store.get("fighting") then
+			Shake.kick(way * Vector3.new(1, 0, 1), 1)
+		end
+	end
+end
+
 function FighterView.blow(event, run)
 	local ctx = context(event, run)
 	if not ctx then
@@ -170,13 +200,18 @@ function FighterView.blow(event, run)
 		FighterView.onAuto(event)
 	end
 	local hits = #event.targets
+	local landed = ctx.mine and hits > 0
+	local stop = if landed then HitStop.length(heavy) else 0
 	if ctx.classId == "Mage" then
 		local centre = ctx.spot + CHEST
 		local from = ctx.from + (centre - ctx.from).Unit * 2.4 + Vector3.new(0, 1.4, 0)
 		local seconds = FighterFx.flight(from, centre) * 1.6
 		FighterFx.bolt(from, centre, heavy, ctx.mine, ctx.color)
-		CombatEvents.hero(event, centre, seconds, if heavy then 1.6 else 0.7, ctx.mine)
+		CombatEvents.hero(event, centre, seconds, if heavy then 1.6 else 0.7, ctx.mine, stop)
 		Effects.after(seconds, function()
+			if landed then
+				feel(stop, heavy, centre - from)
+			end
 			FighterFx.boltHit(centre, ctx.def.attack.radius, heavy, ctx.mine, hits, ctx.color)
 			Sound.play(if heavy then "burst" else "impact")
 		end)
@@ -188,10 +223,14 @@ function FighterView.blow(event, run)
 		local from = ctx.from + (to - ctx.from).Unit * 2
 		local seconds = FighterFx.flight(from, to)
 		FighterFx.arrow(from, to, heavy, ctx.mine, ctx.color)
-		local targets = CombatEvents.hero(event, ctx.from, seconds, if heavy then 1.1 else 0.45, ctx.mine)
+		local targets =
+			CombatEvents.hero(event, ctx.from, seconds, if heavy then 1.1 else 0.45, ctx.mine, stop)
 		Effects.after(seconds, function()
-			for _, target in targets do
-				FighterFx.arrowHit(target.centre, heavy, ctx.color)
+			for i, target in targets do
+				FighterFx.arrowHit(target.centre, heavy, ctx.color, ctx.mine and i == 1)
+			end
+			if landed then
+				feel(stop, heavy, to - from)
 			end
 			if hits > 0 then
 				Sound.play("impact")
@@ -200,7 +239,11 @@ function FighterView.blow(event, run)
 		return
 	end
 	FighterFx.cleave(ctx.spot, ctx.def.attack.radius, heavy, ctx.mine, hits, ctx.color)
-	CombatEvents.hero(event, ctx.from, 0, if heavy then 2 else 0.9, ctx.mine)
+	CombatEvents.hero(event, ctx.from, 0, if heavy then 2 else 0.9, ctx.mine, stop)
+	if landed then
+		local root = rootOf(ctx.player)
+		feel(stop, heavy, if root then root.CFrame.LookVector else ctx.spot - ctx.from)
+	end
 	if heavy then
 		MonsterView.stagger(ctx.spot, ctx.def.attack.radius * STAGGER)
 		if ctx.classId == "Paladin" then
@@ -219,10 +262,15 @@ function FighterView.skill(event, run)
 	local character = ctx.player.Character
 	if character then
 		AvatarPose.play(character, SKILLS[event.id])
+		if ctx.mine then
+			HitStop.swung()
+		end
 	end
 	if event.id == "Earthbreaker" then
 		FighterFx.Earthbreaker(ctx.spot, spec.radius, ctx.mine, #event.targets)
-		CombatEvents.hero(event, ctx.spot, 0, 2.4, ctx.mine)
+		local stop = if ctx.mine and #event.targets > 0 then HitStop.length(true) else 0
+		CombatEvents.hero(event, ctx.spot, 0, 2.4, ctx.mine, stop)
+		HitStop.body(stop)
 		MonsterView.stagger(ctx.spot, spec.radius * STAGGER)
 	elseif event.id == "Meteor" then
 		FighterFx.meteorFalls(ctx.spot, spec.radius, spec.wait, ctx.mine)
@@ -241,7 +289,8 @@ function FighterView.rain(event, run)
 	local radius, hits = ctx.def.skill.radius, #event.targets
 	if event.id == "Meteor" then
 		FighterFx.meteorLands(ctx.spot, radius, ctx.mine, hits)
-		CombatEvents.hero(event, ctx.spot, 0, 2.6, ctx.mine)
+		local stop = if ctx.mine and hits > 0 then HitStop.length(true) else 0
+		CombatEvents.hero(event, ctx.spot, 0, 2.6, ctx.mine, stop)
 		MonsterView.stagger(ctx.spot, radius * STAGGER)
 		Sound.play("skill_Earthbreaker")
 		if (event.left or 0) > 0 then

@@ -4,6 +4,8 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Heroes = require(Shared.config.Heroes)
 local HeroStats = require(Shared.HeroStats)
 local HeroModels = require(Shared.models.HeroModels)
+local Bonds = require(script.Parent.Bonds)
+local BossWarnings = require(script.Parent.BossWarnings)
 local Effects = require(script.Parent.Effects)
 local SlotView = require(script.Parent.SlotView)
 local HeroAttacks = require(script.Parent.HeroAttacks)
@@ -87,7 +89,7 @@ local function context(event, run)
 end
 
 -- Remembers for every target when and from where the blow lands, and shows the hit then.
-local function land(targets, first, step, from, power, fire)
+local function land(targets, first, step, from, power, fire, stop: number?)
 	local now = Effects.clock()
 	for i, target in targets do
 		local wait = math.min(first + (i - 1) * step, LONGEST_WAIT)
@@ -96,7 +98,7 @@ local function land(targets, first, step, from, power, fire)
 			blows[target.id] = { at = now + wait, from = from, power = power, fire = fire }
 		end
 		Effects.after(wait, function()
-			MonsterView.hit(target.id, 0.5 + power * 0.5, from)
+			MonsterView.hit(target.id, 0.5 + power * 0.5, from, stop)
 		end)
 	end
 end
@@ -122,6 +124,12 @@ function CombatEvents.attack(event, run)
 	local first, step = HeroAttacks.play(heroId, ctx)
 	local power = FORCE[heroId] + (ctx.form - 1) * 0.13
 	land(ctx.targets, first, step, ctx.base, power, BURNS[heroId])
+	for i, target in ctx.targets do
+		local monster = MonsterView.get(target.id)
+		if monster then
+			Bonds.towerHit(monster, event.tower, ctx.from, wind, first + (i - 1) * step)
+		end
+	end
 	Effects.after(wind, function()
 		Sound.play("attack_" .. heroId)
 	end)
@@ -166,9 +174,17 @@ function CombatEvents.special(event, run)
 end
 
 -- What the hero of a player hits, `wait` seconds from now. Returns the monsters.
-function CombatEvents.hero(event, from: Vector3, wait: number, power: number, mine: boolean)
+function CombatEvents.hero(event, from: Vector3, wait: number, power: number, mine: boolean, stop: number?)
 	local targets = targetsOf(event.targets)
-	land(targets, wait, 0, from, power, false)
+	land(targets, wait, 0, from, power, false, stop)
+	for _, target in targets do
+		local monster = target.boss and MonsterView.get(target.id)
+		if monster then
+			Effects.after(wait, function()
+				BossWarnings.wardHit(monster, from)
+			end)
+		end
+	end
 	if mine and event.damage then
 		for i, target in targets do
 			if i <= 5 then

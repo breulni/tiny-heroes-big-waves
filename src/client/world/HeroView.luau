@@ -109,7 +109,7 @@ local function ribbons(orbit)
 			trail.Transparency = NumberSequence.new(0.35, 1)
 			trail.WidthScale = NumberSequence.new(1, 0)
 			trail.Lifetime = 0.9
-			trail.LightEmission, trail.LightInfluence, trail.FaceCamera = 1, 0, true
+			trail.LightEmission, trail.LightInfluence, trail.FaceCamera = 0.5, 0, true
 			top.Parent, bottom.Parent, trail.Parent = shard, shard, shard
 		end
 	end

@@ -215,7 +215,7 @@ function Bursts.loop(
 	emitter.SpreadAngle = Vector2.new(20, 20)
 	emitter.Rotation = NumberRange.new(0, 360)
 	emitter.RotSpeed = NumberRange.new(-90, 90)
-	emitter.LightEmission = 1
+	emitter.LightEmission = 0.5
 	emitter.LightInfluence = 0
 	emitter.Brightness = look.brightness
 	emitter.Transparency = NumberSequence.new({

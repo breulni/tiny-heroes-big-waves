@@ -2,13 +2,12 @@
 local Effects = require(script.Parent.Effects)
 local Bursts = require(script.Parent.Bursts)
 local Fx = require(script.Parent.Fx)
-local GroundRing = require(script.Parent.GroundRing)
 local ScreenFlash = require(script.Parent.ScreenFlash)
 local Shake = require(script.Parent.Shake)
 
 local MonsterMoments = {}
 
-local V3, CF = Vector3.new, CFrame.new
+local V3 = Vector3.new
 local C = Color3.fromRGB
 local after = Effects.after
 local LIFT, GROUND = V3(0, 0.5, 0), V3(1, 0, 1)
@@ -18,8 +17,8 @@ local DARK, STONE = C(20, 18, 24), C(66, 58, 60)
 
 -- Storm Totem: one bolt out of a clear sky.
 function MonsterMoments.zap(target: Vector3)
-	Fx.bolt(target + V3(3, 38, -4), target, 1.2, STORM, 0.32)
-	Bursts.at("glow", target, STORM, 13)
+	Fx.bolt(target + V3(3, 38, -4), target, 0.9, STORM, 0.32)
+	Bursts.at("glow", target, STORM, 6)
 	Bursts.at("ring", target * GROUND + LIFT, STORM, 8)
 	Bursts.at("sparks", target, C(225, 240, 255), 1.7, 14)
 	Fx.light(target, STORM, 40, 7, 0.25)
@@ -105,41 +104,11 @@ function MonsterMoments.footstep(position: Vector3, final: boolean)
 	Shake.add(if final then 0.24 else 0.12, 0.22)
 end
 
--- Red circle that fills up under a boss that is about to slam: the edge is the line you run for, a second ring
--- runs toward it and touches it when the blow lands. getPosition returns nil when the boss is gone.
-function MonsterMoments.windup(getPosition: () -> Vector3?, radius: number, seconds: number)
-	local edge = GroundRing.create("Danger", BLOOD, 2.6)
-	local fill = GroundRing.create("DangerFill", C(255, 120, 80), 2)
-	edge.Parent, fill.Parent = Effects.folder(), Effects.folder()
-	Effects.animate(seconds, function(a)
-		local at = getPosition()
-		if not at or a >= 1 then
-			edge:Destroy()
-			fill:Destroy()
-			return false
-		end
-		GroundRing.place(edge, V3(at.X, 0.5, at.Z), radius * math.min(a * 8, 1))
-		GroundRing.place(fill, V3(at.X, 0.55, at.Z), math.max(radius * a, 0.5))
-		return true
-	end)
-	-- the ground itself heats up
-	Effects.emit(0, seconds, "Plate", BLOOD, nil, function(p, a)
-		local at = getPosition()
-		p.Size = V3(radius * 2.6, 0.05, radius * 2.6)
-		p.Decal.Texture = "rbxasset://textures/particles/explosion01_implosion_main.dds"
-		p.Decal.Color3 = BLOOD
-		p.Decal.Transparency = if at then 0.75 - 0.5 * a else 1
-		if at then
-			p.CFrame = CF(at.X, 0.45, at.Z)
-		end
-	end)
-end
-
 function MonsterMoments.slam(position: Vector3, radius: number, color: Color3)
 	Shake.add(1.05, 0.7)
-	ScreenFlash.show(C(255, 200, 180), 0.45, 0.2)
+	ScreenFlash.show(C(255, 120, 90), 0.4, 0.2)
 	Bursts.at("ring", position + LIFT, color, radius)
-	Bursts.at("ring", position + LIFT, C(255, 220, 190), radius * 0.6)
+	Bursts.at("ring", position + LIFT, FIRE, radius * 0.6)
 	Bursts.at("dust", position, nil, 3.2, 16)
 	Bursts.at("sparks", position, color, 2, 16)
 	Fx.debris(position, STONE, 10, 1.4, 26, 0.9)
@@ -147,7 +116,7 @@ function MonsterMoments.slam(position: Vector3, radius: number, color: Color3)
 	Fx.scar(position, radius * 0.6, C(8, 7, 9), 5)
 	for i = 1, Effects.count(8) do
 		local out = Fx.flat(i * math.pi / 4)
-		Fx.spike(position + out * radius * 0.55, 4, 2, STONE, Slate, 0.5, 0.03, out)
+		Fx.spike(position + out * radius * 0.6, 1.5, 1.2, STONE, Slate, 0.4, 0.03, out)
 	end
 end
 

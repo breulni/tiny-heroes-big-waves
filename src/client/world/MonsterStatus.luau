@@ -1,31 +1,17 @@
--- What a monster carries with it: shield bubble, fire, rage. Made when first needed, removed with the model.
+-- What a monster carries with it: its shield, fire, rage, and the marks the fight leaves on it. Made when first
+-- needed, removed with the model.
+local Bonds = require(script.Parent.Bonds)
+local BossWarnings = require(script.Parent.BossWarnings)
 local Bursts = require(script.Parent.Bursts)
 local Effects = require(script.Parent.Effects)
-local Fx = require(script.Parent.Fx)
+local Signs = require(script.Parent.Signs)
 
 local MonsterStatus = {}
 
 local V3 = Vector3.new
-local WHITE = Color3.new(1, 1, 1)
 local RAGE = Color3.fromRGB(255, 40, 40)
-local BURNING, SHIELDED, ENRAGED = 4, 8, 16
-
-local function bubble(monster)
-	local size = monster.height * 1.25
-	local ball = Instance.new("Part")
-	ball.Name = "Shield"
-	ball.Shape = Enum.PartType.Ball
-	ball.Material = Enum.Material.ForceField
-	ball.Color = monster.color
-	ball.Transparency = -0.5 -- a forcefield is faint; below zero makes it glow stronger
-	ball.Size = V3(size, size, size)
-	ball.Anchored = true
-	ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.CastShadow = false, false, false, false
-	ball.CFrame = monster.model:GetPivot()
-	-- outside the model, so its pose is left alone
-	ball.Parent = Effects.folder()
-	return ball
-end
+local SHIELD = Color3.fromRGB(90, 205, 255)
+local BURNING, SHIELDED, ENRAGED, BRACED = 4, 8, 16, 128
 
 local function carrier(monster, height)
 	local at = Instance.new("Attachment")
@@ -34,57 +20,90 @@ local function carrier(monster, height)
 	return at
 end
 
+-- A thin ring round the feet and a small shield over the head: ten of them in a row stay readable.
+local function raiseShield(monster)
+	local color = SHIELD:Lerp(monster.color, 0.25)
+	local size = math.sqrt(monster.def.size)
+	monster.shield = {
+		color = color,
+		radius = 1.5 * size,
+		ring = Signs.ring(color, 12),
+		badge = Signs.badge("shield", color, monster.model.PrimaryPart, monster.height + 2, 1.1 * size),
+	}
+end
+
+local function dropShield(monster)
+	local shield = monster.shield
+	if shield then
+		monster.shield = nil
+		Signs.drop(shield.ring)
+		Signs.drop(shield.badge)
+	end
+end
+
 -- Called when the flags of a monster change.
 function MonsterStatus.apply(monster)
 	local flags = monster.flags
+	Bonds.apply(monster)
+	-- only when the bit itself changes: events raise and break these too
+	local braced = bit32.band(flags, BRACED) ~= 0
+	if braced ~= (monster.bracedBit == true) then
+		monster.bracedBit = braced
+		if monster.def.boss then
+			BossWarnings.ward(monster, braced)
+		elseif braced then
+			BossWarnings.raiseWall(monster)
+		else
+			BossWarnings.breakWall(monster)
+		end
+	end
 	local size = math.sqrt(monster.def.size)
 	local shielded = bit32.band(flags, SHIELDED) ~= 0
 	if shielded and not monster.shield then
-		monster.shield = bubble(monster)
+		raiseShield(monster)
 	elseif not shielded and monster.shield then
 		MonsterStatus.breakShield(monster)
 	end
 	local burning = bit32.band(flags, BURNING) ~= 0
 	if burning and not monster.flames and not Effects.isSlow() then
-		monster.flames = Bursts.loop("fire", carrier(monster, 0.35), nil, 1.7 * size)
+		monster.flames = Bursts.loop("fire", carrier(monster, 0.35), nil, 1.5 * size)
 	end
 	if monster.flames then
 		monster.flames.Enabled = burning
 	end
 	local raging = bit32.band(flags, ENRAGED) ~= 0
 	if raging and not monster.rage then
-		monster.rage = Bursts.loop("haze", carrier(monster, 0.3), RAGE, 2.6 * size, 2)
+		monster.rage = Bursts.loop("haze", carrier(monster, 0.3), RAGE, 2.2 * size, 1.4)
 	end
 end
 
 function MonsterStatus.follow(monster, position: Vector3, clock: number)
+	Bonds.follow(monster, position)
+	BossWarnings.follow(monster, position, clock)
+	BossWarnings.followWall(monster, position)
 	local shield = monster.shield
 	if shield then
-		shield.CFrame = CFrame.new(position + V3(0, monster.height * 0.5, 0))
-			* CFrame.Angles(0, clock * 0.7, 0)
+		Signs.lay(shield.ring, V3(position.X, 0.45, position.Z), shield.radius)
 	end
 end
 
 function MonsterStatus.breakShield(monster)
-	if not monster.shield then
+	local shield = monster.shield
+	if not shield then
 		return
 	end
-	monster.shield:Destroy()
-	monster.shield = nil
+	dropShield(monster)
 	local at = monster.model:GetPivot().Position + V3(0, monster.height * 0.5, 0)
 	local size = math.sqrt(monster.def.size)
-	Bursts.at("shards", at, monster.color, 1.3 * size, 16)
-	Bursts.at("ring", at, monster.color, monster.height)
-	Bursts.at("glow", at, WHITE, monster.height * 1.8)
-	Fx.debris(at, monster.color:Lerp(WHITE, 0.3), 5, 0.8 * size, 15, 0.5, 0, Enum.Material.Glass)
+	Bursts.at("shards", at, shield.color, 0.9 * size, 10)
+	Bursts.at("ring", V3(at.X, 0.5, at.Z), shield.color, 2.4 * size)
 end
 
 -- The monster is gone, without any show.
 function MonsterStatus.clear(monster)
-	if monster.shield then
-		monster.shield:Destroy()
-		monster.shield = nil
-	end
+	Bonds.clear(monster)
+	BossWarnings.clear(monster)
+	dropShield(monster)
 end
 
 return MonsterStatus
