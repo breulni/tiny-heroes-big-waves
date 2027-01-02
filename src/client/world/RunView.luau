@@ -18,6 +18,7 @@ local Gates = require(script.Parent.Gates)
 local HeroView = require(script.Parent.HeroView)
 local MonsterMoments = require(script.Parent.MonsterMoments)
 local MonsterView = require(script.Parent.MonsterView)
+local RuleView = require(script.Parent.RuleView)
 local RunMoments = require(script.Parent.RunMoments)
 local ScreenFlash = require(script.Parent.ScreenFlash)
 local Shake = require(script.Parent.Shake)
@@ -152,6 +153,7 @@ end
 function handlers.over(event, run)
 	Sound.mood("silent")
 	bosses = {}
+	RuleView.reset()
 	-- the final blow first, then the curtain
 	Effects.after(if event.won then LAST_WAIT else 0, function()
 		RunMoments.over(crystalOf(run), event.won)
@@ -282,6 +284,26 @@ function handlers.braceBreak(event)
 	end)
 end
 
+function handlers.rooted(event, run)
+	RuleView.rooted(event.tower, event.time / run.speed)
+end
+
+function handlers.freed(event)
+	RuleView.freed(event.tower, event.user ~= nil)
+end
+
+function handlers.storm(event)
+	RuleView.storm(event.on == true)
+end
+
+function handlers.shift(event, run)
+	local map = Maps.defs[run.mapId]
+	if map.paths[event.from] and map.paths[event.to] then
+		local from = Gates.position(run, map, event.from)
+		RuleView.shift(from, Gates.position(run, map, event.to), event.time / run.speed)
+	end
+end
+
 function handlers.slam(event, run)
 	local target = MonsterView.target(event.id)
 	if not target then
@@ -404,6 +426,7 @@ local function resetViews(run)
 	CombatEvents.reset()
 	Bonds.reset()
 	BossWarnings.reset()
+	RuleView.reset()
 	Gates.reset()
 	HeroView.reset(run and run.mapId, run and run.origin)
 	MonsterView.reset(run and run.mapId, run and run.origin)
@@ -429,6 +452,7 @@ local function onRun(run)
 	CameraRig.widen(run.mapId, run.wave)
 	Gates.sync(run)
 	HeroView.sync(run)
+	RuleView.sync(run)
 end
 
 function RunView.start()
