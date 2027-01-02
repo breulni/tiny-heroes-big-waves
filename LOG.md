@@ -455,3 +455,28 @@ De grens is 20% meer.
 5. Monsters lopen in één rij door elkaar en lijken op elkaar; de baas valt niet op.
 
 Dit past bij de stappen van de opdracht, met één verschil in volgorde: held, effecten en camera gaan voor de wereldrand, omdat ze op elke map tegelijk winst geven. De camera stond niet in de opdracht, maar is volgens de beoordelaar een van de drie grootste zwaktes.
+
+## Fase 10 en 11: gebouwd (2 januari 2027, nacht, Claude Code, Opus 5.6)
+Branch `fase-10-wereld` bevat beide fasen: het beeld leunt overal op de nieuwe gameplay, dus twee gescheiden branches gaven alleen conflicten. Afwijking van de opdracht, terug te draaien per commit.
+
+**Gameplay.** Vier wisselwerkingen (Sunder, Light, Ignite, Mark), golven met een karakter en een kaart die zegt wie het beste antwoord is, Hard- en Nightmare-regels op Duskfall Village, Tombs en The Abyss Gate, eindbazen met drie aanvallen en een ward, een finale na The Abyss Gate op Normal, en een klap met stilstand, terugslag, geluid en camera. Schudden, flitsen en stilstaan zijn elk uit te zetten en worden bewaard. Oude opslag blijft werken (test in `tests`). Uitleg in `GAME.md`, afspraken in `docs/FASE10.md`.
+
+**Beeld.** De wereld is terrein met een gelaagde rand, licht uit één richting, wegen met een stoeprand, duidelijke bouwplekken, een grotere held met ring, lamp en omtrek, monsters en verdedigers met een lichte vulling, grote herkenbare speciale aanvallen, en een camera die meekijkt naar je eigen grote aanval. Richtlijnen in `docs/STYLE.md`.
+
+**Balans** (bot die meevecht, kracht waarbij hij nog net wint; 1,0 is precies genoeg). Voor en na gemeten met `tools/balance matrix`, ook Hard en Nightmare, per klasse. Na: Duskfall Normal met starthelden Warrior 1,94, Paladin 1,50, Mage 1,98, Ranger 1,98. Hard en Nightmare liggen tussen 1,03 en 1,72. Eén rij verliest: Mage op Tombs Hard met een gouden team; de eindbaas beslist daar, en een beetje sterker of zwakker wint de bot wel. De Paladin blijft solo de zwakste op Duskfall Hard (1,03). De bot zegt niets over plezier.
+
+**Gespeeld.** Een zelfspelende test (echte client, 3x snelheid, levens bijgevuld) speelde Duskfall, Tombs en Abyss Gate uit op Normal en Hard zonder scriptfouten; Abyss Hard op een nagebootste iPhone 7. Met echte muisklikken: NEXT MAP, verdediger plaatsen, START, ATTACK, instellingen, BUILD. Met echte tikken: BUILD, plaatsen, FIGHT, ATTACK vasthouden, PLAY HARD. Multiplayertests: duo 46, heldentest 38, co-op met drie spelers 97 controles, alles geslaagd.
+
+**Nagebootste iPhone 7**, 60 fps op alle maps (driehoeken / tekenopdrachten; tussen haakjes de grens van 20% boven de nulmeting):
+
+| Map | Bouwen | 12 monsters | 30 monsters |
+|---|---|---|---|
+| Duskfall Village | 172k / 134 (266k / 145) | 160k / 134 (258k / 169) | 216k / 257 (260k / 256) |
+| Tombs of the Sun Kings | 215k / 154 (233k / 167) | 113k / 104 (124k / 116) | 122k / 127 (137k / 125) |
+| The Abyss Gate | 214k / 499 (240k / 653) | 122k / 334 (164k / 424) | 128k / 339 (177k / 455) |
+
+Bij 30 monsters zitten Duskfall en Tombs precies op de grens: per meting 5 tot 10% erboven of eronder, door schadecijfers en vonken.
+
+**Wat stuk ging.** De lichte stand verborg losse onderdelen, waardoor halve muren zweefden: verberg hele voorwerpen. Losse randstenen langs de weg lazen van boven als gruis: een dichte stoeprand werkt. De comboteller stond tijdens de pauze over de golfkaart. De tip over ATTACK wees naar WAR CRY. Een aangekondigde baan bleef liggen als de baas intussen stierf.
+
+**Subagents:** één op opus (serverlogica van fase 10: samenspel, golven, regels, bazen, tests) in een eigen worktree; een nieuwe op sonnet per blinde beoordelingsronde. De rest in het hoofdvenster.

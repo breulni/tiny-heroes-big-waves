@@ -79,7 +79,7 @@ function BossWarnings.circle(getPosition: () -> Vector3?, radius: number, second
 end
 
 -- A lane from the boss to its target, filling up from the boss outwards.
-function BossWarnings.line(from: Vector3, to: Vector3, width: number, seconds: number)
+function BossWarnings.line(from: Vector3, to: Vector3, width: number, seconds: number, alive: (() -> any)?)
 	local a0, a1 = grounded(from), grounded(to)
 	local length = (a1 - a0).Magnitude
 	if length < 0.5 then
@@ -101,13 +101,14 @@ function BossWarnings.line(from: Vector3, to: Vector3, width: number, seconds: n
 		local reach = math.max(length * a, 0.2)
 		parts[4].Size = V3(width, 0.06, reach)
 		parts[4].CFrame = frame * CF(0, 0, -reach / 2)
+		return alive == nil or alive() ~= nil
 	end
 	draw(0)
 	show(seconds, parts, draw)
 end
 
 -- Three to five circles that fill at the same pace.
-function BossWarnings.spots(spots: { Vector3 }, radius: number, seconds: number)
+function BossWarnings.spots(spots: { Vector3 }, radius: number, seconds: number, alive: (() -> any)?)
 	local parts, fills = {}, {}
 	for i, spot in spots do
 		if i > 5 then
@@ -125,6 +126,7 @@ function BossWarnings.spots(spots: { Vector3 }, radius: number, seconds: number)
 		for _, fill in fills do
 			Signs.disc(fill.part, fill.at, math.max(radius * a, 0.5))
 		end
+		return alive == nil or alive() ~= nil
 	end)
 end
 
@@ -141,14 +143,14 @@ function BossWarnings.windup(event, origin: Vector3, getPosition: () -> Vector3?
 			width = event.width,
 		}
 		aims[event.id] = aim
-		BossWarnings.line(aim.from, aim.to, aim.width, seconds)
+		BossWarnings.line(aim.from, aim.to, aim.width, seconds, getPosition)
 	elseif event.shape == "spots" then
 		local list = {}
 		for i, spot in event.spots do
 			list[i] = place(spot.x or spot[1], spot.z or spot[2])
 		end
 		aims[event.id] = { shape = "spots", spots = list, radius = event.radius }
-		BossWarnings.spots(list, event.radius, seconds)
+		BossWarnings.spots(list, event.radius, seconds, getPosition)
 	else
 		BossWarnings.circle(getPosition, event.radius, seconds)
 	end

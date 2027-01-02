@@ -12,10 +12,10 @@ Cijfers staan per klasse in `config/Classes` onder `bond`.
 
 | Held | Wat hij doet | Wat de verdedigers ermee doen |
 |---|---|---|
-| Warrior, SUNDER | De zware derde klap laat monsters wankelen (kort vastgehouden) en breekt ze open, 4 s. Earthbreaker: 6 s. | Opengebroken monsters krijgen 30% meer schade van verdedigers (`bond.bonus`; 40% was na meting te sterk). |
-| Mage, IGNITE | Zijn vuur (bolt en Meteor) raakt een monster met gif of vlammen van een verdediger (Bea, Cinderwing). | De rest van het gif ontploft in één keer (1,5 keer) op alles binnen 7 studs. Daarna is het gif weg. Per bolt ontploft één monster, per Meteor hoogstens 6: die met het meeste gif. |
-| Ranger, MARK | De zware derde pijl markeert het voorste doel, 5 s, één doel per Ranger. Arrow Storm markeert het sterkste monster in de regen. | Iedere verdediger die het doel kan raken schiet erop, wat hij ook gekozen had, met 15% meer schade. |
-| Paladin, LIGHT | Bestaat al: aura en Holy Ground. | 15% tot 45% meer schade. |
+| Warrior, SUNDER | De zware derde klap laat monsters wankelen (kort vastgehouden) en breekt ze open, 4 s. Earthbreaker: 6 s. | Opengebroken monsters krijgen 45% meer schade van verdedigers (`bond.bonus`). |
+| Mage, IGNITE | Zijn vuur (bolt en Meteor) raakt een monster met gif of vlammen van een verdediger (Bea, Cinderwing). | De rest van het gif ontploft in één keer (2 keer) op alles binnen 7 studs. Daarna is het gif weg. Per bolt ontploffen hoogstens 2 monsters, per Meteor 8: die met het meeste gif. |
+| Ranger, MARK | De zware derde pijl markeert het voorste doel, 5 s, één doel per Ranger. Arrow Storm markeert het sterkste monster in de regen. | Iedere verdediger die het doel kan raken schiet erop, wat hij ook gekozen had, met 35% meer schade. |
+| Paladin, LIGHT | Bestaat al: aura en Holy Ground. | 22% tot 57% meer schade. |
 
 Elke `bond` heeft `id` (`sunder`, `light`, `ignite`, `mark`), `name` en `text` om te tonen. Vecht de held vanzelf (`blow.auto`), dan
 SUNDERt en MARKt hij niet: de derde klap is van de speler. Bea vergiftigt nu met elke steek; haar totale schade is gelijk gebleven.

@@ -101,16 +101,16 @@ Aanleiding: "Voeg aparte Hero's toe die je moet selecteren voor de missie. ik de
 ## Fase 10: samenspel en karakter (gameplay)
 Aanleiding: na de test van de eigenaar op 1 januari 2027 ("Ik vind Tiny heroes leuk") voelde de game na Normal uitgespeeld, en bouwen en zelf vechten stonden los van elkaar. Ontwerp en afspraken: `docs/FASE10.md`.
 - [x] Stap 1: nulmeting, screenshots in `screenshots/voor/`, cijfers van een aparte beoordelaar, problemen in LOG.md.
-- [ ] A. Wisselwerking per klasse met de verdedigers (Sunder, Ignite, Mark).
-- [ ] B. Golven met een karakter en een vooruitblik die dat toont.
-- [ ] C. Hard en Nightmare: een regel per map, eerst Duskfall Village, Tombs of the Sun Kings en The Abyss Gate.
-- [ ] D. Finale na The Abyss Gate op Normal.
-- [ ] E. Eindbazen met drie aanvallen, een omslag en een ward die de held breekt.
-- [ ] F. De klap: stilstaan, terugslag, geluid, camera; schudden, flitsen en stilstaan uit te zetten.
-- [ ] Balans voor en na, unittests, speelrondes, test met twee spelers.
+- [x] A. Wisselwerking per klasse met de verdedigers (Sunder, Ignite, Mark).
+- [x] B. Golven met een karakter en een vooruitblik die dat toont.
+- [x] C. Hard en Nightmare: een regel per map, eerst Duskfall Village, Tombs of the Sun Kings en The Abyss Gate.
+- [x] D. Finale na The Abyss Gate op Normal.
+- [x] E. Eindbazen met drie aanvallen, een omslag en een ward die de held breekt.
+- [x] F. De klap: stilstaan, terugslag, geluid, camera; schudden, flitsen en stilstaan uit te zetten.
+- [x] Balans voor en na, unittests, speelrondes, test met twee spelers.
 
 ## Fase 11: fantasyfilm-poster (beeld)
-- [ ] Duskfall Village helemaal: wereldrand, licht, weg, plekken, monsters, speciale aanvallen, held, evolutie, knoppen.
-- [ ] Hetzelfde recept op de andere zes maps.
+- [x] Duskfall Village helemaal: wereldrand, licht, weg, plekken, monsters, speciale aanvallen, held, evolutie, knoppen.
+- [x] Hetzelfde recept op de andere zes maps.
 - [ ] Screenshots in `screenshots/na/` en een blinde vergelijking (doel: 8 of meer per onderdeel, hoogstens vier rondes).
 - [ ] Privé-testplace bijwerken.

@@ -9,7 +9,7 @@ Dit bestand is de afspraak tussen iedereen die aan de herstijling werkt. Teksten
   `tools/models/manifest.luau`). Gebruik `require(Shared.Models)`: `Models.place(parent, "House1", cframe, scale, shadow)`,
   `Models.clone("hero/BakerBram/3")`, `Models.has(key)`. Props staan op y = 0 en kijken naar -Z.
 - Verboden: ronde ballen als bomen, pastel, snoepkleuren, cartoonogen, bolle letters (FredokaOne), smileys, confetti.
-- Grond en pad blijven Parts met Roblox-materialen (Cobblestone, Ground, Slate, Basalt, Snow, Mud, Grass donker).
+- De grond is sinds fase 11 Roblox Terrain (`server/world/Land.luau`): per thema een tabel `land` met materialen, heuvels en de weg. Alleen Blackwater Mire en de bestrating van The Shattered Crown zijn nog Parts.
 
 | Rol | Kleur |
 |---|---|
@@ -34,6 +34,18 @@ Dit bestand is de afspraak tussen iedereen die aan de herstijling werkt. Teksten
 ## Licht per plek
 Village: zonsondergang met warme ramen. Frostbreak: poolnacht met noorderlicht-blauw. Dragonfire: rode as-schemering.
 Shattered Crown: paarse storm. Lobby: blauwe avond met goud licht. Pad en plekken hebben altijd genoeg contrast.
+
+## Fantasyfilm-poster (fase 11)
+- **Licht:** één zon of maan, achter de speler als hij de arena in kijkt (`GeographicLatitude` 41 tot 44 in `MapLighting`). Warm licht, koele schaduw. Gloed alleen op vuur, magie en kristal.
+- **Weg:** lichter dan de grond, met een lage dichte stoeprand (`edgeStones` in `PathBuilder`). Losse steentjes lezen van boven als ruis, dat is geprobeerd.
+- **Plekken:** een heldere ring (blauw gewoon, goud op een heuvel) bij het bouwen. Tijdens het vechten een vage steen, op een oude telefoon helemaal weg.
+- **Rood op de grond is altijd gevaar.** Eigen aanvallen zijn goud of groen, scheuren violet of blauw. Ook scenery mag geen rood op de grond hebben.
+- **Held:** een derde groter dan gewoon, gekleurde ring, eigen lamp en omtrek. Wat tussen camera en held staat wordt glas (`SeeThrough`): verdedigers bijna helemaal, monsters en bazen half.
+- **Camera:** dicht op de held (21 studs), verder weg bij een baas (32). Landt je eigen speciale aanval buiten beeld, dan draait de camera rustig mee (`Glance`). Dat gaat uit samen met het schudden.
+- **Speciale aanvallen:** een vorm die je herkent (rotspunten, pijlen uit de lucht, een vallende rots met vuur, zuilen van licht) met een dikke ring op de grond, hoog achter de held en laag voor de camera.
+- **Figuren:** een lichte vulling via één `Highlight` op de hele map met monsters en één op die met verdedigers. Nooit één per figuur, elke Highlight tekent alles nog eens.
+- **Oude telefoon:** `Detail` zet schaduwen, bos, zonnestralen, twee op de drie kleine voorwerpen en de Highlights uit. Verberg altijd hele voorwerpen, nooit losse onderdelen.
+- Grens: hoogstens 20% meer driehoeken en tekenopdrachten dan de nulmeting in LOG.md.
 
 ## Afspraken server naar client
 Store-sleutel `run` (volledige stand):

@@ -24,9 +24,21 @@ Een run op map 1 duurt 4 tot 5 minuten, op de latere maps 6 tot 10 (zonder versn
 | Klasse | Rol | Sterk | Zwak | Speciale aanval |
 |---|---|---|---|---|
 | Warrior | vooraan | raakt hele groepen, taai | vliegende monsters | Earthbreaker: raakt en verdooft alles rondom |
-| Paladin | beschermer | verdedigers bij hem slaan 15% harder, de taaiste | doet zelf weinig schade | Holy Ground: heilige grond die helden geneest, monsters vertraagt en verdedigers veel sterker maakt |
+| Paladin | beschermer | verdedigers bij hem slaan 22% harder, de taaiste | doet zelf weinig schade | Holy Ground: heilige grond die helden geneest, monsters vertraagt en verdedigers veel sterker maakt |
 | Mage | vernietiger | schoten ontploffen in groepen, de grootste speciale aanval | gaat heel snel neer | Meteor: een brandende rots op de drukste plek |
 | Ranger | jager op afstand | schiet ver, vliegende monsters | snel gewond | Arrow Storm: pijlenregen op de drukste plek |
+
+### Samen met je verdedigers
+Elke held maakt de verdedigers sterker. Zelf staan en bouwen horen daardoor bij elkaar. Een held die vanzelf vecht doet dit niet: het is van de speler.
+
+| Held | Wat hij doet | Wat de verdedigers ermee doen |
+|---|---|---|
+| Warrior, SUNDER | zijn zware derde klap breekt monsters 4 s open, Earthbreaker 6 s | 45% meer schade op wie open is |
+| Paladin, LIGHT | wie bij hem staat vecht in het licht | 22% meer schade, op Holy Ground 57% |
+| Mage, IGNITE | zijn vuur steekt gif en vlammen van Bea en Cinderwing aan | alles wat nog moest branden ontploft ineens, met dubbele kracht |
+| Ranger, MARK | zijn zware derde pijl wijst een doel aan, 5 s | iedereen die het kan raken schiet erop, 35% harder |
+
+Het resultaatscherm toont hoeveel schade dat opleverde ("Teamwork"). In proefspelen is dat ongeveer 5 tot 13% van wat de verdedigers doen.
 
 - Schade van een held is een deel van de levenspunten van een gewoon monster in die golf. Zo blijft hij van de eerste tot de laatste golf nuttig zonder verdedigers overbodig te maken.
 - Val je niet zelf aan, dan vecht je held alleen tegen monsters binnen zijn bereik, ook als je op de kaart kijkt. Dat gaat trager en zonder de zware derde klap: ongeveer de helft van de schade. De speciale aanval blijft aan de speler, zodat zelf vechten altijd loont.
@@ -77,6 +89,26 @@ Speciale aanvallen van verdedigers gaan vanzelf af als niemand ze gebruikt: 4 se
 
 De drie laatste maps hebben grotere hordes (10, 25 en 40% meer monsters) en betalen 15, 30 en 50% meer sterren. De camera toont eerst alleen de wegen die in gebruik zijn en zoomt uit als er een poort gaat openbreken.
 
+### Elke golf heeft een karakter
+Voor elke golf zegt een kaart wat eraan komt en wie er het beste antwoord op is: je held, je verdedigers of samen.
+- **Horde:** van alles wat. **Stampede:** snelle monsters, vlak na elkaar. **Winged Escort:** vliegers boven een tank. **Pincer:** twee poorten tegelijk. **Champion:** een mini-baas met gevolg.
+- **Shield Wall:** tanks met een schildmuur. Verdedigers doen er 35% schade op, je held breekt hem.
+
+### Hard en Nightmare veranderen de regels
+| Map | Hard | Nightmare |
+|---|---|---|
+| Duskfall Village | Grasping Roots: wortels grijpen je beste verdediger; ga ernaast staan of sla ze kapot | twee tegelijk |
+| Tombs of the Sun Kings | Sandstorm: om de andere golf zien verdedigers minder ver, behalve bij een held | elke golf, zwaarder |
+| The Abyss Gate | Shifting Gates: halverwege een golf komt de rest uit een andere poort | twee keer per golf |
+
+De andere vier maps hebben nog geen eigen regel: daar is Hard nog gewoon zwaarder. Op Nightmare heeft elke eindbaas een derde fase.
+
+### Eindbazen
+Elke eindbaas heeft drie aanvallen: een cirkel om zich heen, een baan over de grond en losse cirkels onder helden en verdedigers. Alles staat minstens 0,9 s rood op de grond. Op de helft van zijn leven trekt hij een **WARD** op. Verdedigers komen daar nauwelijks doorheen, jij wel. Breek je hem op tijd, dan wankelt de baas en krijgt hij 50% meer schade. Lukt het niet, dan verlamt hij je verdedigers.
+
+### Na de laatste map
+Wie The Abyss Gate op Normal wint, ziet eerst een korte finale met de eigen held en de verdedigers, en dan een kaart die toont wat Hard anders maakt, met meteen een knop PLAY HARD.
+
 - Monsterkrachten: schild, opstaan, splitsen, oproepen, grondklap die helden verlamt (rode cirkel: loop eruit), razernij.
 - **Last Stand** op Normal en Hard: één keer per run, bij 5 levens, gooit het kristal alles terug.
 - **Hulp voor wie vastzit:** wie nog nooit won, krijgt op map 1 Normal na elke nederlaag 12% zwakkere monsters, tot drie keer. De eerste poging blijft even zwaar.
@@ -84,7 +116,7 @@ De drie laatste maps hebben grotere hordes (10, 25 en 40% meer monsters) en beta
 - Co-op: munten en kristal gedeeld, 10% extra sterren per teamgenoot die minstens de helft meespeelt.
 
 ## Balans
-Alle getallen staan in `src/shared/config`. `lune run tools/balance matrix` speelt elke map met een bot die niet zelf vecht.
+Alle getallen staan in `src/shared/config`. `lune run tools/balance matrix` speelt elke map met een bot. De bot vecht mee met een held, maar meet alleen of een team sterk genoeg is, niet of het leuk is.
 - Startmunten per map, van 500 tot 1000 (tabel hierboven); elke extra speler brengt 65% mee. Niveau 2 kost 1,5x en niveau 3 kost 2,5x de plaatsingsprijs, de laatste vorm 2,5x.
 - Kristal 20 levens: gewoon monster 1, mini-baas (elke 5e golf) 5, eindbaas alles.
 - Richtlijn map 1, Normal, solo met starthelden: wie één held laat evolueren (rond minuut 2,5) en speciale aanvallen gebruikt, wint in 4 tot 5 minuten. Wie breed speelt wint met verlies. Wie geen speciale aanvallen gebruikt en niet evolueert, verliest. De oude versie was volgens de eigenaar te makkelijk.
