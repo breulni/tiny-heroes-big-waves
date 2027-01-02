@@ -16,7 +16,6 @@ local BUFFER = 0.6 -- seconds of running that may arrive in one go, for a stutte
 local EARLY = 0.15 -- a blow may come this much too soon; it is added to the wait for the next one
 local TOUCH, TOUCH_BOSS = 6.5, 11 -- how close a monster has to be to hurt
 local HURT, HURT_BOSS, HURT_MOST = 9, 34, 60 -- per second
-local SLAM = 45
 local AIM = 0.25 -- monsters this much in front of a ranger go first (cosine)
 
 local function finite(value)
@@ -496,11 +495,25 @@ local function hurt(sim, fighter, amount)
 	end
 end
 
--- A boss that slams the ground also hits whoever stands next to it.
-function Fighters.slam(sim, x, z, radius)
+-- Heroes that are here and on their feet, always in the same order.
+function Fighters.standing(sim)
+	local list = {}
 	for _, fighter in sim.fighters do
-		if not fighter.gone and (fighter.x - x) ^ 2 + (fighter.z - z) ^ 2 <= radius * radius then
-			hurt(sim, fighter, SLAM)
+		if not fighter.gone and fighter.downLeft <= 0 then
+			table.insert(list, fighter)
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.owner < b.owner
+	end)
+	return list
+end
+
+-- A boss hits the ground: inside(x, z) says who stands in it.
+function Fighters.strike(sim, inside, amount)
+	for _, fighter in Fighters.standing(sim) do
+		if inside(fighter.x, fighter.z) then
+			hurt(sim, fighter, amount)
 		end
 	end
 end

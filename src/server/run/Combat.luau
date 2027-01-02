@@ -3,6 +3,7 @@ local Balance = require(game:GetService("ReplicatedStorage").Shared.config.Balan
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
 local Bonds = require(script.Parent.Bonds)
+local Bosses = require(script.Parent.Bosses)
 
 local Combat = {}
 
@@ -97,9 +98,10 @@ function Combat.damage(sim, tower, monster, amount, stats)
 	end
 	amount = Relics.damage(sim, tower, monster, amount)
 	local bond = Bonds.factor(sim, tower, monster)
-	amount *= bond
+	amount *= bond * Bosses.weakness(sim, monster)
+	amount = Bosses.absorb(sim, tower, monster, amount)
 	amount = Abilities.absorb(sim, monster, amount)
-	local dealt = math.min(amount, monster.hp)
+	local dealt = math.min(Bosses.limit(monster, amount), monster.hp)
 	monster.hp -= dealt
 	tower.damage += dealt
 	local owner = sim.players[tower.owner]
@@ -111,6 +113,7 @@ function Combat.damage(sim, tower, monster, amount, stats)
 		sim:_event({ t = "execute", id = monster.id })
 		monster.hp = 0
 	end
+	Bosses.wounded(sim, monster)
 	if monster.hp <= 0 then
 		sim:_kill(monster, tower)
 	end

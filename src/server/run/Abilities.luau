@@ -3,8 +3,10 @@
 --   revive  = share of health it rises with, once
 --   split   = { monster, count } that burst out when it dies
 --   summon  = { monster, count, every } that crawl out behind it
---   slam    = { every, radius, stun } heroes near it are stunned
+--   slam    = { every, radius, stun } heroes near it are hurt, defenders stunned; final bosses: see Bosses
 --   enrage  = { at, speed } below this share of health it runs faster
+local Strikes = require(script.Parent.Strikes)
+
 local Abilities = {}
 
 local SPREAD = 2.5 -- studs between children on the path
@@ -14,7 +16,7 @@ function Abilities.prepare(monster)
 	local def = monster.def
 	monster.shield = if def.shield then monster.maxHp * def.shield else 0
 	monster.canRevive = def.revive ~= nil
-	monster.slamIn = if def.slam then SHORT_WARNING + def.slam.every / 2 else nil
+	monster.slamIn = if def.slam and not def.attacks then SHORT_WARNING + def.slam.every / 2 else nil
 	monster.summonIn = if def.summon then SHORT_WARNING + def.summon.every / 2 else nil
 end
 
@@ -44,7 +46,8 @@ function Abilities.absorb(sim, monster, amount)
 	return amount - absorbed
 end
 
-local WINDUP = 1.1 -- seconds between the warning circle and the blow, enough to walk out of it
+local WINDUP = 1.1 -- real seconds between the warning circle and the blow, enough to walk out of it
+local HURT = 45
 
 -- True when the monster does not stay dead this time.
 function Abilities.cheatsDeath(sim, monster)
@@ -67,16 +70,8 @@ function Abilities.died(sim, monster)
 end
 
 local function slam(sim, monster, spec)
-	local hit = {}
-	for id = 1, sim.nextTowerId - 1 do
-		local tower = sim.towers[id]
-		if tower and (tower.x - monster.x) ^ 2 + (tower.z - monster.z) ^ 2 <= spec.radius ^ 2 then
-			tower.stunnedUntil = math.max(tower.stunnedUntil or 0, sim.time + spec.stun)
-			table.insert(hit, id)
-		end
-	end
-	sim:_slam(monster, spec.radius)
-	sim:_event({ t = "slam", id = monster.id, towers = hit, duration = spec.stun })
+	local hit = Strikes.land(sim, Strikes.circle(monster.x, monster.z, spec.radius), spec.stun, HURT)
+	sim:_event({ t = "slam", id = monster.id, towers = hit, duration = spec.stun, radius = spec.radius })
 end
 
 function Abilities.step(sim, monster, dt)
@@ -85,19 +80,24 @@ function Abilities.step(sim, monster, dt)
 		monster.enraged = true
 		sim:_event({ t = "enrage", id = monster.id })
 	end
+	-- What was announced lands, held or not: the circle on the ground never lies.
+	if monster.slamAt and sim.clock >= monster.slamAt - 1e-6 then
+		monster.slamAt, monster.slamIn = nil, def.slam.every
+		slam(sim, monster, def.slam)
+	end
 	if sim.time < monster.heldUntil then
 		return -- a held monster cannot act, so roots and stuns matter against bosses
 	end
-	if monster.slamIn then
+	if monster.slamIn and not monster.slamAt then
 		monster.slamIn -= dt
-		if not monster.windingUp and monster.slamIn <= WINDUP then
-			monster.windingUp = true
-			sim:_event({ t = "windup", id = monster.id, radius = def.slam.radius, time = WINDUP })
-		end
-		if monster.slamIn <= 0 then
-			monster.slamIn = def.slam.every
-			monster.windingUp = false
-			slam(sim, monster, def.slam)
+		if monster.slamIn <= WINDUP then
+			monster.slamAt = sim.clock + WINDUP
+			sim:_event({
+				t = "windup",
+				id = monster.id,
+				radius = def.slam.radius,
+				time = WINDUP * sim.speed,
+			})
 		end
 	end
 	if monster.summonIn then

@@ -310,7 +310,9 @@ return function(t)
 	t.test("health comes back after a while without a scratch, a slam takes a bite", function()
 		local sim = newRun("Ranger")
 		local fighter = sim.fighters[1]
-		Fighters.slam(sim, fighter.x, fighter.z, 10)
+		Fighters.strike(sim, function()
+			return true
+		end, 45)
 		expect.truthy(fighter.hp < fighter.maxHp)
 		local hp = fighter.hp
 		run(sim, 1)

@@ -14,6 +14,7 @@ local Combat = require(script.Parent.Combat)
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
 local Fighters = require(script.Parent.Fighters)
+local Bosses = require(script.Parent.Bosses)
 local RelicConfig = require(Shared.config.Relics)
 
 local RunSim = {}
@@ -579,6 +580,7 @@ function RunSim:_spawn(entry)
 		coinFactor = self:_coinFactor() * (entry.worth or 1),
 	}
 	Abilities.prepare(monster)
+	Bosses.prepare(self, monster)
 	self.nextMonsterId = self.nextMonsterId % 65535 + 1
 	self:_locate(monster)
 	table.insert(self.monsters, monster)
@@ -715,6 +717,7 @@ function RunSim:_moveMonsters(dt)
 			Combat.damage(self, monster.burnTower, monster, monster.burn * dt, { pierce = 0.5 })
 		end
 		if monster.hp > 0 then
+			Bosses.step(self, monster, dt)
 			Abilities.step(self, monster, dt)
 		end
 		if monster.hp > 0 and self.time >= monster.heldUntil then
@@ -753,8 +756,12 @@ function RunSim:_zap(dt)
 	end
 end
 
-function RunSim:_slam(monster, radius)
-	Fighters.slam(self, monster.x, monster.z, radius)
+function RunSim:_strike(inside, hurt)
+	Fighters.strike(self, inside, hurt)
+end
+
+function RunSim:_heroes()
+	return Fighters.standing(self)
 end
 
 function RunSim:_removeGone()

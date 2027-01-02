@@ -130,6 +130,8 @@ function hooks.slam(player)
 	for _, monster in RunHost.of(player.UserId).sim.monsters do
 		if monster.slamIn then
 			monster.slamIn = 1.2
+		elseif monster.attackIn then
+			monster.attackIn = 0
 		end
 	end
 end

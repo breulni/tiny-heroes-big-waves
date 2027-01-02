@@ -221,9 +221,10 @@ return function(t)
 		for _ = 1, 12 do
 			blow()
 		end
-		Fighters.slam(sim, fighter.x, fighter.z, 5)
-		for _ = 1, 5 do
-			Fighters.slam(sim, fighter.x, fighter.z, 5)
+		for _ = 1, 6 do
+			Fighters.strike(sim, function()
+				return true
+			end, 45)
 		end
 		expect.truthy(fighter.downLeft > 0)
 		expect.equal(fighter.streak, 0)
