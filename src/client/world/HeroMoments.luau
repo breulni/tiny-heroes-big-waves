@@ -34,8 +34,8 @@ local function newBeam(tail, head, layer, alpha)
 	beam.Attachment0, beam.Attachment1 = tail, head
 	beam.FaceCamera = true
 	beam.Segments = 16
-	beam.LightEmission, beam.LightInfluence = 1, 0
-	beam.Brightness = 2.5
+	beam.LightEmission, beam.LightInfluence = 0.5, 0
+	beam.Brightness = 1.4
 	beam.ZOffset = layer
 	beam.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
@@ -95,7 +95,7 @@ function HeroMoments.arc(view, spec, color: Color3, pace: number)
 	if arc.color ~= color then
 		arc.color = color
 		arc.glow.Color = ColorSequence.new(color)
-		arc.core.Color = ColorSequence.new(color:Lerp(WHITE, 0.35), color:Lerp(WHITE, 0.85))
+		arc.core.Color = ColorSequence.new(color, color:Lerp(WHITE, 0.4))
 	end
 	local height, mirror = view.height, view.side
 	local radius = height * (spec.size or 0.8)
@@ -218,8 +218,8 @@ function HeroMoments.flash(view, color: Color3, delay: number, seconds: number)
 			local texture = mesh:GetAttribute("Texture") or mesh.TextureID
 			mesh:SetAttribute("Texture", texture)
 			mesh.TextureID = if on then "" else texture
-			mesh.Material = if on then Enum.Material.Neon else Enum.Material.Plastic
-			mesh.Color = color:Lerp(WHITE, 0.6)
+			mesh.Material = if on then Enum.Material.SmoothPlastic else Enum.Material.Plastic
+			mesh.Color = color:Lerp(WHITE, 0.15)
 		end
 	end
 	after(delay, function()
@@ -234,7 +234,7 @@ end
 function HeroMoments.orbit(view, color: Color3, seconds: number)
 	for i = 1, Effects.count(3) do
 		local ready = false
-		Effects.emit(0, seconds, "Streak", color:Lerp(WHITE, 0.6), Enum.Material.Neon, function(p, a)
+		Effects.emit(0, seconds, "Streak", color, Enum.Material.Neon, function(p, a)
 			if not ready then
 				ready = true
 				p.Size = V3(0.35, 0.35, 0.35)
@@ -289,12 +289,12 @@ function HeroMoments.meteor(view, color: Color3, seconds: number)
 	local height = view.height
 	local ready = false
 	Bursts.at("rune", view.cframe.Position + LIFT, color, height * 0.5)
-	Effects.emit(0, seconds + 0.05, "Streak", color:Lerp(WHITE, 0.5), Enum.Material.Neon, function(p, a)
+	Effects.emit(0, seconds + 0.05, "Streak", color, Enum.Material.Neon, function(p, a)
 		if not ready then
 			ready = true
 			p.Size = V3(1, 1, 1) * height * 0.3
 			p.Top.Position, p.Bottom.Position = V3(0, height * 0.42, 0), V3(0, -height * 0.42, 0)
-			p.Trail.Color = ColorSequence.new(color:Lerp(WHITE, 0.4), color)
+			p.Trail.Color = ColorSequence.new(color:Lerp(WHITE, 0.2), color)
 			p.Trail.Lifetime = 0.22
 		end
 		p.CFrame = view.shown * CF(view.root + V3(0, height * 0.35, 0))
@@ -351,7 +351,7 @@ function HeroMoments.evolve(view, color: Color3, land: number)
 	local position, height = view.cframe.Position, view.height
 	Bursts.at("rune", position + LIFT, color, 9)
 	Fx.pillar(position, GOLD, height * 4, height * 0.7, land * 1.25)
-	Fx.pillar(position, WHITE, height * 4, height * 0.3, land)
+	Fx.pillar(position, color, height * 4, height * 0.3, land)
 	Shake.add(0.35, land)
 	for i = 1, Effects.count(6) do
 		after(i * land / 7, function()
@@ -364,7 +364,7 @@ function HeroMoments.evolve(view, color: Color3, land: number)
 	HeroMoments.flash(view, color, land * 0.82, 0.12)
 	Fx.light(position + V3(0, height, 0), color, 40, 5, land * 1.4)
 	after(land * 0.82, function()
-		Bursts.at("glow", position + V3(0, height * 1.5, 0), WHITE, height * 2)
+		Bursts.at("glow", position + V3(0, height * 1.5, 0), color, height * 1.2)
 		Bursts.at("stars", position + V3(0, height * 1.5, 0), GOLD, 3, 8)
 	end)
 	after(land, function()

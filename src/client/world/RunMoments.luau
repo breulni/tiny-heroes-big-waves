@@ -12,7 +12,6 @@ local C = Color3.fromRGB
 local after = Effects.after
 local LIFT, GEM = V3(0, 0.5, 0), V3(0, 6, 0)
 local FLAT = CFrame.Angles(0, 0, math.pi / 2)
-local WHITE = Color3.new(1, 1, 1)
 local CRYSTAL, BLOOD, GOLD = C(80, 200, 255), C(255, 40, 44), C(255, 196, 84)
 
 -- A monster reached the crystal.
@@ -31,7 +30,7 @@ function RunMoments.lastStand(crystal: Vector3)
 	ScreenFlash.show(CRYSTAL, 1, 0.6)
 	Shake.add(1.3, 1.2)
 	Fx.pillar(crystal, CRYSTAL, 90, 9, 1.1)
-	Fx.pillar(crystal, WHITE, 90, 4, 0.9)
+	Fx.pillar(crystal, CRYSTAL, 90, 3, 0.9)
 	Bursts.at("blast", crystal + GEM, CRYSTAL, 8, 9)
 	Bursts.at("embers", crystal + GEM, CRYSTAL, 2.4, 34)
 	Fx.light(crystal + GEM, CRYSTAL, 60, 9, 1)
@@ -42,7 +41,7 @@ function RunMoments.lastStand(crystal: Vector3)
 			local d = 8 + 190 * (1 - (1 - a) ^ 2)
 			p.Size = V3(7 * (1 - a) + 0.2, d, d)
 			p.CFrame = CF(crystal + V3(0, 2, 0)) * FLAT
-			p.Transparency = -0.6 + 1.6 * a
+			p.Transparency = 0.2 + 0.8 * a
 		end)
 		after(wave * 0.13, function()
 			Bursts.at("ring", crystal + LIFT, CRYSTAL, 34 - wave * 8)

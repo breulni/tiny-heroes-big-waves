@@ -5,6 +5,7 @@ local Maps = require(Shared.config.Maps)
 local Monsters = require(Shared.config.Monsters)
 local PathMath = require(Shared.PathMath)
 local MonsterModels = require(Shared.models.MonsterModels)
+local Comfort = require(script.Parent.Comfort)
 local Effects = require(script.Parent.Effects)
 local HealthBar = require(script.Parent.HealthBar)
 local MonsterDeaths = require(script.Parent.MonsterDeaths)
@@ -22,6 +23,10 @@ local SCALE = 1.3 -- normal monsters are drawn larger than built, so they read w
 local HIT_TIME, HEAVY_TIME = 0.2, 0.5
 local BOSS_BLINK = 0.7
 local HIT_PAUSE = 0.4 -- burning monsters lose health every snapshot, don't let them blink nonstop
+-- A hit tints a monster for a blink, never more than 45% so it keeps its own look. Roblox only draws a handful
+-- of highlights, so a few of them take turns.
+local FLASHES, FLASH_TIME = 5, 0.08
+local FLASH, FLASH_HEAVY = Color3.fromRGB(255, 176, 90), Color3.fromRGB(255, 112, 40)
 local SLOWED, HELD, SHIELDED, ENRAGED = 1, 2, 8, 16
 
 local folder: Folder
@@ -49,7 +54,7 @@ local function newModel(kind)
 	return template.model:Clone(), template.color, template.height
 end
 
--- The moving pieces with their resting pose, and every mesh with its texture for the hit flash.
+-- The moving pieces with their resting pose, and every mesh with its texture for the way it dies.
 local function anatomy(model)
 	local joints, skins = {}, {}
 	for _, item in model:GetDescendants() do
@@ -70,15 +75,45 @@ local function anatomy(model)
 	return joints, skins
 end
 
--- Without its texture a mesh shows its own colour: for a blink it is a white hot silhouette.
-local function flash(monster, on)
-	if monster.white == on or (on and Effects.isSlow()) then
+local lights = {} -- { highlight, serial }
+local nextLight = 0
+
+local function flash(monster, heavy: boolean)
+	if not Comfort.flash() or (Effects.isSlow() and not heavy) then
 		return
 	end
-	monster.white = on
-	for _, skin in monster.skins do
-		skin.part.TextureID = if on then "" else skin.texture
-		skin.part.Material = if on then Enum.Material.Neon else skin.material
+	nextLight = nextLight % FLASHES + 1
+	local light = lights[nextLight]
+	if not light or not light.highlight.Parent then
+		local highlight = Instance.new("Highlight")
+		highlight.Name = "HitTint"
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		highlight.Parent = Effects.folder()
+		light = { highlight = highlight, serial = 0 }
+		lights[nextLight] = light
+	end
+	light.serial += 1
+	local serial, highlight = light.serial, light.highlight
+	local color = if heavy then FLASH_HEAVY else FLASH
+	highlight.FillColor, highlight.OutlineColor = color, color
+	highlight.FillTransparency = if heavy then 0.55 else 0.65
+	highlight.OutlineTransparency = if heavy then 0.4 else 0.7
+	highlight.Adornee = monster.model
+	highlight.Enabled = true
+	Effects.after(FLASH_TIME, function()
+		if light.serial == serial then
+			highlight.Enabled = false
+			highlight.Adornee = nil
+		end
+	end)
+end
+
+local function unflash(monster)
+	for _, light in lights do
+		if light.highlight.Adornee == monster.model then
+			light.highlight.Enabled = false
+			light.highlight.Adornee = nil
+		end
 	end
 end
 
@@ -217,7 +252,7 @@ function MonsterView.hit(id: number, power: number, from: Vector3?)
 	-- everybody shoots at a boss: blinking on every hit it would hardly show its own face
 	if not monster.def.boss or power > 1 or now - (monster.whiteAt or 0) > BOSS_BLINK then
 		monster.whiteAt = now
-		flash(monster, true)
+		flash(monster, power > 1)
 	end
 end
 
@@ -248,6 +283,7 @@ function MonsterView.remove(id: number, how: any?)
 		end
 	end)
 	MonsterStatus.clear(monster)
+	unflash(monster)
 	if not how then
 		monster.model:Destroy()
 		return target, 0
@@ -298,9 +334,6 @@ local function hitPose(monster, clock)
 	local heavy = monster.hitPower > 1
 	local time = if heavy then HEAVY_TIME else HIT_TIME
 	local t = (clock - monster.hitAt) / time
-	if t * time >= 0.07 then
-		flash(monster, false)
-	end
 	if t >= 1 then
 		monster.flashed = false
 		return CFrame.identity, Vector3.zero

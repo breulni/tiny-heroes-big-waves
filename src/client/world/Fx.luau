@@ -59,7 +59,7 @@ function Fx.bolt(from: Vector3, to: Vector3, width: number, color: Color3, durat
 	local distance = (to - from).Magnitude
 	local pieces = if slow then 3 else math.clamp(math.floor(distance / 2.4), 3, 9)
 	local reach = math.min(distance * 0.1, 1.5)
-	local core = color:Lerp(Color3.new(1, 1, 1), 0.7)
+	local core = color:Lerp(Color3.new(1, 1, 1), 0.3)
 	for strike = 0, if slow then 0 else 1 do
 		local previous = from
 		local at = (delay or 0) + strike * duration * 0.45
@@ -187,7 +187,7 @@ function Fx.burnt(position: Vector3, radius: number, seconds: number, delay: num
 end
 
 -- Jagged glowing cracks running out from a hit: white hot and thin, cooling down to black from the ends inwards.
-local HOT, COLD = C(255, 244, 214), C(18, 12, 14)
+local COLD = C(18, 12, 14)
 function Fx.cracks(
 	position: Vector3,
 	radius: number,
@@ -217,7 +217,7 @@ function Fx.cracks(
 			emit((delay or 0) + piece * 0.025, life, "Block", color, Neon, function(p, a)
 				p.Size = V3(width * (1 - a * 0.7), 0.05, length)
 				p.CFrame = cf
-				p.Color = if a < 0.15 then HOT:Lerp(color, a / 0.15) else color:Lerp(COLD, (a - 0.15) / 0.85)
+				p.Color = color:Lerp(COLD, a)
 				p.Transparency = math.max(0, a * 1.5 - 0.5)
 			end)
 			from = to
@@ -387,7 +387,7 @@ function Fx.pillar(
 		local w = width * (1 - a) ^ 1.5
 		p.Size = V3(math.max(h, 0.1), w, w)
 		p.CFrame = CF(position + V3(0, h / 2, 0)) * UPRIGHT
-		p.Transparency = 0.3 + 0.7 * a
+		p.Transparency = 0.55 + 0.45 * a
 	end)
 end
 
@@ -395,16 +395,16 @@ end
 function Fx.explosion(position: Vector3, radius: number, color: Color3?, scar: boolean?)
 	local hot = color or C(255, 150, 60)
 	local size = radius / 4
-	Bursts.at("glow", position, hot, radius * 2)
+	Bursts.at("glow", position, hot, radius * 0.9)
 	if color then
-		Bursts.at("blast", position, color, radius * 0.75)
+		Bursts.at("blast", position, color, radius * 0.45)
 	else
-		Bursts.at("fireball", position, nil, radius * 0.85)
+		Bursts.at("fireball", position, nil, radius * 0.5)
 	end
 	Bursts.at("ring", V3(position.X, 0.5, position.Z), hot, radius * 1.1)
-	Bursts.at("smoke", position, nil, radius * 0.6, 3)
+	Bursts.at("smoke", position, nil, radius * 0.35, 3)
 	Bursts.at("sparks", position, hot, size * 1.5)
-	Fx.light(position + V3(0, 2, 0), hot, radius * 3.5, 5, 0.3)
+	Fx.light(position + V3(0, 2, 0), hot, radius * 3, 2.5, 0.3)
 	if scar then
 		Fx.burnt(V3(position.X, 0, position.Z), radius * 0.8, 3.5, 0, hot)
 	end

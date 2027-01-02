@@ -18,8 +18,8 @@ local DARK, STONE = C(20, 18, 24), C(66, 58, 60)
 
 -- Storm Totem: one bolt out of a clear sky.
 function MonsterMoments.zap(target: Vector3)
-	Fx.bolt(target + V3(3, 38, -4), target, 1.2, STORM, 0.32)
-	Bursts.at("glow", target, STORM, 13)
+	Fx.bolt(target + V3(3, 38, -4), target, 0.9, STORM, 0.32)
+	Bursts.at("glow", target, STORM, 6)
 	Bursts.at("ring", target * GROUND + LIFT, STORM, 8)
 	Bursts.at("sparks", target, C(225, 240, 255), 1.7, 14)
 	Fx.light(target, STORM, 40, 7, 0.25)
@@ -137,9 +137,9 @@ end
 
 function MonsterMoments.slam(position: Vector3, radius: number, color: Color3)
 	Shake.add(1.05, 0.7)
-	ScreenFlash.show(C(255, 200, 180), 0.45, 0.2)
+	ScreenFlash.show(C(255, 120, 90), 0.4, 0.2)
 	Bursts.at("ring", position + LIFT, color, radius)
-	Bursts.at("ring", position + LIFT, C(255, 220, 190), radius * 0.6)
+	Bursts.at("ring", position + LIFT, FIRE, radius * 0.6)
 	Bursts.at("dust", position, nil, 3.2, 16)
 	Bursts.at("sparks", position, color, 2, 16)
 	Fx.debris(position, STONE, 10, 1.4, 26, 0.9)
@@ -147,7 +147,7 @@ function MonsterMoments.slam(position: Vector3, radius: number, color: Color3)
 	Fx.scar(position, radius * 0.6, C(8, 7, 9), 5)
 	for i = 1, Effects.count(8) do
 		local out = Fx.flat(i * math.pi / 4)
-		Fx.spike(position + out * radius * 0.55, 4, 2, STONE, Slate, 0.5, 0.03, out)
+		Fx.spike(position + out * radius * 0.6, 1.5, 1.2, STONE, Slate, 0.4, 0.03, out)
 	end
 end
 

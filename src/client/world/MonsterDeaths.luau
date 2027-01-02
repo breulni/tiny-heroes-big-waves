@@ -49,7 +49,7 @@ local function fade(monster, transparency)
 end
 
 local function shatter(position, color, size)
-	Bursts.at("glow", position, color, 5.5 * size)
+	Bursts.at("glow", position, color, 2.4 * size)
 	Bursts.at("shards", position, color, 0.75 * size, 9)
 	Bursts.at("blast", position, color, 1.5 * size, 3)
 	Bursts.at("embers", position, color, 0.9 * size, 6)
@@ -132,11 +132,11 @@ local function coinRain(from, n)
 end
 
 local function bossBlast(ground, middle, color, size, final)
-	ScreenFlash.show(C(255, 240, 215), 1, 0.4)
+	ScreenFlash.show(color, 0.7, 0.35)
 	Shake.add(1.3, 0.9)
-	Bursts.at("fireball", middle, nil, 6 * size, 9)
-	Bursts.at("blast", middle, color, 7 * size, 8)
-	Bursts.at("ring", ground + LIFT, GOLD, 24 * size)
+	Bursts.at("fireball", middle, nil, 3.6 * size, 7)
+	Bursts.at("blast", middle, color, 3.6 * size, 6)
+	Bursts.at("ring", ground + LIFT, GOLD, 20 * size)
 	Bursts.at("smoke", middle, nil, 4.5 * size, 7)
 	Bursts.at("dust", ground, nil, 3.4 * size, 16)
 	Bursts.at("embers", middle, color, 2.6, 34)
@@ -163,7 +163,7 @@ local function bossDeath(monster, start)
 	ScreenFlash.show(color, 0.7, 0.3)
 	Shake.add(0.7, 0.8)
 	Bursts.at("ring", ground + LIFT, color, 13 * size)
-	Bursts.at("glow", middle, color, height * 2.4)
+	Bursts.at("glow", middle, color, height * 1.2)
 	Fx.cracks(ground, 12 * size, color, 2.2, 0, 8)
 	local bursts = 0
 	Effects.animate(time, function(a)
@@ -186,7 +186,7 @@ local function bossDeath(monster, start)
 			local out = V3(Fx.rand(-1, 1), Fx.rand(-0.8, 1), Fx.rand(-1, 1)) * height * 0.3
 			Bursts.at("blast", middle + out, color, 2.4 * size, 4)
 			Bursts.at("sparks", middle + out, color, 1.6 * size, 10)
-			Bursts.at("glow", middle + out, color, 9 * size)
+			Bursts.at("glow", middle + out, color, 4 * size)
 			Shake.add(0.25 + a * 0.3, 0.25)
 		end
 		return true
@@ -218,7 +218,7 @@ function MonsterDeaths.play(monster, how): number
 		launch(monster, start, if away.Magnitude > 0.5 then away.Unit else Fx.randomFlat(), how.power, size)
 	else
 		-- a jolt in its own colour, then it is gone
-		repaint(monster, monster.color, Enum.Material.Neon)
+		repaint(monster, monster.color, Enum.Material.SmoothPlastic)
 		after(0.05, function()
 			if corpses[model] then
 				shatter(middle, monster.color, size)
