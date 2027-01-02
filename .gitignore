@@ -26,3 +26,6 @@ Thumbs.db
 
 # De gegenereerde modellen horen wel in de repo (alleen verwijzingen, klein)
 !assets/Models.rbxm
+
+# Testplaatsen en tijdelijke beelden
+build/

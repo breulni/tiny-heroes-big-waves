@@ -1,0 +1,146 @@
+-- Studio only: the same four pictures per map before and after a change: build, fight, special attack, final boss.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local client = script.Parent.Parent:WaitForChild("Client")
+local Api = require(client.Api)
+local Fight = require(client.world.Fight)
+local Store = require(client.Store)
+local Tour = require(script.Parent.Tour)
+local bridge = ReplicatedStorage:WaitForChild("DevBridge")
+
+local Scenes = {}
+
+local TEAM = {
+	"BakerBram",
+	"FisherFinn",
+	"BeeKeeperBea",
+	"PiratePip",
+	"WizardWisp",
+	"BlacksmithBerta",
+	"GardenerGwen",
+	"DragonPupDodo",
+}
+local LEVELS = { 4, 3, 3, 2, 2, 3, 2, 3 }
+
+-- dist = where the first monster stands on path 1
+local SCENES = {
+	SunnyVillage = {
+		class = "Warrior",
+		wave = 7,
+		slots = { 12, 25, 33, 2, 6, 11, 16, 21 },
+		dist = 118,
+		small = "Blobbin",
+		fast = "Scamper",
+		big = "Stumpling",
+		boss = "KingMossback",
+	},
+	SunTombs = {
+		class = "Ranger",
+		wave = 12,
+		slots = { 38, 11, 48, 36, 53, 51, 30, 40 },
+		dist = 208,
+		small = "SandWight",
+		fast = "ScarabSwarm",
+		big = "TombGuard",
+		boss = "Akhemar",
+	},
+	AbyssGate = {
+		class = "Mage",
+		wave = 12,
+		slots = { 35, 32, 50, 12, 42, 15, 33, 34 },
+		dist = 180,
+		small = "Voidspawn",
+		fast = "RiftStalker",
+		big = "Juggernaut",
+		boss = "Vorathos",
+	},
+}
+
+local scene
+
+function Scenes.class(mapId)
+	return SCENES[mapId].class
+end
+
+-- Starts the map with eight defenders. Also picks the hero that belongs to the scene.
+function Scenes.open(mapId: string, difficulty: string?)
+	scene = SCENES[mapId]
+	Api.request("setClass", { classId = scene.class })
+	bridge:InvokeServer("begin", { map = mapId, difficulty = difficulty })
+	local began = os.clock()
+	repeat
+		task.wait(0.2)
+	until (Store.get("run") and Store.get("run").mapId == mapId) or os.clock() - began > 8
+	task.wait(1)
+	bridge:InvokeServer("set", { wave = scene.wave })
+	return bridge:InvokeServer("fill", { heroes = TEAM, slots = scene.slots, levels = LEVELS, coins = 420 })
+end
+
+local function crowd(count)
+	local kinds = {}
+	for index = 1, count do
+		kinds[index] = if index % 7 == 1 then scene.big elseif index % 3 == 1 then scene.fast else scene.small
+	end
+	return kinds
+end
+
+local function stage(options)
+	bridge:InvokeServer("pause", false)
+	options.path, options.dist, options.hp = 1, options.dist or scene.dist, options.hp or 30
+	return bridge:InvokeServer("stage", options)
+end
+
+function Scenes.build()
+	stage({ kinds = crowd(12), gap = 5, ahead = 9 })
+	task.wait(0.8) -- the client walks into the fight by itself when a wave starts
+	Fight.stop()
+	task.wait(1)
+	bridge:InvokeServer("pause", true)
+end
+
+function Scenes.fight()
+	stage({ kinds = crowd(12), gap = 4, ahead = 9 })
+	Tour.look()
+	Fight.press(true)
+	task.wait(0.35)
+	task.delay(0.6, function()
+		bridge:InvokeServer("pause", true)
+		Fight.press(false)
+	end)
+end
+
+function Scenes.special()
+	stage({ kinds = crowd(12), gap = 3, ahead = if scene.class == "Warrior" then 5 else 22 })
+	Tour.look()
+	task.wait(0.3)
+	task.spawn(Fight.skill)
+	task.wait(if scene.class == "Warrior" then 0.2 else 1.1)
+	task.delay(0.8, function()
+		bridge:InvokeServer("pause", true)
+	end)
+end
+
+function Scenes.boss()
+	stage({ kinds = { scene.boss, scene.small, scene.small, scene.small }, gap = 6, ahead = 16 })
+	Tour.look()
+	bridge:InvokeServer("slam")
+	Fight.press(true)
+	task.wait(0.75)
+	task.delay(0.6, function()
+		bridge:InvokeServer("pause", true)
+		Fight.press(false)
+	end)
+end
+
+-- A full wave on the road, every defender shooting and the hero hitting: what the worst moment costs.
+function Scenes.load(seconds: number?)
+	stage({ kinds = crowd(30), gap = 3.5, ahead = 9 })
+	Tour.look()
+	Fight.press(true)
+	task.wait(0.5)
+	local result = Tour.measure(seconds or 4)
+	Fight.press(false)
+	bridge:InvokeServer("pause", true)
+	return result
+end
+
+return Scenes

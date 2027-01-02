@@ -9,6 +9,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Heroes = require(Shared.config.Heroes)
 local Maps = require(Shared.config.Maps)
 local Difficulties = require(Shared.config.Difficulties)
+local PathMath = require(Shared.PathMath)
 local RunHost = require(ServerScriptService.Server.run.RunHost)
 local Profiles = require(ServerScriptService.Server.Profiles)
 
@@ -94,6 +95,69 @@ function hooks.set(player, values)
 	sim.dirty = true
 end
 
+-- A fixed scene for pictures that can be compared before and after a change: monsters on the same spot of the road,
+-- the hero in front of them. { path, dist, kinds = { id, ... }, gap, hp = factor, ahead = studs the hero stands further }
+function hooks.stage(player, options)
+	local sim = RunHost.of(player.UserId).sim
+	sim.phase, sim.prepLeft = "wave", nil
+	sim.queue, sim.queueIndex, sim.monsters = { { monster = options.kinds[1], path = 1, at = 1e6 } }, 1, {}
+	sim.waveTime, sim.lives = 0, 20
+	local path = sim.paths[options.path or 1]
+	for index, kind in options.kinds do
+		sim:_spawn({
+			monster = kind,
+			path = options.path or 1,
+			dist = math.max(0, options.dist - (index - 1) * (options.gap or 3)),
+		})
+		local monster = sim.monsters[#sim.monsters]
+		monster.hp *= options.hp or 1
+		monster.maxHp = monster.hp
+	end
+	for _, fighter in sim.fighters do
+		fighter.skillAt, fighter.hp, fighter.downLeft = 0, fighter.maxHp, 0
+	end
+	sim.dirty = true
+	local x, z = PathMath.at(path, math.min(path.length, options.dist + (options.ahead or 9)))
+	local origin = RunHost.of(player.UserId).origin
+	local toX, toZ = PathMath.at(path, options.dist)
+	local at = origin + Vector3.new(x, 3.5, z)
+	player.Character:PivotTo(CFrame.lookAt(at, origin + Vector3.new(toX, 3.5, toZ)))
+	return `{#sim.monsters} monsters, hero at {math.floor(x)}, {math.floor(z)}`
+end
+
+-- The next final or mini boss slams now.
+function hooks.slam(player)
+	for _, monster in RunHost.of(player.UserId).sim.monsters do
+		if monster.slamIn then
+			monster.slamIn = 1.2
+		end
+	end
+end
+
+-- Stops or resumes the clock of the fight, so a scene waits while pictures are taken.
+function hooks.pause(player, on)
+	local sim = RunHost.of(player.UserId).sim
+	sim.step = if on then function() end else nil
+end
+
+-- Leaves the current run and starts one on the given map: { map, difficulty }
+function hooks.begin(player, options)
+	if RunHost.of(player.UserId) then
+		RunHost.leave(player)
+	end
+	local party = {
+		id = 900 + math.random(99),
+		leader = player.UserId,
+		mapId = options.map,
+		difficultyId = options.difficulty or "Normal",
+		mode = "story",
+		members = { { userId = player.UserId, name = player.Name } },
+		max = 4,
+	}
+	RunHost.start(party)
+	return RunHost.of(player.UserId) ~= nil
+end
+
 function hooks.specials(player)
 	local sim = RunHost.of(player.UserId).sim
 	local out = {}
@@ -125,3 +189,11 @@ dev.OnInvoke = function(name, payload)
 	return hooks[name](Players:GetPlayers()[1], payload)
 end
 dev.Parent = game:GetService("ServerStorage")
+
+-- The same hooks for test scripts that run on the client.
+local bridge = Instance.new("RemoteFunction")
+bridge.Name = "DevBridge"
+bridge.OnServerInvoke = function(player, name, payload)
+	return hooks[name](player, payload)
+end
+bridge.Parent = game:GetService("ReplicatedStorage")

@@ -1,7 +1,7 @@
 # Tiny Heroes, Big Waves — regels voor Claude Code
 
 ## Project
-Roblox tower defense met originele mini-helden. Spelers verzamelen helden, plaatsen ze langs een pad en houden golven monsters tegen die naar hun kristal lopen. Helden evolueren zichtbaar, runs duren 12 tot 18 minuten, solo en co-op tot 4 spelers. Internationale game, alle teksten in de game in het Engels. Documentatie en logboek in het Nederlands.
+Roblox tower defense met originele mini-helden. Spelers verzamelen helden, plaatsen ze langs een pad en houden golven monsters tegen die naar hun kristal lopen. Helden evolueren zichtbaar, runs duren ongeveer 4 tot 11 minuten (zie GAME.md), solo en co-op tot 4 spelers. Internationale game, alle teksten in de game in het Engels. Documentatie en logboek in het Nederlands.
 
 Lees bij elke sessie eerst GAME.md (ontwerp en balans), TASKS.md (taken in volgorde) en LOG.md (wat er al gebeurde).
 

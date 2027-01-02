@@ -417,3 +417,41 @@ Aanleiding: de eigenaar speelde alle maps op de gsm. "Het is leuk", "draaide hee
 - Dashboardvolger: een meting langer dan 3 minuten ging naar de achtergrond en maakte de hoofdsessie telkens wakker. `collect.ps1 -MaxWait 120` stopt nu op tijd met `WAIT` en telt verder vanaf de vorige momentopname. Getest op een kopie: `WAIT` en `READY` komen allebei.
 - **Model per subagent:** de eigenaar zag dat bijna alle subagents op Opus 5.6 draaiden. Oorzaak: de vensters gaven geen `model` mee, en dan erft een subagent het model van het venster. Het venster kiest nu zelf haiku, sonnet of opus op basis van moeilijkheid. Vastgelegd in de gedeelde `Roblox/CLAUDE.md` (geldt voor alle games) en hier. De vier open vensters op deze pc kregen het als bericht.
 - **Dashboard:** het model staat als label bij elke robot, elk venster en elke subagent die bezig is. Het komt uit het gesprek zelf, dus het is het model dat echt antwoordde, niet het gevraagde. Bekeken op gsm-formaat met nagebootste gegevens.
+
+## Fase 10, stap 1: eerst kijken (2 januari 2027, nacht, Claude Code, Opus 5.6)
+De code is gelijk aan de testplace (versie 13). Branch `fase-10-samenspel`.
+
+**Beelden.** 24 stuks in `screenshots/voor/`: Duskfall Village (Warrior), Tombs (Ranger), Abyss Gate (Mage), elk bouwen, vechten, speciale aanval en eindbaas, op pc en op iPhone 7-formaat. De opstelling staat vast in `tools/studio/clientdev/Scenes.luau`, zodat de nabeelden dezelfde zijn. Studio toont dan een monsterleven van 30 keer en zet de klok stil. De Meteor op pc viel net buiten beeld. In de gsm-reeks van Tombs en Abyss staat de bazenbalk van het vorige beeld er nog; dat komt door de opstelling.
+
+**Nulmeting, nagebootste iPhone 7** (driehoeken / tekenopdrachten, overal 60 fps, traagste beeld 18 tot 22 ms; gemeten op de pc, dus geen echte gsm):
+
+| Map | Bouwen | Vechten, 12 monsters | Volle golf, 30 monsters |
+|---|---|---|---|
+| Duskfall Village | 221.416 / 121 | 215.217 / 141 | 216.466 / 213 |
+| Tombs of the Sun Kings | 194.506 / 139 | 103.468 / 97 | 114.450 / 104 |
+| The Abyss Gate | 199.692 / 544 | 136.390 / 353 | 147.507 / 379 |
+
+De grens is 20% meer.
+
+**Keuzes per golf** (code en drie gespeelde runs van de testspeler, geen mens):
+- BUILD: één keer plaatsen of één tot twee keer upgraden per golf, met 6 s tussen golven. De vooruitblik toont wat er komt, maar geen golf vraagt een ander antwoord dan de vorige. Om de vijf golven een reliek: de enige echte keuze.
+- FIGHT: één keuze, wanneer je de speciale aanval gebruikt (elke 12 tot 15 s), en War Cry ongeveer om de twee golven. Waar je staat maakt alleen voor de Paladin uit. In golven van 20 tot 50 s is er tussen twee speciale aanvallen dus 12 tot 15 s niets te beslissen.
+- Hard en Nightmare: dezelfde golven met meer levens. De testspeler wint ze met bijna evenveel levens over als Normal.
+
+**Cijfers van de aparte beoordelaar** (sonnet, zag alleen beelden en STYLE.md): leesbaarheid 5, sfeer 5,5, omgeving 5, monsters 5, held 3,5, effecten 4. De bouwoverzichten zijn het sterkst.
+
+**Grootste gameplayproblemen**
+1. Bouwen en zelf vechten raken elkaar niet (behalve bij de Paladin).
+2. Elke golf voelt hetzelfde; de vooruitblik verandert niets aan wat je doet.
+3. Hard en Nightmare zijn alleen hogere cijfers.
+4. Een eindbaas heeft één aanval en geen omslag.
+5. Na The Abyss Gate op Normal gebeurt er niets bijzonders.
+
+**Grootste beeldproblemen**
+1. De held verdwijnt: klein, witte ledematen, geen ring, verdrinkt in monsters en schildbollen.
+2. Effecten branden wit uit of vullen het scherm met blokken (Earthbreaker, treffers, schilden).
+3. De camera zit te laag en te dicht: een verdediger of baas vult een kwart van het beeld.
+4. De wereld is op heldhoogte kaal: vlakke grond, scherpe driehoeken als bergen, weg en plekken als platte tegels.
+5. Monsters lopen in één rij door elkaar en lijken op elkaar; de baas valt niet op.
+
+Dit past bij de stappen van de opdracht, met één verschil in volgorde: held, effecten en camera gaan voor de wereldrand, omdat ze op elke map tegelijk winst geven. De camera stond niet in de opdracht, maar is volgens de beoordelaar een van de drie grootste zwaktes.
