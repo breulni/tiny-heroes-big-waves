@@ -203,7 +203,7 @@ return {
 			EnvironmentSpecularScale = 0.2,
 			ClockTime = 15.4,
 			GeographicLatitude = -12,
-			Brightness = 3.6,
+			Brightness = 3.3,
 			Ambient = c(88, 68, 92),
 			OutdoorAmbient = c(138, 108, 124),
 		},
@@ -219,7 +219,7 @@ return {
 		Bloom = bloom(0.55, 1.6),
 		Sky = { SunAngularSize = 18, StarCount = 0 },
 		Land = {
-			Sand = c(206, 158, 98),
+			Sand = c(176, 134, 90),
 			Sandstone = c(178, 122, 80),
 			Limestone = c(210, 170, 120),
 			Pavement = c(168, 138, 104),
@@ -252,7 +252,7 @@ return {
 		Sky = { StarCount = 5000, MoonAngularSize = 0 },
 		Land = {
 			Ground = c(56, 72, 98),
-			Mud = c(82, 52, 66),
+			Mud = c(72, 54, 62),
 			Asphalt = c(40, 40, 58),
 			Cobblestone = c(246, 246, 255),
 			Rock = c(60, 58, 84),

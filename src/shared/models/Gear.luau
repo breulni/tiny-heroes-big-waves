@@ -21,7 +21,7 @@ local rad = math.rad
 local CLOTH = {
 	Warrior = Color3.fromRGB(46, 42, 50),
 	Paladin = Color3.fromRGB(96, 84, 70),
-	Mage = Color3.fromRGB(38, 42, 92),
+	Mage = Color3.fromRGB(58, 66, 140),
 	Ranger = Color3.fromRGB(50, 54, 40),
 }
 -- the cape shows from far above who you are
