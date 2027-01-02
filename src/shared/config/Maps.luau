@@ -21,7 +21,7 @@ Maps.defs = {
 		waves = 8, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
 		hpScale = 2.3,
-		tune = { Hard = 1.18, Nightmare = 1.65 },
+		tune = { Hard = 1.18, Nightmare = 1.57 },
 		startCoins = 500,
 		paths = {
 			{
@@ -94,7 +94,7 @@ Maps.defs = {
 		waves = 10,
 		blurb = "Two roads meet on the ice. Razor crabs move fast.",
 		hpScale = 1.5,
-		tune = { Hard = 1.32, Nightmare = 1.27 },
+		tune = { Hard = 1.32, Nightmare = 1.2 },
 		startCoins = 550,
 		paths = {
 			{
@@ -448,7 +448,7 @@ Maps.defs = {
 		waves = 15,
 		blurb = "Long roads through a buried city. The guards rise again.",
 		hpScale = 0.82,
-		tune = { Hard = 0.77, Nightmare = 0.53 },
+		tune = { Hard = 0.74, Nightmare = 0.53 },
 		startCoins = 900,
 		stars = 1.3,
 		half = { 110, 64 },

@@ -143,4 +143,48 @@ function Scenes.load(seconds: number?)
 	return result
 end
 
+-- Plays a whole run by itself: eight defenders, the hero runs and strikes, every wave is called at once. `speed` is the
+-- clock of the server. Lives are topped up, so a run always reaches the boss: this looks for errors, not for balance.
+-- The outcome is in the attribute "Playthrough" of the player.
+function Scenes.play(mapId: string, difficulty: string?, speed: number?)
+	local player = game:GetService("Players").LocalPlayer
+	local function note(text)
+		player:SetAttribute("Playthrough", text)
+	end
+	note("running")
+	Scenes.open(mapId, difficulty)
+	bridge:InvokeServer("set", { wave = 1, lives = 20, coins = 600, speed = speed or 3 })
+	task.spawn(function()
+		local began, slow = os.clock(), 0
+		Tour.bot(true, true)
+		while os.clock() - began < 600 do
+			task.wait(0.5)
+			slow = math.max(slow, game:GetService("RunService").Heartbeat:Wait())
+			local run, result = Store.get("run"), Store.get("result")
+			if result then
+				note(
+					`{mapId} {difficulty or "Normal"}: {if result.won then "won" else "lost"}, {math.floor(
+						os.clock() - began
+					)} s, longest frame {math.floor(slow * 1000)} ms`
+				)
+				Tour.bot(false)
+				return
+			elseif run then
+				Api.request("relic", { index = 1 })
+				if run.phase == "prep" then
+					Api.request("startWave")
+				elseif run.lives < 10 then
+					bridge:InvokeServer("set", { lives = 20 })
+				end
+				if run.phase == "wave" and not Fight.active() then
+					Fight.start()
+				end
+				Api.request("overdrive", {})
+			end
+		end
+		note("timeout")
+		Tour.bot(false)
+	end)
+end
+
 return Scenes

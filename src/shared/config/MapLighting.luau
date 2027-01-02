@@ -235,7 +235,7 @@ return {
 			EnvironmentSpecularScale = 0,
 			ClockTime = 2.7,
 			GeographicLatitude = 41,
-			Brightness = 7,
+			Brightness = 8.5,
 			Ambient = c(106, 110, 144),
 			OutdoorAmbient = c(142, 150, 196),
 		},
