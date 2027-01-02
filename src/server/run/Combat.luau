@@ -336,8 +336,8 @@ function specials.BigCatch(sim, tower, candidates)
 end
 
 function specials.QueensSwarm(sim, tower, candidates)
-	local dps = tower.stats.damage / tower.stats.interval * 2
-	return forAll(sim, tower, candidates, { burn = dps, burnTime = 5 }, 2.6)
+	local dps = tower.stats.damage / tower.stats.interval * 2.3
+	return forAll(sim, tower, candidates, { burn = dps, burnTime = 5 }, 2.9)
 end
 
 function specials.AnvilDrop(sim, tower, candidates)

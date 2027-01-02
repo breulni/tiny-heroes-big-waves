@@ -6,6 +6,7 @@ local Classes = require(Shared.config.Classes)
 local Field = require(script.Parent.lib.Field)
 
 local PLAIN = { pierce = 1 }
+local OPEN = 100 * (1 + Classes.defs.Warrior.bond.bonus) -- a hit of 100 on a sundered monster
 
 local function field(...)
 	return Field.open(Field.new({ classes = { ... } }))
@@ -24,7 +25,7 @@ end
 return function(t)
 	local expect = t.expect
 
-	t.test("the third blow of a Warrior sunders: defenders deal 40% more, and only for a while", function()
+	t.test("the third blow of a Warrior sunders: defenders deal more, and only for a while", function()
 		local sim = field("Warrior")
 		local tower = Field.tower(sim, 1, "BakerBram", 1)
 		tower.timer = 1e9
@@ -40,12 +41,12 @@ return function(t)
 		local event = Field.events(sim, "sunder")[1]
 		expect.deepEqual(event.targets, { near.id })
 		expect.equal(event.user, 1)
-		expect.near(hit(sim, tower, near), 140, 1e-6)
+		expect.near(hit(sim, tower, near), OPEN, 1e-6)
 		expect.near(hit(sim, tower, far), 100, 1e-6)
-		expect.near(sim.players[1].bond, 40, 1e-6)
+		expect.near(sim.players[1].bond, OPEN - 100, 1e-6)
 		Field.run(sim, Classes.defs.Warrior.bond.time + 0.1)
 		expect.near(hit(sim, tower, near), 100, 1e-6)
-		expect.near(sim.players[1].bond, 40, 1e-6)
+		expect.near(sim.players[1].bond, OPEN - 100, 1e-6)
 	end)
 	t.test("sunder does nothing for the hero itself, and fighting alone never sunders", function()
 		local sim = field("Warrior")
@@ -69,12 +70,12 @@ return function(t)
 		local m = Field.monster(sim, nil, 5, 0)
 		Field.combo(sim, 1)
 		Field.combo(sim, 2)
-		expect.near(hit(sim, tower, m), 140, 1e-6)
+		expect.near(hit(sim, tower, m), OPEN, 1e-6)
 		expect.equal(sim.players[1].bond, 0)
-		expect.near(sim.players[2].bond, 40, 1e-6)
+		expect.near(sim.players[2].bond, OPEN - 100, 1e-6)
 		sim:removePlayer(2) -- what was broken stays broken, also when the Warrior leaves
-		expect.near(hit(sim, tower, m), 140, 1e-6)
-		expect.near(sim.players[2].bond, 80, 1e-6)
+		expect.near(hit(sim, tower, m), OPEN, 1e-6)
+		expect.near(sim.players[2].bond, 2 * (OPEN - 100), 1e-6)
 	end)
 	t.test("Earthbreaker sunders longer than a blow", function()
 		local sim = field("Warrior")

@@ -84,7 +84,26 @@ local function grown(classId)
 	return Build.class(data, classId)
 end
 
--- A player who runs to the monster closest to the crystal, keeps hitting and backs off when it goes wrong.
+-- What a player with some sense goes to first: the ward of a boss, or a defender in roots that is not far away.
+local RESCUE = 40
+local function urgent(sim, fighter)
+	for _, monster in sim.monsters do
+		if (monster.ward or 0) > 0 then
+			return monster, if fighter.class.ranged then 28 else 5
+		end
+	end
+	local best, least = nil, RESCUE
+	for _, tower in sim.towers do
+		local distance = math.sqrt((tower.x - fighter.x) ^ 2 + (tower.z - fighter.z) ^ 2)
+		if tower.rootedUntil and distance < least then
+			best, least = tower, distance
+		end
+	end
+	return best, 5
+end
+
+-- A player who runs to the monster closest to the crystal, keeps hitting and backs off when it goes wrong. Never
+-- steps out of a marked spot, so a real player has it a little easier.
 -- LAZY=1: the hero stands near the monsters, but its player never presses a button.
 local LAZY = require("@lune/process").env.LAZY ~= nil
 
@@ -103,7 +122,15 @@ local function fight(sim, tick)
 		elseif fighter.hp > fighter.maxHp * 0.8 then
 			fighter.tired = false
 		end
-		if front and not fighter.tired then
+		local goal, distance = urgent(sim, fighter)
+		if goal and not fighter.tired then
+			local dx, dz = fighter.x - goal.x, fighter.z - goal.z
+			local far = math.max(math.sqrt(dx * dx + dz * dz), 0.1)
+			sim:walk(user, goal.x + dx / far * distance, goal.z + dz / far * distance, -dx, -dz)
+			if tick % 10 < 8 and not LAZY and far < math.max(fighter.class.attack.reach, 8) then
+				sim:attack(user)
+			end
+		elseif front and not fighter.tired then
 			local dx, dz = fighter.x - front.x, fighter.z - front.z
 			local far = math.max(math.sqrt(dx * dx + dz * dz), 0.1)
 			local keep = if ranged then 28 elseif fighter.classId == "Paladin" then 7 else 5
@@ -243,6 +270,9 @@ local function run(o)
 			if e.t == "upgrade" and e.level == 4 then
 				table.insert(log, string.format("  evolved in wave %d after %.1f min", sim.wave, real / 60))
 			end
+			if e.t == "ward" or e.t == "wardBreak" or e.t == "wardFail" then
+				table.insert(log, string.format("  %s at %.1f s", e.t, real - waveStart))
+			end
 			if e.t == "cleared" then
 				table.insert(
 					log,
@@ -317,7 +347,14 @@ if a[1] == "run" then
 		byHero[tower.heroId] = (byHero[tower.heroId] or 0) + tower.damage
 	end
 	for user, fighter in sim.fighters do
-		print("hero", user, fighter.classId, math.floor(fighter.damage))
+		print(
+			"hero",
+			user,
+			fighter.classId,
+			math.floor(fighter.damage),
+			"bond",
+			math.floor(sim.players[user].bond)
+		)
 	end
 	for id, d in byHero do
 		print(id, math.floor(d))

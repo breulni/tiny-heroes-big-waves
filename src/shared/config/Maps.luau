@@ -20,8 +20,8 @@ Maps.defs = {
 		index = 1,
 		waves = 8, -- the first run is short: win, and see the next map open
 		blurb = "One winding road through a burning village.",
-		hpScale = 2.1,
-		tune = { Hard = 1.2, Nightmare = 1.35 },
+		hpScale = 2.3,
+		tune = { Hard = 1.18, Nightmare = 1.65 },
 		startCoins = 500,
 		paths = {
 			{
@@ -93,8 +93,8 @@ Maps.defs = {
 		index = 2,
 		waves = 10,
 		blurb = "Two roads meet on the ice. Razor crabs move fast.",
-		hpScale = 1.46,
-		tune = { Hard = 1.14, Nightmare = 0.9 },
+		hpScale = 1.5,
+		tune = { Hard = 1.32, Nightmare = 1.27 },
 		startCoins = 550,
 		paths = {
 			{
@@ -185,8 +185,8 @@ Maps.defs = {
 		index = 3,
 		waves = 12,
 		blurb = "Heavy armor and wings of ash. A second gate breaks open halfway.",
-		hpScale = 1.5,
-		tune = { Hard = 0.87, Nightmare = 1.2 },
+		hpScale = 1.58,
+		tune = { Hard = 1.1, Nightmare = 1.27 },
 		startCoins = 600,
 		paths = {
 			{ { -65, -20 }, { -20, -20 }, { -20, 20 }, { 25, 20 }, { 25, -6 }, { 62, -6 } },
@@ -257,7 +257,7 @@ Maps.defs = {
 		waves = 12,
 		blurb = "Three gates, one crystal. Hold every side.",
 		hpScale = 1.045,
-		tune = { Hard = 1.02, Nightmare = 0.91 },
+		tune = { Hard = 1.14, Nightmare = 0.9 },
 		startCoins = 700,
 		paths = {
 			{ { -70, -28 }, { -42, -28 }, { -42, 24 }, { -18, 24 }, { -18, 8 }, { 0, 8 } },
@@ -331,8 +331,8 @@ Maps.defs = {
 		index = 5,
 		waves = 15,
 		blurb = "A drowned temple in a wide swamp. Brutes burst into drowners.",
-		hpScale = 0.89,
-		tune = { Hard = 1.14, Nightmare = 1.03 },
+		hpScale = 0.94,
+		tune = { Hard = 1.12, Nightmare = 0.98 },
 		startCoins = 800,
 		stars = 1.15,
 		half = { 94, 56 },
@@ -448,7 +448,7 @@ Maps.defs = {
 		waves = 15,
 		blurb = "Long roads through a buried city. The guards rise again.",
 		hpScale = 0.82,
-		tune = { Hard = 0.95, Nightmare = 0.8 },
+		tune = { Hard = 0.77, Nightmare = 0.53 },
 		startCoins = 900,
 		stars = 1.3,
 		half = { 110, 64 },
@@ -582,7 +582,7 @@ Maps.defs = {
 		waves = 15,
 		blurb = "Four gates around one crystal, at the end of the world.",
 		hpScale = 0.51,
-		tune = { Hard = 1.08, Nightmare = 0.91 },
+		tune = { Hard = 1.08, Nightmare = 0.83 },
 		startCoins = 1000,
 		stars = 1.5,
 		half = { 126, 72 },

@@ -3,20 +3,28 @@
 Afspraak tussen iedereen die aan fase 10 (gameplay) en fase 11 (beeld) werkt. Teksten in de game zijn Engels. De server beslist
 alles; de client tekent alleen wat hieronder staat. Nieuwe velden zijn altijd extra: een client die ze niet kent, blijft werken.
 
+**Tijd:** elke `time` en `duration` in een event is speltijd, net als vroeger: deel door `run.speed`. Elke `...Left` in de run-state is al
+in echte seconden. Wat op de grond wordt aangekondigd en de ward tellen op de server in echte seconden, zodat iemand op 2x evenveel tijd
+heeft om weg te lopen; gedeeld door `run.speed` klopt dat in het event ook.
+
 ## A. Samenspel: elke held versterkt de verdedigers
 Cijfers staan per klasse in `config/Classes` onder `bond`.
 
 | Held | Wat hij doet | Wat de verdedigers ermee doen |
 |---|---|---|
-| Warrior, SUNDER | De zware derde klap laat monsters wankelen (kort vastgehouden) en breekt ze open, 4 s. Earthbreaker: 6 s. | Opengebroken monsters krijgen 40% meer schade van verdedigers. |
-| Mage, IGNITE | Zijn vuur (bolt en Meteor) raakt een monster met gif of vlammen van een verdediger (Bea, Cinderwing). | De rest van het gif ontploft in één keer (1,5 keer) op alles binnen 7 studs. Daarna is het gif weg. |
+| Warrior, SUNDER | De zware derde klap laat monsters wankelen (kort vastgehouden) en breekt ze open, 4 s. Earthbreaker: 6 s. | Opengebroken monsters krijgen 30% meer schade van verdedigers (`bond.bonus`; 40% was na meting te sterk). |
+| Mage, IGNITE | Zijn vuur (bolt en Meteor) raakt een monster met gif of vlammen van een verdediger (Bea, Cinderwing). | De rest van het gif ontploft in één keer (1,5 keer) op alles binnen 7 studs. Daarna is het gif weg. Per bolt ontploft één monster, per Meteor hoogstens 6: die met het meeste gif. |
 | Ranger, MARK | De zware derde pijl markeert het voorste doel, 5 s, één doel per Ranger. Arrow Storm markeert het sterkste monster in de regen. | Iedere verdediger die het doel kan raken schiet erop, wat hij ook gekozen had, met 15% meer schade. |
 | Paladin, LIGHT | Bestaat al: aura en Holy Ground. | 15% tot 45% meer schade. |
+
+Elke `bond` heeft `id` (`sunder`, `light`, `ignite`, `mark`), `name` en `text` om te tonen. Vecht de held vanzelf (`blow.auto`), dan
+SUNDERt en MARKt hij niet: de derde klap is van de speler. Bea vergiftigt nu met elke steek; haar totale schade is gelijk gebleven.
+Twee Warriors tellen niet op; de laatste krijgt de bonus op zijn naam.
 
 De extra schade door samenspel telt per speler in `players[].bond` en komt in het resultaat als `team[].bond`.
 
 ## B. Golven met een karakter
-`Waves.character(mapId, wave)` geeft een id; `config/WaveKinds` heeft naam, tip en wie het beste antwoord is.
+`Waves.character(mapId, wave)` (server; de client krijgt het via `run.character`) geeft een id; `WaveKinds.title(id, mapId)` de naam om te tonen; `config/WaveKinds` heeft naam, tip en wie het beste antwoord is.
 
 | id | Naam | Wat er komt | Beste antwoord |
 |---|---|---|---|
@@ -35,7 +43,7 @@ Minstens om de drie golven komt er een `hero`-golf en een `defenders`-golf. De t
 
 | Map | id | Regel op Hard | Nightmare |
 |---|---|---|---|
-| Duskfall Village | roots | Grasping Roots: vanaf golf 2 grijpen wortels tijdens een golf geregeld een verdediger (die met de meeste schade, nooit twee keer dezelfde na elkaar). Hij doet niets tot een held er 1 s naast staat of ertegen slaat, of tot 14 s voorbij zijn. | twee tegelijk |
+| Duskfall Village | roots | Grasping Roots: vanaf golf 2 grijpen wortels tijdens een golf geregeld een verdediger (die met de meeste schade, nooit twee keer dezelfde na elkaar). Hij doet niets tot een held er 1 s naast staat of ertegen slaat, of tot 14 s voorbij zijn. Dichtbij is 8 studs, een klap mag tot 12 (elke klap met de knop telt, ook zonder monster). Aan het einde van de golf laten ze los. | twee tegelijk |
 | Tombs of the Sun Kings | sandstorm | Sandstorm: om de andere golf een zandstorm. Verdedigers zien 35% minder ver, behalve binnen 24 studs van een held. | elke golf vanaf 2, 45% |
 | The Abyss Gate | shift | Shifting Gates: halverwege een golf verspringt de rest van de golf naar een andere open poort, 3 s vooraf aangekondigd. | twee keer per golf |
 | de andere vier | | volgen pas als deze drie goed zijn | |
@@ -54,6 +62,14 @@ zoveel. Breekt hij binnen 9 s, dan wankelt de baas 3 s en krijgt hij zo lang 50%
 verlamt hij alle verdedigers binnen 45 studs voor 3 s. Daarna is hij in fase 2: aanvallen komen 25% sneller. Nightmare: bij 25% nog
 een keer, fase 3.
 
+Zo is het gebouwd (cijfers in `Balance.WARD`):
+- "5 keer zoveel" is 5 keer wat een verdediger doet: de held doet zijn volle schade op de ward. In proefspelen duurt breken 1,5 tot 7,5 s.
+- Eén grote klap slaat de ward nooit over: het leven zakt niet onder 50% (of 25%) voor de ward gestaan heeft. Opstaan (revive) komt daarna.
+- Achter de ward staat de baas stil, valt hij niet aan, roept hij niets op en doet aanraken geen pijn. Vlag 2 (held) staat dan ook aan.
+- Een aangekondigde aanval komt altijd, ook als de baas intussen vastgehouden wordt. Was hij al vast, dan begint hij er niet aan.
+- De cirkel van `slam` loopt met de baas mee, `line` en `spots` liggen stil.
+- Alle eindbazen houden `def.slam` (dezelfde tabel als hun slam in `attacks`).
+
 ## Snapshot-vlaggen (per monster, byte)
 1 slow, 2 held, 4 burn, 8 shield, 16 enraged, **32 sundered**, **64 marked**, **128 braced** (schildmuur of ward staat nog).
 
@@ -62,13 +78,13 @@ een keer, fase 3.
 - `ignite` { user, id, x, z, radius, targets = {id}, damage }
 - `mark` { user, id, time }
 - `brace` { id } schildmuur staat; `braceBreak` { id, user } gebroken (user = nil als verdedigers het deden)
-- `windup` krijgt `shape`: nil of "circle" { id, radius, time }; "line" { id, x, z, toX, toZ, width, time };
-  "spots" { id, spots = { {x, z} }, radius, time }. `slam` volgt zoals vroeger bij de cirkel; `strike` { id, shape, towers = {id}, duration } bij de andere twee.
+- `windup` krijgt `shape`: nil (de cirkel van een slam) { id, radius, time }; "line" { id, x, z, toX, toZ, width, time };
+  "spots" { id, spots = { {x, z} }, radius, time }. `slam` volgt zoals vroeger bij de cirkel, nu ook met `radius`; `strike` { id, shape, towers = {id}, duration } bij de andere twee.
 - `ward` { id, time } baas trekt de ward op; `wardBreak` { id, user, time } gebroken, hij wankelt `time` s; `wardFail` { id, towers = {id}, duration }
-- `phase` { id, phase = 2 | 3 }
-- `rooted` { tower, time }; `freed` { tower, user } (user = nil: vanzelf los)
-- `storm` { on = bool, time }
-- `shift` { from = pad, to = pad, time } de poort verspringt over `time` s
+- `phase` { id, phase = 2 | 3 } meteen na `wardBreak` of `wardFail`
+- `rooted` { tower, time }; `freed` { tower, user } (user = nil: vanzelf los, of de golf is voorbij). Een verkochte verdediger geeft geen `freed`.
+- `storm` { on = bool, time } bij `on = false` is time 0
+- `shift` { from = pad, to = pad, time } de poort verspringt over `time` s. Alles wat daarna nog komt, komt uit `to`; `from` is de poort waar het meeste uit zou komen
 - `wave` krijgt `character`
 
 ## Nieuwe velden in `run`

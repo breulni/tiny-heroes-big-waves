@@ -8,6 +8,8 @@ src/shared/models   HeroModels, MonsterModels: assemble the meshes from Replicat
 src/shared          pure helpers used on both sides (PathMath, Progress, ...)
 src/server/run      RunSim (pure simulation, no Roblox instances) and RunService (hosts runs, replicates)
                     Combat, Waves, Abilities (monsters), Relics, Fighters (class heroes): the parts RunSim is made of
+                    Bonds (what a hero does for defenders), Bosses and Strikes (attacks on the ground, the ward), RuleEngine
+                    (rules of Hard and Nightmare), StateView (the run as clients see it). Contract: docs/FASE10.md
                     Avatars: reads where the avatars walk and dresses them
 src/server/world    ArenaBuilder, LobbyBuilder: the 3D world, built from code
 src/server          one file per system: PlayerData, Summon, Parties, Shop, Daily, BattlePass, Router

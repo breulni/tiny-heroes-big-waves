@@ -38,10 +38,10 @@ Classes.defs = {
 		bond = {
 			id = "sunder",
 			name = "SUNDER",
-			text = "Your third blow breaks monsters open: defenders deal 40% more damage to them.",
+			text = "Your third blow breaks monsters open: defenders deal 30% more damage to them.",
 			time = 4,
 			skillTime = 6, -- after Earthbreaker
-			bonus = 0.4,
+			bonus = 0.3,
 			stagger = 0.25, -- seconds the third blow stops them
 		},
 		speed = 25,
@@ -126,7 +126,7 @@ Classes.defs = {
 			factor = 1.5,
 			radius = 7,
 			most = 1,
-			skillMost = 4,
+			skillMost = 6,
 		},
 		speed = 26,
 		ranged = true,
