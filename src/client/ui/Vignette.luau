@@ -3,6 +3,7 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 
 local Vignette = {}
@@ -105,6 +106,10 @@ end
 function Vignette.flash(color: Color3, transparency: number?)
 	if burning then
 		return -- the War Cry matters more than one lost life
+	end
+	local profile = Store.get("profile")
+	if profile and profile.settings and profile.settings.flash == false then
+		return
 	end
 	local mine = show(color, transparency or 0.35, 0.08)
 	task.delay(0.12, function()

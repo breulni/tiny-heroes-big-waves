@@ -1,6 +1,9 @@
--- Everything you rarely need, behind one button in the top right corner: sound and leaving the run.
+-- Everything you rarely need, behind one button in the top right corner: sound, how hard the screen hits and
+-- leaving the run.
 local GuiService = game:GetService("GuiService")
 local Store = require(script.Parent.Parent.Store)
+local Api = require(script.Parent.Parent.Api)
+local Toast = require(script.Parent.Toast)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
@@ -10,10 +13,61 @@ local SoundToggle = require(script.Parent.SoundToggle)
 local CornerMenu = {}
 
 local ROW, GAP = HudKit.TOUCH, 8
+local SETTINGS = { { "shake", "Screen shake" }, { "flash", "Flashes" }, { "hitstop", "Hit stop" } }
+local ON, OFF = Color3.fromRGB(58, 104, 62), Color3.fromRGB(70, 66, 78)
 local ui = {}
 
 local function close()
 	ui.shield.Visible = false
+end
+
+-- A switch moves at once; the saved value takes over again when the server has it, or when it refuses.
+local wanted: { [string]: boolean } = {}
+local draws = {}
+
+local function isOn(key: string): boolean
+	if wanted[key] ~= nil then
+		return wanted[key]
+	end
+	local profile = Store.get("profile")
+	local settings = profile and profile.settings
+	return not settings or settings[key] ~= false
+end
+
+local function drawSettings()
+	for _, draw in draws do
+		draw()
+	end
+end
+
+local function switch(key: string, name: string, props: Kit.Props)
+	props.Name = key
+	props.Text = ""
+	props.Color = ON
+	props.TextSize = 24
+	local asking = false
+	local button
+	button = Kit.button(props, function()
+		if asking then
+			return
+		end
+		asking = true
+		local on = not isOn(key)
+		wanted[key] = on
+		drawSettings()
+		local ok, message = Api.request("setSetting", { key = key, on = on })
+		asking = false
+		if not ok then
+			wanted[key] = nil
+			Toast.show(tostring(message), Kit.colors.red)
+		end
+		drawSettings()
+	end)
+	table.insert(draws, function()
+		local on = isOn(key)
+		button.Text = `{name}: {if on then "On" else "Off"}`
+		button.BackgroundColor3 = if on then ON else OFF
+	end)
 end
 
 local function buildConfirm(root)
@@ -90,7 +144,7 @@ function CornerMenu.start(root: Frame)
 		BackgroundTransparency = 0,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, 8),
-		Size = UDim2.fromOffset(236, 2 * ROW + 3 * GAP),
+		Size = UDim2.fromOffset(268, (2 + #SETTINGS) * (ROW + GAP) + GAP),
 		Active = true,
 		Parent = ui.shield,
 	})
@@ -103,7 +157,20 @@ function CornerMenu.start(root: Frame)
 		}
 	end
 	SoundToggle.row(place(1))
-	local props = place(2)
+	for index, setting in SETTINGS do
+		switch(setting[1], setting[2], place(1 + index))
+	end
+	drawSettings()
+	Store.observe("profile", function(profile)
+		local settings = profile and profile.settings
+		for key, value in table.clone(wanted) do
+			if settings and (settings[key] ~= false) == value then
+				wanted[key] = nil
+			end
+		end
+		drawSettings()
+	end)
+	local props = place(2 + #SETTINGS)
 	props.Name = "Leave"
 	props.Text = "Leave run"
 	props.Color = Kit.colors.red
