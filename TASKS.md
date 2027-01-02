@@ -112,5 +112,6 @@ Aanleiding: na de test van de eigenaar op 1 januari 2027 ("Ik vind Tiny heroes l
 ## Fase 11: fantasyfilm-poster (beeld)
 - [x] Duskfall Village helemaal: wereldrand, licht, weg, plekken, monsters, speciale aanvallen, held, evolutie, knoppen.
 - [x] Hetzelfde recept op de andere zes maps.
-- [ ] Screenshots in `screenshots/na/` en een blinde vergelijking (doel: 8 of meer per onderdeel, hoogstens vier rondes).
-- [ ] Privé-testplace bijwerken.
+- [x] Screenshots in `screenshots/na/` en een blinde vergelijking, vier rondes. Het doel (8 of meer per onderdeel) is niet gehaald: cijfers in LOG.md.
+- [x] Privé-testplace bijgewerkt (versie 14).
+- [ ] Oordeel van de eigenaar na een kwartier spelen op de gsm; daarna pas naar main.

@@ -165,6 +165,15 @@ local function point(target)
 		arrow.Rotation = if slant then 135 else 90
 		return
 	end
+	if target == HudKit.anchors.build then
+		-- To the left: the combo counter is right below this button.
+		local edge = (target.AbsolutePosition.X - corner.X) / scale
+		holder.Size = UDim2.fromOffset(SLIM, HEIGHT)
+		holder.Position = UDim2.fromOffset(edge - 44 - SLIM / 2, (top + bottom - HEIGHT) / 2)
+		arrow.Position = UDim2.new(1, 14, 0.5, 0)
+		arrow.Rotation = 90
+		return
+	end
 	holder.Size = UDim2.fromOffset(WIDTH, HEIGHT)
 	local above = top > HEIGHT + 110
 	local left = math.clamp(x, WIDTH / 2 + 10, size.X - WIDTH / 2 - 10)

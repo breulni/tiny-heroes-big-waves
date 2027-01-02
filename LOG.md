@@ -471,12 +471,32 @@ Branch `fase-10-wereld` bevat beide fasen: het beeld leunt overal op de nieuwe g
 
 | Map | Bouwen | 12 monsters | 30 monsters |
 |---|---|---|---|
-| Duskfall Village | 172k / 134 (266k / 145) | 160k / 134 (258k / 169) | 216k / 257 (260k / 256) |
-| Tombs of the Sun Kings | 215k / 154 (233k / 167) | 113k / 104 (124k / 116) | 122k / 127 (137k / 125) |
-| The Abyss Gate | 214k / 499 (240k / 653) | 122k / 334 (164k / 424) | 128k / 339 (177k / 455) |
+| Duskfall Village | 172k / 134 (266k / 145) | 160k / 134 (258k / 169) | 219-238k / 253-265 (260k / 256) |
+| Tombs of the Sun Kings | 215k / 154 (233k / 167) | 113k / 104 (124k / 116) | 120-136k / 113-124 (137k / 125) |
+| The Abyss Gate | 214k / 499 (240k / 653) | 122k / 334 (164k / 424) | 152-157k / 359-360 (177k / 455) |
 
-Bij 30 monsters zitten Duskfall en Tombs precies op de grens: per meting 5 tot 10% erboven of eronder, door schadecijfers en vonken.
+De kolom met 30 monsters is na de laatste ronde opnieuw gemeten, de andere twee zijn van ronde 3. Duskfall komt met 30 monsters op de drukste momenten tot 9 tekenopdrachten (ruim 3%) boven de grens; de rest zit eronder.
 
 **Wat stuk ging.** De lichte stand verborg losse onderdelen, waardoor halve muren zweefden: verberg hele voorwerpen. Losse randstenen langs de weg lazen van boven als gruis: een dichte stoeprand werkt. De comboteller stond tijdens de pauze over de golfkaart. De tip over ATTACK wees naar WAR CRY. Een aangekondigde baan bleef liggen als de baas intussen stierf.
+
+**Blinde beoordeling.** Een verse agent kreeg elke ronde de beelden door elkaar, zonder te weten wat oud of nieuw was. Cijfers nieuw / oud. Het doel van 8 is in vier rondes op geen enkel onderdeel gehaald.
+
+| Onderdeel | Ronde 1 | Ronde 2 | Ronde 3 | Ronde 4 |
+|---|---|---|---|---|
+| Leesbaarheid | 5,5 / 4,5 | 5 / 4,5 | 5,5 / 4,5 | 6 / 3,5 |
+| Sfeer | 7 / 5,5 | 7 / 5,5 | 6,5 / 5,5 | 6,5 / 6,5 |
+| Omgeving | 6,5 / 5 | 6 / 5 | 6 / 5 | 5,5 / 6 |
+| Monsters en bazen | 5,5 / 7 | 6 / 6,5 | 5,5 / 6 | 6 / 6,5 |
+| Held | 4,5 / 4 | 5,5 / 4 | 5 / 3,5 | 5 / 3 |
+| Effecten | 4 / 5 | 5,5 / 3,5 | 5 / 4 | 5,5 / 4 |
+| Interface | 7 / 6,5 | 5,5 / 6,5 | 6 / 5,5 | 6,5 / 5,5 |
+
+Nieuw wint elke ronde in totaal; held, effecten en leesbaarheid gaan het meest vooruit. Monsters en bazen scoren in alle vier de rondes iets lager dan vroeger, omgeving in de laatste ronde ook. Resterende kritiek: de held mag nog groter, het terrein oogt vlak, het hoofd van de baas zit achter zijn levensbalk, verdedigers op de voorgrond nemen plaats in, het bouwbeeld is schematisch. `screenshots/na/abyss-4-baas-gsm.jpg` is een seconde later genomen dan gepland, omdat de textuur van de baas in die scène even laadde.
+
+**Na ronde 4 opnieuw gespeeld** op een nagebootste iPhone 7: Duskfall, Tombs en Abyss Gate op Hard, alle drie gewonnen zonder scriptfouten. Langste beeldje 22, 21 en 81 ms. Gevonden en opgelost: bazen schoven opzij (een veld had dezelfde naam als de voetstapteller), een eindbaas was kort beige (texturen laden nu vóór de golf), een verborgen verdediger liet een zwarte schijf achter, de eerste tips lagen over het menu en over de comboteller.
+
+**Privé-testplace** Tiny-Heroes-Test staat op versie 14 (gepubliceerd, zichtbaarheid nagekeken: privé). In die place zelf nagespeeld met tikken: lobby, held kiezen, vechten, bouwen, menu.
+
+**Niet getest:** een echte gsm, een echt mens (of het leuk is weten we dus niet), een bestaande opslag in de echte place (wel in unittests), en de vier andere maps op Hard met een eigen regel (die zijn er nog niet). De multiplayertests zijn van vóór beeldronde 3 en 4.
 
 **Subagents:** één op opus (serverlogica van fase 10: samenspel, golven, regels, bazen, tests) in een eigen worktree; een nieuwe op sonnet per blinde beoordelingsronde. De rest in het hoofdvenster.
