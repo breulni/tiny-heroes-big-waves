@@ -1,5 +1,5 @@
 -- The Abyss Gate: the last ground before the end of the world, a torn basalt platform on chains above two colliding
--- storms, crimson in the west and cyan in the east.
+-- storms, violet in the west and cyan in the east.
 local Dressing = require(script.Parent.Dressing)
 local Props = require(script.Parent.Props)
 local Rifts = require(script.Parent.AbyssRifts)
@@ -10,8 +10,8 @@ local block = Props.block
 local origin = CFrame.identity
 local BASALT = Enum.Material.Basalt
 -- the light of both storms has burned into the stone
-local WEST, EAST = rgb(116, 86, 104), rgb(80, 103, 129)
-local CYAN, CRIMSON = rgb(40, 200, 255), rgb(255, 30, 72)
+local WEST, EAST = rgb(98, 86, 122), rgb(80, 103, 129)
+local CYAN, VIOLET = rgb(40, 200, 255), rgb(160, 84, 255)
 -- the solid platform, a little wider than the playfield (126 x 72)
 local HALF_X, HALF_Z = 132, 78
 
@@ -144,7 +144,7 @@ function Theme.decorate(ctx)
 	local parent = ctx.parent
 	Void.below(parent)
 	Void.above(parent)
-	Props.skyline(parent, rgb(84, 12, 46), rgb(14, 30, 74), 330, 520)
+	Props.skyline(parent, rgb(44, 22, 82), rgb(14, 26, 70), 330, 520, -260)
 	Void.islands(parent)
 	-- the last sanctuary around the crystal
 	Props.drum(ctx.ground, origin, 0, -0.03, 0, 44, 0.1, rgb(108, 114, 142), Enum.Material.Cobblestone).CastShadow =
@@ -198,11 +198,11 @@ function Theme.decorate(ctx)
 		Void.chain(parent, Vector3.new(side * 44, 56, -103), Vector3.new(side * 110, 14, -76), 9, 3.7)
 		Void.chain(parent, Vector3.new(side * 128, -5, 78), Vector3.new(side * 206, -46, 132), 7, 5.4)
 	end
-	Dressing.light(parent, CFrame.new(-70, 8, 0), CRIMSON, 60, 0.7)
+	Dressing.light(parent, CFrame.new(-70, 8, 0), VIOLET, 60, 0.7)
 	Dressing.light(parent, CFrame.new(70, 8, 0), CYAN, 60, 1.1)
-	Dressing.light(parent, CFrame.new(-40, 8, 62), CRIMSON, 50, 0.6)
+	Dressing.light(parent, CFrame.new(-40, 8, 62), VIOLET, 50, 0.6)
 	Dressing.light(parent, CFrame.new(40, 8, -62), CYAN, 50, 1)
-	embers(parent, -HALF_X / 2, CRIMSON)
+	embers(parent, -HALF_X / 2, VIOLET)
 	embers(parent, HALF_X / 2, CYAN)
 end
 

@@ -33,6 +33,9 @@ local STAND_INS = {
 local TINTS = {
 	Stumpling = { 150, 128, 112 },
 	Grumblestump = { 170, 150, 130 },
+	-- the desert is the colour of bone: what walks there is dark bronze and cold linen
+	SandWight = { 172, 184, 216 },
+	TombGuard = { 170, 178, 206 },
 }
 for id, look in STAND_INS do
 	if not meshes["monster/" .. id] then

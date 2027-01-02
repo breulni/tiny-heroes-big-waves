@@ -243,7 +243,7 @@ return {
 			Density = 0.26,
 			Offset = 0.1,
 			Color = c(52, 48, 104),
-			Decay = c(110, 20, 60),
+			Decay = c(70, 34, 116),
 			Glare = 0,
 			Haze = 1.6,
 		},
@@ -252,7 +252,7 @@ return {
 		Sky = { StarCount = 5000, MoonAngularSize = 0 },
 		Land = {
 			Ground = c(56, 72, 98),
-			Mud = c(72, 54, 62),
+			Mud = c(64, 54, 80),
 			Asphalt = c(40, 40, 58),
 			Cobblestone = c(246, 246, 255),
 			Rock = c(60, 58, 84),

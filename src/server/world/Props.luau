@@ -173,8 +173,8 @@ end
 
 -- A ring of glowing haze far around an arena that fades up into the night sky. Weak phones do not draw the
 -- Atmosphere, so without this they see the bare default sky behind the scenery.
-function Props.skyline(parent, low, high, top, radius)
-	local SIDES, RADIUS, BOTTOM = 10, radius or 400, -60
+function Props.skyline(parent, low, high, top, radius, bottom)
+	local SIDES, RADIUS, BOTTOM = 10, radius or 400, bottom or -60
 	local host = Props.part(parent, Vector3.one, CFrame.new(), low)
 	host.Name = "Skyline"
 	host.Transparency = 1

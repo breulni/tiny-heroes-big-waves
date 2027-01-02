@@ -11,7 +11,7 @@ local origin = CFrame.identity
 local VORTEX = "rbxasset://textures/particles/forcefield_vortex_main.dds"
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
-local CYAN, CRIMSON = rgb(40, 200, 255), rgb(255, 30, 72)
+local CYAN, VIOLET = rgb(40, 200, 255), rgb(160, 84, 255)
 local ROCK_WEST, ROCK_EAST = rgb(78, 56, 70), rgb(52, 68, 88)
 local IRON = rgb(74, 76, 92)
 -- where the ring stands; the opening of prop/RiftGate at scale 1
@@ -35,11 +35,11 @@ local function sheet(parent, cf, size, face, color, transparency)
 	return disc
 end
 
--- The sky below: a dark sheet, a crimson and a cyan maelstrom that turn against each other, and stars.
+-- The sky below: a dark sheet, a violet and a cyan maelstrom that turn against each other, and stars.
 function Void.below(parent)
 	local floor = block(parent, origin, 0, -130, -30, 1150, 1, 1150, rgb(10, 15, 42), Enum.Material.Neon)
 	floor.CastShadow = false
-	for _, storm in { { -170, -20, CRIMSON, 0.05 }, { 170, -30, CYAN, -0.05 } } do
+	for _, storm in { { -170, -20, VIOLET, 0.05 }, { 170, -30, CYAN, -0.05 } } do
 		local swirl = Props.motion(parent, "spin", storm[4], 0)
 		local at = CFrame.new(storm[1], -78, storm[2])
 		local disc = sheet(swirl, at, Vector3.new(460, 0.2, 460), Enum.NormalId.Top, storm[3], 0)
@@ -67,11 +67,11 @@ function Void.below(parent)
 	})
 end
 
--- A crimson galaxy in the sky right behind the ring.
+-- A violet galaxy in the sky right behind the ring.
 function Void.above(parent)
 	local swirl = Props.motion(parent, "spin", 0.03, 0, Vector3.zAxis)
 	local at = CFrame.lookAt(Vector3.new(0, 96, -400), Vector3.new(0, 20, 60))
-	local disc = sheet(swirl, at, Vector3.new(520, 520, 0.2), Enum.NormalId.Front, CRIMSON, 0)
+	local disc = sheet(swirl, at, Vector3.new(520, 520, 0.2), Enum.NormalId.Front, VIOLET, 0)
 	picture(disc, Enum.NormalId.Front, SMOKE, rgb(190, 20, 90), 0.5)
 	swirl.PrimaryPart = disc
 end

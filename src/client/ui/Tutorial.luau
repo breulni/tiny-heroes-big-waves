@@ -147,6 +147,17 @@ local function point(target)
 		arrow.Rotation = -90
 		return
 	end
+	if target == HudKit.anchors.strike or target == HudKit.anchors.warcry then
+		-- The fight buttons stand close together in the corner: the hint goes to the left of the upper one.
+		local upper = HudKit.anchors.warcry or target
+		local edge = (upper.AbsolutePosition.X - corner.X) / scale
+		local middle = (upper.AbsolutePosition.Y - corner.Y + upper.AbsoluteSize.Y / 2) / scale
+		holder.Size = UDim2.fromOffset(WIDTH, HEIGHT)
+		holder.Position = UDim2.fromOffset(edge - 44 - WIDTH / 2, middle - HEIGHT / 2)
+		arrow.Position = UDim2.new(1, 14, 0.5, if target == upper then 0 else 14)
+		arrow.Rotation = if target == upper then 90 else 135
+		return
+	end
 	holder.Size = UDim2.fromOffset(WIDTH, HEIGHT)
 	local above = top > HEIGHT + 110
 	local left = math.clamp(x, WIDTH / 2 + 10, size.X - WIDTH / 2 - 10)

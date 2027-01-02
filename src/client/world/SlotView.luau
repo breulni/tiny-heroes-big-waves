@@ -14,6 +14,8 @@ local Sound = require(script.Parent.Sound)
 
 local SlotView = {}
 
+local FAINT = 0.62
+
 local origin = Vector3.zero
 local slots = {}
 local boards, lights = {}, {}
@@ -73,13 +75,27 @@ local function placingRange(index)
 	return HeroStats.form(selection.heroId, 1, owned and owned.trait, SlotView.high(index)).range
 end
 
--- The rings cut into the stones glow while you build and go out while you fight.
-local function glow(on: boolean)
+-- While you build the rings in the stones glow. While you fight an empty stone is a faint worn mark in the ground, so
+-- the eye goes to what moves. A stone on a hill stays, it is part of the rock.
+local function glow()
+	local calm = Store.get("fighting") == true
+	local run = Store.get("run")
+	local taken = {}
+	for _, tower in run and run.towers or {} do
+		taken[tower.slot] = true
+	end
 	for _, arena in workspace:GetChildren() do
 		local stones = string.sub(arena.Name, 1, 6) == "Arena_" and arena:FindFirstChild("Slots")
-		for _, part in stones and stones:GetDescendants() or {} do
-			if part.Name == "Rune" then
-				part.Transparency = if on then 0 else 1
+		for _, pad in stones and stones:GetChildren() or {} do
+			local index = tonumber(pad.Name)
+			local quiet = calm and index ~= nil and not taken[index] and not SlotView.high(index)
+			pad.LocalTransparencyModifier = if quiet then 1 else 0
+			for _, part in pad:GetChildren() do
+				if part.Name == "Rune" then
+					part.Transparency = if calm then 1 else 0
+				elseif part.Name == "Top" then
+					part.LocalTransparencyModifier = if quiet then FAINT else 0
+				end
 			end
 		end
 	end
@@ -143,7 +159,7 @@ function SlotView.reset(mapId: string?, arenaOrigin: Vector3?)
 		addBoard(index)
 	end
 	task.delay(1, function()
-		glow(not Store.get("fighting"))
+		glow()
 	end)
 end
 
@@ -156,8 +172,17 @@ function SlotView.show(placing: boolean, taken: { [number]: boolean })
 	end
 end
 
-Store.observe("fighting", function(fighting)
-	glow(not fighting)
+Store.observe("fighting", glow)
+local towers = -1
+Store.observe("run", function(run)
+	local count = 0
+	for _ in run and run.towers or {} do
+		count += 1
+	end
+	if count ~= towers then
+		towers = count
+		glow()
+	end
 end)
 
 return SlotView

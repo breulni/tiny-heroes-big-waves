@@ -1,4 +1,4 @@
--- The glowing cracks that tear the platform of The Abyss Gate apart: crimson in the west, cyan in the east.
+-- The glowing cracks that tear the platform of The Abyss Gate apart: violet in the west, cyan in the east.
 -- They are flat beams on one invisible part, so the whole network costs a single part.
 local Data = require(game:GetService("ReplicatedStorage").Shared.config.Rifts)
 local Props = require(script.Parent.Props)
@@ -12,9 +12,9 @@ local Y = 0.05
 local WALL = rgb(9, 8, 17)
 local RIM = 0.45 -- studs of dark edge, also where a crack is thin
 local THIN = Data.THIN
-local CRIMSON = { deep = rgb(92, 6, 26), glow = rgb(255, 84, 74) }
+local VIOLET = { deep = rgb(50, 16, 98), glow = rgb(190, 120, 255) } -- never red: red on the ground is danger
 local CYAN = { deep = rgb(8, 52, 104), glow = rgb(104, 226, 255) }
-local LIGHT = { crimson = CRIMSON, cyan = CYAN }
+local LIGHT = { violet = VIOLET, cyan = CYAN }
 
 -- Cuts long stretches in pieces with a kink and an own width, so a crack never looks drawn with a ruler.
 local function tear(rift, rng)

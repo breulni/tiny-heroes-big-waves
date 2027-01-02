@@ -18,6 +18,8 @@ local Sound = require(script.Parent.Sound)
 local Fight = {}
 
 local ZOOM_NEAR, ZOOM_FAR = 24, 50
+local ZOOM_BOSS = 36 -- with a boss close by the camera steps back, so you see what it winds up
+local BOSS_RANGE = 48
 local FOV = 66
 local AIM_FRAMES = 8 -- the player camera only takes over an angle that was set while it was Scriptable
 local FACE_TIME = 0.28 -- seconds you keep looking at what you hit, also while walking away
@@ -219,6 +221,26 @@ local function beforeCamera()
 	end
 end
 
+local lookedAt = 0
+local function makeRoom(root: BasePart)
+	if os.clock() - lookedAt < 0.5 then
+		return
+	end
+	lookedAt = os.clock()
+	local near = ZOOM_NEAR
+	MonsterView.each(function(monster)
+		if
+			monster.def.boss
+			and (monster.model:GetPivot().Position - root.Position).Magnitude < BOSS_RANGE
+		then
+			near = ZOOM_BOSS
+		end
+	end)
+	if player.CameraMinZoomDistance ~= near then
+		player.CameraMinZoomDistance = near
+	end
+end
+
 local function afterCamera()
 	local _, root = parts()
 	local run = Store.get("run")
@@ -230,11 +252,18 @@ local function afterCamera()
 	if aimFrames > 0 then
 		aimFrames -= 1
 		camera.CameraType = if aimFrames > 0 then Enum.CameraType.Scriptable else Enum.CameraType.Custom
-		-- over the shoulder at the middle of the arena, where the monsters are
-		local flat = Vector3.new(run.origin.X - focus.X, 0, run.origin.Z - focus.Z)
+		-- over the shoulder at the boss, or else at the middle of the arena where the monsters are
+		local at, back = run.origin, 1
+		MonsterView.each(function(monster)
+			if monster.def.boss then
+				at, back = monster.model:GetPivot().Position, ZOOM_BOSS / 31
+			end
+		end)
+		local flat = Vector3.new(at.X - focus.X, 0, at.Z - focus.Z)
 		flat = if flat.Magnitude > 4 then flat.Unit else Vector3.new(0, 0, -1)
-		camera.CFrame = CFrame.lookAt(focus - flat * 25 + Vector3.new(0, 19, 0), focus)
+		camera.CFrame = CFrame.lookAt(focus + (flat * -25 + Vector3.new(0, 19, 0)) * back, focus)
 	end
+	makeRoom(root)
 	SeeThrough.update(focus)
 	camera.CFrame *= Shake.offset(24)
 end

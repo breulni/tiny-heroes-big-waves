@@ -77,7 +77,7 @@ local function step()
 		end
 		local made = Instance.new("PointLight")
 		made.Name = "OwnLight"
-		made.Range, made.Brightness = 12, 1.6
+		made.Range, made.Brightness = 12, 2.4
 		made.Parent = root
 		lamp = made
 	end

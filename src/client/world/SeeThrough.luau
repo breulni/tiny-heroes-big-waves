@@ -6,6 +6,8 @@ local FOLDERS = { "Heroes", "Monsters" }
 local CLOSE = 3 -- studs around the line from the camera to the hero, on top of the size of the model
 local BEHIND = 6 -- things this far in front of the hero stay solid
 local GLASS = 0.8
+local BOSS_GLASS = 0.45 -- you have to see what a boss winds up; the outline of the hero shines through it
+local BOSS_HEIGHT = 11
 -- Scenery right in front of the camera, like the posts of a gate, goes away completely.
 local SCENERY = 9 -- studs around the camera
 local HUGE = 60 -- ground and backdrop stay
@@ -95,7 +97,8 @@ function SeeThrough.update(focus: Vector3?)
 				if model:IsA("Model") and blocks(model, eye, focus) then
 					wanted[model] = true
 					if not glassy[model] then
-						paint(model, GLASS)
+						local boss = name == "Monsters" and model:GetExtentsSize().Y > BOSS_HEIGHT
+						paint(model, if boss then BOSS_GLASS else GLASS)
 					end
 				end
 			end
