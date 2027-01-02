@@ -5,6 +5,7 @@
 --   summon  = { monster, count, every } that crawl out behind it
 --   slam    = { every, radius, stun } heroes near it are hurt, defenders stunned; final bosses: see Bosses
 --   enrage  = { at, speed } below this share of health it runs faster
+local WaveKinds = require(game:GetService("ReplicatedStorage").Shared.config.WaveKinds)
 local Strikes = require(script.Parent.Strikes)
 
 local Abilities = {}
@@ -12,9 +13,13 @@ local Abilities = {}
 local SPREAD = 2.5 -- studs between children on the path
 local SHORT_WARNING = 2 -- no slam or summon in the first seconds after the entrance
 
-function Abilities.prepare(monster)
+local BRACE = WaveKinds.defs.wall.brace
+
+-- braced = it walks in the closed row of a shield wall
+function Abilities.prepare(monster, braced)
 	local def = monster.def
 	monster.shield = if def.shield then monster.maxHp * def.shield else 0
+	monster.brace = if braced then monster.maxHp * BRACE.share else 0
 	monster.canRevive = def.revive ~= nil
 	monster.slamIn = if def.slam and not def.attacks then SHORT_WARNING + def.slam.every / 2 else nil
 	monster.summonIn = if def.summon then SHORT_WARNING + def.summon.every / 2 else nil
@@ -31,6 +36,24 @@ local function children(sim, monster, spec)
 			worth = 0.25,
 		})
 	end
+end
+
+-- The shield of a shield wall: defenders hardly scratch it, a hero smashes it. Returns what is left of the blow.
+function Abilities.absorbBrace(sim, source, monster, amount)
+	if (monster.brace or 0) <= 0 then
+		return amount
+	end
+	local factor = if source.heroId then BRACE.defender else BRACE.hero
+	local absorbed = math.min(monster.brace, amount * factor)
+	monster.brace -= absorbed
+	if monster.brace <= 0 then
+		sim:_event({
+			t = "braceBreak",
+			id = monster.id,
+			user = if source.heroId then nil else source.owner,
+		})
+	end
+	return amount - absorbed / factor
 end
 
 -- Takes the hit on the bubble first. Returns what is left for the monster itself.

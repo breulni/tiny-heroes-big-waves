@@ -524,7 +524,12 @@ function RunSim:startWave()
 	self.queueIndex = 1
 	self.waveTime = 0
 	self.dirty = true
-	self:_event({ t = "wave", wave = self.wave, kind = Waves.kind(self.mapId, self.wave) })
+	self:_event({
+		t = "wave",
+		wave = self.wave,
+		kind = Waves.kind(self.mapId, self.wave),
+		character = Waves.character(self.mapId, self.wave),
+	})
 	return true
 end
 
@@ -548,6 +553,7 @@ function RunSim:_spawn(entry)
 	local hp = Waves.baseHp(self.mapId, self.difficultyId, self.wave, self:playerCount())
 		* self.mercy
 		* def.hp
+		* (entry.health or 1)
 		* Relics.hpFactor(self)
 	local monster = {
 		id = self.nextMonsterId,
@@ -579,7 +585,7 @@ function RunSim:_spawn(entry)
 		-- Fixed at spawn together with the health, so the reward always matches the strength.
 		coinFactor = self:_coinFactor() * (entry.worth or 1),
 	}
-	Abilities.prepare(monster)
+	Abilities.prepare(monster, entry.brace)
 	Bosses.prepare(self, monster)
 	self.nextMonsterId = self.nextMonsterId % 65535 + 1
 	self:_locate(monster)
@@ -592,6 +598,9 @@ function RunSim:_spawn(entry)
 		dist = entry.dist,
 		parent = entry.parent,
 	})
+	if monster.brace > 0 then
+		self:_event({ t = "brace", id = monster.id })
+	end
 end
 
 -- For modules that Combat itself depends on.
