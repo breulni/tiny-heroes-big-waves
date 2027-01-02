@@ -509,6 +509,13 @@ function PlayScreen.start()
 		-- The Endless screen sends the player here with its mode already chosen.
 		selected.endless = Store.get("playEndless") == true
 		Store.set("playEndless", nil)
+		-- The finale sends the player here with a battle already chosen.
+		local preset = Store.get("playPreset")
+		Store.set("playPreset", nil)
+		if preset and Maps.get(preset.mapId) and Difficulties.defs[preset.difficultyId] then
+			selected.mapId, selected.difficultyId = preset.mapId, preset.difficultyId
+			selected.endless = false
+		end
 	end)
 	Store.observe("lobby", function()
 		view.render()

@@ -10,6 +10,7 @@ local Maps = require(Shared.config.Maps)
 local Progress = require(Shared.Progress)
 local Rarities = require(Shared.config.Rarities)
 local Store = require(script.Parent.Parent.Store)
+local Finale = require(script.Parent.Finale)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
 local MapArt = require(script.Parent.MapArt)
@@ -32,6 +33,8 @@ local freeTaken = false
 local leader, leaderName
 local playerCount = 1
 local buttons
+local defenders = {} -- who stood in the run, for the finale
+local stopFinale: (() -> ())?
 
 local function commas(value: number): string
 	local text = tostring(math.floor(value + 0.5))
@@ -191,6 +194,25 @@ local function deeds(parent: Frame, result, counters)
 	end
 end
 
+-- Extra damage the team did because a hero set the defenders up.
+local function teamwork(result): number
+	local total = 0
+	if type(result.team) == "table" then
+		for _, member in result.team do
+			total += tonumber(member.bond) or 0
+		end
+	end
+	return total
+end
+
+-- Where the team rows start and how far apart they are: a little tighter when the teamwork line is there.
+local function rows(result): (number, number)
+	if teamwork(result) >= 1 then
+		return 112, 54
+	end
+	return 98, 58
+end
+
 local function teamList(parent: Frame, result)
 	local team = result.team
 	if type(team) ~= "table" or #team == 0 then
@@ -209,6 +231,17 @@ local function teamList(parent: Frame, result)
 		return (a.damage or 0) > (b.damage or 0)
 	end)
 	local best = math.max(team[1].damage or 0, 1)
+	local top, step = rows(result)
+	local bond = teamwork(result)
+	if bond >= 1 then
+		label(parent, 83, 28, {
+			Name = "Teamwork",
+			Text = `Teamwork: +{commas(bond)} extra damage`,
+			FontFace = Kit.fontBold,
+			TextSize = 24,
+			TextColor3 = Kit.colors.gold,
+		})
+	end
 	for i, member in team do
 		if i > 4 then
 			break
@@ -216,7 +249,7 @@ local function teamList(parent: Frame, result)
 		local mine = member.userId == localId
 		local row = ScreenUtil.box({
 			Name = "Member" .. i,
-			Position = UDim2.fromOffset(0, 98 + (i - 1) * 58),
+			Position = UDim2.fromOffset(0, top + (i - 1) * step),
 			Size = UDim2.new(1, 0, 0, 52),
 			Parent = parent,
 		})
@@ -598,8 +631,9 @@ local function build(result)
 
 	if result.nextMap and Maps.get(result.nextMap) then
 		-- The stars move under the deeds, the new land takes the whole right side.
+		local top, step = rows(result)
 		local reward = ScreenUtil.box({
-			Position = UDim2.fromOffset(0, 98 + math.max(1, #(result.team or {})) * 58),
+			Position = UDim2.fromOffset(0, top + math.max(1, #(result.team or {})) * step),
 			Size = UDim2.new(1, 0, 0, 78),
 			Parent = left,
 		})
@@ -656,19 +690,49 @@ local function build(result)
 	task.spawn(direct, result, counters, pieces, sequence)
 end
 
+-- The normal way to a harder battle: back to the lobby, with that map and difficulty chosen on the war map.
+local function playHard(mapId: string)
+	if toLobby() then
+		Store.set("playPreset", { mapId = mapId, difficultyId = "Hard" })
+		ScreenUtil.go("Play")
+	end
+end
+
+local function reveal(result)
+	gui.Enabled = true
+	build(result)
+end
+
 local function onResult(result)
 	if result == shown then
 		return
 	end
 	shown = result
 	freeTaken = false
-	gui.Enabled = result ~= nil
-	if result then
-		Store.set("selection", nil)
-		build(result)
+	if stopFinale then
+		stopFinale()
+		stopFinale = nil
+	end
+	gui.Enabled = false
+	buttons = nil
+	Kit.clear(root)
+	if not result then
+		return
+	end
+	Store.set("selection", nil)
+	if Finale.wants(result) then
+		stopFinale = Finale.play(defenders, function(choice)
+			stopFinale = nil
+			if shown ~= result then
+				return
+			end
+			reveal(result)
+			if choice == "hard" then
+				playHard(result.mapId)
+			end
+		end)
 	else
-		buttons = nil
-		Kit.clear(root)
+		reveal(result)
 	end
 end
 
@@ -685,6 +749,11 @@ function ResultScreen.start()
 		if not run then
 			return
 		end
+		local list = {}
+		for _, tower in run.towers do
+			table.insert(list, { heroId = tower.heroId, level = tower.level, skin = tower.skin })
+		end
+		defenders = list
 		if curtainGui.Enabled and not Store.get("result") then
 			setCurtain(nil)
 		end
