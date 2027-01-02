@@ -24,9 +24,11 @@ local PARTS = {
 	"BattleButtons",
 	"ComboMeter",
 	"FightButton",
+	"RootAlert",
 	"RelicTray",
 	"CornerMenu",
 	"Banner",
+	"RuleBadge",
 }
 local HERO_KEYS = {
 	Enum.KeyCode.One,

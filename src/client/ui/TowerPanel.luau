@@ -72,10 +72,12 @@ local function updateSpecial()
 	if not tower or not panel.Visible then
 		return
 	end
-	local stunned = HudKit.left(tower.stunnedUntil)
+	local rooted = HudKit.left(tower.rootedUntil)
+	local stunned = math.max(HudKit.left(tower.stunnedUntil), rooted)
 	ui.stunned.Visible = stunned > 0
 	if stunned > 0 then
-		ui.stunnedText.Text = string.format("Stunned %.0f", stunned)
+		ui.stunnedText.Text =
+			string.format(if rooted >= stunned then "Rooted %.0f" else "Stunned %.0f", stunned)
 	end
 	local left = math.max(HudKit.left(tower.readyAt), stunned)
 	local total = HeroStats.specialCooldown(tower.heroId, tower.trait) / (run.speed or 1)

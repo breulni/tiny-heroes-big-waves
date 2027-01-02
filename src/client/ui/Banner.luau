@@ -175,7 +175,7 @@ local function present(item)
 			)
 			:Play()
 	end
-	task.wait(SHOW)
+	task.wait(item.time or SHOW)
 	local out = TweenInfo.new(0.25)
 	for _, thing in fading do
 		TweenService
@@ -202,7 +202,7 @@ function Banner.showing(): boolean
 	return busy
 end
 
--- options: color, sub (second line), icon, urgent (goes before everything that waits)
+-- options: color, sub (second line), icon, time (seconds on screen), urgent (goes before everything that waits)
 function Banner.show(text: string, options: { [string]: any }?)
 	local item = table.clone(options or {})
 	item.text = text
