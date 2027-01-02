@@ -6,6 +6,7 @@ local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
 local TopBar = require(script.Parent.TopBar)
+local RunInfo = require(script.Parent.RunInfo)
 
 local WaveControls = {}
 
@@ -43,6 +44,38 @@ local function tick()
 	ui.countdown.Text = if left and left > 0 then `Next wave in {math.ceil(left)}` else ""
 end
 
+-- While you fight the list of the next wave is gone: one line with its name above the countdown.
+local function showWave(run, visible: boolean, lift: number)
+	local wave = if visible then RunInfo.wave(run.character, run.preview) else nil
+	ui.wave.Visible = wave ~= nil
+	ui.wave.Position = UDim2.new(1, -14, 1, -142 - lift)
+	local key = if wave then `{wave.name}:{wave.answer}` else nil
+	if not wave or key == ui.waveKey then
+		return
+	end
+	ui.waveKey = key
+	Kit.clear(ui.wave)
+	local icons = RunInfo.icons(wave.answer)
+	for index, name in icons do
+		Icons.create(name, 32, {
+			Position = UDim2.fromOffset(8 + (index - 1) * 32, 6),
+			ZIndex = 2,
+			Parent = ui.wave,
+		})
+	end
+	local label = Kit.label({
+		Text = string.upper(wave.name),
+		FontFace = Kit.fontBold,
+		TextScaled = true,
+		TextColor3 = Kit.colors.gold,
+		Position = UDim2.fromOffset(14 + #icons * 32, 4),
+		Size = UDim2.new(1, -22 - #icons * 32, 1, -8),
+		ZIndex = 2,
+		Parent = ui.wave,
+	})
+	Kit.make("UITextSizeConstraint", { MaxTextSize = 28, MinTextSize = 16, Parent = label })
+end
+
 local function refresh()
 	local run = Store.get("run")
 	if not run then
@@ -72,6 +105,8 @@ local function refresh()
 	ui.start.Position = UDim2.new(1, -14, 1, -16 - lift)
 	ui.countdown.Position = UDim2.new(1, -14, 1, -110 - lift)
 	ui.waiting.Position = UDim2.new(1, -14, 1, -76 - lift)
+
+	showWave(run, prep and fighting, lift)
 
 	ui.speed.Visible = leader and (run.phase == "prep" or run.phase == "wave")
 	ui.speedText.Text = `{run.speed or 1}x`
@@ -121,7 +156,7 @@ function WaveControls.start(root: Frame)
 	HudKit.key(ui.start, "F", UDim2.fromScale(0, 0))
 	ui.countdown = Kit.title({
 		Text = "",
-		TextSize = 25,
+		TextSize = 29,
 		AnchorPoint = Vector2.new(1, 1),
 		Size = UDim2.fromOffset(262, 28),
 		Parent = root,
@@ -131,6 +166,13 @@ function WaveControls.start(root: Frame)
 		TextSize = 25,
 		AnchorPoint = Vector2.new(1, 1),
 		Size = UDim2.fromOffset(262, 32),
+		Visible = false,
+		Parent = root,
+	})
+	ui.wave = Kit.plate({
+		Name = "WaveName",
+		AnchorPoint = Vector2.new(1, 1),
+		Size = UDim2.fromOffset(262, 44),
 		Visible = false,
 		Parent = root,
 	})

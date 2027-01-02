@@ -7,10 +7,12 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local BossBar = require(script.Parent.BossBar)
+local RunInfo = require(script.Parent.RunInfo)
 
 local Banner = {}
 
 local SHOW = 1.5
+local COMPACT_SHOW = 1.7 -- with the fade it stays under two seconds
 local MAX_WAITING = 2
 local GATES = { "FIRST", "SECOND", "THIRD", "FOURTH" }
 local FADE = NumberSequence.new({
@@ -34,7 +36,59 @@ local function line(holder, y, color)
 	}, { Kit.make("UIGradient", { Transparency = FADE }) })
 end
 
+-- A wave that starts while you fight: a small plate under the wave counter, away from where the blows land.
+local function presentWave(item)
+	local wave: RunInfo.Wave = item.wave
+	local holder = Kit.make("CanvasGroup", {
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, math.max(62, BossBar.bottom())),
+		Size = UDim2.fromOffset(500, 72),
+		Parent = parent,
+	})
+	local plate = Kit.plate({
+		BackgroundTransparency = 0.1,
+		Position = UDim2.fromOffset(3, 3),
+		Size = UDim2.new(1, -6, 1, -6),
+		Parent = holder,
+	})
+	local icons = RunInfo.icons(wave.answer)
+	for index, name in icons do
+		Icons.create(name, 40, {
+			Position = UDim2.fromOffset(10 + (index - 1) * 38, 13),
+			ZIndex = 2,
+			Parent = plate,
+		})
+	end
+	local left = 18 + #icons * 38
+	local function row(text: string, y: number, height: number, size: number, color: Color3)
+		local label = Kit.label({
+			Text = text,
+			FontFace = Kit.fontBold,
+			TextScaled = true,
+			TextColor3 = color,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Position = UDim2.fromOffset(left, y),
+			Size = UDim2.new(1, -left - 8, 0, height),
+			ZIndex = 2,
+			Parent = plate,
+		})
+		Kit.make("UITextSizeConstraint", { MaxTextSize = size, MinTextSize = 15, Parent = label })
+	end
+	row(`WAVE {item.number}  {string.upper(wave.name)}`, 4, 32, 30, Kit.colors.gold)
+	row(wave.tip, 36, 26, 21, Kit.colors.text)
+	Kit.popIn(holder)
+	task.wait(COMPACT_SHOW)
+	TweenService:Create(holder, TweenInfo.new(0.25), { GroupTransparency = 1 }):Play()
+	task.wait(0.25)
+	holder:Destroy()
+end
+
 local function present(item)
+	if item.wave then
+		presentWave(item)
+		return
+	end
 	local height = if item.sub then 128 else 96
 	local holder = Kit.make("Frame", {
 		BackgroundTransparency = 1,
@@ -70,14 +124,24 @@ local function present(item)
 		local sub = Kit.title({
 			Text = item.sub,
 			TextSize = 28,
-			Position = UDim2.fromOffset(0, 86),
-			Size = UDim2.new(1, 0, 0, 36),
+			Position = UDim2.fromOffset(150, 86),
+			Size = UDim2.new(1, -300, 0, 36),
 			Parent = holder,
 		})
+		sub.TextScaled = true -- a long sentence shrinks instead of running off the screen
+		Kit.make("UITextSizeConstraint", { MaxTextSize = 28, MinTextSize = 16, Parent = sub })
 		table.insert(fading, sub)
 		table.insert(fading, sub:FindFirstChildOfClass("UIStroke"))
 	end
 	local icons = {}
+	if item.answer then
+		local sign = RunInfo.sign(item.answer, 48, {
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 40, 0.5, 0),
+			Parent = holder,
+		})
+		table.insert(icons, sign)
+	end
 	if item.icon then
 		task.wait() -- the text has to be laid out before its width is known
 		local scale = (parent:FindFirstChildOfClass("UIScale") :: UIScale).Scale
@@ -111,7 +175,7 @@ local function present(item)
 			)
 			:Play()
 	end
-	task.wait(SHOW)
+	task.wait(item.time or SHOW)
 	local out = TweenInfo.new(0.25)
 	for _, thing in fading do
 		TweenService
@@ -138,7 +202,7 @@ function Banner.showing(): boolean
 	return busy
 end
 
--- options: color, sub (second line), icon, urgent (goes before everything that waits)
+-- options: color, sub (second line), icon, time (seconds on screen), urgent (goes before everything that waits)
 function Banner.show(text: string, options: { [string]: any }?)
 	local item = table.clone(options or {})
 	item.text = text
@@ -173,7 +237,15 @@ local on = {}
 
 function on.wave(event, run)
 	if event.kind == "normal" then
-		Banner.show(`Wave {event.wave}`)
+		local wave = RunInfo.wave(event.character or run.character, run.preview)
+		if wave and Store.get("fighting") then
+			Banner.show(`Wave {event.wave}`, { wave = wave, number = event.wave })
+		else
+			Banner.show(
+				`Wave {event.wave}`,
+				{ sub = wave and `{wave.name}: {wave.tip}`, answer = wave and wave.answer }
+			)
+		end
 		return
 	end
 	local name
@@ -202,6 +274,17 @@ function on.gate(event)
 			{ color = FIRE, sub = "Monsters come from a new side" }
 		)
 	end
+end
+
+function on.ward()
+	Banner.show(
+		"BREAK THE WARD",
+		{ color = Color3.fromRGB(150, 90, 255), sub = "Your hero hits it five times as hard", urgent = true }
+	)
+end
+
+function on.wardBreak()
+	Banner.show("WARD BROKEN", { color = Kit.colors.gold, sub = "Strike now!", urgent = true })
 end
 
 function on.lastStand()

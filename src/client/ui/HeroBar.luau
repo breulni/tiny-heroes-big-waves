@@ -11,12 +11,16 @@ local Icons = require(script.Parent.Icons)
 
 local HeroBar = {}
 
-local WIDTH, HEIGHT, GAP = 96, 126, 7
-local PORTRAIT = 88
+-- 90 high is 46 real pixels on a small phone: low, and still a safe tap.
+local WIDTH, HEIGHT, GAP = 100, 90, 6
+local PORTRAIT = 55
+local BOTTOM = 6
+local SMALLEST = 0.9 -- how far the row may shrink on a narrow screen before it overlaps a corner
+local VIEW = { yaw = 22, pitch = 8, zoom = 1.7, rise = -0.17, aspect = 1.6 }
 local PRICE = Color3.fromRGB(255, 220, 140)
 local TOO_EXPENSIVE = Color3.fromRGB(255, 96, 84)
 
-local bar, hint
+local bar, hint, screen, shrink
 local cards = {}
 local cardKey
 
@@ -58,35 +62,35 @@ local function build(index, heroId, skin)
 	local rim = button:FindFirstChildOfClass("UIStroke")
 	local glow = Kit.glow(button, Kit.colors.gold, UDim2.fromOffset(WIDTH * 2.4, HEIGHT * 2.2), -1)
 	local icon = HeroIcon.create({
-		Position = UDim2.fromOffset(4, 4),
+		Position = UDim2.fromOffset(4, 3),
 		Size = UDim2.fromOffset(WIDTH - 8, PORTRAIT),
 		Parent = button,
-	}, heroId, 1, skin)
+	}, heroId, 1, skin, { view = VIEW, bright = true })
 	-- First name only, large enough to read on a phone, on a dark fade over the portrait.
 	Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.ink,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 34),
+		Size = UDim2.new(1, 0, 0, 24),
 		ZIndex = 2,
 		Parent = icon,
 	}, { Kit.make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.1) }) })
 	Kit.label({
 		Text = string.match(def.name, "^%S+") or def.name,
 		FontFace = Kit.fontBold,
-		TextSize = 23,
+		TextSize = 22,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 27),
+		Size = UDim2.new(1, 0, 0, 22),
 		TextWrapped = false,
 		ZIndex = 3,
 		Parent = icon,
 	})
 	local _, price = Icons.row(
-		{ Position = UDim2.fromOffset(0, PORTRAIT + 4), Size = UDim2.new(1, 0, 0, 28), Parent = button },
+		{ Position = UDim2.fromOffset(0, PORTRAIT + 3), Size = UDim2.new(1, 0, 0, 30), Parent = button },
 		"coin",
 		22,
-		{ Text = "", FontFace = Kit.fontBold, TextSize = 27 }
+		{ Text = "", FontFace = Kit.fontBold, TextSize = 31 }
 	)
 	local shade = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.ink,
@@ -99,13 +103,13 @@ local function build(index, heroId, skin)
 	local cancel = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.red,
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 8, 0, -10),
-		Size = UDim2.fromOffset(34, 34),
+		Position = UDim2.new(1, 6, 0, -8),
+		Size = UDim2.fromOffset(30, 30),
 		ZIndex = 5,
 		Visible = false,
 		Parent = button,
 	}, { Kit.corner(5), Kit.rim(2) })
-	Icons.create("close", 24, {
+	Icons.create("close", 22, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		ZIndex = 6,
@@ -143,6 +147,18 @@ local function refreshSelection()
 	hint.Visible = placing ~= nil and not tutorial and bar.Visible
 end
 
+local function layout()
+	local width = math.max(#cards * (WIDTH + GAP) - GAP, 0)
+	local left, right = HudKit.corners()
+	local selection = Store.get("selection")
+	if selection and selection.kind == "tower" then
+		left = 12 -- the hero panel ends above the cards
+	end
+	local free = HudKit.width(screen) - left - right
+	shrink.Scale = math.clamp(free / math.max(width, 1), SMALLEST, 1)
+	bar.Position = UDim2.new(0.5, HudKit.dock(screen, width * shrink.Scale, left, right), 1, -BOTTOM)
+end
+
 local function refresh()
 	local run, profile = Store.get("run"), Store.get("profile")
 	bar.Visible = Store.get("fighting") ~= true
@@ -165,6 +181,7 @@ local function refresh()
 		end
 		refreshSelection()
 	end
+	layout()
 	for _, card in cards do
 		local owned = profile.heroes[card.heroId]
 		local cost = HeroStats.placeCost(card.heroId, owned and owned.trait)
@@ -177,11 +194,12 @@ local function refresh()
 end
 
 function HeroBar.start(root: Frame)
+	screen = root
 	bar = Kit.make("Frame", {
 		Name = "HeroBar",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -8),
+		Position = UDim2.new(0.5, 0, 1, -BOTTOM),
 		-- Sized to its content so the empty parts of the row never swallow taps on the map.
 		Size = UDim2.fromOffset(0, HEIGHT),
 		AutomaticSize = Enum.AutomaticSize.X,
@@ -194,12 +212,13 @@ function HeroBar.start(root: Frame)
 			SortOrder = Enum.SortOrder.LayoutOrder,
 		}),
 	})
+	shrink = Kit.make("UIScale", { Parent = bar })
 	hint = Kit.title({
 		Text = "Pick a spot. Blue ones are hills: +25% range",
 		TextSize = 22,
 		TextColor3 = Kit.colors.gold,
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -146),
+		Position = UDim2.new(0.5, 0, 1, -(HEIGHT + BOTTOM + 8)),
 		Size = UDim2.fromOffset(520, 34),
 		Visible = false,
 		Parent = root,
@@ -208,7 +227,11 @@ function HeroBar.start(root: Frame)
 	Store.observe("run", refresh)
 	Store.observe("profile", refresh)
 	Store.observe("fighting", refresh)
-	Store.observe("selection", refreshSelection)
+	Store.observe("selection", function()
+		refreshSelection()
+		layout()
+	end)
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 end
 
 return HeroBar

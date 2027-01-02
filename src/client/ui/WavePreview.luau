@@ -4,11 +4,13 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local Icons = require(script.Parent.Icons)
 local ModelView = require(script.Parent.ModelView)
+local RunInfo = require(script.Parent.RunInfo)
 
 local WavePreview = {}
 
 local WIDTH, ROW, GAP = 300, 58, 5
 local MAX = 4
+local HEAD = 104 -- the card with the character of the wave, which takes the room of one monster row
 local VIEW = { yaw = 30, pitch = 12, zoom = 1.3, rise = -0.08 }
 local holder
 local shownKey
@@ -83,6 +85,54 @@ local function buildRow(index, entry)
 	end
 end
 
+-- Name of the wave, who answers it best and what to do about it.
+local function buildHead(title: string, wave: RunInfo.Wave)
+	local plate = Kit.plate({
+		BackgroundTransparency = 0.08,
+		Size = UDim2.fromOffset(WIDTH, HEAD),
+		LayoutOrder = 0,
+		Parent = holder,
+	})
+	Kit.label({
+		Text = title,
+		FontFace = Kit.fontBold,
+		TextSize = 18,
+		TextColor3 = Kit.colors.muted,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(10, 4),
+		Size = UDim2.fromOffset(190, 20),
+		ZIndex = 2,
+		Parent = plate,
+	})
+	local name = Kit.label({
+		Text = string.upper(wave.name),
+		FontFace = Kit.fontBold,
+		TextScaled = true,
+		TextColor3 = Kit.colors.gold,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(10, 24),
+		Size = UDim2.fromOffset(190, 32),
+		ZIndex = 2,
+		Parent = plate,
+	})
+	Kit.make("UITextSizeConstraint", { MaxTextSize = 30, MinTextSize = 16, Parent = name })
+	RunInfo.sign(wave.answer, 34, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -6, 0, 5),
+		Parent = plate,
+	})
+	local tip = Kit.label({
+		Text = wave.tip,
+		TextScaled = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(10, 58),
+		Size = UDim2.new(1, -20, 0, 42),
+		ZIndex = 2,
+		Parent = plate,
+	})
+	Kit.make("UITextSizeConstraint", { MaxTextSize = 21, MinTextSize = 15, Parent = tip })
+end
+
 local function refresh()
 	local run, selection = Store.get("run"), Store.get("selection")
 	local visible = run ~= nil
@@ -95,7 +145,7 @@ local function refresh()
 	if not visible then
 		return
 	end
-	local key = tostring(run.runId)
+	local key = `{run.runId}:{run.character}`
 	for _, entry in run.preview do
 		key ..= `,{entry.monster}{entry.count}`
 	end
@@ -104,15 +154,22 @@ local function refresh()
 	end
 	shownKey = key
 	Kit.clear(holder)
-	Kit.title({
-		Text = if run.wave <= 1 then "FIRST WAVE" else "NEXT WAVE",
-		TextSize = 25,
-		TextColor3 = Kit.colors.gold,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Size = UDim2.fromOffset(WIDTH, 26),
-		LayoutOrder = 0,
-		Parent = holder,
-	})
+	local title = if run.wave <= 1 then "FIRST WAVE" else "NEXT WAVE"
+	local wave = RunInfo.wave(run.character, run.preview)
+	if wave then
+		buildHead(title, wave)
+	else
+		Kit.title({
+			Text = title,
+			TextSize = 25,
+			TextColor3 = Kit.colors.gold,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Size = UDim2.fromOffset(WIDTH, 26),
+			LayoutOrder = 0,
+			Parent = holder,
+		})
+	end
+	local rows = if wave then MAX - 1 else MAX
 	-- Bosses first, they decide what you build.
 	local list = {}
 	for _, entry in run.preview do
@@ -122,7 +179,7 @@ local function refresh()
 		end
 	end
 	for index, entry in list do
-		if index <= MAX then
+		if index <= rows then
 			buildRow(index, entry)
 		end
 	end
@@ -133,7 +190,7 @@ function WavePreview.start(root: Frame)
 		Name = "WavePreview",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 14, 1, -184), -- above FIGHT,
+		Position = UDim2.new(0, 14, 1, -200), -- above FIGHT and the strip of specials
 		Size = UDim2.fromOffset(WIDTH, (ROW + GAP) * MAX + 26),
 		Visible = false,
 		Parent = root,

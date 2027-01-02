@@ -9,34 +9,43 @@ local Store = require(script.Parent.Parent.Store)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local HeroIcon = require(script.Parent.HeroIcon)
+local Icons = require(script.Parent.Icons)
 local Toast = require(script.Parent.Toast)
 local TowerPanel = require(script.Parent.TowerPanel)
 
 local Specials = {}
 
-local SIZE = 82
-local MAX = 8
+local SIZE = 88 -- 44 real pixels and a little more on a small phone
+local GAP, PAD = 6, 3
+local BOTTOM = 98 -- above the cards of HeroBar
+local ARROW = 26
+local FACE = { view = { yaw = 18, pitch = 6, zoom = 1.7, rise = -0.18 }, bright = true }
 local WAITING = Color3.fromRGB(110, 170, 220)
 
-local row
+local row, screen, before, after
+local content = 0 -- width of all buttons together
 local entries = {}
 local entryKey
 
 -- A round portrait with ring and countdown. Also used for the hero you became.
 -- tick(seconds left, total seconds) keeps it up to date.
 function Specials.button(props: Kit.Props, heroId: string, level: number, skin: string?, onClick: () -> ())
-	props.Color = Kit.colors.paper
+	props.Color = Kit.colors.paperDark
 	local button = HudKit.round(props, onClick)
 	local portrait = HeroIcon.create({
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.84, 0.84),
+		Size = UDim2.fromScale(0.9, 0.9),
 		Parent = button,
-	}, heroId, level, skin)
+	}, heroId, level, skin, FACE)
+	local model = portrait:FindFirstChildOfClass("ViewportFrame")
+	if model then
+		Kit.make("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = model })
+	end
 	portrait:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0.5, 0)
 	local shade = Kit.make("Frame", {
 		BackgroundColor3 = Kit.colors.ink,
-		BackgroundTransparency = 0.38,
+		BackgroundTransparency = 0.7,
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = 2,
 		Parent = portrait,
@@ -44,12 +53,14 @@ function Specials.button(props: Kit.Props, heroId: string, level: number, skin: 
 	local _, setRing, setColor = HudKit.ring(button, WAITING, 3)
 	local number = Kit.title({
 		Text = "",
-		TextSize = 34,
+		TextSize = 44,
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = 4,
 		Parent = button,
 	})
-	local glow = Kit.glow(button, Kit.colors.gold, UDim2.fromScale(1.9, 1.9), -1)
+	local rim = button:FindFirstChildOfClass("UIStroke") :: UIStroke
+	local metal = rim:FindFirstChildOfClass("UIGradient") :: UIGradient
+	local glow = Kit.glow(button, Kit.colors.gold, UDim2.fromScale(1.5, 1.5), -1)
 	Kit.pulse(glow, 1.12)
 	local wasReady: boolean?
 	return button,
@@ -63,6 +74,9 @@ function Specials.button(props: Kit.Props, heroId: string, level: number, skin: 
 			if ready ~= wasReady then
 				shade.Visible, glow.Visible = not ready, ready
 				setColor(if ready then Kit.colors.gold else WAITING)
+				rim.Color = if ready then Kit.colors.gold else Kit.colors.edge
+				rim.Thickness = if ready then 5 else 2
+				metal.Enabled = not ready
 				if ready and wasReady ~= nil then
 					Kit.bump(portrait, 1.25)
 				end
@@ -106,8 +120,11 @@ local function groupsOf(run)
 			groups[tower.heroId] = group
 		end
 		group.count += 1
-		-- A stunned hero cannot act either.
-		local readyAt = math.max(tower.readyAt or 0, tower.stunnedUntil or 0)
+		if HudKit.left(tower.rootedUntil) > 0 then
+			group.rooted = true
+		end
+		-- A stunned or rooted hero cannot act either.
+		local readyAt = math.max(tower.readyAt or 0, tower.stunnedUntil or 0, tower.rootedUntil or 0)
 		if readyAt < group.readyAt then
 			group.readyAt, group.towerId, group.level, group.skin = readyAt, towerId, tower.level, tower.skin
 			group.total = HeroStats.specialCooldown(tower.heroId, tower.trait) / (run.speed or 1)
@@ -116,16 +133,56 @@ local function groupsOf(run)
 	return groups
 end
 
+-- Arrows beside the row when not every button fits. An arrow burns gold when a special that is ready hides there.
+local function arrows()
+	local first, last = row.AbsolutePosition.X, row.AbsolutePosition.X + row.AbsoluteSize.X
+	local hidden = { false, false }
+	local ready = { false, false }
+	for _, entry in entries do
+		local middle = entry.button.AbsolutePosition.X + entry.button.AbsoluteSize.X / 2
+		local side = if middle < first then 1 elseif middle > last then 2 else nil
+		if side then
+			hidden[side] = true
+			ready[side] = ready[side] or HudKit.left(entry.readyAt) <= 0
+		end
+	end
+	for side, arrow in { before, after } do
+		arrow.Visible = row.Visible and row.ScrollingEnabled and hidden[side]
+		arrow.TextColor3 = if ready[side] then Kit.colors.gold else Kit.colors.muted
+	end
+end
+
+local function layout()
+	local left, right = HudKit.corners()
+	local free = HudKit.width(screen) - left - right
+	local overflow = content > free
+	local width = if overflow then free - 2 * ARROW else content
+	local offset = HudKit.dock(screen, width, left, right)
+	row.Size = UDim2.fromOffset(width, SIZE + 2 * PAD)
+	row.Position = UDim2.new(0.5, offset, 1, -BOTTOM)
+	row.CanvasSize = UDim2.fromOffset(if overflow then content else 0, 0)
+	row.ScrollingEnabled = overflow
+	if not overflow then
+		row.CanvasPosition = Vector2.zero
+	end
+	local middle = -BOTTOM - SIZE / 2 - PAD
+	before.Position = UDim2.new(0.5, offset - width / 2 - ARROW / 2, 1, middle)
+	after.Position = UDim2.new(0.5, offset + width / 2 + ARROW / 2, 1, middle)
+end
+
 local function tick()
 	for _, entry in entries do
 		entry.tick(HudKit.left(entry.readyAt), entry.total)
 	end
+	arrows()
 end
 
 local function visibility()
 	local selection = Store.get("selection")
 	-- They hang over the lowest spots of the map, so they make room while the player picks one.
 	row.Visible = Store.get("fighting") ~= true and not (selection and selection.kind == "place")
+	layout()
+	arrows()
 end
 
 local function refresh(run)
@@ -135,7 +192,7 @@ local function refresh(run)
 	local groups, list, key = groupsOf(run), {}, {}
 	for _, heroId in Heroes.ORDER do
 		local group = groups[heroId]
-		if group and #list < MAX then
+		if group then
 			table.insert(list, group)
 			table.insert(key, `{heroId}:{group.level}:{group.skin}`)
 		end
@@ -163,14 +220,28 @@ local function refresh(run)
 			)
 			entry.count = Kit.title({
 				Text = "",
-				TextSize = 24,
-				Size = UDim2.fromOffset(34, 24),
-				Position = UDim2.new(1, -28, 1, -24),
+				TextSize = 28,
+				Size = UDim2.fromOffset(36, 28),
+				Position = UDim2.new(1, -34, 1, -28),
 				ZIndex = 5,
 				Parent = entry.button,
 			})
+			entry.rooted = Kit.make("Frame", {
+				Name = "Rooted",
+				BackgroundColor3 = Color3.fromRGB(54, 78, 34),
+				Size = UDim2.fromOffset(34, 34),
+				ZIndex = 6,
+				Visible = false,
+				Parent = entry.button,
+			}, { Kit.corner(6), Kit.rim(2, Color3.fromRGB(170, 220, 110)) })
+			Icons.create("roots", 28, {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				ZIndex = 7,
+				Parent = entry.rooted,
+			})
 			if index == 1 then
-				HudKit.key(entry.button, "Q", UDim2.fromScale(0.5, 0.02))
+				HudKit.key(entry.button, "Q", UDim2.new(0.5, 0, 0, 10))
 			end
 			entries[index] = entry
 		end
@@ -180,30 +251,56 @@ local function refresh(run)
 		local entry = entries[index]
 		entry.towerId, entry.readyAt, entry.total = group.towerId, group.readyAt, group.total
 		entry.count.Text = if group.count > 1 then `x{group.count}` else ""
+		entry.rooted.Visible = group.rooted == true
 	end
+	content = if #list > 0 then #list * (SIZE + GAP) - GAP + 2 * PAD else 0
+	layout()
 	tick()
 end
 
-function Specials.start(root: Frame)
-	row = Kit.make("Frame", {
-		Name = "Specials",
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -144),
-		Size = UDim2.fromOffset(0, SIZE),
-		AutomaticSize = Enum.AutomaticSize.X,
+local function arrow(root: Frame, text: string): TextLabel
+	return Kit.title({
+		Text = text,
+		TextSize = 44,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(ARROW, 60),
+		Visible = false,
 		Parent = root,
-	}, {
-		Kit.make("UIListLayout", {
-			FillDirection = Enum.FillDirection.Horizontal,
-			Padding = UDim.new(0, 12),
-			HorizontalAlignment = Enum.HorizontalAlignment.Center,
-			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
 	})
+end
+
+function Specials.start(root: Frame)
+	screen = root
+	row = Kit.scroll({
+		Name = "Specials",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -BOTTOM),
+		Size = UDim2.fromOffset(0, SIZE + 2 * PAD),
+		AutomaticCanvasSize = Enum.AutomaticSize.None,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		ScrollBarThickness = 0,
+		Parent = root,
+	})
+	Kit.padding(PAD).Parent = row
+	Kit.make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		Padding = UDim.new(0, GAP),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Parent = row,
+	})
+	before, after = arrow(root, "<"), arrow(root, ">")
 	Store.observe("run", refresh)
 	Store.observe("selection", visibility)
 	Store.observe("fighting", visibility)
+	Store.observe("events", function(events)
+		for _, event in events or {} do
+			if event.t == "rooted" or event.t == "freed" then
+				refresh(Store.get("run"))
+				return
+			end
+		end
+	end)
+	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	task.spawn(function()
 		while true do
 			task.wait(0.1)

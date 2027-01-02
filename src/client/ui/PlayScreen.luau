@@ -10,6 +10,7 @@ local HeroPick = require(script.Parent.HeroPick)
 local Icons = require(script.Parent.Icons)
 local Kit = require(script.Parent.Kit)
 local MapArt = require(script.Parent.MapArt)
+local RunInfo = require(script.Parent.RunInfo)
 local ModelView = require(script.Parent.ModelView)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
@@ -197,6 +198,36 @@ local function facts(mapId: string)
 	end
 end
 
+-- What changes on this difficulty, in the place of the description: a name and one sentence.
+local function ruleCard(rule, color: Color3)
+	local card = ScreenUtil.card({
+		Name = "Rule",
+		Position = UDim2.fromOffset(PAD, 178),
+		Size = UDim2.fromOffset(INNER, 88),
+		Parent = plan,
+	}, color, true)
+	Icons.create(RunInfo.ruleIcon(rule.id), 44, { Position = UDim2.fromOffset(8, 22), Parent = card })
+	ScreenUtil.line({
+		Text = rule.name,
+		TextSize = 25,
+		TextColor3 = Kit.colors.gold,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(60, 3),
+		Size = UDim2.new(1, -68, 0, 28),
+		Parent = card,
+	})
+	local sentence = Kit.label({
+		Text = rule.text or "",
+		TextScaled = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Position = UDim2.fromOffset(60, 32),
+		Size = UDim2.new(1, -68, 0, 53),
+		Parent = card,
+	})
+	Kit.make("UITextSizeConstraint", { MaxTextSize = 20, MinTextSize = 14, Parent = sentence })
+end
+
 local function renderPlan()
 	local id = if selected.endless then endlessMap() else selected.mapId
 	local def = Maps.defs[id]
@@ -211,15 +242,20 @@ local function renderPlan()
 		Size = UDim2.fromOffset(INNER, 70),
 		Parent = plan,
 	})
-	text({
-		Text = if selected.endless then `This week: {def.name}. Hold as long as you can.` else def.blurb,
-		TextSize = 21,
-		TextColor3 = Kit.colors.muted,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Position = UDim2.fromOffset(PAD, 178),
-		Size = UDim2.fromOffset(INNER, 46),
-	})
-	facts(id)
+	local rule = if selected.endless then nil else RunInfo.rule(id, selected.difficultyId)
+	if rule then
+		ruleCard(rule, Difficulties.defs[selected.difficultyId].color)
+	else
+		text({
+			Text = if selected.endless then `This week: {def.name}. Hold as long as you can.` else def.blurb,
+			TextSize = 21,
+			TextColor3 = Kit.colors.muted,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			Position = UDim2.fromOffset(PAD, 178),
+			Size = UDim2.fromOffset(INNER, 46),
+		})
+		facts(id)
+	end
 	if selected.endless then
 		local profile = Store.get("profile")
 		text({
@@ -473,6 +509,13 @@ function PlayScreen.start()
 		-- The Endless screen sends the player here with its mode already chosen.
 		selected.endless = Store.get("playEndless") == true
 		Store.set("playEndless", nil)
+		-- The finale sends the player here with a battle already chosen.
+		local preset = Store.get("playPreset")
+		Store.set("playPreset", nil)
+		if preset and Maps.get(preset.mapId) and Difficulties.defs[preset.difficultyId] then
+			selected.mapId, selected.difficultyId = preset.mapId, preset.difficultyId
+			selected.endless = false
+		end
 	end)
 	Store.observe("lobby", function()
 		view.render()
