@@ -8,6 +8,7 @@ local HeroStats = require(Shared.HeroStats)
 local Store = require(script.Parent.Parent.Store)
 local HeroView = require(script.Parent.Parent.world.HeroView)
 local Banner = require(script.Parent.Banner)
+local CornerMenu = require(script.Parent.CornerMenu)
 local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
@@ -180,7 +181,7 @@ end
 local function update()
 	local profile, run = Store.get("profile"), Store.get("run")
 	local name, text, target
-	if profile and run and not Store.get("result") and not Banner.showing() then
+	if profile and run and not Store.get("result") and not Banner.showing() and not CornerMenu.isOpen() then
 		name, text, target = nextHint(profile, run)
 	end
 	gui.Enabled = name ~= nil

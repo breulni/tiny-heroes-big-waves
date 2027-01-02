@@ -221,4 +221,9 @@ function CornerMenu.start(root: Frame)
 	end)
 end
 
+-- Is the list open? Tips stay out of its way.
+function CornerMenu.isOpen(): boolean
+	return ui.shield ~= nil and ui.shield.Visible
+end
+
 return CornerMenu

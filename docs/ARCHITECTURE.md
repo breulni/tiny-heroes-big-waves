@@ -112,7 +112,11 @@ Name of the open lobby screen: nil, "Play", "Team", "Summon", "Shop", "Daily", "
 | endlessBoard | | { week, entries = { { rank, name, score } }, mine } |
 
 There is no remote for walking: the server reads the position of the avatar, limits its speed and decides every hit.
-`SeeThrough` makes models between the camera and the own hero glassy; `GroundRing` draws the ring under a hero, a
+`SeeThrough` clears what stands between the camera and the own hero (defenders go, their stone stays); `HeroMark` is the
+ring, glow and outline of the own hero; `Glance` turns the camera to your own big attack when it lands out of view;
+`Detail` decides what an old phone leaves out; `BossWarnings` draws what a boss winds up; `Comfort` holds the switches
+for shaking, flashes and hit stop. `MonsterView` shifts monsters sideways for the eye only: hits are decided on the path.
+Shared rules of a fight live in `config/Rules` and `config/WaveKinds`; `GroundRing` draws the ring under a hero, a
 champion and a boss slam; `Shake` is camera shake.
 
 ## 3D conventions

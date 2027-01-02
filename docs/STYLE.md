@@ -38,9 +38,10 @@ Shattered Crown: paarse storm. Lobby: blauwe avond met goud licht. Pad en plekke
 ## Fantasyfilm-poster (fase 11)
 - **Licht:** één zon of maan, achter de speler als hij de arena in kijkt (`GeographicLatitude` 41 tot 44 in `MapLighting`). Warm licht, koele schaduw. Gloed alleen op vuur, magie en kristal.
 - **Weg:** lichter dan de grond, met een lage dichte stoeprand (`edgeStones` in `PathBuilder`). Losse steentjes lezen van boven als ruis, dat is geprobeerd.
-- **Plekken:** een heldere ring (blauw gewoon, goud op een heuvel) bij het bouwen. Tijdens het vechten een vage steen, op een oude telefoon helemaal weg.
+- **Plekken:** een heldere ring (blauw gewoon, goud op een heuvel) bij het bouwen. Tijdens het vechten zijn lege plekken weg.
 - **Rood op de grond is altijd gevaar.** Eigen aanvallen zijn goud of groen, scheuren violet of blauw. Ook scenery mag geen rood op de grond hebben.
-- **Held:** een derde groter dan gewoon, gekleurde ring, eigen lamp en omtrek. Wat tussen camera en held staat wordt glas (`SeeThrough`): verdedigers bijna helemaal, monsters en bazen half.
+- **Held:** anderhalf keer zo groot als gewoon, gekleurde ring met een wijzer, een zachte gloed achter zich (ook op een oude telefoon) en een omtrek die door alles heen schijnt (`HeroMark`). Een verdediger tussen camera en held verdwijnt en laat zijn steen achter: half doorzichtig leek kapot, een losse voet leek een gat (`SeeThrough`).
+- **Horde:** monsters lopen naast elkaar, niet achter elkaar, en stromen om een held heen. Dat is alleen het scherm; voor de server lopen ze op het midden van de weg (`MonsterView.around`).
 - **Camera:** dicht op de held (21 studs), verder weg bij een baas (32). Landt je eigen speciale aanval buiten beeld, dan draait de camera rustig mee (`Glance`). Dat gaat uit samen met het schudden.
 - **Speciale aanvallen:** een vorm die je herkent (rotspunten, pijlen uit de lucht, een vallende rots met vuur, zuilen van licht) met een dikke ring op de grond, hoog achter de held en laag voor de camera.
 - **Figuren:** een lichte vulling via één `Highlight` op de hele map met monsters en één op die met verdedigers. Nooit één per figuur, elke Highlight tekent alles nog eens.

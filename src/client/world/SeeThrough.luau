@@ -25,7 +25,7 @@ local function paint(model, transparency)
 		return
 	end
 	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") and not part:GetAttribute("Ring") then
+		if part:IsA("BasePart") then
 			part.LocalTransparencyModifier = transparency
 		end
 	end
@@ -44,8 +44,8 @@ local function blocks(model, eye: Vector3, focus: Vector3, close: number, behind
 	return (eye + line.Unit * along - spot).Magnitude < reach
 end
 
--- A defender between the camera and you steps out of the picture; its base stays, so you know it is there.
--- Half a ghost looked broken.
+-- A defender between the camera and you steps out of the picture and leaves the stone it stands on.
+-- Half a ghost looked broken, and its dark base alone looked like a hole.
 local function inFront(model, eye: Vector3, focus: Vector3): boolean
 	local flat = (focus - eye) * Vector3.new(1, 0, 1)
 	local to = (model:GetPivot().Position - eye) * Vector3.new(1, 0, 1)
