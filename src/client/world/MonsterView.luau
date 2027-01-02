@@ -256,8 +256,8 @@ function MonsterView.hit(id: number, power: number, from: Vector3?, stop: number
 	monster.stop = stop or 0
 	monster.flashed = true
 	-- everybody shoots at a boss: blinking on every hit it would hardly show its own face
-	if not monster.def.boss or power > 1 or now - (monster.whiteAt or 0) > BOSS_BLINK then
-		monster.whiteAt = now
+	if not monster.def.boss or power > 1 or now - (monster.tintedAt or 0) > BOSS_BLINK then
+		monster.tintedAt = now
 		flash(monster, power > 1)
 	end
 end

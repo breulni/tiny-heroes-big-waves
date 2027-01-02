@@ -285,8 +285,8 @@ function handlers.braceBreak(event)
 	end)
 end
 
-function handlers.rooted(event, run)
-	RuleView.rooted(event.tower, event.time / run.speed)
+function handlers.rooted(event)
+	RuleView.rooted(event.tower, event.time)
 end
 
 function handlers.freed(event)
