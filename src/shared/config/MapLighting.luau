@@ -58,7 +58,7 @@ return {
 			Glare = 0.2,
 			Haze = 1.6,
 		},
-		ColorCorrection = grade(c(255, 236, 220), 0.1, 0.16, -0.01),
+		ColorCorrection = grade(c(255, 238, 224), 0.1, 0.12, 0.02),
 		Bloom = bloom(0.5, 1.7),
 		Sky = { SunAngularSize = 16, StarCount = 0 },
 		-- colour of the terrain materials
@@ -198,7 +198,7 @@ return {
 	SunTombs = {
 		Lighting = {
 			ColorShift_Top = c(100, 52, 0),
-			ExposureCompensation = 0.02,
+			ExposureCompensation = -0.08,
 			EnvironmentDiffuseScale = 0.3,
 			EnvironmentSpecularScale = 0.2,
 			ClockTime = 14.8,
@@ -215,7 +215,7 @@ return {
 			Glare = 0.2,
 			Haze = 2.4,
 		},
-		ColorCorrection = grade(c(255, 240, 220), 0.1, 0.26, -0.02),
+		ColorCorrection = grade(c(255, 244, 232), -0.02, 0.22, 0),
 		Bloom = bloom(0.55, 1.6),
 		Sky = { SunAngularSize = 18, StarCount = 0 },
 		Land = {
@@ -248,7 +248,7 @@ return {
 			Glare = 0,
 			Haze = 1.6,
 		},
-		ColorCorrection = grade(c(240, 244, 255), 0.04, 0.27, 0.03),
+		ColorCorrection = grade(c(244, 246, 255), -0.1, 0.2, 0.05),
 		Bloom = bloom(0.7, 1.4),
 		Sky = { StarCount = 5000, MoonAngularSize = 0 },
 		Land = {

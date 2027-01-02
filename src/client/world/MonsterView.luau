@@ -1,10 +1,12 @@
 -- Draws the monsters the server simulates: moves them smoothly between snapshots, shows hits and hands the dead over.
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.config.Maps)
 local Monsters = require(Shared.config.Monsters)
 local PathMath = require(Shared.PathMath)
 local MonsterModels = require(Shared.models.MonsterModels)
+local Players = game:GetService("Players")
 local Comfort = require(script.Parent.Comfort)
 local Detail = require(script.Parent.Detail)
 local Effects = require(script.Parent.Effects)
@@ -28,8 +30,10 @@ local HIT_PAUSE = 0.4 -- burning monsters lose health every snapshot, don't let 
 -- of highlights, so a few of them take turns.
 local FLASHES, FLASH_TIME = 5, 0.08
 local FLASH, FLASH_HEAVY = Color3.fromRGB(255, 176, 90), Color3.fromRGB(255, 112, 40)
+local ABREAST = 1.5 -- studs a monster walks beside the middle of the road: a horde, not a train
 local SLOWED, HELD, SHIELDED, ENRAGED = 1, 2, 8, 16
 
+local ELBOW = 3 -- studs a hero keeps free around itself: the horde flows past on both sides
 local folder: Folder
 local origin = Vector3.zero
 local paths = {}
@@ -53,6 +57,16 @@ local function newModel(kind)
 	end
 	local template = templates[kind]
 	return template.model:Clone(), template.color, template.height
+end
+
+-- A mesh without its texture is a pale clay figure: fetch everyone who walks here before the first wave, bosses first.
+local function warm(mapId: string)
+	local roster = Maps.defs[mapId].monsters
+	for _, kind in { roster.final, roster.mini, roster.basic, roster.fast, roster.tank } do
+		local model = newModel(kind)
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { model })
+		model:Destroy()
+	end
 end
 
 -- The moving pieces with their resting pose, and every mesh with its texture for the way it dies.
@@ -133,6 +147,7 @@ function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
 	if size ~= figures then
 		figures, templates = size, {}
 	end
+	task.spawn(warm, mapId)
 	for i, points in Maps.defs[mapId].paths do
 		paths[i] = PathMath.compile(points)
 	end
@@ -146,9 +161,9 @@ function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
 			rim.Name = "Rim"
 			rim.DepthMode = Enum.HighlightDepthMode.Occluded
 			rim.FillColor = Color3.fromRGB(255, 236, 214)
-			rim.FillTransparency = 0.82
+			rim.FillTransparency = 0.74
 			rim.OutlineColor = Color3.fromRGB(255, 232, 206)
-			rim.OutlineTransparency = 0.5
+			rim.OutlineTransparency = 0.25
 			rim.Adornee = folder
 			rim.Parent = Effects.folder()
 			Detail.onLean(function()
@@ -187,6 +202,8 @@ function MonsterView.spawn(event)
 		phase = (event.id % 7) * 0.9,
 		gait = gait,
 		stride = stride,
+		sidestep = 0,
+		beside = if def.boss then 0 else ((event.id * 0.618) % 1 * 2 - 1) * ABREAST / math.sqrt(def.size),
 		look = nil,
 		skins = skins,
 		hitAt = -100,
@@ -396,6 +413,39 @@ local function footstep(monster, s, position)
 	end
 end
 
+local heroes = {} -- where the heroes of the players stand, once per frame
+local function gatherHeroes()
+	table.clear(heroes)
+	for _, player in Players:GetPlayers() do
+		local character = player:GetAttribute("Hero") and player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root then
+			table.insert(heroes, root.Position)
+		end
+	end
+end
+
+-- How far sideways this one steps to walk around a hero. Only on the screen: for the server it stays on its path.
+local function around(monster, spot: Vector3, along: Vector3): number
+	if monster.def.boss or monster.def.flying then
+		return 0
+	end
+	local room = ELBOW + monster.def.size * 0.5
+	local shift = 0
+	for _, hero in heroes do
+		local to = spot - hero
+		local ahead = to.X * along.X + to.Z * along.Z
+		local across = -to.X * along.Z + to.Z * along.X
+		if math.abs(ahead) < room then
+			local need = math.sqrt(room * room - ahead * ahead) - math.abs(across)
+			if need > 0 then
+				shift += if across >= 0 then need else -need
+			end
+		end
+	end
+	return shift
+end
+
 function MonsterView._place(monster, clock)
 	local x, z, dx, dz = PathMath.at(monster.path, monster.dist)
 	local direction = Vector3.new(dx, 0, dz)
@@ -436,7 +486,10 @@ function MonsterView._place(monster, clock)
 	end
 
 	local y = lift + (if monster.def.flying then Maps.FLY_HEIGHT else 0)
-	local ground = origin + Vector3.new(x, 0, z)
+	local along = if look.Magnitude > 0.05 then look.Unit else Vector3.xAxis
+	local ground = origin + Vector3.new(x - along.Z * monster.beside, 0, z + along.X * monster.beside)
+	monster.sidestep += (around(monster, ground, along) - monster.sidestep) * 0.2
+	ground += Vector3.new(-along.Z, 0, along.X) * monster.sidestep
 	local frame = CFrame.lookAlong(ground + push + Vector3.new(0, y, 0), look) * tilt
 	monster.model:PivotTo(frame)
 	local flap = math.sin(clock * 14 + monster.phase) * 0.75
@@ -479,6 +532,7 @@ end
 function MonsterView.step(real: number, speed: number)
 	local clock = Effects.clock()
 	local dt = real * Effects.timeScale()
+	gatherHeroes()
 	for id, monster in monsters do
 		-- Snapshots do arrive but this one is no longer in them. A frozen app or lost packets don't count.
 		if lastSnapshotAt - monster.seen > LOST_AFTER then

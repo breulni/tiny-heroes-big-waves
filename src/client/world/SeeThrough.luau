@@ -1,13 +1,13 @@
 -- While you are a hero, whatever stands between the camera and you turns glassy instead of blocking the view.
+local Detail = require(script.Parent.Detail)
+
 local SeeThrough = {}
 
 local EVERY = 0.1
 local FOLDERS = { "Heroes", "Monsters" }
-local CLOSE = 3 -- studs around the line from the camera to the hero, on top of the size of the model
-local BEHIND = 6 -- things this far in front of the hero stay solid
-local GLASS = 0.8
+local BESIDE = 1.6 -- studs a defender may stand beside that line, on top of its own width
 -- monsters crowd around you: the ones right before your hero turn to light glass, so you never lose yourself
-local CROWD = { close = 0.8, behind = 1, glass = 0.55 }
+local CROWD = { close = 0.8, behind = 1, glass = 0.7 }
 local BOSS_GLASS = 0.45 -- you have to see what a boss winds up; the outline of the hero shines through it
 local BOSS_HEIGHT = 11
 -- Scenery right in front of the camera, like the posts of a gate, goes away completely.
@@ -25,7 +25,7 @@ local function paint(model, transparency)
 		return
 	end
 	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") then
+		if part:IsA("BasePart") and not part:GetAttribute("Ring") then
 			part.LocalTransparencyModifier = transparency
 		end
 	end
@@ -42,6 +42,19 @@ local function blocks(model, eye: Vector3, focus: Vector3, close: number, behind
 		return false
 	end
 	return (eye + line.Unit * along - spot).Magnitude < reach
+end
+
+-- A defender between the camera and you steps out of the picture; its base stays, so you know it is there.
+-- Half a ghost looked broken.
+local function inFront(model, eye: Vector3, focus: Vector3): boolean
+	local flat = (focus - eye) * Vector3.new(1, 0, 1)
+	local to = (model:GetPivot().Position - eye) * Vector3.new(1, 0, 1)
+	local along = to:Dot(flat.Unit)
+	if along > flat.Magnitude - 2 or along < -4 then
+		return false
+	end
+	local size = model:GetExtentsSize()
+	return (to - flat.Unit * along).Magnitude < BESIDE + math.min(size.X, size.Z) / 2
 end
 
 -- The upright things in the arena of this run, collected once per arena.
@@ -102,18 +115,17 @@ function SeeThrough.update(focus: Vector3?)
 				local monster = name == "Monsters"
 				local boss = monster and model:GetExtentsSize().Y > BOSS_HEIGHT
 				local crowd = monster and not boss
-				if
-					blocks(
-						model,
-						eye,
-						focus,
-						if crowd then CROWD.close else CLOSE,
-						if crowd then CROWD.behind else BEHIND
-					)
-				then
+				local hides
+				if crowd then
+					-- every glassy monster is a few draws of its own, too many for an old phone
+					hides = not Detail.isLean() and blocks(model, eye, focus, CROWD.close, CROWD.behind)
+				else
+					hides = inFront(model, eye, focus)
+				end
+				if hides then
 					wanted[model] = true
 					if not glassy[model] then
-						paint(model, if boss then BOSS_GLASS elseif crowd then CROWD.glass else GLASS)
+						paint(model, if boss then BOSS_GLASS elseif crowd then CROWD.glass else 1)
 					end
 				end
 			end

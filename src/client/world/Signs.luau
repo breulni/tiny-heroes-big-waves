@@ -1,5 +1,6 @@
 -- Things that stay for a while: thin rings on the ground, little signs over heads and plain parts. All of them are
 -- pooled: take one, set it up, and give it back with drop when it is done.
+local Detail = require(script.Parent.Detail)
 local Effects = require(script.Parent.Effects)
 
 local Signs = {}
@@ -113,6 +114,9 @@ local function piece(parent, x, y, w, h, turn)
 	frame.Rotation = turn or 0
 	frame.BorderSizePixel = 0
 	frame.Parent = parent
+	if Detail.isLean() then
+		return frame -- without edges a whole sign is one draw instead of six
+	end
 	local line = Instance.new("UIStroke")
 	line.Color = INK
 	line.Thickness = 1

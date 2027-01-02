@@ -10,10 +10,10 @@ local STEP = 12 -- studs between two kinks
 -- above the floor plates, below the road (0.075)
 local Y = 0.05
 local WALL = rgb(9, 8, 17)
-local RIM = 0.45 -- studs of dark edge, also where a crack is thin
+local RIM = 0.25 -- studs of dark edge, also where a crack is thin
 local THIN = Data.THIN
-local VIOLET = { deep = rgb(22, 12, 40), glow = rgb(104, 66, 158) } -- never red: red on the ground is danger
-local CYAN = { deep = rgb(8, 22, 44), glow = rgb(48, 112, 144) }
+local VIOLET = { deep = rgb(44, 30, 72), glow = rgb(90, 68, 144) } -- never red: red on the ground is danger
+local CYAN = { deep = rgb(22, 48, 78), glow = rgb(54, 100, 138) }
 local LIGHT = { violet = VIOLET, cyan = CYAN }
 
 -- Cuts long stretches in pieces with a kink and an own width, so a crack never looks drawn with a ruler.
@@ -98,7 +98,7 @@ function Rifts.build(ctx)
 		local light = LIGHT[rift[1]]
 		-- dark at the lips and white hot in the middle: molten light deep down, not a painted ribbon
 		strip(host, list, widths, -0.5, -0.16, -RIM, light.deep)
-		strip(host, list, widths, -0.16, 0.16, 0, light.glow, { LightEmission = 0.25 })
+		strip(host, list, widths, -0.16, 0.16, 0, light.glow, { LightEmission = 0.1 })
 		strip(host, list, widths, 0.16, 0.5, RIM, light.deep)
 	end
 end

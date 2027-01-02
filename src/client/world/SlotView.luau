@@ -7,15 +7,12 @@ local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
 local Kit = require(script.Parent.Parent.ui.Kit)
 local Toast = require(script.Parent.Parent.ui.Toast)
-local Detail = require(script.Parent.Detail)
 local Boards = require(script.Parent.Boards)
 local Effects = require(script.Parent.Effects)
 local GroundRing = require(script.Parent.GroundRing)
 local Sound = require(script.Parent.Sound)
 
 local SlotView = {}
-
-local FAINT = 0.62
 
 local origin = Vector3.zero
 local slots = {}
@@ -76,8 +73,8 @@ local function placingRange(index)
 	return HeroStats.form(selection.heroId, 1, owned and owned.trait, SlotView.high(index)).range
 end
 
--- While you build the rings in the stones glow. While you fight an empty stone is a faint worn mark in the ground, so
--- the eye goes to what moves. A stone on a hill stays, it is part of the rock.
+-- While you build the rings in the stones glow. While you fight an empty stone is gone, so the eye goes to what
+-- moves. A stone on a hill stays, it is part of the rock.
 local function glow()
 	local calm = Store.get("fighting") == true
 	local run = Store.get("run")
@@ -95,10 +92,7 @@ local function glow()
 				if part.Name == "Rune" then
 					part.Transparency = if calm then 1 else 0
 				elseif part.Name == "Top" then
-					part.LocalTransparencyModifier = if not quiet
-						then 0
-						elseif Detail.isLean() then 1
-						else FAINT
+					part.LocalTransparencyModifier = if quiet then 1 else 0
 				end
 			end
 		end

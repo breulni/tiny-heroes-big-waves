@@ -1,10 +1,12 @@
 -- The bar over a monster; bosses get a bigger one with their name.
 local Kit = require(script.Parent.Parent.ui.Kit)
+local Detail = require(script.Parent.Detail)
 
 local HealthBar = {}
 
 local BLOOD, WOUNDED = Color3.fromRGB(214, 48, 48), Color3.fromRGB(255, 120, 40)
 local SHIELD = Color3.fromRGB(120, 215, 255)
+local NEAR = 42 -- studs from the camera: an old phone only draws the bars of the monsters around you, each is four draws
 
 function HealthBar.create(model: Model, height: number, def): (BillboardGui, Frame)
 	local boss = def.boss
@@ -20,6 +22,9 @@ function HealthBar.create(model: Model, height: number, def): (BillboardGui, Fra
 		Enabled = boss ~= nil,
 		Adornee = model.PrimaryPart,
 	})
+	if not boss and Detail.isLean() then
+		gui.MaxDistance = NEAR
+	end
 	local back = Kit.make("Frame", {
 		Name = "Back",
 		Position = UDim2.fromScale(0, if boss then 0.66 else 0),

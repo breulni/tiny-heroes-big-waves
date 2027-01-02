@@ -7,7 +7,7 @@ local Gear = require(Shared.models.Gear)
 
 local Avatars = {}
 
-local SIZE = 1.32 -- a hero of the players stands a head above the horde
+local SIZE = 1.48 -- a hero of the players stands a head above the horde
 
 local function rootOf(player: Player?): BasePart?
 	local character = player and player.Character
