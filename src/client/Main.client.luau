@@ -12,15 +12,33 @@ local function localRun(run)
 	for _, tower in run.towers do
 		tower.readyAt = now + tower.readyIn
 		tower.stunnedUntil = now + (tower.stunnedLeft or 0)
+		tower.rootedUntil = now + (tower.rootedLeft or 0)
 		towers[tower.id] = tower
 	end
 	run.towers = towers
 	run.overdriveUntil = now + (run.overdriveLeft or 0)
+	run.stormUntil = now + (run.stormLeft or 0)
 	run.prepEnds = now + (run.prepLeft or 0) / (run.speed or 1)
 	if run.relicChoice then
 		run.relicChoice.endsAt = now + run.relicChoice.left
 	end
 	return run
+end
+
+-- Roots and sandstorms start and end between two full pushes; the events keep the run table up to date. Their
+-- times are game seconds, like every duration in an event.
+local function applyEvents(run, events)
+	local speed = run.speed or 1
+	for _, event in events do
+		if event.t == "rooted" or event.t == "freed" then
+			local tower = run.towers[event.tower]
+			if tower then
+				tower.rootedUntil = if event.t == "rooted" then os.clock() + (event.time or 14) / speed else 0
+			end
+		elseif event.t == "storm" then
+			run.stormUntil = if event.on then os.clock() + (event.time or 0) / speed else 0
+		end
+	end
 end
 
 local waiting = {}
@@ -36,6 +54,10 @@ local function onPush(channel, data)
 			Store.set("run", run)
 		end
 	elseif channel == "events" then
+		local run = Store.get("run")
+		if run then
+			applyEvents(run, data)
+		end
 		RunView.events(data)
 		Store.set("events", data) -- the screens listen here
 	else

@@ -135,7 +135,7 @@ local function point(target)
 	arrow.Visible = x ~= nil
 	if not x then
 		holder.Size = UDim2.fromOffset(WIDTH, HEIGHT)
-		holder.Position = UDim2.new(0.5, 0, 1, -200)
+		holder.Position = UDim2.new(0.5, 0, 1, -258)
 		return
 	end
 	if typeof(target) == "Instance" and target:IsDescendantOf(HudKit.anchors.panel) then

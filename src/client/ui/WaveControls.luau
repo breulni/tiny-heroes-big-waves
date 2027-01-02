@@ -121,7 +121,7 @@ function WaveControls.start(root: Frame)
 	HudKit.key(ui.start, "F", UDim2.fromScale(0, 0))
 	ui.countdown = Kit.title({
 		Text = "",
-		TextSize = 25,
+		TextSize = 29,
 		AnchorPoint = Vector2.new(1, 1),
 		Size = UDim2.fromOffset(262, 28),
 		Parent = root,

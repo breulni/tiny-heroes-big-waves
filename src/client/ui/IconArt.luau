@@ -616,4 +616,39 @@ IconArt.icons.boss = {
 }
 IconArt.icons.daily = IconArt.icons.chest
 
+-- A watchtower: "your defenders".
+IconArt.icons.tower = {
+	"aab4c6",
+	{
+		"FILL m 12,5 22,5 22,13 27,13 27,5 37,5 37,13 42,13 42,5 52,5 52,22 12,22",
+		"FILL d 17,22 47,22 50,60 14,60",
+		"fill m 17,22 32,22 32,60 14,60",
+		"fill l 12,5 22,5 22,10 12,10",
+		"fill ink 27,60 27,46 32,40 37,46 37,60",
+		"line d 3 13,21 51,21",
+	},
+}
+-- Roots that grab a defender.
+IconArt.icons.roots = {
+	"8fbf5a",
+	{
+		"LINE m 7 10,62 18,44 14,28 24,18",
+		"LINE m 7 32,62 30,42 38,28 32,6",
+		"LINE m 7 54,62 46,46 52,30 42,20",
+		"LINE d 5 18,44 30,42 46,46",
+		"line l 3 14,28 8,18",
+		"line l 3 38,28 48,14",
+	},
+}
+-- A sandstorm.
+IconArt.icons.storm = {
+	"e0b060",
+	{
+		"LINE m 7 6,16 40,16 48,10",
+		"LINE l 7 12,30 54,30 60,36",
+		"LINE m 7 4,44 44,44 52,50",
+		"LINE d 7 16,57 38,57",
+	},
+}
+
 return IconArt
