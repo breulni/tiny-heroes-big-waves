@@ -177,6 +177,26 @@ function PathBuilder.build(parent, map, style, onLand: boolean?)
 	end
 end
 
+-- On terrain: soft dark blotches instead of a straight sheet.
+local function shadow(parent, along, from, to)
+	for t = from + 4, to, 9 do
+		local sheet = Props.part(
+			parent,
+			Vector3.new(17, 0.05, 17),
+			along * CFrame.new(0, 0.05 + t % 4 * 0.004, -t),
+			Color3.new()
+		)
+		sheet.Transparency = 1
+		flat(sheet)
+		local decal = Instance.new("Decal")
+		decal.Texture = Props.SCORCH
+		decal.Face = Enum.NormalId.Top
+		decal.Color3 = Color3.fromRGB(16, 13, 12)
+		decal.Transparency = 0.15
+		decal.Parent = sheet
+	end
+end
+
 -- Soil and fallen stones over the part of a road only this path uses, so players see where the next attack
 -- will come from and that nobody walks there yet. The cobbles keep showing through.
 function PathBuilder.overgrow(parent, map, index, style)
@@ -187,19 +207,23 @@ function PathBuilder.overgrow(parent, map, index, style)
 		if run.path == index and run.wave > 1 then
 			local along = CFrame.lookAt(run.a, run.b)
 			local from, to = span(run, WIDTH / 2)
-			local film = block(
-				parent,
-				along,
-				0,
-				0.06,
-				-(from + to) / 2,
-				WIDTH,
-				0.12,
-				to - from,
-				soil,
-				style.shoulderMaterial
-			)
-			flat(film).Transparency = 0.3
+			if style.land then
+				shadow(parent, along, from, to)
+			else
+				local film = block(
+					parent,
+					along,
+					0,
+					0.06,
+					-(from + to) / 2,
+					WIDTH,
+					0.12,
+					to - from,
+					soil,
+					style.shoulderMaterial
+				)
+				flat(film).Transparency = 0.3
+			end
 			for t = from + rng:NextNumber(5, 8), to - 2, 30 do
 				local cf = along
 					* CFrame.new(rng:NextNumber(-2.6, 2.6), -0.3, -t)

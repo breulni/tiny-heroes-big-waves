@@ -34,6 +34,25 @@ Theme.style = {
 	gateMaterial = Enum.Material.Cobblestone,
 	gateTrim = rgb(34, 42, 62),
 	gateGlow = rgb(60, 170, 230),
+	land = {
+		seed = 21,
+		hills = 14,
+		peaks = 120,
+		rough = 1.2,
+		snow = 20,
+		ground = SNOW,
+		dirt = Enum.Material.Glacier,
+		road = Enum.Material.Cobblestone,
+		verge = Enum.Material.Ground,
+		rock = Enum.Material.Slate,
+		top = SNOW,
+		flat = Enum.Material.Ice,
+		-- the frozen sea behind the street and around the wreck
+		flats = function(x, z)
+			local shore = math.noise(x / 14, z / 14, 4.5) * 9
+			return z < -66 + shore or (x < -70 + shore and math.abs(z - 2) < 22 + shore)
+		end,
+	},
 }
 
 -- { key, x, z, yaw (0 faces the camera), scale }
@@ -94,33 +113,11 @@ Theme.backdrop = {
 
 local LAMP = rgb(255, 206, 128)
 local WINDOW = rgb(255, 160, 72)
--- above 1 on purpose: a decal this bright looks lit
-local POOL = rgb(520, 270, 110)
+local POOL = rgb(255, 130, 60)
 local GLOW = rgb(70, 420, 360)
-local ICE = rgb(104, 142, 172)
 
--- Overlapping turned slabs give the ice a broken shoreline instead of a straight one.
+-- The sea is frozen in the terrain; these floes stand on it.
 local function seaIce(ctx)
-	local function slab(x, z, width, depth, yaw, y, color)
-		local size = Vector3.new(width, 0.1, depth)
-		local part = Props.part(ctx.ground, size, Props.at(x, z, yaw, y - 0.05), color, Enum.Material.Glacier)
-		part.CastShadow = false
-	end
-	for i, s in
-		{
-			{ -88, 1, 52, 22, 6 },
-			{ -84, 1, 30, 30, 38 },
-			{ -97, 3, 34, 34, 62 },
-			{ -110, -3, 36, 36, 25 },
-			{ -124, 4, 40, 44, 50 },
-			{ 0, -112, 340, 80, 0 },
-			{ -80, -78, 90, 26, 7 },
-			{ 0, -76, 70, 26, -5 },
-			{ 80, -78, 90, 30, -8 },
-		}
-	do
-		slab(s[1], s[2], s[3], s[4], s[5], 0.012 + i * 0.002, ICE)
-	end
 	-- floes tilted up where the hull broke through
 	for i, f in
 		{
@@ -207,7 +204,7 @@ function Theme.decorate(ctx)
 	seaIce(ctx)
 	Dressing.props(ctx, Theme.props)
 	Dressing.backdrop(ctx, Theme.backdrop)
-	Dressing.ridges(ctx, { rgb(58, 76, 108), rgb(86, 112, 150), rgb(196, 212, 236) })
+	Props.skyline(parent, rgb(50, 104, 130), rgb(16, 26, 58), 460, 560)
 	whale(ctx, 30, 37, -8)
 	lamp(ctx, 84, -22, 26)
 
@@ -244,7 +241,7 @@ function Theme.decorate(ctx)
 	end
 
 	-- wind packed snow and bare frozen earth
-	local pale, deep = rgb(330, 360, 420), rgb(66, 84, 122)
+	local pale, deep = rgb(226, 236, 255), rgb(66, 84, 122)
 	for i, s in
 		{
 			{ -44, 0, 30, 36, pale },
@@ -272,22 +269,7 @@ function Theme.decorate(ctx)
 		)
 	end
 
-	local function wood(area, count)
-		Scatter.run(ctx, area, {
-			count = count,
-			radius = 3,
-			height = 14,
-			gap = 0.5,
-			make = function(x, z, rng)
-				local at = { "SnowPine", x, z, rng:NextInteger(0, 359), rng:NextNumber(1.8, 2.9) }
-				Dressing.backdrop(ctx, { at })
-			end,
-		})
-	end
-	wood({ 104, 132, -66, 80 }, 22)
-	wood({ -132, -100, 28, 80 }, 12)
-	wood({ -132, -104, -66, -28 }, 9)
-	wood({ -112, 112, 82, 106 }, 32)
+	Dressing.forest(ctx, { keys = { "SnowPine" }, count = 80, from = 22, to = 100, low = 1.7, high = 2.9 })
 
 	Scatter.run(ctx, { -76, 76, -44, 46 }, {
 		count = 14,

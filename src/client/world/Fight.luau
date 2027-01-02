@@ -17,7 +17,7 @@ local Sound = require(script.Parent.Sound)
 
 local Fight = {}
 
-local ZOOM_NEAR, ZOOM_FAR = 19, 46
+local ZOOM_NEAR, ZOOM_FAR = 24, 50
 local FOV = 66
 local AIM_FRAMES = 8 -- the player camera only takes over an angle that was set while it was Scriptable
 local FACE_TIME = 0.28 -- seconds you keep looking at what you hit, also while walking away
@@ -233,7 +233,7 @@ local function afterCamera()
 		-- over the shoulder at the middle of the arena, where the monsters are
 		local flat = Vector3.new(run.origin.X - focus.X, 0, run.origin.Z - focus.Z)
 		flat = if flat.Magnitude > 4 then flat.Unit else Vector3.new(0, 0, -1)
-		camera.CFrame = CFrame.lookAt(focus - flat * 23 + Vector3.new(0, 12, 0), focus)
+		camera.CFrame = CFrame.lookAt(focus - flat * 25 + Vector3.new(0, 19, 0), focus)
 	end
 	SeeThrough.update(focus)
 	camera.CFrame *= Shake.offset(24)

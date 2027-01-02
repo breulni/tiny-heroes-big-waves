@@ -24,8 +24,16 @@ local CLOTH = {
 	Mage = Color3.fromRGB(38, 42, 92),
 	Ranger = Color3.fromRGB(50, 54, 40),
 }
+-- the cape shows from far above who you are
+local CAPES = {
+	Warrior = Color3.fromRGB(210, 40, 30),
+	Paladin = Color3.fromRGB(240, 190, 80),
+	Mage = Color3.fromRGB(70, 90, 230),
+	Ranger = Color3.fromRGB(70, 160, 70),
+}
 local BODY = {
-	{ "Cuirass", { "UpperTorso", "Torso" }, V3(1.2, 1.2, 1.5), Vector3.new(0, -0.02, 0) },
+	{ "Cuirass", { "UpperTorso", "Torso" }, V3(1.5, 1.5, 1.5), Vector3.new(0, -0.22, 0) },
+	{ "Cape", { "UpperTorso", "Torso" }, V3(1.5, 2.5, 1.35), Vector3.new(0, -1.3, 0.75), ANG(rad(12), 0, 0) },
 	{ "Belt", { "LowerTorso" }, V3(1.3, 3.1, 1.6), Vector3.new(0, -0.9, 0) },
 	{ "Bracer", { "LeftLowerArm" }, V3(1.45, 1.15, 1.45), Vector3.new(0, 0.05, 0) },
 	{ "Bracer", { "RightLowerArm" }, V3(1.45, 1.15, 1.45), Vector3.new(0, 0.05, 0) },
@@ -217,7 +225,9 @@ function Gear.wear(character: Model, classId: string, worn: { weapon: string?, a
 			offset = CF(spec[4] * half) * (spec[5] or CFrame.identity)
 		end
 		part.CFrame = limb.CFrame * offset
-		if tint and spec[1] ~= "Weapon" then
+		if spec[1] == "Cape" then
+			part = tinted(part :: MeshPart, CAPES[classId])
+		elseif tint and spec[1] ~= "Weapon" then
 			local finish = Finishes[tint.finish]
 			part = tinted(part :: MeshPart, finish.armor or finish.metal)
 		end

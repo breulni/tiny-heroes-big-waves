@@ -30,6 +30,29 @@ Theme.style = {
 	gateMaterial = Enum.Material.Slate,
 	gateGlow = rgb(255, 180, 60),
 	overgrowth = rgb(176, 136, 88),
+	land = {
+		seed = 11,
+		hills = 15,
+		peaks = 44,
+		rough = 0.5,
+		far = 70,
+		ground = SAND,
+		dirt = SAND,
+		road = Enum.Material.Cobblestone,
+		verge = Enum.Material.Ground,
+		rock = Enum.Material.Sandstone,
+		top = Enum.Material.Limestone,
+		flat = Enum.Material.Pavement,
+		-- what still shows of the paving of the old city
+		flats = function(x, z)
+			local worn = math.noise(x / 7, z / 7, 2.5)
+			return worn > -0.12
+				and (
+					(math.abs(x + 92) < 15 and math.abs(z + 4) < 22)
+					or (math.abs(x + 14) < 36 and z < -58 and z > -84)
+				)
+		end,
+	},
 }
 
 local GOLD = rgb(255, 196, 80)
@@ -103,47 +126,11 @@ Theme.props = {
 	{ "SandRocks", -36, 66, 60, 1.3 },
 }
 
--- What still shows of the paving of the old city: { x, z, width, depth, yaw }
-local PAVING = {
-	{ -92, -4, 30, 46, 6 },
-	{ -15, -12, 26, 32, -5 },
-	{ 48, 24, 22, 20, 8 },
-	{ -14, -72, 70, 16, 0 },
-}
-
--- A dune: one part that a mesh stretches into a long smooth hill. Most of it is under the ground, so its foot is
--- gentle and it flows out of the sand.
-local function dune(ctx, x, z, yaw, length, height, depth, color)
-	local size = Vector3.new(length, height * 6, depth)
-	local hill = Props.part(ctx.parent, size, Props.at(x, z, yaw, -height * 2), color, SAND)
-	hill.CastShadow = false
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.Sphere
-	mesh.Parent = hill
-end
-
 function Theme.decorate(ctx)
 	local parent = ctx.parent
 	local stage = Stage.new(ctx, Vector3.new(230, 14, 140), 8)
-	Props.skyline(parent, rgb(236, 172, 98), rgb(196, 112, 84), 230, 560)
+	Props.skyline(parent, rgb(236, 172, 98), rgb(196, 112, 84), 420, 620)
 
-	for i, p in PAVING do
-		local cf = Props.at(p[1], p[2], p[5])
-		local y = 0.012 + i * 0.002 - 0.1
-		local floor = Props.block(
-			ctx.ground,
-			cf,
-			0,
-			y,
-			0,
-			p[3],
-			0.2,
-			p[4],
-			rgb(168, 134, 94),
-			Enum.Material.Cobblestone
-		)
-		floor.CastShadow = false
-	end
 	stage:props(KINDS, Theme.props)
 
 	-- what is left of the houses along the road
@@ -193,18 +180,6 @@ function Theme.decorate(ctx)
 	end
 	stage:stain(-14, -64, 44, 20, 0, GOLD, 0.75, 1.1)
 
-	for _, d in
-		{
-			{ -157, -24, 80, 190, 15, 110 },
-			{ -100, 122, 14, 220, 12, 110 },
-			{ 158, 0, 96, 210, 16, 120 },
-			{ 84, -112, -8, 200, 13, 90 },
-			{ 70, 122, -8, 230, 10, 110 },
-		}
-	do
-		dune(ctx, d[1], d[2], d[3], d[4], d[5], d[6], rgb(196, 152, 98))
-	end
-
 	-- older pyramids and dune crests stand against the evening
 	stage.sun = Vector3.new(-0.5, 0, -0.85)
 	local lit, shade = rgb(232, 176, 110), rgb(150, 98, 72)
@@ -219,23 +194,6 @@ function Theme.decorate(ctx)
 		0.08
 	)
 	stage:peak(300, -190, 110, 70, lit, shade, 0.08)
-	local rng = Random.new(6)
-	for i = 1, 18 do
-		local angle = (i + rng:NextNumber(-0.3, 0.3)) / 18 * math.pi * 2
-		local away = rng:NextNumber(190, 300)
-		local blend = (away - 190) / 160
-		local haze = rgb(236, 172, 98)
-		stage:peak(
-			math.cos(angle) * away * 1.1,
-			math.sin(angle) * away,
-			rng:NextNumber(170, 260),
-			rng:NextNumber(18, 34) + blend * 14,
-			rgb(208, 156, 100):Lerp(haze, blend),
-			rgb(146, 98, 70):Lerp(haze, blend * 0.8),
-			rng:NextNumber(-0.25, 0.25)
-		)
-	end
-
 	-- blown sand
 	for _, v in
 		{

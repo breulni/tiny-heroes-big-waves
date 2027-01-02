@@ -33,6 +33,20 @@ Theme.style = {
 	gateGlow = rgb(255, 104, 30),
 	overgrowth = rgb(78, 64, 62),
 	sealRock = "LavaRocks",
+	land = {
+		seed = 33,
+		hills = 16,
+		peaks = 110,
+		rough = 1.3,
+		ground = Enum.Material.Ground, -- basalt is drawn so rough that it swallows the spots
+		slope = BASALT,
+		dirt = Enum.Material.Mud,
+		vein = Enum.Material.CrackedLava, -- only on the mountains: red on the field means danger
+		road = Enum.Material.Cobblestone,
+		verge = Enum.Material.Mud,
+		rock = Enum.Material.Rock,
+		top = BASALT,
+	},
 }
 
 local LAVA = rgb(232, 66, 10)
@@ -117,40 +131,9 @@ local function smokeAt(parent, x, y, z, color, size, rate)
 	Props.smoke(source, color, size, rate)
 end
 
--- Ridges of black basalt with lava running down close the pass on every side; the volcano looks over them.
--- One mesh stretched to different widths and heights reads as a mountain range.
-local RIDGE = {
-	-- x, z, yaw, scale, width, height
-	{ -92, -84, 20, 0.9, 1.3, 1 },
-	{ -44, -100, 110, 0.8, 1, 0.6 },
-	{ 4, -92, 200, 0.7, 1.5, 0.7 },
-	{ 52, -100, 300, 0.95, 1.2, 1.1 },
-	{ 102, -86, 50, 0.9, 1.3, 0.8 },
-	{ 140, -34, 160, 0.95, 1, 1.2 },
-	{ 136, 20, 250, 0.9, 1.4, 0.65 },
-	{ 112, 84, 90, 0.95, 1.2, 1.1 },
-	{ 66, 102, 10, 0.8, 1.5, 0.6 },
-	{ 14, 104, 170, 0.9, 1.4, 0.9 },
-	{ -38, 102, 340, 0.75, 1.5, 0.55 },
-	{ -96, 92, 60, 0.95, 1.2, 1.15 },
-	{ -138, 38, 130, 0.9, 1, 0.7 },
-	{ -142, -26, 220, 1, 1.1, 1.1 },
-}
-local function ridge(parent)
-	for _, r in RIDGE do
-		local hill = Props.mesh(parent, "Volcano", Props.at(r[1], r[2], r[3]), r[4], false)
-		local body = hill and hill:FindFirstChild("Body")
-		if body then
-			body.Size *= Vector3.new(r[5], r[6], 1)
-			body.Position = Vector3.new(r[1], body.Size.Y / 2 - 4, r[2])
-		end
-	end
-end
-
 function Theme.decorate(ctx)
 	local parent = ctx.parent
-	ridge(parent)
-	Props.skyline(parent, rgb(196, 70, 34), rgb(74, 22, 24), 330)
+	Props.skyline(parent, rgb(196, 70, 34), rgb(74, 22, 24), 460, 560)
 
 	-- the bones: the skull stares at the crossroads, the rib cage trails off to the right
 	Props.meshes(parent, {

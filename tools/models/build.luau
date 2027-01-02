@@ -29,6 +29,11 @@ local STAND_INS = {
 	AbyssHerald = { "WalrusWarden", 130, 200, 255 },
 	Vorathos = { "FrozenAdmiral", 255, 120, 140 },
 }
+-- Monsters whose own colours are too loud for the world they walk in: the texture is multiplied with this.
+local TINTS = {
+	Stumpling = { 150, 128, 112 },
+	Grumblestump = { 170, 150, 130 },
+}
 for id, look in STAND_INS do
 	if not meshes["monster/" .. id] then
 		meshes["monster/" .. id] = meshes["monster/" .. look[1]]
@@ -162,7 +167,8 @@ for _, key in keys do
 		parent = folder
 	end
 	local skinnable = steps[1] == "hero" or steps[1] == "prop"
-	local tint = steps[1] == "monster" and STAND_INS[steps[2]] or nil
+	local calm = TINTS[steps[2]]
+	local tint = steps[1] == "monster" and (STAND_INS[steps[2]] or calm and { "", table.unpack(calm) }) or nil
 	local model = Instance.new("Model")
 	model.Name = steps[#steps]
 	local body

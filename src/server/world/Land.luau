@@ -20,10 +20,12 @@ local function smooth(a)
 end
 
 -- How far outside the flat field a point is. The side of the camera stays low for longer.
-local function outside(mapId, x, z)
+local function outside(mapId, land, x, z)
 	local halfX, halfZ = Maps.half(mapId)
-	local dx = math.max(math.abs(x) - halfX - EDGE.side, 0)
-	local dz = if z < 0 then math.max(-z - halfZ - EDGE.far, 0) else math.max(z - halfZ - EDGE.near, 0) * 0.8
+	local dx = math.max(math.abs(x) - halfX - (land.side or EDGE.side), 0)
+	local dz = if z < 0
+		then math.max(-z - halfZ - (land.far or EDGE.far), 0)
+		else math.max(z - halfZ - EDGE.near, 0) * 0.8
 	return math.sqrt(dx * dx + dz * dz)
 end
 
@@ -37,7 +39,7 @@ local function knoll(mapId, layout, land, x, z)
 			-- the spots and the road next to it stay free
 			for _, slot in map.slots do
 				if
-					(slot[1] ~= hill[1] or slot[2] ~= hill[2]) and (x - slot[1]) ^ 2 + (z - slot[2]) ^ 2 < 42
+					(slot[1] ~= hill[1] or slot[2] ~= hill[2]) and (x - slot[1]) ^ 2 + (z - slot[2]) ^ 2 < 60
 				then
 					return FLAT
 				end
@@ -55,9 +57,10 @@ local function knoll(mapId, layout, land, x, z)
 end
 
 -- style.land = { hills, peaks (studs), rough, seed, ground, dirt, road, verge, rock, top (materials), snow = height or nil,
+--   side, far = how far the field stays flat there, flats(x, z) -> true where the flat ground is `flat` (sea ice, old paving),
 --   shelves = { { x, z, radius, height } } flat places between the hills for a landmark }
 function Land.height(mapId, layout, land, x, z)
-	local away = outside(mapId, x, z)
+	local away = outside(mapId, land, x, z)
 	if away <= 0 then
 		return knoll(mapId, layout, land, x, z) or FLAT
 	end
@@ -82,16 +85,22 @@ local function materialAt(mapId, layout, land, x, z, height, steep)
 		if Terrain.height(mapId, x, z) > 0.5 then
 			return land.dirt
 		end
-		if height < 12 and outside(mapId, x, z) <= 0 then
+		if height < 12 and outside(mapId, land, x, z) <= 0 then
 			return land.rock
 		end
 		if land.snow and height > land.snow + math.noise(x / 18, z / 18, seed) * 16 and steep < 1.5 then
 			return land.top
 		end
 		local worn = math.noise(x / 24, z / 24, seed + 21)
-		return if steep > 0.95 + worn * 0.5 then land.rock elseif worn > 0.28 then land.dirt else land.ground
+		return if steep > 0.95 + worn * 0.5
+			then land.rock
+			elseif worn > 0.28 then land.vein or land.dirt
+			else land.slope or land.ground
 	end
 	local wobble = math.noise(x / 9, z / 9, seed + 3)
+	if land.flats and land.flats(x, z) then
+		return land.flat
+	end
 	local road = layout:pathDistance(x, z)
 	if road < 4.2 then
 		return land.road

@@ -3,6 +3,8 @@ local Models = require(game:GetService("ReplicatedStorage").Shared.Models)
 
 local Props = {}
 
+Props.SCORCH = "rbxasset://textures/particles/explosion01_core_main.dds" -- soft dark blotch
+
 local rgb = Color3.fromRGB
 local rad = math.rad
 

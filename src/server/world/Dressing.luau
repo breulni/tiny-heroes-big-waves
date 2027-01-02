@@ -8,7 +8,7 @@ local Dressing = {}
 local rgb = Color3.fromRGB
 local TEXTURES = "rbxasset://textures/"
 local SMOKE = TEXTURES .. "particles/smoke_main.dds"
-local SCORCH = TEXTURES .. "particles/explosion01_core_main.dds"
+local SCORCH = Props.SCORCH
 
 -- Footprint radius and height per prop at scale 1, for the layout rules.
 Dressing.FOOTPRINT = {

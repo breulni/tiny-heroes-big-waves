@@ -1,7 +1,7 @@
-# Builds the test place and opens it in our own Studio window; closes only the window of an earlier build of this script.
+﻿# Builds the test place and opens it in our own Studio window; closes only the window of an earlier build of this script.
 $root = Split-Path (Split-Path $PSScriptRoot)
 $name = 'Heroes-dev'
-$own = Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*tiny-heroes-big-waves\build\$name*" }
+$own = Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*tiny-heroes-big-waves*\build\$name*" }
 if ($own) { $own | Stop-Process; Start-Sleep -Milliseconds 800 }
 Set-Location $root
 rojo build test.project.json -o "build\$name.rbxl" | Out-Null

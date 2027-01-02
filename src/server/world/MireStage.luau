@@ -197,7 +197,7 @@ function Stage:props(kinds, items)
 		local key, x, z, yaw, scale, y = item[1], item[2], item[3], item[4] or 0, item[5] or 1, item[6]
 		local kind = kinds[key]
 		local shadow = kind.height * scale > 6
-		local cf = Props.at(x, z, yaw + 180, y)
+		local cf = Props.at(x, z, yaw + 180, (y or 0) + self.ctx.lift(x, z))
 		if not layout:isFree(x, z, kind.radius * scale, kind.height * scale) then
 			warn(`{key} at {x},{z} does not fit`)
 		else

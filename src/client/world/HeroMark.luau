@@ -17,6 +17,7 @@ local OVER_HEAD = 5.6 -- studs above the middle of the avatar
 local ring: Part? = nil
 local arrow: BillboardGui? = nil
 local outline: Highlight? = nil
+local lamp: PointLight? = nil
 local classId: string? = nil
 
 local function hide()
@@ -26,6 +27,10 @@ local function hide()
 	if outline then
 		outline.Enabled = false
 		outline.Adornee = nil
+	end
+	if lamp then
+		lamp:Destroy()
+		lamp = nil
 	end
 end
 
@@ -64,6 +69,18 @@ local function step()
 		made.Parent = Effects.folder()
 		outline = made
 	end
+	-- a little light of its own, so the armor shows in the shade too
+	if not lamp or lamp.Parent ~= root then
+		if lamp then
+			lamp:Destroy()
+		end
+		local made = Instance.new("PointLight")
+		made.Name = "OwnLight"
+		made.Range, made.Brightness = 11, 1.1
+		made.Parent = root
+		lamp = made
+	end
+	(lamp :: PointLight).Color = def.color:Lerp(Color3.new(1, 0.94, 0.84), 0.75)
 	local own = outline :: Highlight
 	if own.Adornee ~= character or not own.Enabled then
 		own.Adornee = character

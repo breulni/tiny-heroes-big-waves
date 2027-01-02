@@ -684,5 +684,53 @@ gear(
 	2000,
 	"Dark wooden arrow quiver with bronze rings, filled with green feathered arrows"
 )
+gear(
+	"Warrior/Cuirass",
+	{ 2.3, 2, 1.4 },
+	2000,
+	"Dark steel armor cuirass plate with gold trim, riveted layered plates, a round iron emblem in the middle"
+)
+gear(
+	"Warrior/Bracer",
+	{ 1.2, 1.5, 1.2 },
+	900,
+	"Dark steel armor bracer, upright tube of layered steel plates with gold trim and rivets"
+)
+gear(
+	"Warrior/Boot",
+	{ 1.3, 2.2, 1.7 },
+	1000,
+	"Dark steel armored knight boot, heavy plated boot with gold trim and a spiked knee plate"
+)
+gear(
+	"Warrior/Belt",
+	{ 2.3, 1.5, 1.6 },
+	1400,
+	"Armor belt with hanging dark steel plates and a torn dark cloth skirt below, gold buckle, round closed shape"
+)
+gear(
+	"Warrior/Cape",
+	{ 2.6, 4, 1 },
+	1200,
+	"Long flowing pale grey cloth cape with a torn lower edge and deep folds, two round iron clasps at the top, hanging straight"
+)
+gear(
+	"Ranger/Cuirass",
+	{ 2.2, 2, 1.4 },
+	2000,
+	"Dark green and bronze scout armor cuirass, layered leather scales with a bronze leaf emblem in the middle"
+)
+gear(
+	"Ranger/Bracer",
+	{ 1.2, 1.5, 1.2 },
+	900,
+	"Dark green leather archer bracer, upright tube with bronze plates and a leaf pattern"
+)
+gear(
+	"Ranger/Boot",
+	{ 1.3, 2.2, 1.7 },
+	1000,
+	"Dark brown and green leather ranger boot with bronze plates and a bronze knee plate"
+)
 
 return list

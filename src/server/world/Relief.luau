@@ -56,10 +56,10 @@ local function buildHill(parent, hill, style, rng)
 		parent,
 		origin,
 		hill[1],
-		if style.land then height - 0.6 else height - 0.15,
+		if style.land then height / 2 - 0.5 else height - 0.15,
 		hill[2],
 		top * if style.land then 1.74 else 2.12,
-		if style.land then 1.2 else 0.3,
+		if style.land then height + 1 else 0.3,
 		if style.land then style.stone else style.ground,
 		if style.land then style.kerbMaterial else style.groundMaterial
 	)
