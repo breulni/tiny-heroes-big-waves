@@ -248,6 +248,9 @@ withData("setClass", function(data, payload, _, player)
 	end
 	return ok, message
 end)
+withData("setSetting", function(data, payload)
+	return PlayerData.setSetting(data, payload.key, payload.on)
+end)
 withData("unlockChampion", function(data, payload)
 	return PlayerData.unlockChampion(data, payload.heroId)
 end)
