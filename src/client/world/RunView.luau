@@ -1,5 +1,6 @@
 -- Connects the server's run state and events to the 3D views, effects, camera and sound.
 -- Everything about blows and deaths goes through CombatEvents; the rest is handled here.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Maps = require(Shared.config.Maps)
@@ -7,6 +8,7 @@ local Relics = require(Shared.config.Relics)
 local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
 local Ambience = require(script.Parent.Ambience)
+local Bonds = require(script.Parent.Bonds)
 local CameraRig = require(script.Parent.CameraRig)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
@@ -52,6 +54,22 @@ local function onImpact(id, action)
 			action(target)
 		end
 	end)
+end
+
+local function mine(userId: number?): boolean
+	return userId == Players.LocalPlayer.UserId
+end
+
+-- What is still known about these monsters.
+local function targetsOf(ids: { number }?)
+	local list = {}
+	for _, id in ids or {} do
+		local target = MonsterView.target(id)
+		if target then
+			table.insert(list, target)
+		end
+	end
+	return list
 end
 
 function handlers.spawn(event, run)
@@ -270,6 +288,34 @@ function handlers.execute(event)
 	end)
 end
 
+function handlers.sunder(event)
+	local targets = targetsOf(event.targets)
+	if targets[1] then
+		Effects.after(CombatEvents.wait(targets[1].id), function()
+			Bonds.sunder(targets, mine(event.user))
+		end)
+	end
+end
+
+function handlers.ignite(event, run)
+	local source = MonsterView.target(event.id)
+	local spot = run.origin + Vector3.new(event.x, 0, event.z)
+	local centre = if source then source.centre else spot + Vector3.new(0, 2.5, 0)
+	local targets = targetsOf(event.targets)
+	Effects.after(CombatEvents.wait(event.id), function()
+		Bonds.ignite(centre, event.radius, targets, event.damage, mine(event.user))
+	end)
+end
+
+function handlers.mark(event)
+	local target = MonsterView.target(event.id)
+	if target then
+		Effects.after(CombatEvents.wait(event.id), function()
+			Bonds.mark(target, mine(event.user))
+		end)
+	end
+end
+
 -- Blows first: they decide when the things they cause may be shown.
 local FIRST = { spawn = 1, attack = 2, special = 2, blow = 2, skill = 2, rain = 2, zap = 2 }
 
@@ -291,6 +337,7 @@ end
 local function resetViews(run)
 	bosses = {}
 	CombatEvents.reset()
+	Bonds.reset()
 	Gates.reset()
 	HeroView.reset(run and run.mapId, run and run.origin)
 	MonsterView.reset(run and run.mapId, run and run.origin)

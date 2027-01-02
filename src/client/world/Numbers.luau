@@ -54,6 +54,14 @@ function Numbers.coins(position: Vector3, amount: number)
 	end)
 end
 
+-- A short word in the fight, like SUNDERED.
+function Numbers.word(position: Vector3, word: string, color: Color3)
+	Effects.emit(0, 1.1, "Word", color, nil, function(p, a)
+		pop(p, a, position, 3, word, color, 1.25)
+		p.BillboardGui.Size += UDim2.fromOffset(110, 0)
+	end)
+end
+
 function Numbers.damage(position: Vector3, amount: number, color: Color3, big: boolean?)
 	local side = V3((math.random() - 0.5) * 3, 0, 0)
 	Effects.emit(0, if big then 1 else 0.7, "Number", color, nil, function(p, a)

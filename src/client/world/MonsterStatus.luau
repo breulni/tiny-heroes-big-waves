@@ -1,5 +1,6 @@
 -- What a monster carries with it: its shield, fire, rage, and the marks the fight leaves on it. Made when first
 -- needed, removed with the model.
+local Bonds = require(script.Parent.Bonds)
 local Bursts = require(script.Parent.Bursts)
 local Effects = require(script.Parent.Effects)
 local Signs = require(script.Parent.Signs)
@@ -41,6 +42,7 @@ end
 
 -- Called when the flags of a monster change.
 function MonsterStatus.apply(monster)
+	Bonds.apply(monster)
 	local flags = monster.flags
 	local size = math.sqrt(monster.def.size)
 	local shielded = bit32.band(flags, SHIELDED) ~= 0
@@ -63,6 +65,7 @@ function MonsterStatus.apply(monster)
 end
 
 function MonsterStatus.follow(monster, position: Vector3, _clock: number)
+	Bonds.follow(monster, position)
 	local shield = monster.shield
 	if shield then
 		Signs.lay(shield.ring, V3(position.X, 0.45, position.Z), shield.radius)
@@ -83,6 +86,7 @@ end
 
 -- The monster is gone, without any show.
 function MonsterStatus.clear(monster)
+	Bonds.clear(monster)
 	dropShield(monster)
 end
 

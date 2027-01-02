@@ -4,6 +4,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Heroes = require(Shared.config.Heroes)
 local HeroStats = require(Shared.HeroStats)
 local HeroModels = require(Shared.models.HeroModels)
+local Bonds = require(script.Parent.Bonds)
 local Effects = require(script.Parent.Effects)
 local SlotView = require(script.Parent.SlotView)
 local HeroAttacks = require(script.Parent.HeroAttacks)
@@ -122,6 +123,12 @@ function CombatEvents.attack(event, run)
 	local first, step = HeroAttacks.play(heroId, ctx)
 	local power = FORCE[heroId] + (ctx.form - 1) * 0.13
 	land(ctx.targets, first, step, ctx.base, power, BURNS[heroId])
+	for i, target in ctx.targets do
+		local monster = MonsterView.get(target.id)
+		if monster then
+			Bonds.towerHit(monster, event.tower, ctx.from, wind, first + (i - 1) * step)
+		end
+	end
 	Effects.after(wind, function()
 		Sound.play("attack_" .. heroId)
 	end)
