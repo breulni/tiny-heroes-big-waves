@@ -28,7 +28,7 @@ local attacks = {}
 function attacks.BakerBram(ctx)
 	local target, s = ctx.targets[1], ctx.scale
 	local flight = 0.32 * ctx.pace
-	Fx.shot(ctx.from, target.centre, 7 + s * 2, s, C(214, 66, 14), Mat.Neon, FIRE, flight, ctx.wind)
+	Fx.shot(ctx.from, target.centre, 7 + s * 2, 0.7 * s, C(214, 66, 14), Mat.Neon, FIRE, flight, ctx.wind)
 	after(ctx.wind, function()
 		Bursts.at("sparks", ctx.from, FIRE, 0.8 * s, 5)
 	end)

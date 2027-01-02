@@ -1,4 +1,5 @@
 -- Numbers that pop out of the fight: coins for a kill and the damage of a big hit.
+local Detail = require(script.Parent.Detail)
 local Effects = require(script.Parent.Effects)
 
 local Numbers = {}
@@ -6,6 +7,7 @@ local Numbers = {}
 local V3 = Vector3.new
 local GOLD = Color3.fromRGB(255, 200, 84)
 local MERGE_TIME, MERGE_DISTANCE = 0.35, 12
+local LEAN_GAP = 0.1 -- seconds between small numbers on an old phone: each one is drawn by itself
 
 local function short(n)
 	if n >= 1e6 then
@@ -62,7 +64,14 @@ function Numbers.word(position: Vector3, word: string, color: Color3)
 	end)
 end
 
+local smallAt = 0
 function Numbers.damage(position: Vector3, amount: number, color: Color3, big: boolean?)
+	if not big and Detail.isLean() then
+		if os.clock() - smallAt < LEAN_GAP then
+			return
+		end
+		smallAt = os.clock()
+	end
 	local side = V3((math.random() - 0.5) * 3, 0, 0)
 	Effects.emit(0, if big then 1 else 0.7, "Number", color, nil, function(p, a)
 		pop(p, a, position + side, 4, short(amount), color, if big then 1.7 else 1.05)
