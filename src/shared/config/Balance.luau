@@ -49,6 +49,21 @@ return {
 	LAST_STAND_HOLD = 2.5,
 	SPEEDS = { 1, 1.5, 2 },
 
+	-- The turning point of a final boss, see server/run/Bosses.
+	WARD = {
+		turns = { 0.5 }, -- share of health where the ward goes up
+		turnsNightmare = { 0.5, 0.25 },
+		health = 0.1, -- share of the health of the boss
+		time = 9, -- seconds to break it
+		defender = 0.2, -- share of the damage of a defender that counts
+		hero = 1, -- five times as much as a defender
+		reel = 3, -- seconds the boss stands dazed when it breaks
+		weakness = 0.5, -- extra damage from everybody meanwhile
+		radius = 45, -- when it holds: defenders this close are stunned
+		stun = 3,
+		faster = 1.25, -- attacks in every next phase
+	},
+
 	TEAM_SIZE = 5,
 	MAX_TEAM_SIZE = 6,
 

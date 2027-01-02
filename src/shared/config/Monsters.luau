@@ -1,8 +1,11 @@
 -- hp is a factor on the wave's base health, speed in studs/s, armor = share of damage blocked,
 -- leak = lives lost at the crystal, bounty = factor on the wave's coin value per kill.
 -- Abilities (shield, revive, split, summon, slam, enrage) are explained in server/run/Abilities.
+-- Final bosses have `attacks` instead of one slam: they take turns, `attackEvery` seconds apart. Each is on the ground
+-- for `time` seconds before it lands (see server/run/Bosses). slam = circle around the boss, line = a lane towards the
+-- closest hero, spots = circles under every hero and under defenders, `count` at least.
 -- `hint` is what the wave preview tells about a monster.
-return {
+local Monsters = {
 	-- Duskfall Village: learn the basics
 	Blobbin = { name = "Rotling", hp = 1, speed = 9, armor = 0, leak = 1, bounty = 1, size = 1 },
 	Scamper = {
@@ -47,7 +50,12 @@ return {
 		bounty = 20,
 		size = 4,
 		boss = "final",
-		slam = { every = 9, radius = 18, stun = 2 },
+		attackEvery = 6,
+		attacks = {
+			{ kind = "slam", radius = 18, stun = 2, time = 1.2 },
+			{ kind = "line", width = 9, length = 38, stun = 2, time = 1.3 },
+			{ kind = "spots", count = 3, radius = 7, stun = 2, time = 1.4 },
+		},
 		summon = { monster = "Blobbin", count = 3, every = 8 },
 	},
 
@@ -97,7 +105,12 @@ return {
 		size = 4,
 		boss = "final",
 		shield = 0.25,
-		slam = { every = 9, radius = 19, stun = 2.5 },
+		attackEvery = 5.6,
+		attacks = {
+			{ kind = "line", width = 10, length = 44, stun = 2.5, time = 1.2 },
+			{ kind = "slam", radius = 19, stun = 2.5, time = 1.2 },
+			{ kind = "spots", count = 3, radius = 7.5, stun = 2, time = 1.3 },
+		},
 		summon = { monster = "SkaterCrab", count = 2, every = 7 },
 	},
 
@@ -148,7 +161,12 @@ return {
 		bounty = 20,
 		size = 4,
 		boss = "final",
-		slam = { every = 8, radius = 20, stun = 2.5 },
+		attackEvery = 5.2,
+		attacks = {
+			{ kind = "spots", count = 4, radius = 8, stun = 2, time = 1.2 },
+			{ kind = "slam", radius = 20, stun = 2.5, time = 1.1 },
+			{ kind = "line", width = 11, length = 46, stun = 2.5, time = 1.1 },
+		},
 		summon = { monster = "AshBat", count = 3, every = 8 },
 		enrage = { at = 0.4, speed = 1.45 },
 	},
@@ -209,7 +227,12 @@ return {
 		bounty = 20,
 		size = 4.4,
 		boss = "final",
-		slam = { every = 8, radius = 21, stun = 2.5 },
+		attackEvery = 5,
+		attacks = {
+			{ kind = "line", width = 13, length = 46, stun = 2.5, time = 1.1 },
+			{ kind = "spots", count = 4, radius = 7.5, stun = 2, time = 1.2 },
+			{ kind = "slam", radius = 21, stun = 2.5, time = 1.1 },
+		},
 		summon = { monster = "Gravehound", count = 2, every = 7 },
 		revive = 0.4,
 	},
@@ -261,7 +284,12 @@ return {
 		size = 4.4,
 		boss = "final",
 		shield = 0.3,
-		slam = { every = 8, radius = 21, stun = 2.5 },
+		attackEvery = 5,
+		attacks = {
+			{ kind = "spots", count = 4, radius = 9, stun = 2.2, time = 1.3 },
+			{ kind = "line", width = 11, length = 50, stun = 2.5, time = 1.1 },
+			{ kind = "slam", radius = 21, stun = 2.5, time = 1.1 },
+		},
 		summon = { monster = "Drowner", count = 4, every = 7 },
 	},
 
@@ -321,7 +349,12 @@ return {
 		bounty = 20,
 		size = 4.6,
 		boss = "final",
-		slam = { every = 8, radius = 22, stun = 2.5 },
+		attackEvery = 4.8,
+		attacks = {
+			{ kind = "line", width = 10, length = 62, stun = 2.5, time = 1 },
+			{ kind = "slam", radius = 22, stun = 2.5, time = 1.1 },
+			{ kind = "spots", count = 4, radius = 8, stun = 2.2, time = 1.1 },
+		},
 		summon = { monster = "ScarabSwarm", count = 3, every = 7 },
 		revive = 0.35,
 	},
@@ -374,9 +407,25 @@ return {
 		size = 5,
 		boss = "final",
 		shield = 0.25,
-		slam = { every = 7, radius = 24, stun = 2.5 },
+		attackEvery = 4.5,
+		attacks = {
+			{ kind = "slam", radius = 24, stun = 2.5, time = 1.1 },
+			{ kind = "spots", count = 5, radius = 8.5, stun = 2.2, time = 1.1 },
+			{ kind = "line", width = 13, length = 60, stun = 2.5, time = 1 },
+		},
 		summon = { monster = "RiftStalker", count = 3, every = 7 },
 		revive = 0.35,
 		enrage = { at = 0.4, speed = 1.35 },
 	},
 }
+
+-- The client reads the size of a circle from `slam`, for every boss.
+for _, def in Monsters do
+	for _, attack in def.attacks or {} do
+		if attack.kind == "slam" then
+			def.slam = attack
+		end
+	end
+end
+
+return Monsters

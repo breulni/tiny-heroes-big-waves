@@ -210,15 +210,18 @@ return function(t)
 		local sim = newRun()
 		field(sim)
 		local boss = monster(sim, "QueenIgnara", 30, 1000, true)
-		boss.slamIn, boss.summonIn = 0.1, 0.1
+		boss.attackIn, boss.summonIn = 0.1, 0.1
+		boss.phase = 2 -- past its ward, see Bosses_Test
 		boss.heldUntil = sim.time + 100
 		run(sim, 2)
 		expect.equal(#sim.monsters, 1)
+		expect.equal(#events(sim, "windup"), 0)
 		boss.heldUntil = 0
 		boss.hp = 100
 		run(sim, 0.3)
 		expect.truthy(boss.enraged)
 		expect.truthy(#sim.monsters > 1)
+		expect.equal(#events(sim, "windup"), 1)
 	end)
 	t.test("targeting picks strongest, fastest or nearest", function()
 		local sim = newRun()

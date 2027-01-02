@@ -14,6 +14,9 @@ local Build = require(Shared.Build)
 
 local PlayerData = {}
 
+-- What a player can switch off, all on for a new one.
+local SETTINGS = { shake = true, flash = true, hitstop = true }
+
 function PlayerData.template()
 	local heroes = {}
 	for _, heroId in Heroes.STARTERS do
@@ -45,6 +48,7 @@ function PlayerData.template()
 		items = {}, -- [itemId] = level, gear won in battle
 		stats = { runs = 0, wins = 0, kills = 0, bosses = 0, bestEndless = 0, waves = 0, fights = 0 },
 		receipts = {},
+		settings = table.clone(SETTINGS),
 	}
 end
 
@@ -81,6 +85,11 @@ function PlayerData.sanitize(data)
 	end
 	Closet.sanitize(data)
 	Training.sanitize(data)
+	local settings, stored = {}, if type(data.settings) == "table" then data.settings else {}
+	for key, default in SETTINGS do
+		settings[key] = if type(stored[key]) == "boolean" then stored[key] else default
+	end
+	data.settings = settings
 	if data.pass.season ~= BattlePass.SEASON then
 		data.pass =
 			{ season = BattlePass.SEASON, xp = 0, premium = false, claimedFree = {}, claimedPremium = {} }
@@ -114,6 +123,14 @@ function PlayerData.setClass(data, classId)
 		return false, "You can't pick that hero yet."
 	end
 	data.class = classId
+	return true
+end
+
+function PlayerData.setSetting(data, key, on)
+	if type(key) ~= "string" or SETTINGS[key] == nil or type(on) ~= "boolean" then
+		return false, "Unknown setting."
+	end
+	data.settings[key] = on
 	return true
 end
 

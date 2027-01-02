@@ -86,6 +86,7 @@ local function team(sim)
 				userId = member.userId,
 				name = member.name,
 				damage = math.floor(member.damage),
+				bond = math.floor(member.bond),
 				kills = member.kills,
 			})
 		end
@@ -121,6 +122,7 @@ function Rewards.finish(data, flags, sim, userId, today, rng)
 	-- Dropping in at the end of someone else's run does not count as your win.
 	local fighter = sim.fighters[userId]
 	local counts = won and reward.share >= 0.5
+	local firstWin = counts and not (data.wins[sim.mapId] and data.wins[sim.mapId][sim.difficultyId])
 	if counts then
 		data.stats.wins += 1
 		data.wins[sim.mapId] = data.wins[sim.mapId] or {}
@@ -135,6 +137,7 @@ function Rewards.finish(data, flags, sim, userId, today, rng)
 	local unlocked = Progress.newlyUnlocked(winsBefore, data.wins)
 	return {
 		won = won,
+		firstWin = firstWin, -- on this map and difficulty
 		wave = sim.cleared,
 		totalWaves = sim.totalWaves,
 		mode = sim.mode,

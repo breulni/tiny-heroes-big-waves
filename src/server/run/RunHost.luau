@@ -9,7 +9,7 @@ local Skins = require(Shared.config.Skins)
 local ArenaBuilder = require(Server.world.ArenaBuilder)
 local LandKeeper = require(Server.world.LandKeeper)
 local RunSim = require(script.Parent.RunSim)
-local Waves = require(script.Parent.Waves)
+local StateView = require(script.Parent.StateView)
 local Snapshot = require(script.Parent.Snapshot)
 local Avatars = require(script.Parent.Avatars)
 local Net = require(Server.Net)
@@ -58,73 +58,12 @@ local function broadcast(run, channel, data)
 	end
 end
 
--- Seconds and votes in a form the client can show. User ids become text: numbers would make a sparse array.
-local function choiceView(sim)
-	local choice = sim.relicChoice
-	if not choice then
-		return nil
-	end
-	local votes = {}
-	for userId, index in choice.votes do
-		votes[tostring(userId)] = index
-	end
-	return { options = choice.options, left = choice.left, votes = votes }
-end
-
 local function fullState(run)
-	local sim = run.sim
-	local towers, list = {}, {}
-	for id, tower in sim.towers do
-		towers[tostring(id)] = {
-			id = id,
-			heroId = tower.heroId,
-			slot = tower.slot,
-			owner = tower.owner,
-			ownerName = tower.ownerName,
-			level = tower.level,
-			spent = tower.spent,
-			trait = tower.trait,
-			skin = tower.skin,
-			champion = tower.champion,
-			targeting = tower.targeting,
-			stunnedLeft = math.max(0, (tower.stunnedUntil - sim.time) / sim.speed),
-			readyIn = math.max(0, (tower.specialAt - sim.time) / sim.speed),
-		}
-	end
-	for userId, player in sim.players do
-		if player.present then
-			table.insert(list, { userId = userId, name = player.name })
-		end
-	end
-	table.sort(list, function(a, b)
-		return a.userId < b.userId
-	end)
-	return {
-		runId = run.id,
-		mapId = sim.mapId,
-		difficultyId = sim.difficultyId,
-		mode = sim.mode,
-		origin = run.origin,
-		leader = run.party.leader,
-		phase = sim.phase,
-		wave = sim.wave,
-		totalWaves = sim.totalWaves,
-		prepLeft = sim.prepLeft,
-		coins = sim.coins,
-		lives = sim.lives,
-		maxLives = sim.maxLives,
-		speed = sim.speed,
-		energy = sim.energy, -- 0..1, at 1 the overdrive action is ready
-		overdriveLeft = math.max(0, (sim.overdriveUntil - sim.time) / sim.speed),
-		relics = table.clone(sim.relicList),
-		relicChoice = choiceView(sim),
-		preview = Waves.preview(sim.mapId, sim.wave),
-		earlyBonus = sim:earlyBonus(),
-		lastStand = sim.lastStandUsed,
-		openPaths = Maps.openPaths(sim.mapId, sim.wave),
-		players = list,
-		towers = towers,
-	}
+	local state = StateView.of(run.sim)
+	state.runId = run.id
+	state.origin = run.origin
+	state.leader = run.party.leader
+	return state
 end
 
 local function pushState(run)

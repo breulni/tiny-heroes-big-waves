@@ -14,6 +14,8 @@ local Combat = require(script.Parent.Combat)
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
 local Fighters = require(script.Parent.Fighters)
+local Bosses = require(script.Parent.Bosses)
+local RuleEngine = require(script.Parent.RuleEngine)
 local RelicConfig = require(Shared.config.Relics)
 
 local RunSim = {}
@@ -86,6 +88,7 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string, rng: (() 
 	for i, points in map.paths do
 		self.paths[i] = PathMath.compile(points)
 	end
+	RuleEngine.prepare(self)
 	return self
 end
 
@@ -137,6 +140,7 @@ function RunSim:addPlayer(userId: number, name: string, loadout: Loadout)
 			present = true,
 			wavesPresent = 0,
 			damage = 0,
+			bond = 0, -- part of the damage of defenders that came from this hero
 			kills = 0,
 			placed = 0,
 			specials = 0,
@@ -359,6 +363,9 @@ function RunSim:special(userId, towerId)
 	if self.time < tower.stunnedUntil then
 		return false, "This defender is stunned."
 	end
+	if tower.rootedUntil then
+		return false, "Free this defender first."
+	end
 	if self.time < tower.specialAt then
 		return false, "Not ready yet."
 	end
@@ -522,7 +529,13 @@ function RunSim:startWave()
 	self.queueIndex = 1
 	self.waveTime = 0
 	self.dirty = true
-	self:_event({ t = "wave", wave = self.wave, kind = Waves.kind(self.mapId, self.wave) })
+	RuleEngine.waveStarted(self)
+	self:_event({
+		t = "wave",
+		wave = self.wave,
+		kind = Waves.kind(self.mapId, self.wave),
+		character = Waves.character(self.mapId, self.wave),
+	})
 	return true
 end
 
@@ -546,6 +559,7 @@ function RunSim:_spawn(entry)
 	local hp = Waves.baseHp(self.mapId, self.difficultyId, self.wave, self:playerCount())
 		* self.mercy
 		* def.hp
+		* (entry.health or 1)
 		* Relics.hpFactor(self)
 	local monster = {
 		id = self.nextMonsterId,
@@ -567,13 +581,18 @@ function RunSim:_spawn(entry)
 		burn = 0,
 		burnUntil = 0,
 		pulled = 0,
+		sunder = 0,
+		sunderUntil = 0,
+		mark = 0,
+		markUntil = 0,
 		shortHoldImmuneUntil = 0,
 		strongHoldImmuneUntil = 0,
 		strongPullImmuneUntil = 0,
 		-- Fixed at spawn together with the health, so the reward always matches the strength.
 		coinFactor = self:_coinFactor() * (entry.worth or 1),
 	}
-	Abilities.prepare(monster)
+	Abilities.prepare(monster, entry.brace)
+	Bosses.prepare(self, monster)
 	self.nextMonsterId = self.nextMonsterId % 65535 + 1
 	self:_locate(monster)
 	table.insert(self.monsters, monster)
@@ -585,6 +604,14 @@ function RunSim:_spawn(entry)
 		dist = entry.dist,
 		parent = entry.parent,
 	})
+	if monster.brace > 0 then
+		self:_event({ t = "brace", id = monster.id })
+	end
+end
+
+-- For modules that Combat itself depends on.
+function RunSim:_damage(tower, monster, amount, stats)
+	return Combat.damage(self, tower, monster, amount, stats)
 end
 
 function RunSim:_kill(monster, tower)
@@ -656,6 +683,7 @@ function RunSim:_leak(monster)
 end
 
 function RunSim:_finish(phase)
+	RuleEngine.waveOver(self)
 	self.phase = phase
 	self.monsters = {}
 	self.queue = {}
@@ -683,6 +711,7 @@ function RunSim:_waveCleared()
 		end
 	end
 	self:_event({ t = "cleared", wave = self.wave })
+	RuleEngine.waveOver(self)
 	if self.totalWaves and self.wave >= self.totalWaves then
 		self:_finish("won")
 		return
@@ -705,6 +734,7 @@ function RunSim:_moveMonsters(dt)
 			Combat.damage(self, monster.burnTower, monster, monster.burn * dt, { pierce = 0.5 })
 		end
 		if monster.hp > 0 then
+			Bosses.step(self, monster, dt)
 			Abilities.step(self, monster, dt)
 		end
 		if monster.hp > 0 and self.time >= monster.heldUntil then
@@ -743,8 +773,12 @@ function RunSim:_zap(dt)
 	end
 end
 
-function RunSim:_slam(monster, radius)
-	Fighters.slam(self, monster.x, monster.z, radius)
+function RunSim:_strike(inside, hurt)
+	Fighters.strike(self, inside, hurt)
+end
+
+function RunSim:_heroes()
+	return Fighters.standing(self)
 end
 
 function RunSim:_removeGone()
@@ -782,6 +816,7 @@ function RunSim:step(dt)
 	end
 
 	self.waveTime += dt
+	RuleEngine.step(self, dt)
 	while self.queueIndex <= #self.queue and self.queue[self.queueIndex].at <= self.waveTime do
 		self:_spawn(self.queue[self.queueIndex])
 		self.queueIndex += 1
@@ -797,7 +832,7 @@ function RunSim:step(dt)
 	-- Fixed order (id) keeps the simulation deterministic.
 	for id = 1, self.nextTowerId - 1 do
 		local tower = self.towers[id]
-		if tower and self.time >= tower.stunnedUntil then
+		if tower and self.time >= tower.stunnedUntil and not tower.rootedUntil then
 			self:_autoSpecial(tower)
 			tower.timer -= towerDt
 			if tower.timer <= 0 then

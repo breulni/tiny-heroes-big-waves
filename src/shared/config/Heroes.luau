@@ -7,7 +7,7 @@
 --   splash         radius around the primary target
 --   chainRange     jump distance for chain attacks, falloff = damage kept per jump
 --   cone           half angle in degrees
---   slow, slowTime / root (s) / stun (s) / pull (studs) / burn (damage per s), burnTime
+--   slow, slowTime / root (s) / stun (s) / pull (studs) / burn (poison or flames, damage per s), burnTime
 --   pierce         share of armor ignored (0..1), armorBonus = damage multiplier vs armored
 -- shape: "single" | "splash" | "chain" | "cone" | "pulse"
 local Heroes = {}
@@ -78,10 +78,19 @@ Heroes.defs = {
 		blurb = "Commands a swarm that tears into many monsters at once.",
 		formNames = { "Stinger", "Swarm Caller", "Hive Warlord", "Queen of Venom" },
 		forms = {
-			{ damage = 9, interval = 0.8, range = 17, targets = 3 },
-			{ damage = 20, interval = 0.75, range = 18, targets = 4 },
-			{ damage = 39, interval = 0.7, range = 20, targets = 5 },
-			{ damage = 71, interval = 0.65, range = 22, targets = 7, slow = 0.15, slowTime = 0.8 },
+			{ damage = 7, interval = 0.8, range = 17, targets = 3, burn = 2.5, burnTime = 2.5 },
+			{ damage = 15.5, interval = 0.75, range = 18, targets = 4, burn = 6, burnTime = 2.5 },
+			{ damage = 30, interval = 0.7, range = 20, targets = 5, burn = 13, burnTime = 2.5 },
+			{
+				damage = 55,
+				interval = 0.65,
+				range = 22,
+				targets = 7,
+				slow = 0.15,
+				slowTime = 0.8,
+				burn = 25,
+				burnTime = 2.5,
+			},
 		},
 		special = {
 			id = "QueensSwarm",

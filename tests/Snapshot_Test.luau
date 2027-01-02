@@ -78,6 +78,34 @@ return function(t)
 			expect.equal(list[bits + 1].flags, bits)
 		end
 	end)
+	t.test("flags show sundered, marked and braced", function()
+		local cases = {
+			{ { sunderUntil = 11 }, 32 },
+			{ { sunderUntil = 10 }, 0 },
+			{ { markUntil = 11 }, 64 },
+			{ { markUntil = 9 }, 0 },
+			{ { ward = 5 }, 128 },
+			{ { ward = 0, brace = 0 }, 0 },
+			{ { brace = 5 }, 128 },
+			{
+				{
+					slowUntil = 11,
+					heldUntil = 11,
+					burnUntil = 11,
+					shield = 1,
+					enraged = true,
+					sunderUntil = 11,
+					markUntil = 11,
+					brace = 1,
+				},
+				255,
+			},
+		}
+		for i, case in cases do
+			local _, list = decode(Snapshot.encode(1, { monster(i, case[1]) }, 10))
+			expect.equal(list[1].flags, case[2])
+		end
+	end)
 	t.test("run ids wrap at 16 bits", function()
 		expect.equal((decode(Snapshot.encode(65536 + 5, {}, 0))), 5)
 	end)

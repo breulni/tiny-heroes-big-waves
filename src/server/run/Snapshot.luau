@@ -30,6 +30,15 @@ function Snapshot.encode(runId: number, monsters, now: number): buffer
 		if monster.enraged then
 			flags += 16
 		end
+		if now < (monster.sunderUntil or 0) then
+			flags += 32
+		end
+		if now < (monster.markUntil or 0) then
+			flags += 64
+		end
+		if (monster.ward or 0) > 0 or (monster.brace or 0) > 0 then
+			flags += 128
+		end
 		buffer.writeu8(data, offset + 5, flags)
 	end
 	return data
