@@ -254,7 +254,7 @@ return {
 			Ground = c(56, 72, 98),
 			Mud = c(64, 54, 80),
 			Asphalt = c(40, 40, 58),
-			Cobblestone = c(246, 246, 255),
+			Cobblestone = c(186, 188, 216),
 			Rock = c(60, 58, 84),
 		},
 	},

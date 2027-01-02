@@ -99,4 +99,10 @@ function Tour.measure(seconds: number?)
 	)
 end
 
+-- What the client knows, for a test script that has no access to the modules of the game.
+function Tour.know(key: string, field: string?)
+	local value = Store.get(key)
+	return if field and value then value[field] else value
+end
+
 return Tour

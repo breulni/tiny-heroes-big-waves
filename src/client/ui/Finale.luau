@@ -16,6 +16,7 @@ local ModelView = require(script.Parent.ModelView)
 local RunInfo = require(script.Parent.RunInfo)
 local Scene = require(script.Parent.Scene)
 local ScreenUtil = require(script.Parent.ScreenUtil)
+local Toast = require(script.Parent.Toast)
 
 local Finale = {}
 
@@ -274,8 +275,10 @@ function Finale.play(defenders: { Defender }?, done: (choice: string) -> ()): ()
 	local root, gui = Kit.screen("Finale", 20)
 	local over = false
 	local scene = true -- false once the card is up
+	Toast.hide(true)
 	local function close()
 		over = true
+		Toast.hide(false)
 		gui:Destroy()
 	end
 	local function choose(choice: string)

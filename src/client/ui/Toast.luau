@@ -1,5 +1,6 @@
 -- Short messages at the top of the screen, used for errors and small rewards.
 local TweenService = game:GetService("TweenService")
+local Banner = require(script.Parent.Banner)
 local Kit = require(script.Parent.Kit)
 
 local Toast = {}
@@ -33,6 +34,8 @@ function Toast.show(text: string, color: Color3?)
 			}),
 		})
 	end
+	-- below a banner, never on top of it
+	holder.Position = UDim2.new(0.5, 0, 0, if Banner.showing() then 196 else 84)
 	-- The same complaint again only refreshes the old one.
 	for _, old in table.clone(labels) do
 		if old:GetAttribute("Text") == text then
@@ -74,6 +77,14 @@ function Toast.show(text: string, color: Color3?)
 			drop(label)
 		end
 	end)
+end
+
+-- Out of sight during a film; what comes in meanwhile is not worth interrupting it.
+function Toast.hide(hidden: boolean)
+	local gui = holder and holder:FindFirstAncestorOfClass("ScreenGui")
+	if gui then
+		gui.Enabled = not hidden
+	end
 end
 
 return Toast

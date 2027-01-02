@@ -117,10 +117,10 @@ return function(t)
 		expect.truthy(sim:attack(1))
 		local event = Field.events(sim, "ignite")[1]
 		expect.deepEqual(event.targets, { a.id, b.id })
-		expect.equal(event.damage, 150)
-		expect.near(1e6 - b.hp, 150, 1e-3) -- out of reach of the bolt itself
+		expect.equal(event.damage, 250)
+		expect.near(1e6 - b.hp, 250, 1e-3) -- out of reach of the bolt itself
 		expect.equal(far.hp, 1e6)
-		expect.near(sim.players[1].bond, 50 + 150, 1e-3)
+		expect.near(sim.players[1].bond, 150 + 250, 1e-3)
 		expect.truthy(a.burnUntil <= sim.time, "the poison is gone")
 		Field.run(sim, 1)
 		sim:attack(1)
