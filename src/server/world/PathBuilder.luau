@@ -163,12 +163,57 @@ local function kerbs(parent, map, list, style, rng)
 	end
 end
 
+-- On terrain: a broken line of old edge stones, each one sunk and turned its own way, with gaps where the wars took
+-- them. They go into `ground`, next to the other details that do not count as scenery.
+local function edgeStones(ground, map, list, style, rng)
+	local layout = Layout.new(map)
+	local crystal = map.crystal
+	local count = 0
+	for _, run in list do
+		local along = CFrame.lookAt(run.a, run.b)
+		local length = (run.b - run.a).Magnitude
+		for _, side in { -1, 1 } do
+			local t = rng:NextNumber(1, 3)
+			while t < length do
+				local cf = along * CFrame.new(side * (KERB_OFFSET + rng:NextNumber(0, 0.5)), 0, -t)
+				local p = cf.Position
+				local clear = layout:pathDistance(p.X, p.Z) > KERB_OFFSET - 0.1
+					and layout:slotDistance(p.X, p.Z) > 4.4
+					and (p.X - crystal[1]) ^ 2 + (p.Z - crystal[2]) ^ 2 > 110
+				if clear and rng:NextNumber() < 0.74 then
+					count += 1
+					local stone = block(
+						ground,
+						cf
+							* CFrame.Angles(
+								rng:NextNumber(-0.12, 0.12),
+								rng:NextNumber(-0.35, 0.35),
+								side * rng:NextNumber(-0.16, 0.05)
+							),
+						0,
+						0.02,
+						0,
+						rng:NextNumber(0.9, 1.4),
+						rng:NextNumber(0.7, 1),
+						rng:NextNumber(1.3, 2.5),
+						if count % 2 == 0 then style.kerb else style.kerbAlt,
+						style.kerbMaterial
+					)
+					stone.Name = "Edge"
+					flat(stone)
+				end
+				t += rng:NextNumber(2.4, 3.6)
+			end
+		end
+	end
+end
+
 -- The terrain draws the road by itself, unless it is marked as paved.
 local function inLand(style)
 	return style.land ~= nil and not style.land.paved
 end
 
-function PathBuilder.build(parent, map, style)
+function PathBuilder.build(parent, ground, map, style)
 	local rng = Random.new(31 + map.index)
 	local list = runs(map)
 	-- the terrain already shows the road, with its own worn edge
@@ -178,6 +223,8 @@ function PathBuilder.build(parent, map, style)
 		layer(parent, list, WIDTH, 0.081, style.pathEdge, style.pathEdgeMaterial)
 		layer(parent, list, WIDTH - 1.8, 0.087, style.path, style.pathMaterial)
 		kerbs(parent, map, list, style, rng)
+	else
+		edgeStones(ground, map, list, style, rng)
 	end
 end
 

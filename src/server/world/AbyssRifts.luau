@@ -12,8 +12,8 @@ local Y = 0.05
 local WALL = rgb(9, 8, 17)
 local RIM = 0.45 -- studs of dark edge, also where a crack is thin
 local THIN = Data.THIN
-local VIOLET = { deep = rgb(50, 16, 98), glow = rgb(190, 120, 255) } -- never red: red on the ground is danger
-local CYAN = { deep = rgb(8, 52, 104), glow = rgb(104, 226, 255) }
+local VIOLET = { deep = rgb(50, 16, 98), glow = rgb(156, 96, 232) } -- never red: red on the ground is danger
+local CYAN = { deep = rgb(8, 52, 104), glow = rgb(74, 176, 220) }
 local LIGHT = { violet = VIOLET, cyan = CYAN }
 
 -- Cuts long stretches in pieces with a kink and an own width, so a crack never looks drawn with a ruler.
@@ -98,7 +98,7 @@ function Rifts.build(ctx)
 		local light = LIGHT[rift[1]]
 		-- dark at the lips and white hot in the middle: molten light deep down, not a painted ribbon
 		strip(host, list, widths, -0.5, -0.16, -RIM, light.deep)
-		strip(host, list, widths, -0.16, 0.16, 0, light.glow, { LightEmission = 0.6 })
+		strip(host, list, widths, -0.16, 0.16, 0, light.glow, { LightEmission = 0.25 })
 		strip(host, list, widths, 0.16, 0.5, RIM, light.deep)
 	end
 end

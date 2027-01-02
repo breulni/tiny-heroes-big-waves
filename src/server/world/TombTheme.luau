@@ -19,8 +19,8 @@ Theme.style = {
 	pathEdgeMaterial = Enum.Material.Slate,
 	path = rgb(234, 212, 172),
 	pathMaterial = Enum.Material.Cobblestone,
-	kerb = rgb(206, 176, 128),
-	kerbAlt = rgb(158, 126, 88),
+	kerb = rgb(150, 120, 86),
+	kerbAlt = rgb(112, 86, 62),
 	kerbMaterial = Enum.Material.Slate,
 	padRim = rgb(110, 92, 76),
 	padRimMaterial = Enum.Material.Slate,
@@ -102,14 +102,11 @@ Theme.props = {
 	{ "TombColumn", -22, -2, 180, 0.7 },
 	{ "Obelisk", -16, -14, 0, 0.7 },
 	-- a caravan that never came home
-	{ "DragonRibs", 14, 46, 24, 1.1, -0.5 },
 	{ "Cart", 4, 48, 200, 1.2 },
 	{ "Barrels", 22, 44, 40, 1.1 },
 	{ "DeadPalm", 12, 60, 0, 1.1 },
 
-	{ "Sarcophagus", 60, -17, -20, 0.9 },
 	{ "TombRuin", 48, 24, 12, 0.8, -0.8 },
-	{ "SandRocks", -60, 40, 0, 1.1 },
 	{ "TombColumn", -56, 58, 30, 0.8 },
 
 	-- the edges

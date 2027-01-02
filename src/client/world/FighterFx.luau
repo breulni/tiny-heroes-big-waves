@@ -4,6 +4,7 @@ local Bursts = require(script.Parent.Bursts)
 local Fx = require(script.Parent.Fx)
 local ScreenFlash = require(script.Parent.ScreenFlash)
 local Shake = require(script.Parent.Shake)
+local Signs = require(script.Parent.Signs)
 
 local FighterFx = {}
 
@@ -13,6 +14,7 @@ local Slate = Enum.Material.Slate
 local ROCK = C(66, 60, 64)
 local LIFT = V3(0, 0.5, 0)
 local EMBER = C(255, 130, 50)
+local GLOW = C(255, 184, 70)
 local LEAF, PALE = C(130, 255, 120), C(170, 250, 140)
 local HOLY = C(255, 196, 80)
 
@@ -43,6 +45,58 @@ local function shards(spot: Vector3, from: number, to: number, count: number)
 			p.Transparency = 0
 		end)
 	end
+end
+
+-- Teeth of rock that burst out of the ground in a circle and lean outward. The ones behind the spot are tall, the ones
+-- between the camera and the hero stay low: a big shape that never hides who made it. `tip` is the glowing edge.
+local function teeth(spot: Vector3, radius: number, count: number, tall: number, stone: Color3, tip: Color3)
+	local look = workspace.CurrentCamera.CFrame.LookVector
+	local away = Vector3.new(look.X, 0, look.Z)
+	away = if away.Magnitude > 0.01 then away.Unit else Vector3.zAxis
+	local n = Effects.count(count)
+	local start = math.random() * math.pi * 2
+	for i = 1, n do
+		local out = Fx.flat(start + (i + Fx.rand(-0.25, 0.25)) / n * math.pi * 2)
+		local far = (out:Dot(away) + 1) / 2 -- 1 behind the hero, 0 right in front of the camera
+		local height = (0.9 + (tall - 0.9) * far * far) * Fx.rand(0.8, 1.15)
+		local width = Fx.rand(1.4, 2.1) * (0.6 + far * 0.5)
+		local at = spot + out * radius * Fx.rand(0.72, 1)
+		local lean = CFrame.lookAlong(at, out) * CFrame.Angles(-math.rad(Fx.rand(16, 30)), 0, 0)
+		for layer = 1, 2 do
+			local glows = layer == 2
+			local color = if glows then tip else stone
+			local material = if glows then Enum.Material.Neon else Slate
+			Effects.emit(i % 4 * 0.025, 1.15, "CornerWedge", color, material, function(p, a)
+				local up = math.min(a * 9, 1) * math.min((1 - a) * 4, 1)
+				local thick = if glows then width * 0.35 else width
+				local h = math.max(height * up * (if glows then 0.8 else 1), 0.05)
+				p.Size = V3(thick, h, thick)
+				p.CFrame = lean * CFrame.new(0, h / 2 - 0.3, if glows then -width * 0.38 else 0)
+				p.Transparency = 0
+			end)
+		end
+	end
+end
+
+-- A thick circle on the ground that shoots out to `radius`, stays for `seconds` and fades. Never red: red is danger.
+local function zone(spot: Vector3, radius: number, color: Color3, seconds: number)
+	local ring = Signs.ring(color, 12)
+	local line = (ring :: any).Face.Circle.Line
+	local done = false
+	Effects.animate(seconds, function(a)
+		if done then
+			return false
+		end
+		local t = a * seconds
+		Signs.lay(ring, spot + V3(0, 0.45, 0), math.max(1, radius * (1 - (1 - math.min(t / 0.22, 1)) ^ 3)))
+		line.Transparency = math.clamp((a - 0.6) / 0.4, 0, 1)
+		if a >= 1 then
+			done = true
+			line.Transparency = 0
+			Signs.drop(ring)
+		end
+		return true
+	end)
 end
 
 -- A narrow crack that glows and cools down: `arms` times two short pieces.
@@ -93,14 +147,16 @@ end
 
 function FighterFx.Earthbreaker(spot: Vector3, radius: number, mine: boolean, hits: number)
 	bite(mine, math.max(hits, 1), 1.9, EMBER)
+	teeth(spot, radius * 0.8, 14, 7, ROCK, EMBER)
+	zone(spot, radius, GLOW, 0.9)
 	shards(spot, 4, radius * 0.9, 8)
-	crack(spot, radius, EMBER, 2, 1.6)
+	crack(spot, radius, EMBER, 5, 1.6)
 	Bursts.at("ring", spot + LIFT, EMBER, radius)
 	Bursts.at("dust", spot, nil, 2, 12)
 	Bursts.at("shards", spot + LIFT, C(120, 104, 96), 0.8, 14)
 	Bursts.at("embers", spot + V3(0, 0.6, 0), EMBER, 0.9, 10)
 	Fx.scar(spot, radius * 0.5, C(8, 7, 9), 3)
-	Fx.light(spot + V3(0, 3, 0), EMBER, 26, 2, 0.4)
+	Fx.light(spot + V3(0, 3, 0), EMBER, 34, 3, 0.7)
 end
 
 -- Seconds an arrow is on its way.
@@ -128,6 +184,7 @@ end
 
 -- The circle that shows where the arrows are going to fall.
 function FighterFx.ArrowStorm(spot: Vector3, radius: number, mine: boolean)
+	zone(spot, radius, LEAF, 2.4)
 	Bursts.at("rune", spot + LIFT, LEAF, radius)
 	Bursts.at("ring", spot + LIFT, LEAF, radius)
 	Fx.light(spot + V3(0, 6, 0), LEAF, 28, 1.2, 2)
@@ -135,10 +192,10 @@ function FighterFx.ArrowStorm(spot: Vector3, radius: number, mine: boolean)
 end
 
 function FighterFx.rain(spot: Vector3, radius: number, mine: boolean)
-	for i = 1, Effects.count(9) do
+	for i = 1, Effects.count(18) do
 		local at = spot + Fx.randomFlat() * radius * math.sqrt(math.random())
-		local wait = i * 0.03
-		Fx.shot(at + V3(-7, 42, 4), at, 0, 0.5, PALE, Enum.Material.Neon, LEAF, 0.16, wait)
+		local wait = i * 0.017
+		Fx.shot(at + V3(-7, 42, 4), at, 0, 0.95, PALE, Enum.Material.Neon, LEAF, 0.16, wait)
 		if i % 3 == 0 then
 			Effects.after(wait + 0.16, function()
 				Bursts.at("sparks", at + LIFT, LEAF, 1.1, 6)
@@ -179,9 +236,10 @@ end
 
 -- The rock falls for `seconds`; a ring on the ground shows where.
 function FighterFx.meteorFalls(spot: Vector3, radius: number, seconds: number, mine: boolean)
+	zone(spot, radius, GLOW, seconds + 0.3)
 	Bursts.at("rune", spot + LIFT, EMBER, radius * 0.9)
 	Bursts.at("ring", spot + LIFT, EMBER, radius)
-	Fx.shot(spot + V3(-26, 78, 14), spot, 0, 5.5, C(96, 44, 26), Enum.Material.CrackedLava, EMBER, seconds)
+	Fx.shot(spot + V3(-26, 78, 14), spot, 0, 8, C(96, 44, 26), Enum.Material.CrackedLava, EMBER, seconds)
 	Fx.light(spot + V3(0, 10, 0), EMBER, 30, 1.2, seconds + 0.2)
 	Shake.add(if mine then 0.5 else 0.12, seconds)
 end
@@ -192,25 +250,28 @@ function FighterFx.meteorLands(spot: Vector3, radius: number, mine: boolean, hit
 	local start = math.random() * math.pi * 2
 	for i = 1, Effects.count(4) do
 		local out = Fx.flat(start + i * math.pi / 2)
-		Bursts.at("fireball", spot + out * radius * 0.45 + V3(0, 1.2, 0), nil, 2.6, 2)
+		Bursts.at("fireball", spot + out * radius * 0.45 + V3(0, 1.2, 0), nil, 3.4, 2)
 	end
 	Bursts.at("ring", spot + LIFT, EMBER, radius * 1.1)
 	Bursts.at("embers", spot + V3(0, 1, 0), EMBER, 1.5, 18)
 	Bursts.at("smoke", spot + V3(0, 1, 0), nil, 1.8, 3)
-	shards(spot, radius * 0.3, radius * 0.85, 8)
-	crack(spot, radius, EMBER, 2, 1.8)
+	teeth(spot, radius * 0.75, 14, 8, C(58, 40, 40), EMBER)
+	zone(spot, radius * 1.05, GLOW, 1)
+	Fx.pillar(spot, EMBER, 34, radius * 0.5, 0.55)
+	crack(spot, radius, EMBER, 5, 1.8)
 	Fx.scar(spot, radius * 0.6, C(8, 7, 9), 3.5)
 	Fx.light(spot + V3(0, 4, 0), EMBER, 34, 2.5, 0.4)
 end
 
 -- Holy ground: low posts of light around it, and a ring of light with every beat.
 function FighterFx.HolyGround(spot: Vector3, radius: number, mine: boolean)
+	zone(spot, radius, HOLY, 1.6)
 	bite(mine, 1, 1, HOLY)
 	Bursts.at("rune", spot + LIFT, HOLY, radius)
 	Bursts.at("ring", spot + LIFT, HOLY, radius)
 	local count = Effects.count(8)
 	for i = 1, count do
-		Fx.pillar(spot + Fx.flat(i / count * math.pi * 2) * radius * 0.92, HOLY, 7, 0.6, 1.1, i * 0.03)
+		Fx.pillar(spot + Fx.flat(i / count * math.pi * 2) * radius * 0.92, HOLY, 13, 1, 1.3, i * 0.03)
 	end
 	Fx.light(spot + V3(0, 6, 0), HOLY, 32, 1, 1.2)
 end

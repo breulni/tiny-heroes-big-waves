@@ -53,8 +53,10 @@ function Specials.button(props: Kit.Props, heroId: string, level: number, skin: 
 	local _, setRing, setColor = HudKit.ring(button, WAITING, 3)
 	local number = Kit.title({
 		Text = "",
-		TextSize = 44,
-		Size = UDim2.fromScale(1, 1),
+		TextSize = 32,
+		-- low in the circle: the face above it stays recognisable
+		Position = UDim2.fromScale(0, 0.55),
+		Size = UDim2.fromScale(1, 0.45),
 		ZIndex = 4,
 		Parent = button,
 	})

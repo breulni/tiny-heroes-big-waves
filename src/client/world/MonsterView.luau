@@ -6,6 +6,7 @@ local Monsters = require(Shared.config.Monsters)
 local PathMath = require(Shared.PathMath)
 local MonsterModels = require(Shared.models.MonsterModels)
 local Comfort = require(script.Parent.Comfort)
+local Detail = require(script.Parent.Detail)
 local Effects = require(script.Parent.Effects)
 local HealthBar = require(script.Parent.HealthBar)
 local MonsterDeaths = require(script.Parent.MonsterDeaths)
@@ -139,6 +140,21 @@ function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
 		folder = Instance.new("Folder")
 		folder.Name = "Monsters"
 		folder.Parent = workspace
+		if not Detail.isLean() then
+			-- a pale rim around the whole horde: it comes loose from dark ground and from each other
+			local rim = Instance.new("Highlight")
+			rim.Name = "Rim"
+			rim.DepthMode = Enum.HighlightDepthMode.Occluded
+			rim.FillColor = Color3.fromRGB(255, 236, 214)
+			rim.FillTransparency = 0.9
+			rim.OutlineColor = Color3.fromRGB(255, 232, 206)
+			rim.OutlineTransparency = 0.5
+			rim.Adornee = folder
+			rim.Parent = Effects.folder()
+			Detail.onLean(function()
+				rim:Destroy()
+			end)
+		end
 	end
 end
 

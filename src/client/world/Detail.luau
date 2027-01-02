@@ -15,6 +15,7 @@ local TRINKET = 5 -- studs corner to corner: decoration nobody misses on a small
 local LANDMARK = 30 -- studs high: these always stay
 local lean = false
 local slowFor = 0
+local waiting = {}
 
 local function paint(arena: Instance)
 	local off = if lean then 1 else 0
@@ -36,12 +37,12 @@ local function paint(arena: Instance)
 			strip.Enabled = not lean
 		end
 	end
-	-- one in three smaller things beside the road
+	-- half of the smaller things beside the road
 	local index = 0
 	for _, prop in decor and decor:GetChildren() or {} do
 		if prop:IsA("Model") and prop:GetExtentsSize().Y < LANDMARK then
 			index += 1
-			if index % 3 == 0 then
+			if index % 2 == 0 then
 				fade(prop, "BasePart")
 			end
 		end
@@ -61,7 +62,15 @@ local function goLean()
 		lean = true
 		Lighting.GlobalShadows = false
 		arenas(paint)
+		for _, action in waiting do
+			action()
+		end
 	end
+end
+
+-- Calls the action the moment this device goes to the light world. Not when it was there already.
+function Detail.onLean(action: () -> ())
+	table.insert(waiting, action)
 end
 
 function Detail.isLean(): boolean

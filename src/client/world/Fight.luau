@@ -17,8 +17,8 @@ local Sound = require(script.Parent.Sound)
 
 local Fight = {}
 
-local ZOOM_NEAR, ZOOM_FAR = 24, 50
-local ZOOM_BOSS = 36 -- with a boss close by the camera steps back, so you see what it winds up
+local ZOOM_NEAR, ZOOM_FAR = 21, 50
+local ZOOM_BOSS = 32 -- with a boss close by the camera steps back, so you see what it winds up
 local BOSS_RANGE = 48
 local FOV = 66
 local AIM_FRAMES = 8 -- the player camera only takes over an angle that was set while it was Scriptable
@@ -256,12 +256,12 @@ local function afterCamera()
 		local at, back = run.origin, 1
 		MonsterView.each(function(monster)
 			if monster.def.boss then
-				at, back = monster.model:GetPivot().Position, ZOOM_BOSS / 31
+				at, back = monster.model:GetPivot().Position, ZOOM_BOSS / 26.5
 			end
 		end)
 		local flat = Vector3.new(at.X - focus.X, 0, at.Z - focus.Z)
 		flat = if flat.Magnitude > 4 then flat.Unit else Vector3.new(0, 0, -1)
-		camera.CFrame = CFrame.lookAt(focus + (flat * -25 + Vector3.new(0, 19, 0)) * back, focus)
+		camera.CFrame = CFrame.lookAt(focus + (flat * -21 + Vector3.new(0, 16, 0)) * back, focus)
 	end
 	makeRoom(root)
 	SeeThrough.update(focus)

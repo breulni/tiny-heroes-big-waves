@@ -78,17 +78,17 @@ Classes.defs = {
 		bond = {
 			id = "light",
 			name = "LIGHT",
-			text = "Defenders in your light deal 20% more damage, on holy ground 55%.",
+			text = "Defenders in your light deal 22% more damage, on holy ground 57%.",
 		},
 		speed = 24,
 		health = 270,
 		-- the light around the hero: bonus damage of defenders inside
-		aura = { radius = 20, bonus = 0.2 },
+		aura = { radius = 20, bonus = 0.22 },
 		attack = {
 			interval = 0.6,
 			reach = 13,
 			radius = 8,
-			power = 0.055,
+			power = 0.058,
 			heavy = 1.8,
 			push = 2,
 			most = 6,
@@ -123,7 +123,7 @@ Classes.defs = {
 			id = "ignite",
 			name = "IGNITE",
 			text = "Your fire blows up the poison and flames of defenders, on everything close by.",
-			factor = 2.5,
+			factor = 2,
 			radius = 7,
 			most = 2,
 			skillMost = 8,
@@ -135,7 +135,7 @@ Classes.defs = {
 			interval = 0.8,
 			reach = 40,
 			radius = 5.5, -- of the explosion
-			power = 0.075,
+			power = 0.073,
 			heavy = 1.8,
 			push = 0,
 			most = 5,

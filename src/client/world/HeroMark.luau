@@ -12,7 +12,7 @@ local Signs = require(script.Parent.Signs)
 local HeroMark = {}
 
 local player = Players.LocalPlayer
-local RADIUS = 2.8
+local RADIUS = 3.3
 local OVER_HEAD = 5.6 -- studs above the middle of the avatar
 
 local ring: Part? = nil
@@ -49,7 +49,7 @@ local function step()
 	if classId ~= id then
 		hide()
 		classId = id
-		ring = Signs.ring(def.color, 11)
+		ring = Signs.ring(def.color, 22)
 		local gui = Signs.badge("arrow", def.color, root, OVER_HEAD, 1)
 		-- never smaller than a few dozen pixels, also from high above
 		gui.Size = UDim2.new(0.8, 14, 0.8, 14)

@@ -129,7 +129,7 @@ function ArenaBuilder.build(mapId)
 	end
 	local pathFolder = folder(model, "Path")
 	local ground = folder(model, "GroundDetail")
-	PathBuilder.build(pathFolder, map, style)
+	PathBuilder.build(pathFolder, ground, map, style)
 	buildSlots(model, mapId, map, style)
 	Relief.build(model, ground, map, style)
 	Landmarks.crystal(model, map.crystal[1], map.crystal[2], style)

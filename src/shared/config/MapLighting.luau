@@ -215,11 +215,11 @@ return {
 			Glare = 0.2,
 			Haze = 2.4,
 		},
-		ColorCorrection = grade(c(255, 242, 220), 0.04, 0.16, 0),
+		ColorCorrection = grade(c(255, 240, 220), 0.1, 0.26, -0.02),
 		Bloom = bloom(0.55, 1.6),
 		Sky = { SunAngularSize = 18, StarCount = 0 },
 		Land = {
-			Sand = c(176, 134, 90),
+			Sand = c(166, 122, 80),
 			Sandstone = c(178, 122, 80),
 			Limestone = c(210, 170, 120),
 			Pavement = c(168, 138, 104),
@@ -236,8 +236,9 @@ return {
 			ClockTime = 2.7,
 			GeographicLatitude = 41,
 			Brightness = 8.5,
-			Ambient = c(106, 110, 144),
-			OutdoorAmbient = c(142, 150, 196),
+			ColorShift_Top = c(80, 52, 10), -- moonlight a shade warmer than the ground, so figures stand out
+			Ambient = c(132, 134, 164),
+			OutdoorAmbient = c(168, 174, 214),
 		},
 		Atmosphere = {
 			Density = 0.26,
@@ -247,7 +248,7 @@ return {
 			Glare = 0,
 			Haze = 1.6,
 		},
-		ColorCorrection = grade(c(236, 244, 255), 0.04, 0.18, 0.02),
+		ColorCorrection = grade(c(240, 244, 255), 0.04, 0.27, 0.03),
 		Bloom = bloom(0.7, 1.4),
 		Sky = { StarCount = 5000, MoonAngularSize = 0 },
 		Land = {
