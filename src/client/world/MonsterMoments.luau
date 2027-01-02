@@ -7,7 +7,7 @@ local Shake = require(script.Parent.Shake)
 
 local MonsterMoments = {}
 
-local V3, CF = Vector3.new, CFrame.new
+local V3 = Vector3.new
 local C = Color3.fromRGB
 local after = Effects.after
 local LIFT, GROUND = V3(0, 0.5, 0), V3(1, 0, 1)

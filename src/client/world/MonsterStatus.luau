@@ -43,6 +43,7 @@ end
 
 -- Called when the flags of a monster change.
 function MonsterStatus.apply(monster)
+	local flags = monster.flags
 	Bonds.apply(monster)
 	-- only when the bit itself changes: events raise and break these too
 	local braced = bit32.band(flags, BRACED) ~= 0
@@ -56,7 +57,6 @@ function MonsterStatus.apply(monster)
 			BossWarnings.breakWall(monster)
 		end
 	end
-	local flags = monster.flags
 	local size = math.sqrt(monster.def.size)
 	local shielded = bit32.band(flags, SHIELDED) ~= 0
 	if shielded and not monster.shield then
