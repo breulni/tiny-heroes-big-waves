@@ -276,6 +276,17 @@ function on.gate(event)
 	end
 end
 
+function on.ward()
+	Banner.show(
+		"BREAK THE WARD",
+		{ color = Color3.fromRGB(150, 90, 255), sub = "Your hero hits it five times as hard", urgent = true }
+	)
+end
+
+function on.wardBreak()
+	Banner.show("WARD BROKEN", { color = Kit.colors.gold, sub = "Strike now!", urgent = true })
+end
+
 function on.lastStand()
 	Banner.show("LAST STAND", {
 		color = CRYSTAL,

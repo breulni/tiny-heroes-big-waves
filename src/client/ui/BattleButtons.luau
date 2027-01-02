@@ -7,6 +7,7 @@ local Kit = require(script.Parent.Kit)
 local HudKit = require(script.Parent.HudKit)
 local Icons = require(script.Parent.Icons)
 local Toast = require(script.Parent.Toast)
+local BossBar = require(script.Parent.BossBar)
 
 local BattleButtons = {}
 
@@ -63,6 +64,7 @@ local function tick()
 	end
 	local down = Fight.isDown()
 	ui.setAttack(if down then 0 else 1 - Fight.attackIn() / def.attack.interval)
+	ui.attackGlow.Visible = not down and BossBar.wardUp()
 	ui.attack.BackgroundColor3 = if down then STEEL else Color3.fromRGB(196, 54, 30)
 	local wait = Fight.skillIn()
 	ui.setSkill(if down then 0 else 1 - wait / def.skill.cooldown)
@@ -162,6 +164,10 @@ function BattleButtons.start(root: Frame)
 			end)
 		end
 	end)
+	-- Burns while a boss hides behind a ward: now the hero has to hit.
+	ui.attackGlow = Kit.glow(ui.attack, Color3.fromRGB(190, 130, 255), UDim2.fromScale(2, 2), -1)
+	ui.attackGlow.Visible = false
+	Kit.pulse(ui.attackGlow, 1.18)
 	local _, setAttack = HudKit.ring(ui.attack, Kit.colors.gold, 3)
 	ui.setAttack = setAttack
 	Kit.title({
