@@ -32,12 +32,23 @@ Theme.style = {
 	gateMaterial = SLATE,
 	gateGlow = rgb(170, 84, 255),
 	overgrowth = rgb(88, 78, 104),
+	land = {
+		seed = 43,
+		paved = true, -- a royal road over the round floor of the courtyard
+		island = { x = 110, near = 70, far = 90 },
+		ground = Enum.Material.Ground,
+		dirt = Enum.Material.Pavement,
+		road = COBBLE,
+		verge = Enum.Material.Mud,
+		rock = Enum.Material.Rock,
+	},
 }
 
 -- The courtyard: one slab with broken pieces along its rim, over nothing.
 function Theme.buildGround(model)
 	local ground = Props.solid(block(model, origin, 0, -7, -3, 176, 14, 130, GROUND, SLATE))
 	ground.Name = "Ground"
+	ground.Transparency = 1 -- the terrain is what you see
 	local rim = {
 		{ -92, -34, 38, 50, 14 },
 		{ -92, 26, 40, 60, -9 },
@@ -60,7 +71,7 @@ function Theme.buildGround(model)
 			GROUND:Lerp(rgb(30, 26, 44), 0.12 + i % 3 * 0.1),
 			SLATE
 		)
-		Props.solid(slab)
+		Props.solid(slab).Transparency = 1
 	end
 	-- nobody falls off the edge of the world
 	for _, w in { { -112, 0, 2, 190 }, { 112, 0, 2, 190 }, { 0, -90, 226, 2 }, { 0, 70, 226, 2 } } do

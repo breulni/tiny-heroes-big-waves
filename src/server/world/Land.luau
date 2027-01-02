@@ -10,6 +10,7 @@ local CELL = 4
 local DRAWN = 2.05 -- Roblox draws the ground this much higher than the occupancy says
 local FLAT = -0.06 -- just under the stains and pads
 local DEEP = -3 -- cells under the surface
+local ABYSS = -15 -- the same for an island that hangs in the air
 local SLAB = 16 -- columns per write, so the server never stands still for long
 local EDGE = { side = 20, far = 26, near = 30 } -- flat ground between the playfield and the first hill
 local SIZE = 236 -- studs of land outside the playfield
@@ -17,6 +18,23 @@ local SIZE = 236 -- studs of land outside the playfield
 local function smooth(a)
 	a = math.clamp(a, 0, 1)
 	return a * a * (3 - 2 * a)
+end
+
+-- How far a point is inside the rim of a floating island, in studs; negative over the void.
+local function inland(island, x, z)
+	local dx = math.max(math.abs(x) - island.x + 26, 0)
+	local dz = math.max((if z < 0 then -z - island.far else z - island.near) + 26, 0)
+	return 26
+		- math.sqrt(dx * dx + dz * dz)
+		+ math.noise(x / 17, z / 17, 6.5) * 9
+		+ math.noise(x / 7, z / 7, 3.5) * 4
+end
+
+-- The underside of that island: thin at the rim, rock that hangs down in the middle.
+local function underside(island, x, z)
+	local way = inland(island, x, z)
+	local hang = math.abs(math.noise(x / 13, z / 13, 8.5)) * 26
+	return -5 - (18 + hang) * smooth(way / 46)
 end
 
 -- How far outside the flat field a point is. The side of the camera stays low for longer.
@@ -58,8 +76,12 @@ end
 
 -- style.land = { hills, peaks (studs), rough, seed, ground, dirt, road, verge, rock, top (materials), snow = height or nil,
 --   side, far = how far the field stays flat there, flats(x, z) -> true where the flat ground is `flat` (sea ice, old paving),
+--   island = { x, near, far }: no mountains but a rock in the air, west = another ground for the left half,
 --   shelves = { { x, z, radius, height } } flat places between the hills for a landmark }
 function Land.height(mapId, layout, land, x, z)
+	if land.island then
+		return if inland(land.island, x, z) > 0 then knoll(mapId, layout, land, x, z) or FLAT else -400
+	end
 	local away = outside(mapId, land, x, z)
 	if away <= 0 then
 		return knoll(mapId, layout, land, x, z) or FLAT
@@ -80,6 +102,9 @@ function Land.height(mapId, layout, land, x, z)
 end
 
 local function materialAt(mapId, layout, land, x, z, height, steep)
+	if land.island and inland(land.island, x, z) < 5 then
+		return land.rock
+	end
 	local seed = land.seed or 0
 	if height > FLAT + 0.5 then
 		if Terrain.height(mapId, x, z) > 0.5 then
@@ -109,6 +134,9 @@ local function materialAt(mapId, layout, land, x, z, height, steep)
 	elseif layout:slotDistance(x, z) < 4.6 + wobble * 1.6 then
 		return land.dirt
 	end
+	if land.west and x < math.noise(x / 15, z / 15, 1.5) * 16 then
+		return land.west
+	end
 	return if math.noise(x / 21, z / 21, seed + 31) > 0.24 then land.dirt else land.ground
 end
 
@@ -117,10 +145,13 @@ function Land.build(mapId, land, origin: Vector3)
 	local terrain = workspace.Terrain
 	local layout = Layout.new(Maps.defs[mapId])
 	local halfX, halfZ = Maps.half(mapId)
-	local reachX = math.ceil((halfX + SIZE) / CELL) * CELL
-	local reachZ = math.ceil((halfZ + SIZE) / CELL) * CELL
+	local island = land.island
+	local reachX = math.ceil((if island then island.x + 16 else halfX + SIZE) / CELL) * CELL
+	local reachZ = math.ceil((if island then math.max(island.near, island.far) + 16 else halfZ + SIZE) / CELL)
+		* CELL
 	local columnsZ = reachZ * 2 / CELL
-	local base = DEEP * CELL
+	local deep = if island then ABYSS else DEEP
+	local base = deep * CELL
 	for fromX = -reachX, reachX - 1, SLAB * CELL do
 		local width = math.min(SLAB, (reachX - fromX) / CELL)
 		local heights, most = {}, 0
@@ -133,7 +164,7 @@ function Land.build(mapId, land, origin: Vector3)
 				most = math.max(most, h)
 			end
 		end
-		local layers = math.ceil((most + 1) / CELL) - DEEP
+		local layers = math.ceil((most + 1) / CELL) - deep
 		local materials, fill = table.create(width), table.create(width)
 		for i = 1, width do
 			local materialX, fillX = table.create(layers), table.create(layers)
@@ -160,6 +191,10 @@ function Land.build(mapId, land, origin: Vector3)
 				local fillZ = table.create(columnsZ, 0)
 				for k = 1, columnsZ do
 					local share = math.clamp((heights[i][k] - DRAWN - low) / CELL, 0, 1)
+					if island and share > 0 then
+						local under = underside(island, fromX + (i - 0.5) * CELL, -reachZ + (k - 0.5) * CELL)
+						share = math.min(share, math.clamp((low + CELL - under) / CELL, 0, 1))
+					end
 					if share > 0 then
 						materialZ[k], fillZ[k] = paint[k], share
 					end

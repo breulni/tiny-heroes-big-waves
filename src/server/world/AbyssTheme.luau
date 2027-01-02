@@ -29,7 +29,6 @@ Theme.style = {
 	pathMaterial = Enum.Material.Cobblestone,
 	kerb = rgb(126, 132, 160),
 	kerbAlt = rgb(88, 94, 120),
-	-- only kerb stones use this material, see thinRoads
 	kerbMaterial = BASALT,
 	padRim = rgb(104, 110, 138),
 	padRimMaterial = Enum.Material.Slate,
@@ -40,6 +39,16 @@ Theme.style = {
 	gateGlow = rgb(70, 225, 255),
 	overgrowth = rgb(66, 66, 86),
 	sealRock = "VoidRocks",
+	land = {
+		seed = 41,
+		island = { x = 142, near = 92, far = 114 },
+		ground = Enum.Material.Ground,
+		west = Enum.Material.Mud,
+		dirt = Enum.Material.Asphalt,
+		road = Enum.Material.Cobblestone,
+		verge = Enum.Material.Asphalt,
+		rock = Enum.Material.Rock,
+	},
 }
 
 function Theme.buildGround(model)
@@ -66,6 +75,7 @@ function Theme.buildGround(model)
 			BASALT
 		)
 		Props.solid(ground).Name = "Ground"
+		ground.Transparency = 1 -- the terrain is what you see
 	end
 	-- nobody falls off the edge of the world
 	for _, side in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
@@ -85,50 +95,6 @@ function Theme.buildGround(model)
 		wall.CanCollide = true
 		wall.CastShadow = false
 	end
-end
-
--- Four long roads get more than a hundred loose kerb stones and mud patches, a third of the part budget. Here the
--- cracks and the bright road draw the line.
-local function thinRoads(path)
-	for _, piece in path:GetChildren() do
-		local mud = piece:IsA("Part") and piece.Shape == Enum.PartType.Cylinder
-		if mud or piece.Material == BASALT then
-			piece:Destroy()
-		end
-	end
-end
-
--- Plates of the old floor, each with its own tone, so the platform is never one dark sheet.
--- { x, z, width, depth, yaw, lighter (1) or darker (-1) }
-local PLATES = {
-	{ -103, -57, 46, 34, 3, 1 },
-	{ -62, -66, 18, 20, -4, -1 },
-	{ -21, -58, 40, 34, 2, 1 },
-	{ 22, -62, 30, 28, -3, -1 },
-	{ 54, -34, 22, 40, 6, 1 },
-	{ 104, -56, 42, 26, -2, -1 },
-	{ -104, 58, 48, 32, -3, -1 },
-	{ -54, 26, 22, 34, 4, 1 },
-	{ -20, 58, 26, 34, -2, -1 },
-	{ 26, 60, 40, 30, 3, 1 },
-	{ 60, 40, 18, 40, -4, -1 },
-	{ 105, 56, 44, 34, 2, 1 },
-}
-
-local function floor(ground)
-	for i, p in PLATES do
-		local tone = (if p[1] < 0 then WEST else EAST):Lerp(
-			if p[6] > 0 then rgb(150, 150, 170) else rgb(30, 30, 48),
-			0.24
-		)
-		local cf = Props.at(p[1], p[2], p[5])
-		block(ground, cf, 0, -0.05 + i * 0.001, 0, p[3], 0.1, p[4], tone, Enum.Material.Slate).CastShadow =
-			false
-	end
-	-- the last sanctuary around the crystal
-	Props.drum(ground, origin, 0, -0.034, 0, 46, 0.1, rgb(48, 50, 70), Enum.Material.Metal).CastShadow = false
-	Props.drum(ground, origin, 0, -0.03, 0, 44, 0.1, rgb(108, 114, 142), Enum.Material.Cobblestone).CastShadow =
-		false
 end
 
 -- What stands in for a mesh the library does not have yet: { key, scale }.
@@ -176,12 +142,13 @@ end
 
 function Theme.decorate(ctx)
 	local parent = ctx.parent
-	thinRoads(parent.Parent.Path)
 	Void.below(parent)
 	Void.above(parent)
 	Props.skyline(parent, rgb(84, 12, 46), rgb(14, 30, 74), 330, 520)
 	Void.islands(parent)
-	floor(ctx.ground)
+	-- the last sanctuary around the crystal
+	Props.drum(ctx.ground, origin, 0, -0.03, 0, 44, 0.1, rgb(108, 114, 142), Enum.Material.Cobblestone).CastShadow =
+		false
 	Rifts.build(ctx)
 	Void.gate(parent)
 	Void.drift(parent)

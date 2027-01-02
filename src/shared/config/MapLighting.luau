@@ -129,7 +129,7 @@ return {
 		Bloom = bloom(0.55, 1.5),
 		Sky = { StarCount = 400, MoonAngularSize = 0 },
 		Land = {
-			Basalt = c(104, 92, 94),
+			Basalt = c(64, 54, 56),
 			CrackedLava = c(255, 96, 30),
 			Cobblestone = c(190, 170, 152),
 			Ground = c(112, 92, 86),
@@ -141,14 +141,14 @@ return {
 	ShatteredCrown = {
 		Lighting = {
 			-- the other places set these, so they have to be put back here
-			ExposureCompensation = 0,
+			ExposureCompensation = 0.25,
 			EnvironmentDiffuseScale = 0,
 			EnvironmentSpecularScale = 0,
 			ClockTime = 2.9,
 			GeographicLatitude = -11,
-			Brightness = 3.2,
-			Ambient = c(84, 76, 126),
-			OutdoorAmbient = c(112, 102, 166),
+			Brightness = 7,
+			Ambient = c(104, 94, 138),
+			OutdoorAmbient = c(140, 128, 184),
 		},
 		Atmosphere = {
 			Density = 0.3,
@@ -161,6 +161,13 @@ return {
 		ColorCorrection = grade(c(244, 234, 255), 0.02, 0.14, 0.04),
 		Bloom = bloom(0.6, 1.5),
 		Sky = { StarCount = 5000, MoonAngularSize = 24 },
+		Land = {
+			Ground = c(120, 110, 138),
+			Mud = c(86, 74, 96),
+			Pavement = c(128, 120, 150),
+			Cobblestone = c(206, 196, 218),
+			Rock = c(84, 76, 104),
+		},
 	},
 
 	-- a sick green dusk over black water, cold light through the fog
@@ -223,14 +230,14 @@ return {
 	-- no sun and no moon: the only light comes out of the rift
 	AbyssGate = {
 		Lighting = {
-			ExposureCompensation = 0.05,
+			ExposureCompensation = 0.3,
 			EnvironmentDiffuseScale = 0,
 			EnvironmentSpecularScale = 0,
 			ClockTime = 2.9,
 			GeographicLatitude = -11,
-			Brightness = 3.2,
-			Ambient = c(92, 98, 140),
-			OutdoorAmbient = c(118, 128, 178),
+			Brightness = 7,
+			Ambient = c(106, 110, 144),
+			OutdoorAmbient = c(142, 150, 196),
 		},
 		Atmosphere = {
 			Density = 0.26,
@@ -243,5 +250,12 @@ return {
 		ColorCorrection = grade(c(236, 244, 255), 0.04, 0.18, 0.02),
 		Bloom = bloom(0.7, 1.4),
 		Sky = { StarCount = 5000, MoonAngularSize = 0 },
+		Land = {
+			Ground = c(56, 72, 98),
+			Mud = c(82, 52, 66),
+			Asphalt = c(40, 40, 58),
+			Cobblestone = c(246, 246, 255),
+			Rock = c(60, 58, 84),
+		},
 	},
 }

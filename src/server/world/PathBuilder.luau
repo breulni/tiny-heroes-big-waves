@@ -163,12 +163,16 @@ local function kerbs(parent, map, list, style, rng)
 	end
 end
 
--- onLand = the map lies in terrain
-function PathBuilder.build(parent, map, style, onLand: boolean?)
+-- The terrain draws the road by itself, unless it is marked as paved.
+local function inLand(style)
+	return style.land ~= nil and not style.land.paved
+end
+
+function PathBuilder.build(parent, map, style)
 	local rng = Random.new(31 + map.index)
 	local list = runs(map)
 	-- the terrain already shows the road, with its own worn edge
-	if not onLand then
+	if not inLand(style) then
 		verge(parent, list, style.shoulder, style.shoulderMaterial, rng)
 		layer(parent, list, WIDTH + 3, 0.075, style.shoulder, style.shoulderMaterial)
 		layer(parent, list, WIDTH, 0.081, style.pathEdge, style.pathEdgeMaterial)
@@ -207,7 +211,7 @@ function PathBuilder.overgrow(parent, map, index, style)
 		if run.path == index and run.wave > 1 then
 			local along = CFrame.lookAt(run.a, run.b)
 			local from, to = span(run, WIDTH / 2)
-			if style.land then
+			if inLand(style) then
 				shadow(parent, along, from, to)
 			else
 				local film = block(
