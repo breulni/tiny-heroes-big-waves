@@ -2,6 +2,7 @@
 local Balance = require(game:GetService("ReplicatedStorage").Shared.config.Balance)
 local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
+local Bonds = require(script.Parent.Bonds)
 
 local Combat = {}
 
@@ -32,7 +33,8 @@ local preference = {
 	end,
 }
 
--- Living monsters in range, in the order this hero wants them. Without a choice: closest to the crystal first.
+-- Living monsters in range: marked ones first, whatever this defender prefers, then in the order it wants them.
+-- Without a choice: closest to the crystal first.
 function Combat.inRange(sim, tower, range)
 	local prefer = preference[tower.targeting]
 	local found = {}
@@ -46,6 +48,10 @@ function Combat.inRange(sim, tower, range)
 		end
 	end
 	table.sort(found, function(a, b)
+		local markedA, markedB = Bonds.isMarked(sim, a), Bonds.isMarked(sim, b)
+		if markedA ~= markedB then
+			return markedA
+		end
 		if prefer then
 			local pa, pb = prefer(a, tower), prefer(b, tower)
 			if pa ~= pb then
@@ -80,16 +86,18 @@ local function near(sim, tower, x, z, radius, skip)
 	return found
 end
 
+-- Returns what the monster itself lost.
 function Combat.damage(sim, tower, monster, amount, stats)
 	if monster.hp <= 0 then
-		return
+		return 0
 	end
 	if monster.armor > 0 then
 		amount *= 1 - monster.armor * (1 - (stats.pierce or 0))
 		amount *= stats.armorBonus or 1
 	end
 	amount = Relics.damage(sim, tower, monster, amount)
-	amount *= tower.blessed or 1
+	local bond = Bonds.factor(sim, tower, monster)
+	amount *= bond
 	amount = Abilities.absorb(sim, monster, amount)
 	local dealt = math.min(amount, monster.hp)
 	monster.hp -= dealt
@@ -98,6 +106,7 @@ function Combat.damage(sim, tower, monster, amount, stats)
 	if owner then
 		owner.damage += dealt
 	end
+	Bonds.credit(sim, tower, monster, dealt, bond)
 	if Relics.executes(sim, monster) then
 		sim:_event({ t = "execute", id = monster.id })
 		monster.hp = 0
@@ -105,6 +114,7 @@ function Combat.damage(sim, tower, monster, amount, stats)
 	if monster.hp <= 0 then
 		sim:_kill(monster, tower)
 	end
+	return dealt
 end
 
 function Combat.hold(sim, monster, seconds, strong)
@@ -317,8 +327,8 @@ function specials.BigCatch(sim, tower, candidates)
 end
 
 function specials.QueensSwarm(sim, tower, candidates)
-	local dps = tower.stats.damage / tower.stats.interval * 1.6
-	return forAll(sim, tower, candidates, { burn = dps, burnTime = 5 }, 2)
+	local dps = tower.stats.damage / tower.stats.interval * 2
+	return forAll(sim, tower, candidates, { burn = dps, burnTime = 5 }, 2.6)
 end
 
 function specials.AnvilDrop(sim, tower, candidates)
@@ -339,6 +349,9 @@ function specials.Broadside(sim, tower, candidates)
 			end
 		end
 		local primary = alive[(shot - 1) % 3 + 1] or alive[1]
+		if alive[1] and Bonds.isMarked(sim, alive[1]) then
+			primary = alive[1]
+		end
 		if not primary then
 			break
 		end

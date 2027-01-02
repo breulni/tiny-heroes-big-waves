@@ -7,6 +7,7 @@ local Maps = require(Shared.config.Maps)
 local Terrain = require(Shared.Terrain)
 local Waves = require(script.Parent.Waves)
 local Combat = require(script.Parent.Combat)
+local Bonds = require(script.Parent.Bonds)
 
 local Fighters = {}
 
@@ -60,6 +61,7 @@ function Fighters.join(sim, userId, classId, class)
 		streakAt = -100,
 		force = 1, -- what a streak makes of a blow
 		storm = nil,
+		marked = old and old.marked, -- the monster a Ranger marked last, see Bonds
 	}
 end
 
@@ -162,17 +164,25 @@ local function swing(sim, fighter, spec, heavy)
 		dx, dz = (near.monster.x - fighter.x) / length, (near.monster.z - fighter.z) / length
 	end
 	local x, z = fighter.x + dx * spec.radius * 0.6, fighter.z + dz * spec.radius * 0.6
-	local targets = {}
+	local targets, struck, bond = {}, {}, fighter.class.bond
 	for i, item in within(sim, x, z, spec.radius) do
 		if i > spec.most then
 			break
 		end
 		table.insert(targets, item.monster.id)
+		table.insert(struck, item.monster)
 		Combat.pull(sim, item.monster, spec.push * (if heavy then 2 else 1))
 		if heavy and spec.hold then
 			Combat.hold(sim, item.monster, spec.hold * sim.speed)
 		end
+		if heavy and bond.stagger then
+			-- not times the speed: a flinch this short has its own immunity and never blocks a real hold
+			Combat.hold(sim, item.monster, bond.stagger)
+		end
 		hit(sim, fighter, item.monster, spec.power * (if heavy then spec.heavy else 1), spec.air)
+	end
+	if heavy and bond.id == "sunder" then
+		Bonds.sunder(sim, fighter, struck, bond.time)
 	end
 	return x, z, targets
 end
@@ -198,15 +208,17 @@ function blows.Mage(sim, fighter, spec, heavy)
 	if not aim then
 		return fighter.x + fighter.lookX * spec.reach, fighter.z + fighter.lookZ * spec.reach, {}
 	end
-	local x, z, targets = aim.monster.x, aim.monster.z, {}
+	local x, z, targets, struck = aim.monster.x, aim.monster.z, {}, {}
 	local radius = spec.radius * (if heavy then 1 + (fighter.mods.heavyRadius or 0) else 1)
 	for i, item in within(sim, x, z, radius) do
 		if i > spec.most then
 			break
 		end
 		table.insert(targets, item.monster.id)
+		table.insert(struck, item.monster)
 		hit(sim, fighter, item.monster, spec.power * (if heavy then spec.heavy else 1), spec.air)
 	end
+	Bonds.ignite(sim, fighter, struck, fighter.class.bond.most)
 	return x, z, targets
 end
 
@@ -219,7 +231,7 @@ function blows.Ranger(sim, fighter, spec, heavy)
 		local length = math.sqrt(aim.distance)
 		dx, dz = (aim.monster.x - fighter.x) / length, (aim.monster.z - fighter.z) / length
 	end
-	local targets, far = {}, reach
+	local targets, far, first = {}, reach, nil
 	for _, item in list do
 		local mx, mz = item.monster.x - fighter.x, item.monster.z - fighter.z
 		local along, beside = mx * dx + mz * dz, math.abs(mx * dz - mz * dx)
@@ -227,7 +239,13 @@ function blows.Ranger(sim, fighter, spec, heavy)
 			table.insert(targets, item.monster.id)
 			far = math.max(along, 1)
 			hit(sim, fighter, item.monster, spec.power * (if heavy then spec.heavy else 1), spec.air)
+			if not first and item.monster.hp > 0 then
+				first = item.monster
+			end
 		end
+	end
+	if heavy and first then
+		Bonds.mark(sim, fighter, first)
 	end
 	return fighter.x + dx * far, fighter.z + dz * far, targets
 end
@@ -318,13 +336,15 @@ local function zone(fighter, spec, x, z, more)
 end
 
 function skills.Earthbreaker(sim, fighter, spec)
-	local targets = {}
+	local targets, struck = {}, {}
 	for _, item in within(sim, fighter.x, fighter.z, spec.radius) do
 		table.insert(targets, item.monster.id)
+		table.insert(struck, item.monster)
 		Combat.pull(sim, item.monster, spec.push, true)
 		Combat.hold(sim, item.monster, spec.hold * sim.speed, true)
 		hit(sim, fighter, item.monster, spec.power)
 	end
+	Bonds.sunder(sim, fighter, struck, fighter.class.bond.skillTime)
 	if fighter.mods.echo then
 		zone(
 			fighter,
@@ -354,7 +374,7 @@ function skills.ArrowStorm(sim, fighter, spec)
 	if not best then
 		return nil
 	end
-	zone(fighter, spec, best.x, best.z)
+	zone(fighter, spec, best.x, best.z, { marks = true })
 	return best.x, best.z, {}
 end
 
@@ -407,9 +427,10 @@ local function rain(sim, fighter, dt)
 	end
 	storm.wait += storm.every
 	storm.left -= 1
-	local targets = {}
+	local targets, struck, strongest = {}, {}, nil
 	for _, item in within(sim, storm.x, storm.z, storm.radius) do
 		table.insert(targets, item.monster.id)
+		table.insert(struck, item.monster)
 		if storm.slow then
 			Combat.slow(sim, item.monster, storm.slow, 1)
 		end
@@ -417,6 +438,16 @@ local function rain(sim, fighter, dt)
 			Combat.hold(sim, item.monster, storm.hold * sim.speed, true)
 		end
 		hit(sim, fighter, item.monster, storm.power, if storm.slow then fighter.class.attack.air else 1)
+		local left = item.monster.hp + item.monster.shield
+		if item.monster.hp > 0 and (not strongest or left > strongest.hp + strongest.shield) then
+			strongest = item.monster
+		end
+	end
+	if storm.marks and strongest then
+		storm.marks = false -- the whole rain marks one monster
+		Bonds.mark(sim, fighter, strongest)
+	elseif spec.id == "Meteor" then
+		Bonds.ignite(sim, fighter, struck, fighter.class.bond.skillMost)
 	end
 	if storm.heal then
 		for _, other in sim.fighters do
@@ -524,7 +555,9 @@ local function bless(sim, dt)
 				bonus += storm.bonus
 			end
 			if bonus > 0 then
-				tower.blessed = math.max(tower.blessed or 1, 1 + bonus)
+				if 1 + bonus > (tower.blessed or 1) then
+					tower.blessed, tower.blessedBy = 1 + bonus, fighter.owner
+				end
 			end
 		end
 		if aura.heal then

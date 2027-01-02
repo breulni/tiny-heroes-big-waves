@@ -137,6 +137,7 @@ function RunSim:addPlayer(userId: number, name: string, loadout: Loadout)
 			present = true,
 			wavesPresent = 0,
 			damage = 0,
+			bond = 0, -- part of the damage of defenders that came from this hero
 			kills = 0,
 			placed = 0,
 			specials = 0,
@@ -567,6 +568,10 @@ function RunSim:_spawn(entry)
 		burn = 0,
 		burnUntil = 0,
 		pulled = 0,
+		sunder = 0,
+		sunderUntil = 0,
+		mark = 0,
+		markUntil = 0,
 		shortHoldImmuneUntil = 0,
 		strongHoldImmuneUntil = 0,
 		strongPullImmuneUntil = 0,
@@ -585,6 +590,11 @@ function RunSim:_spawn(entry)
 		dist = entry.dist,
 		parent = entry.parent,
 	})
+end
+
+-- For modules that Combat itself depends on.
+function RunSim:_damage(tower, monster, amount, stats)
+	return Combat.damage(self, tower, monster, amount, stats)
 end
 
 function RunSim:_kill(monster, tower)

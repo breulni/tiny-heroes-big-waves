@@ -3,6 +3,7 @@
 -- from the first wave to the last without ever replacing the defenders.
 --   attack: reach = how far it looks for a monster, radius = size of the blow, air = factor against fliers
 --   skill:  one big move with a cooldown in seconds
+--   bond:   how the defenders profit from this hero, see server/run/Bonds. name and text are shown to the player.
 -- Everything here runs in real seconds, whatever the game speed is; damage grows with the speed instead.
 local rgb = Color3.fromRGB
 
@@ -34,6 +35,15 @@ Classes.defs = {
 		traits = { "Hits whole groups", "Very tough", "Weak against fliers" },
 		color = rgb(255, 110, 50),
 		open = true,
+		bond = {
+			id = "sunder",
+			name = "SUNDER",
+			text = "Your third blow breaks monsters open: defenders deal 40% more damage to them.",
+			time = 4,
+			skillTime = 6, -- after Earthbreaker
+			bonus = 0.4,
+			stagger = 0.25, -- seconds the third blow stops them
+		},
 		speed = 25,
 		health = 220,
 		attack = {
@@ -65,6 +75,11 @@ Classes.defs = {
 		traits = { "Defenders near you hit harder", "The toughest hero", "Low damage" },
 		color = rgb(255, 206, 90),
 		open = true,
+		bond = {
+			id = "light",
+			name = "LIGHT",
+			text = "Defenders in your light deal 15% more damage, on holy ground 45%.",
+		},
 		speed = 24,
 		health = 270,
 		-- the light around the hero: bonus damage of defenders inside
@@ -103,6 +118,16 @@ Classes.defs = {
 		traits = { "Bolts explode in groups", "Biggest skill of all", "Breaks very easily" },
 		color = rgb(120, 150, 255),
 		open = true,
+		-- most = how many poisoned or burning monsters explode at once, per bolt and per Meteor
+		bond = {
+			id = "ignite",
+			name = "IGNITE",
+			text = "Your fire blows up the poison and flames of defenders, on everything close by.",
+			factor = 1.5,
+			radius = 7,
+			most = 1,
+			skillMost = 4,
+		},
 		speed = 26,
 		ranged = true,
 		health = 110,
@@ -136,6 +161,13 @@ Classes.defs = {
 		traits = { "Shoots very far", "Best against fliers", "Easily hurt" },
 		color = rgb(110, 230, 100),
 		open = true,
+		bond = {
+			id = "mark",
+			name = "MARK",
+			text = "Your third arrow marks a monster: every defender in range shoots it, for 15% more damage.",
+			time = 5,
+			bonus = 0.15,
+		},
 		speed = 30,
 		ranged = true,
 		health = 130,
