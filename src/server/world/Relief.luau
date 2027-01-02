@@ -64,6 +64,20 @@ local function buildHill(parent, hill, style, rng)
 		if style.land then style.kerbMaterial else style.groundMaterial
 	)
 	Props.solid(cap)
+	if style.land then
+		-- a broader, older course of stone at the foot
+		Props.drum(
+			parent,
+			origin,
+			hill[1],
+			height * 0.28,
+			hill[2],
+			top * 2,
+			height * 0.56 + 1,
+			style.stone:Lerp(Color3.new(), 0.25),
+			style.kerbMaterial
+		)
+	end
 	-- the slope starts inside the rock, so no edge can stop a hero
 	local long = Terrain.SLOPE + 1
 	local rise = height * long / Terrain.SLOPE

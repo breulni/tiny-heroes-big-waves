@@ -146,6 +146,18 @@ local function amount(look, count)
 	return if n > 1 then Effects.count(n) else n
 end
 
+-- Fire and smoke on top of your own hero stay small: you have to see yourself and what hits you.
+local THICK = { glow = true, fireball = true, blast = true, smoke = true }
+local player = game:GetService("Players").LocalPlayer
+local function kept(name, position, scale)
+	local character = THICK[name] and scale > 1.4 and player.Character
+	local root = character and character.PrimaryPart
+	if root and (root.Position - position).Magnitude < 9 + scale then
+		return math.max(1.4, scale * 0.55)
+	end
+	return scale
+end
+
 -- A burst at a position. `direction` is where the particles head for, up by default.
 function Bursts.at(
 	name: string,
@@ -164,7 +176,7 @@ function Bursts.at(
 	if n <= 0 then
 		return
 	end
-	local item = take(name, color, scale or 1)
+	local item = take(name, color, kept(name, position, scale or 1))
 	item.anchor.WorldCFrame = if direction and direction.Magnitude > 0.01
 		then CFrame.lookAlong(position, direction)
 		else UP + position

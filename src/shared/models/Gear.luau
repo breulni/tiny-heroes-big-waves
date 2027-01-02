@@ -66,6 +66,7 @@ local STANDARD = {
 	Paladin = { shape = "hammer", finish = "holy", extras = { "shield" } },
 	Mage = { shape = "orb", finish = "arcane", extras = { "hat", "robe" } },
 }
+local BROAD = { Cuirass = true, Cape = true, Helmet = true } -- the pieces that cast a shadow
 local GRIP = 0.16 -- the hand holds a sword this far up from its end
 
 -- how much of the finish covers the original armor (0 = nothing)
@@ -231,6 +232,7 @@ function Gear.wear(character: Model, classId: string, worn: { weapon: string?, a
 			local finish = Finishes[tint.finish]
 			part = tinted(part :: MeshPart, finish.armor or finish.metal)
 		end
+		part.CastShadow = BROAD[spec[1]] == true
 		weld(limb, part, folder)
 		model:Destroy()
 	end

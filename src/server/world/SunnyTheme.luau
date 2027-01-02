@@ -56,7 +56,7 @@ Theme.props = {
 	{ "House1", 24, -53, 12, 1.15 },
 	{ "House2", 50, -54, 35, 1 },
 	{ "Windmill", 82, -38, -24, 1.32 },
-	{ "Tower", 81, -5, -20, 1.7 },
+	{ "Tower", 86, -14, -20, 1.5 },
 
 	-- between the street and the road
 	{ "Cart", -11, -42, 24, 1.25 },
@@ -86,7 +86,6 @@ Theme.props = {
 	{ "Graves", -68, 29, -20, 1.4, -0.9 },
 	{ "Graves", -82, 24, 30, 1.45, -0.9 },
 	{ "Graves", -80, 8, 10, 1.3, -0.8 },
-	{ "BurntTree", -61, -3, 40, 1.15 },
 	{ "BurntTree", -88, 14, 170, 1.4 },
 	{ "BurntTree", -54, 37, 250, 1.2 },
 	{ "Fence", -46, 30, 72, 1.35 },
@@ -105,8 +104,6 @@ Theme.props = {
 	{ "DarkPine", -74, 55, 0, 1.4 },
 	{ "BurntTree", 88, 46, 200, 1.2 },
 	{ "DarkPine", 95, 14, 60, 1.4 },
-	{ "House2", -34, 72, 190, 1.1 },
-	{ "House1", 44, 70, 170, 1.1 },
 }
 
 -- burned down to the lowest courses: { x, z, yaw, length }
@@ -192,7 +189,7 @@ function Theme.decorate(ctx)
 	-- a dark forest climbs the hills on every side
 	Dressing.forest(ctx, {
 		keys = { "DarkPine", "DarkPine", "DarkPine", "BurntTree" },
-		count = 86,
+		count = 64,
 		from = 14,
 		to = 96,
 		low = 1.6,

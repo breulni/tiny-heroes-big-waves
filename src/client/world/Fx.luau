@@ -103,11 +103,13 @@ function Fx.debris(
 	delay: number?,
 	material: any?
 )
-	for _ = 1, Effects.count(n) do
+	for i = 1, Effects.count(n) do
 		local velocity = Fx.randomFlat() * rand(speed * 0.3, speed) + V3(0, rand(speed * 0.8, speed * 1.6), 0)
 		local x, y, z = rand(-9, 9), rand(-9, 9), rand(-9, 9)
-		local box = V3(rand(0.7, 1.3), rand(0.6, 1), rand(0.7, 1.4)) * size
-		emit(delay or 0, duration, "Block", color, material or Enum.Material.Slate, function(p, a)
+		local box = V3(rand(0.7, 1.3), rand(0.6, 1), rand(0.7, 1.4)) * size * 0.75
+		-- splinters, not building blocks
+		local shape = if i % 2 == 0 then "Wedge" else "CornerWedge"
+		emit(delay or 0, duration, shape, color, material or Enum.Material.Slate, function(p, a)
 			local t = a * duration
 			local offset = velocity * t + V3(0, -42 * t * t, 0)
 			p.Size = box * (1 - a * a * 0.8)
@@ -395,14 +397,14 @@ end
 function Fx.explosion(position: Vector3, radius: number, color: Color3?, scar: boolean?)
 	local hot = color or C(255, 150, 60)
 	local size = radius / 4
-	Bursts.at("glow", position, hot, radius * 0.9)
+	Bursts.at("glow", position, hot, radius * 0.5)
 	if color then
-		Bursts.at("blast", position, color, radius * 0.45)
+		Bursts.at("blast", position, color, radius * 0.28)
 	else
-		Bursts.at("fireball", position, nil, radius * 0.5)
+		Bursts.at("fireball", position, nil, radius * 0.28)
 	end
 	Bursts.at("ring", V3(position.X, 0.5, position.Z), hot, radius * 1.1)
-	Bursts.at("smoke", position, nil, radius * 0.35, 3)
+	Bursts.at("smoke", position, nil, radius * 0.22, 3)
 	Bursts.at("sparks", position, hot, size * 1.5)
 	Fx.light(position + V3(0, 2, 0), hot, radius * 3, 2.5, 0.3)
 	if scar then

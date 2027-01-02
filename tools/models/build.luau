@@ -188,6 +188,7 @@ for _, key in keys do
 			local sub = Instance.new("Model")
 			sub.Name = kind
 			local part = meshPart(data, "Mesh", skinnable, tint)
+			part.CastShadow = steps[1] == "prop" -- the body of a figure casts enough shadow
 			sub:SetAttribute("Pivot", pivotOf(kind, part, body, isSplit))
 			part.Parent = sub
 			sub.Parent = model
