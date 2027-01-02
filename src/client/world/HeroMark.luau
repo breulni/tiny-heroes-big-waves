@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Classes = require(Shared.config.Classes)
 local Store = require(script.Parent.Parent.Store)
+local Detail = require(script.Parent.Detail)
 local Effects = require(script.Parent.Effects)
 local Signs = require(script.Parent.Signs)
 
@@ -82,6 +83,10 @@ local function step()
 	end
 	(lamp :: PointLight).Color = def.color:Lerp(Color3.new(1, 0.94, 0.84), 0.75)
 	local own = outline :: Highlight
+	if Detail.isLean() then
+		own.Enabled = false -- it draws the whole hero a second time
+		return
+	end
 	if own.Adornee ~= character or not own.Enabled then
 		own.Adornee = character
 		own.OutlineColor = def.color

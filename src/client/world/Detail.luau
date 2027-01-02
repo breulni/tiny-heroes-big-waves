@@ -1,5 +1,5 @@
--- How much of the world this device draws. A small old phone gets the same fight without true shadows, without the
--- forest on the hills and without the stains on the ground. Any device that cannot keep up goes there too.
+-- How much of the world this device draws. A small old phone gets the same fight without true shadows, the forest on
+-- the hills, stains, sunbeams, trinkets and the outline of the hero. Any device that cannot keep up goes there too.
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -11,20 +11,39 @@ local Detail = {}
 local SMALL = Vector2.new(740, 390)
 local SLOW = 42 -- frames per second
 local PATIENCE = 6 -- seconds in a row below that
+local TRINKET = 5 -- studs corner to corner: decoration nobody misses on a small screen
+local LANDMARK = 30 -- studs high: these always stay
 local lean = false
 local slowFor = 0
 
 local function paint(arena: Instance)
-	local forest = arena:FindFirstChild("Forest")
-	for _, part in forest and forest:GetDescendants() or {} do
-		if part:IsA("BasePart") then
-			part.LocalTransparencyModifier = if lean then 1 else 0
+	local off = if lean then 1 else 0
+	local function fade(folder: Instance?, class: string, small: number?)
+		for _, item in folder and folder:GetDescendants() or {} do
+			if item:IsA(class) and (not small or (item :: BasePart).Size.Magnitude < small) then
+				(item :: any).LocalTransparencyModifier = off
+			end
 		end
 	end
-	local ground = arena:FindFirstChild("GroundDetail")
-	for _, decal in ground and ground:GetDescendants() or {} do
-		if decal:IsA("Decal") then
-			decal.LocalTransparencyModifier = if lean then 1 else 0
+	local decor = arena:FindFirstChild("Decor")
+	fade(arena:FindFirstChild("Forest"), "BasePart")
+	fade(arena:FindFirstChild("GroundDetail"), "Decal")
+	fade(decor, "BasePart", TRINKET)
+	-- shafts of sunlight: every strip is a draw call
+	local air = decor and decor:FindFirstChild("Air")
+	for _, strip in air and air:GetDescendants() or {} do
+		if strip:IsA("Beam") then
+			strip.Enabled = not lean
+		end
+	end
+	-- one in three smaller things beside the road
+	local index = 0
+	for _, prop in decor and decor:GetChildren() or {} do
+		if prop:IsA("Model") and prop:GetExtentsSize().Y < LANDMARK then
+			index += 1
+			if index % 3 == 0 then
+				fade(prop, "BasePart")
+			end
 		end
 	end
 end

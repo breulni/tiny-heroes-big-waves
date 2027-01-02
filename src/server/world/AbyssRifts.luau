@@ -10,10 +10,10 @@ local STEP = 12 -- studs between two kinks
 -- above the floor plates, below the road (0.075)
 local Y = 0.05
 local WALL = rgb(9, 8, 17)
-local RIM = 0.45 -- studs of black edge, also where a crack is thin
+local RIM = 0.45 -- studs of dark edge, also where a crack is thin
 local THIN = Data.THIN
-local CRIMSON = { deep = rgb(104, 8, 32), glow = rgb(226, 48, 70) }
-local CYAN = { deep = rgb(8, 66, 112), glow = rgb(60, 186, 226) }
+local CRIMSON = { deep = rgb(92, 6, 26), glow = rgb(255, 84, 74) }
+local CYAN = { deep = rgb(8, 52, 104), glow = rgb(104, 226, 255) }
 local LIGHT = { crimson = CRIMSON, cyan = CYAN }
 
 -- Cuts long stretches in pieces with a kink and an own width, so a crack never looks drawn with a ruler.
@@ -96,11 +96,10 @@ function Rifts.build(ctx)
 	for _, rift in Data.AbyssGate do
 		local list, widths = tear(rift, ctx.rng)
 		local light = LIGHT[rift[1]]
-		-- The play camera looks from the south, so it sees the lit north wall of a chasm and not the south wall.
-		strip(host, list, widths, -0.5, -0.3, -RIM, WALL)
-		strip(host, list, widths, -0.3, 0.06, 0, light.deep)
-		strip(host, list, widths, 0.06, 0.36, 0, light.glow)
-		strip(host, list, widths, 0.36, 0.5, RIM, WALL)
+		-- dark at the lips and white hot in the middle: molten light deep down, not a painted ribbon
+		strip(host, list, widths, -0.5, -0.16, -RIM, light.deep)
+		strip(host, list, widths, -0.16, 0.16, 0, light.glow, { LightEmission = 0.6 })
+		strip(host, list, widths, 0.16, 0.5, RIM, light.deep)
 	end
 end
 
