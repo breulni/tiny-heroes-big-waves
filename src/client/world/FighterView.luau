@@ -10,6 +10,7 @@ local AvatarPose = require(script.Parent.AvatarPose)
 local CombatEvents = require(script.Parent.CombatEvents)
 local Effects = require(script.Parent.Effects)
 local FighterFx = require(script.Parent.FighterFx)
+local Glance = require(script.Parent.Glance)
 local HeroMoments = require(script.Parent.HeroMoments)
 local HitStop = require(script.Parent.HitStop)
 local MonsterView = require(script.Parent.MonsterView)
@@ -265,6 +266,9 @@ function FighterView.skill(event, run)
 		if ctx.mine then
 			HitStop.swung()
 		end
+	end
+	if ctx.mine then
+		Glance.at(ctx.spot)
 	end
 	if event.id == "Earthbreaker" then
 		FighterFx.Earthbreaker(ctx.spot, spec.radius, ctx.mine, #event.targets)

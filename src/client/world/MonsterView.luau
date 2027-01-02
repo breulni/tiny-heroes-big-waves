@@ -146,7 +146,7 @@ function MonsterView.reset(mapId: string?, arenaOrigin: Vector3?)
 			rim.Name = "Rim"
 			rim.DepthMode = Enum.HighlightDepthMode.Occluded
 			rim.FillColor = Color3.fromRGB(255, 236, 214)
-			rim.FillTransparency = 0.9
+			rim.FillTransparency = 0.82
 			rim.OutlineColor = Color3.fromRGB(255, 232, 206)
 			rim.OutlineTransparency = 0.5
 			rim.Adornee = folder

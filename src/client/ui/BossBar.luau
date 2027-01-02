@@ -177,7 +177,7 @@ function BossBar.start(root: Frame)
 	ui.name = Kit.title({
 		Text = "",
 		FontFace = Kit.fontBold,
-		TextSize = 29,
+		TextSize = 33,
 		TextColor3 = Color3.fromRGB(255, 214, 196),
 		TextWrapped = false,
 		Size = UDim2.new(1, 0, 0, 30),

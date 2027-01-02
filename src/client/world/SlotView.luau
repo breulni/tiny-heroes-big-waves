@@ -7,6 +7,7 @@ local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
 local Kit = require(script.Parent.Parent.ui.Kit)
 local Toast = require(script.Parent.Parent.ui.Toast)
+local Detail = require(script.Parent.Detail)
 local Boards = require(script.Parent.Boards)
 local Effects = require(script.Parent.Effects)
 local GroundRing = require(script.Parent.GroundRing)
@@ -94,7 +95,10 @@ local function glow()
 				if part.Name == "Rune" then
 					part.Transparency = if calm then 1 else 0
 				elseif part.Name == "Top" then
-					part.LocalTransparencyModifier = if quiet then FAINT else 0
+					part.LocalTransparencyModifier = if not quiet
+						then 0
+						elseif Detail.isLean() then 1
+						else FAINT
 				end
 			end
 		end

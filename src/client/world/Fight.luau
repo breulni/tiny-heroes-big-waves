@@ -9,6 +9,7 @@ local Store = require(script.Parent.Parent.Store)
 local Api = require(script.Parent.Parent.Api)
 local CameraRig = require(script.Parent.CameraRig)
 local FighterView = require(script.Parent.FighterView)
+local Glance = require(script.Parent.Glance)
 local HeroMoments = require(script.Parent.HeroMoments)
 local MonsterView = require(script.Parent.MonsterView)
 local SeeThrough = require(script.Parent.SeeThrough)
@@ -103,6 +104,7 @@ function Fight.stop()
 		return
 	end
 	on, held, tapped = false, false, false
+	Glance.stop()
 	context.Enabled = false
 	SeeThrough.update(nil)
 	player.CameraMinZoomDistance, player.CameraMaxZoomDistance = oldZoom[1], oldZoom[2]
@@ -263,6 +265,7 @@ local function afterCamera()
 		flat = if flat.Magnitude > 4 then flat.Unit else Vector3.new(0, 0, -1)
 		camera.CFrame = CFrame.lookAt(focus + (flat * -21 + Vector3.new(0, 16, 0)) * back, focus)
 	end
+	Glance.step(camera, focus)
 	makeRoom(root)
 	SeeThrough.update(focus)
 	camera.CFrame *= Shake.offset(24)

@@ -58,7 +58,10 @@ local function tick()
 		return
 	end
 	local left = endsAt - os.clock()
-	if left <= 0 or not Store.get("fighting") or Players.LocalPlayer:GetAttribute("HeroDown") then
+	local run = Store.get("run")
+	-- between waves the card of the next wave stands here
+	local resting = not run or run.phase == "prep"
+	if left <= 0 or resting or not Store.get("fighting") or Players.LocalPlayer:GetAttribute("HeroDown") then
 		hide()
 		return
 	end

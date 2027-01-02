@@ -6,6 +6,7 @@ local Maps = require(Shared.config.Maps)
 local Store = require(script.Parent.Parent.Store)
 local Boards = require(script.Parent.Boards)
 local Bursts = require(script.Parent.Bursts)
+local Detail = require(script.Parent.Detail)
 local Effects = require(script.Parent.Effects)
 local GroundRing = require(script.Parent.GroundRing)
 local HeroMoments = require(script.Parent.HeroMoments)
@@ -43,6 +44,20 @@ function HeroView.start()
 	folder = Instance.new("Folder")
 	folder.Name = "Heroes"
 	folder.Parent = workspace
+	-- dark armour stays readable against dark ground; an old phone saves itself the second drawing
+	if not Detail.isLean() then
+		local rim = Instance.new("Highlight")
+		rim.Name = "HeroRim"
+		rim.DepthMode = Enum.HighlightDepthMode.Occluded
+		rim.FillColor = Color3.fromRGB(255, 240, 222)
+		rim.FillTransparency = 0.86
+		rim.OutlineTransparency = 1
+		rim.Adornee = folder
+		rim.Parent = Effects.folder()
+		Detail.onLean(function()
+			rim:Destroy()
+		end)
+	end
 	Store.observe("selection", function()
 		SlotView.ring(nil)
 		HeroView.refreshSelection()

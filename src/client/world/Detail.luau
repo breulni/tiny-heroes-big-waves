@@ -19,9 +19,9 @@ local waiting = {}
 
 local function paint(arena: Instance)
 	local off = if lean then 1 else 0
-	local function fade(folder: Instance?, class: string, small: number?)
+	local function fade(folder: Instance?, class: string)
 		for _, item in folder and folder:GetDescendants() or {} do
-			if item:IsA(class) and (not small or (item :: BasePart).Size.Magnitude < small) then
+			if item:IsA(class) then
 				(item :: any).LocalTransparencyModifier = off
 			end
 		end
@@ -29,7 +29,16 @@ local function paint(arena: Instance)
 	local decor = arena:FindFirstChild("Decor")
 	fade(arena:FindFirstChild("Forest"), "BasePart")
 	fade(arena:FindFirstChild("GroundDetail"), "Decal")
-	fade(decor, "BasePart", TRINKET)
+	-- loose stones and tufts; a small piece of a cart stays, otherwise half a cart floats there
+	for _, item in decor and decor:GetDescendants() or {} do
+		if
+			item:IsA("BasePart")
+			and item.Size.Magnitude < TRINKET
+			and not item:FindFirstAncestorWhichIsA("Model"):IsDescendantOf(decor)
+		then
+			item.LocalTransparencyModifier = off
+		end
+	end
 	-- shafts of sunlight: every strip is a draw call
 	local air = decor and decor:FindFirstChild("Air")
 	for _, strip in air and air:GetDescendants() or {} do
@@ -37,12 +46,12 @@ local function paint(arena: Instance)
 			strip.Enabled = not lean
 		end
 	end
-	-- half of the smaller things beside the road
+	-- two in three of the smaller things beside the road
 	local index = 0
 	for _, prop in decor and decor:GetChildren() or {} do
 		if prop:IsA("Model") and prop:GetExtentsSize().Y < LANDMARK then
 			index += 1
-			if index % 2 == 0 then
+			if index % 3 ~= 0 then
 				fade(prop, "BasePart")
 			end
 		end

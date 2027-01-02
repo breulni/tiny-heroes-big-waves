@@ -12,8 +12,8 @@ local Y = 0.05
 local WALL = rgb(9, 8, 17)
 local RIM = 0.45 -- studs of dark edge, also where a crack is thin
 local THIN = Data.THIN
-local VIOLET = { deep = rgb(50, 16, 98), glow = rgb(156, 96, 232) } -- never red: red on the ground is danger
-local CYAN = { deep = rgb(8, 52, 104), glow = rgb(74, 176, 220) }
+local VIOLET = { deep = rgb(22, 12, 40), glow = rgb(104, 66, 158) } -- never red: red on the ground is danger
+local CYAN = { deep = rgb(8, 22, 44), glow = rgb(48, 112, 144) }
 local LIGHT = { violet = VIOLET, cyan = CYAN }
 
 -- Cuts long stretches in pieces with a kink and an own width, so a crack never looks drawn with a ruler.

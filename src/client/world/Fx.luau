@@ -138,8 +138,8 @@ function Fx.shot(
 		if not ready then
 			ready = true
 			p.Size = V3(size, size, size)
-			p.Top.Position = V3(0, size * 0.42, 0)
-			p.Bottom.Position = V3(0, -size * 0.42, 0)
+			p.Top.Position = V3(0, size * 0.28, 0)
+			p.Bottom.Position = V3(0, -size * 0.28, 0)
 			p.Trail.Color = ColorSequence.new(glow)
 			p.Trail.Lifetime = math.min(0.28, duration)
 		end

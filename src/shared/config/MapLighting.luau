@@ -204,8 +204,8 @@ return {
 			ClockTime = 14.8,
 			GeographicLatitude = 41,
 			Brightness = 2.8,
-			Ambient = c(104, 84, 108),
-			OutdoorAmbient = c(160, 130, 142),
+			Ambient = c(128, 108, 126),
+			OutdoorAmbient = c(190, 160, 166),
 		},
 		Atmosphere = {
 			Density = 0.3,
@@ -230,7 +230,7 @@ return {
 	-- no sun and no moon: the only light comes out of the rift
 	AbyssGate = {
 		Lighting = {
-			ExposureCompensation = 0.3,
+			ExposureCompensation = 0.5,
 			EnvironmentDiffuseScale = 0,
 			EnvironmentSpecularScale = 0,
 			ClockTime = 2.7,
@@ -255,7 +255,7 @@ return {
 			Ground = c(56, 72, 98),
 			Mud = c(64, 54, 80),
 			Asphalt = c(40, 40, 58),
-			Cobblestone = c(186, 188, 216),
+			Cobblestone = c(232, 208, 178),
 			Rock = c(60, 58, 84),
 		},
 	},

@@ -120,6 +120,7 @@ function Scenes.special()
 end
 
 function Scenes.boss()
+	bridge:InvokeServer("set", { wave = Store.get("run").totalWaves })
 	stage({ kinds = { scene.boss, scene.small, scene.small, scene.small }, gap = 6, ahead = 16 })
 	Tour.look()
 	bridge:InvokeServer("slam")
@@ -152,6 +153,7 @@ function Scenes.play(mapId: string, difficulty: string?, speed: number?)
 		player:SetAttribute("Playthrough", text)
 	end
 	note("running")
+	bridge:InvokeServer("pause", false) -- a scene before this one may have stopped the clock
 	Scenes.open(mapId, difficulty)
 	bridge:InvokeServer("set", { wave = 1, lives = 20, coins = 600, speed = speed or 3 })
 	task.spawn(function()

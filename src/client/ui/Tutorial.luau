@@ -21,7 +21,7 @@ local STRIKE_TIME = 18 -- running to the first monsters takes a few seconds
 local OPTIONAL = { warcry = ONCE_TIME, fight = FIGHT_TIME, strike = STRIKE_TIME }
 local WIDTH, HEIGHT = 360, 56
 local BESIDE = 220 -- narrower next to the hero panel, the special buttons are close
-local SLIM = 250 -- next to the fight buttons, so the battle stays in sight
+local SLIM = 300 -- next to the fight buttons, so the battle stays in sight
 
 local localId
 local root, gui, holder, label, arrow
@@ -79,7 +79,7 @@ local function nextHint(profile, run): (string?, string?, any)
 	-- However many runs somebody played: whoever never fought along gets told.
 	if run.phase == "wave" and fights <= 1 then
 		if fighting and not done.strike then
-			return "strike", "Hold for double damage", HudKit.anchors.strike
+			return "strike", "Hold ATTACK: double damage", HudKit.anchors.strike
 		elseif not fighting and fights == 0 and not done.fight and not selection then
 			return "fight", "Go and FIGHT yourself", HudKit.anchors.fight
 		end
@@ -152,11 +152,16 @@ local function point(target)
 		-- The fight buttons stand close together in the corner: the hint goes to the left of the upper one.
 		local upper = HudKit.anchors.warcry or target
 		local edge = (upper.AbsolutePosition.X - corner.X) / scale
-		local middle = (upper.AbsolutePosition.Y - corner.Y + upper.AbsoluteSize.Y / 2) / scale
+		local slant = target ~= upper -- the lower button: from above, between its two neighbours
+		local middle = (
+			upper.AbsolutePosition.Y
+			- corner.Y
+			+ upper.AbsoluteSize.Y * (if slant then 0.86 else 0.5)
+		) / scale
 		holder.Size = UDim2.fromOffset(SLIM, HEIGHT)
 		holder.Position = UDim2.fromOffset(edge - 44 - SLIM / 2, middle - HEIGHT / 2)
-		arrow.Position = UDim2.new(1, 14, 0.5, if target == upper then 0 else 14)
-		arrow.Rotation = if target == upper then 90 else 135
+		arrow.Position = UDim2.new(1, 14, if slant then 1 else 0.5, if slant then 2 else 0)
+		arrow.Rotation = if slant then 135 else 90
 		return
 	end
 	holder.Size = UDim2.fromOffset(WIDTH, HEIGHT)

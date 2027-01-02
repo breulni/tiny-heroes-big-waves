@@ -163,8 +163,8 @@ local function kerbs(parent, map, list, style, rng)
 	end
 end
 
--- On terrain: a broken line of old edge stones, each one sunk and turned its own way, with gaps where the wars took
--- them. They go into `ground`, next to the other details that do not count as scenery.
+-- On terrain: a low kerb of worn stones, close together, so a road reads as one line from above. They go into `ground`,
+-- next to the other details that do not count as scenery.
 local function edgeStones(ground, map, list, style, rng)
 	local layout = Layout.new(map)
 	local crystal = map.crystal
@@ -173,36 +173,43 @@ local function edgeStones(ground, map, list, style, rng)
 		local along = CFrame.lookAt(run.a, run.b)
 		local length = (run.b - run.a).Magnitude
 		for _, side in { -1, 1 } do
-			local t = rng:NextNumber(1, 3)
-			while t < length do
-				local cf = along * CFrame.new(side * (KERB_OFFSET + rng:NextNumber(0, 0.5)), 0, -t)
+			local t = -KERB_OFFSET -- past the bend, so the outer corner closes
+			while t < length + KERB_OFFSET - 0.5 do
+				local size = math.min(rng:NextNumber(1.7, 2.9), length + KERB_OFFSET + 0.5 - t)
+				local cf = along
+					* CFrame.new(side * (KERB_OFFSET + rng:NextNumber(0, 0.16)), 0, -(t + size / 2))
 				local p = cf.Position
 				local clear = layout:pathDistance(p.X, p.Z) > KERB_OFFSET - 0.1
 					and layout:slotDistance(p.X, p.Z) > 4.4
 					and (p.X - crystal[1]) ^ 2 + (p.Z - crystal[2]) ^ 2 > 110
-				if clear and rng:NextNumber() < 0.74 then
+				for _, path in map.paths do
+					if (p.X - path[1][1]) ^ 2 + (p.Z - path[1][2]) ^ 2 < 90 then
+						clear = false -- the gate stands here
+					end
+				end
+				if clear and rng:NextNumber() < 0.94 then
 					count += 1
 					local stone = block(
 						ground,
 						cf
 							* CFrame.Angles(
-								rng:NextNumber(-0.12, 0.12),
-								rng:NextNumber(-0.35, 0.35),
-								side * rng:NextNumber(-0.16, 0.05)
+								rng:NextNumber(-0.05, 0.05),
+								rng:NextNumber(-0.07, 0.07),
+								side * rng:NextNumber(-0.12, 0.04)
 							),
 						0,
 						0.02,
 						0,
-						rng:NextNumber(0.9, 1.4),
-						rng:NextNumber(0.7, 1),
-						rng:NextNumber(1.3, 2.5),
+						rng:NextNumber(0.8, 1.05),
+						rng:NextNumber(0.6, 0.9),
+						size - 0.14,
 						if count % 2 == 0 then style.kerb else style.kerbAlt,
 						style.kerbMaterial
 					)
 					stone.Name = "Edge"
 					flat(stone)
 				end
-				t += rng:NextNumber(2.4, 3.6)
+				t += size
 			end
 		end
 	end

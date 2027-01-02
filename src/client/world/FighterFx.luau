@@ -252,10 +252,17 @@ function FighterFx.meteorLands(spot: Vector3, radius: number, mine: boolean, hit
 		local out = Fx.flat(start + i * math.pi / 2)
 		Bursts.at("fireball", spot + out * radius * 0.45 + V3(0, 1.2, 0), nil, 3.4, 2)
 	end
+	-- and it keeps burning for a moment
+	task.delay(0.3, function()
+		for i = 1, Effects.count(4) do
+			local out = Fx.flat(start + 0.8 + i * math.pi / 2)
+			Bursts.at("fireball", spot + out * radius * 0.6 + V3(0, 1, 0), nil, 2.6, 2)
+		end
+	end)
 	Bursts.at("ring", spot + LIFT, EMBER, radius * 1.1)
 	Bursts.at("embers", spot + V3(0, 1, 0), EMBER, 1.5, 18)
 	Bursts.at("smoke", spot + V3(0, 1, 0), nil, 1.8, 3)
-	teeth(spot, radius * 0.75, 14, 8, C(58, 40, 40), EMBER)
+	teeth(spot, radius * 0.75, 14, 8, C(132, 92, 78), EMBER)
 	zone(spot, radius * 1.05, GLOW, 1)
 	Fx.pillar(spot, EMBER, 34, radius * 0.5, 0.55)
 	crack(spot, radius, EMBER, 5, 1.8)

@@ -6,6 +6,8 @@ local FOLDERS = { "Heroes", "Monsters" }
 local CLOSE = 3 -- studs around the line from the camera to the hero, on top of the size of the model
 local BEHIND = 6 -- things this far in front of the hero stay solid
 local GLASS = 0.8
+-- monsters crowd around you: the ones right before your hero turn to light glass, so you never lose yourself
+local CROWD = { close = 0.8, behind = 1, glass = 0.55 }
 local BOSS_GLASS = 0.45 -- you have to see what a boss winds up; the outline of the hero shines through it
 local BOSS_HEIGHT = 11
 -- Scenery right in front of the camera, like the posts of a gate, goes away completely.
@@ -29,14 +31,14 @@ local function paint(model, transparency)
 	end
 end
 
-local function blocks(model, eye: Vector3, focus: Vector3): boolean
+local function blocks(model, eye: Vector3, focus: Vector3, close: number, behind: number): boolean
 	local line = focus - eye
 	local length = line.Magnitude
 	local size = model:GetExtentsSize()
-	local reach = CLOSE + math.max(size.X, size.Z) / 2
+	local reach = close + math.max(size.X, size.Z) / 2
 	local spot = model:GetPivot().Position + Vector3.new(0, size.Y / 2, 0)
 	local along = (spot - eye):Dot(line.Unit)
-	if along < -reach or along > length - BEHIND then
+	if along < -reach or along > length - behind then
 		return false
 	end
 	return (eye + line.Unit * along - spot).Magnitude < reach
@@ -94,11 +96,24 @@ function SeeThrough.update(focus: Vector3?)
 		for _, name in FOLDERS do
 			local folder = workspace:FindFirstChild(name)
 			for _, model in if folder then folder:GetChildren() else {} do
-				if model:IsA("Model") and blocks(model, eye, focus) then
+				if not model:IsA("Model") then
+					continue
+				end
+				local monster = name == "Monsters"
+				local boss = monster and model:GetExtentsSize().Y > BOSS_HEIGHT
+				local crowd = monster and not boss
+				if
+					blocks(
+						model,
+						eye,
+						focus,
+						if crowd then CROWD.close else CLOSE,
+						if crowd then CROWD.behind else BEHIND
+					)
+				then
 					wanted[model] = true
 					if not glassy[model] then
-						local boss = name == "Monsters" and model:GetExtentsSize().Y > BOSS_HEIGHT
-						paint(model, if boss then BOSS_GLASS else GLASS)
+						paint(model, if boss then BOSS_GLASS elseif crowd then CROWD.glass else GLASS)
 					end
 				end
 			end

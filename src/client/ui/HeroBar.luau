@@ -71,10 +71,19 @@ local function build(index, heroId, skin)
 		BackgroundColor3 = Kit.colors.ink,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 24),
+		Size = UDim2.new(1, 0, 0, 36),
 		ZIndex = 2,
 		Parent = icon,
-	}, { Kit.make("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.1) }) })
+	}, {
+		Kit.make("UIGradient", {
+			Rotation = 90,
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.45, 0.15),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+		}),
+	})
 	Kit.label({
 		Text = string.match(def.name, "^%S+") or def.name,
 		FontFace = Kit.fontBold,

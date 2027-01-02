@@ -30,7 +30,7 @@ end
 local rgb = Color3.fromRGB
 local block, drum = Props.block, Props.drum
 local origin = CFrame.identity
-local PAD_RUNE = rgb(48, 106, 116)
+local PAD_RUNE = rgb(70, 170, 186)
 local HIGH_RUNE = rgb(255, 176, 40)
 
 local function folder(parent, name, className)
@@ -84,7 +84,7 @@ local function buildSlots(model, mapId, map, style)
 		rune.Color = if high then HIGH_RUNE else style.padRune or PAD_RUNE
 		rune.Name = "Rune"
 		rune.CastShadow = false
-		local top = drum(pad, turn, 0, y + 0.15, 0, 5.2, 0.24, stone, style.padRimMaterial)
+		local top = drum(pad, turn, 0, y + 0.15, 0, 4.75, 0.24, stone, style.padRimMaterial)
 		top.Name = "Top"
 		top.CastShadow = false
 	end
