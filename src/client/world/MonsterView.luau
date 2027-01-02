@@ -175,6 +175,7 @@ function MonsterView.spawn(event)
 		skins = skins,
 		hitAt = -100,
 		hitPower = 0,
+		stop = 0,
 		joints = joints,
 		act = nil,
 	}
@@ -232,7 +233,8 @@ end
 
 -- Shows a blow landing: the monster lights up and is knocked back from where it came.
 -- A power above 1 is a player's own blow: it lifts the monster off its feet.
-function MonsterView.hit(id: number, power: number, from: Vector3?)
+-- stop = seconds the recoil holds still, for the blows of your own hero. The monster itself walks on.
+function MonsterView.hit(id: number, power: number, from: Vector3?, stop: number?)
 	local monster = monsters[id]
 	if not monster then
 		return
@@ -240,14 +242,18 @@ function MonsterView.hit(id: number, power: number, from: Vector3?)
 	local now = Effects.clock()
 	local since = now - monster.hitAt
 	if
-		(since < 0.08 and power <= monster.hitPower)
-		or (monster.hitPower > 1 and since < HEAVY_TIME and power <= 1)
+		(stop or 0) == 0
+		and (
+			(since < 0.08 and power <= monster.hitPower)
+			or (monster.hitPower > 1 and since < HEAVY_TIME and power <= 1)
+		)
 	then
 		return
 	end
 	monster.hitAt = now
 	monster.hitPower = power
 	monster.hitFrom = from
+	monster.stop = stop or 0
 	monster.flashed = true
 	-- everybody shoots at a boss: blinking on every hit it would hardly show its own face
 	if not monster.def.boss or power > 1 or now - (monster.whiteAt or 0) > BOSS_BLINK then
@@ -263,6 +269,7 @@ function MonsterView.stagger(spot: Vector3, radius: number)
 		local away = monster.model:GetPivot().Position - spot
 		if away.Magnitude < radius and now - monster.hitAt > HIT_TIME and not monster.def.flying then
 			monster.hitAt, monster.hitPower, monster.hitFrom, monster.flashed = now, 0.5, spot, true
+			monster.stop = 0
 		end
 	end
 end
@@ -333,7 +340,12 @@ end
 local function hitPose(monster, clock)
 	local heavy = monster.hitPower > 1
 	local time = if heavy then HEAVY_TIME else HIT_TIME
-	local t = (clock - monster.hitAt) / time
+	local age = clock - monster.hitAt
+	if monster.stop > 0 then
+		-- knocked back in the very frame of the hit, held there, and only then eased out
+		age = time * 0.3 + math.max(age - monster.stop, 0)
+	end
+	local t = age / time
 	if t >= 1 then
 		monster.flashed = false
 		return CFrame.identity, Vector3.zero

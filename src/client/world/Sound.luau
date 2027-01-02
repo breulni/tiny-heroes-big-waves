@@ -88,6 +88,7 @@ local RECIPES = {
 	special_Thunderstorm = { { THUNDER, 0.8, 0.9 }, { STORM, 0.9, 0.6, 0.3 }, { THUNDER, 1.1, 0.5, 0.6 } },
 	special_Inferno = { { WIND, 0.6, 0.8, 0, 1.4 }, { BOOM, 0.5, 0.8 }, { RUMBLE, 0.9, 0.5 } },
 	strike = { { SLAMMER, 1.25, 0.5, 0, 1.2 }, { THUD, 0.38, 1 }, { BOOM, 0.8, 0.45, 0, 0.9 } },
+	blow_heavy = { { SUB, 0.65, 0.55, 0, 0.7 }, { THUD, 0.28, 0.9 }, { SLAMMER, 0.75, 0.35, 0, 0.6 } },
 	swing_Warrior = { { WHOOSH, 0.62, 0.5 }, { METAL, 1.7, 0.1, 0.02, 0.25 } },
 	swing_Ranger = { { WHOOSH, 1.25, 0.4 }, { THUD, 1.5, 0.3, 0, 0.12 } },
 	skill_Earthbreaker = { { SLAMMER, 0.85, 0.9 }, { BOOM, 0.5, 0.9 }, { RUMBLE, 0.9, 0.7 } },
