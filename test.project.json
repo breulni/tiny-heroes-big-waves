@@ -10,7 +10,7 @@
       "Server": { "$path": "src/server" },
       "CoopTest": { "$path": "tools/studio/server" }
     },
-    "ServerStorage": { "UnitTest": { "$path": "tests" } },
+    "ServerStorage": { "UnitTest": { "$path": "tests" }, "Preview": { "$path": "tools/studio/Preview.luau" } },
     "StarterPlayer": { "StarterPlayerScripts": {
         "Client": { "$path": "src/client" },
         "CoopTest": { "$path": "tools/studio/client" },
@@ -18,7 +18,7 @@
       } },
     "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
     "TextChatService": { "$properties": { "ChatVersion": "TextChatService" } },
-    "Lighting": { "$properties": { "LightingStyle": "Soft", "GlobalShadows": false, "PrioritizeLightingQuality": true } },
+    "Lighting": { "$properties": { "Technology": "Future", "LightingStyle": "Realistic", "GlobalShadows": true, "PrioritizeLightingQuality": true } },
     "Workspace": {
       "$properties": {
         "StreamingEnabled": true,

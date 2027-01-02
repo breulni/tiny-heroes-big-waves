@@ -14,6 +14,18 @@ local RANGE = 500
 local BOB_PACE = 1.8
 
 local movers = {}
+-- the terrain has one colour per material for the whole world, so every place brings its own
+local function paintLand(colors)
+	for name, color in colors or {} do
+		local ok, err = pcall(function()
+			workspace.Terrain:SetMaterialColor((Enum.Material :: any)[name], color)
+		end)
+		if not ok then
+			warn("land colour", name, err)
+		end
+	end
+end
+
 -- what a place changed and the value before, so its extras (exposure, stars) do not leak into the next place
 local touched = {}
 
@@ -55,6 +67,7 @@ function Ambience.apply(place: string)
 	copy(effect("ColorCorrectionEffect"), preset.ColorCorrection)
 	copy(effect("BloomEffect"), preset.Bloom)
 	copy(effect("Sky"), preset.Sky)
+	paintLand(preset.Land)
 	-- Depth of field blurs the overview camera.
 	local blur = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
 	if blur then

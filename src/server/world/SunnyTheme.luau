@@ -32,6 +32,19 @@ Theme.style = {
 	gateMaterial = Enum.Material.Cobblestone,
 	gateTrim = rgb(46, 32, 34),
 	gateGlow = rgb(255, 98, 40),
+	land = {
+		seed = 3,
+		hills = 13,
+		peaks = 96,
+		ground = Enum.Material.LeafyGrass,
+		dirt = Enum.Material.Ground,
+		road = Enum.Material.Cobblestone,
+		verge = Enum.Material.Mud,
+		rock = Enum.Material.Rock,
+		top = Enum.Material.Slate,
+		-- the castle watches over the village from its own rock
+		shelves = { { -34, -152, 30, 34 } },
+	},
 }
 
 -- { key, x, z, yaw (0 faces the camera), scale, y }
@@ -110,7 +123,7 @@ Theme.backdrop = {
 	{ "House2", 4, -82, 150, 1.2 },
 	{ "House1", 74, -84, 200, 1.2 },
 	{ "House1", -98, -78, 100, 1.1 },
-	{ "CastleRuin", -34, -205, 170, 3.4 },
+	{ "CastleRuin", -34, -152, 170, 2.6 },
 }
 
 local FIRELIGHT = rgb(255, 150, 70)
@@ -131,9 +144,7 @@ function Theme.decorate(ctx)
 	Dressing.props(ctx, Theme.props)
 	Dressing.backdrop(ctx, Theme.backdrop)
 	burningHouse(ctx, -40, -54)
-	-- dark on their own, because weak phones draw them without haze
-	Dressing.ridges(ctx, { rgb(42, 32, 48), rgb(66, 44, 58) })
-	Props.skyline(parent, rgb(212, 112, 82), rgb(112, 66, 92), 330)
+	Props.skyline(parent, rgb(212, 112, 82), rgb(112, 66, 92), 420, 560)
 
 	for _, w in Theme.walls do
 		Dressing.wall(ctx, w[1], w[2], w[3], w[4], rgb(118, 108, 104))
@@ -179,25 +190,15 @@ function Theme.decorate(ctx)
 		Dressing.stain(ctx, s[1], s[2], s[3], s[4], s[5], if s[5] == dark then 0.3 else 0.1, i * 47 % 30 - 15)
 	end
 
-	-- a dark forest closes every side
-	local function wood(area, count, keys, low, high)
-		Scatter.run(ctx, area, {
-			count = count,
-			radius = 3,
-			height = 15,
-			gap = 1,
-			make = function(x, z, rng)
-				local key = keys[rng:NextInteger(1, #keys)]
-				local at = { key, x, z, rng:NextInteger(0, 359), rng:NextNumber(low, high) }
-				Dressing.backdrop(ctx, { at })
-			end,
-		})
-	end
-	local pines, mixed = { "DarkPine", "DarkPine", "BurntTree" }, { "DarkPine", "BurntTree" }
-	wood({ -130, 130, -96, -68 }, 28, pines, 1.8, 2.8)
-	wood({ -130, -102, -66, 80 }, 22, mixed, 1.8, 2.7)
-	wood({ 104, 132, -66, 80 }, 22, mixed, 1.8, 2.7)
-	wood({ -112, 112, 74, 104 }, 40, pines, 1.8, 2.6)
+	-- a dark forest climbs the hills on every side
+	Dressing.forest(ctx, {
+		keys = { "DarkPine", "DarkPine", "DarkPine", "BurntTree" },
+		count = 86,
+		from = 14,
+		to = 96,
+		low = 1.6,
+		high = 2.9,
+	})
 
 	-- rubble along the road
 	Scatter.run(ctx, { -76, 76, -44, 46 }, {

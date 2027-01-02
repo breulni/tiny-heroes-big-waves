@@ -7,6 +7,7 @@ local Balance = require(Shared.config.Balance)
 local Maps = require(Shared.config.Maps)
 local Skins = require(Shared.config.Skins)
 local ArenaBuilder = require(Server.world.ArenaBuilder)
+local LandKeeper = require(Server.world.LandKeeper)
 local RunSim = require(script.Parent.RunSim)
 local Waves = require(script.Parent.Waves)
 local Snapshot = require(script.Parent.Snapshot)
@@ -266,6 +267,7 @@ function RunHost.start(party)
 		week = Leaderboard.week(),
 	}
 	usedArenas[arenaIndex] = true -- only now, so a failed build never blocks an arena
+	LandKeeper.lay(arenaIndex, party.mapId, origin)
 	placeSpawn(run)
 	nextRunId += 1
 	runs[run.id] = run
@@ -364,6 +366,7 @@ local function changeMap(run, mapId)
 	end
 	run.arena:Destroy()
 	run.arena = arena
+	LandKeeper.lay(run.arenaIndex, mapId, run.origin)
 	run.party.mapId, run.party.difficultyId = mapId, FIRST_DIFFICULTY
 	return true
 end

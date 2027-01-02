@@ -33,20 +33,35 @@ local function buildHill(parent, hill, style, rng)
 			material
 		)
 		Props.solid(slab).CastShadow = i == 0
+		if style.land then
+			slab.Transparency = 1 -- the terrain draws the rock
+		end
 	end
 	-- a line of gold light under the edge: this is a high place
-	Props.drum(parent, origin, hill[1], height - 0.42, hill[2], top * 2.16, 0.26, GOLD, Enum.Material.Neon).CastShadow =
-		false
+	if not style.land then
+		Props.drum(
+			parent,
+			origin,
+			hill[1],
+			height - 0.42,
+			hill[2],
+			top * 2.16,
+			0.26,
+			GOLD,
+			Enum.Material.Neon
+		).CastShadow =
+			false
+	end
 	local cap = Props.drum(
 		parent,
 		origin,
 		hill[1],
-		height - 0.15,
+		if style.land then height - 0.6 else height - 0.15,
 		hill[2],
-		top * 2.12,
-		0.3,
-		style.ground,
-		style.groundMaterial
+		top * if style.land then 1.74 else 2.12,
+		if style.land then 1.2 else 0.3,
+		if style.land then style.stone else style.ground,
+		if style.land then style.kerbMaterial else style.groundMaterial
 	)
 	Props.solid(cap)
 	-- the slope starts inside the rock, so no edge can stop a hero
@@ -60,6 +75,10 @@ local function buildHill(parent, hill, style, rng)
 		style.shoulderMaterial or material
 	)
 	Props.solid(slope)
+	if style.land then
+		slope.Transparency = 1
+		return
+	end
 	-- rock of the arena itself leans against the cliff, never on the slope
 	for i, turn in { 85, 135, 180, 225, 275 } do
 		local at = cf * CFrame.Angles(0, math.rad(turn), 0) * CFrame.new(0, 0, -top * 1.08)

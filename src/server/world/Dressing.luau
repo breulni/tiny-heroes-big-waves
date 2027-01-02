@@ -87,8 +87,57 @@ end
 function Dressing.backdrop(ctx, items)
 	for _, item in items do
 		if Models.has("prop/" .. item[1]) then
-			local cf = Props.at(item[2], item[3], item[4], item[6] or 0)
+			local cf = Props.at(
+				item[2],
+				item[3],
+				item[4],
+				(item[6] or 0) + (if ctx.lift then ctx.lift(item[2], item[3]) else 0)
+			)
 			put(ctx.parent, item[1], cf, item[5], false, item[7])
+		end
+	end
+end
+
+-- Trees on the hills around the field, in clumps and never on a cliff. They stand outside the playfield, so they need no
+-- layout check; the side of the camera stays open.
+-- spec = { keys, count, from, to (studs outside the playfield), low, high (scale), tint }
+function Dressing.forest(ctx, spec)
+	local rng = Random.new(ctx.rng:NextInteger(1, 1e6))
+	local halfX, halfZ = ctx.half[1], ctx.half[2]
+	local placed, tries = {}, 0
+	while #placed < spec.count and tries < spec.count * 40 do
+		tries += 1
+		local x = rng:NextNumber(-halfX - spec.to, halfX + spec.to)
+		local z = rng:NextNumber(-halfZ - spec.to, halfZ + spec.to * 0.7)
+		local out = math.max(math.abs(x) - halfX, math.abs(z) - halfZ)
+		local clump = math.noise(x / 30, z / 30, 7.3)
+		if out < spec.from or out > spec.to or clump < -0.08 then
+			continue
+		end
+		-- nothing tall between the overview camera and the field
+		if z > halfZ and z < halfZ + 60 and math.abs(x) < halfX then
+			continue
+		end
+		local y = ctx.lift(x, z)
+		if math.abs(ctx.lift(x + 3, z) - y) + math.abs(ctx.lift(x, z + 3) - y) > 5.5 then
+			continue
+		end
+		local free = true
+		for _, other in placed do
+			if (x - other[1]) ^ 2 + (z - other[2]) ^ 2 < 42 then
+				free = false
+				break
+			end
+		end
+		for _, spot in spec.keep or {} do
+			free = free and (x - spot[1]) ^ 2 + (z - spot[2]) ^ 2 > spot[3] ^ 2
+		end
+		if free then
+			table.insert(placed, { x, z })
+			local key = spec.keys[rng:NextInteger(1, #spec.keys)]
+			local item =
+				{ key, x, z, rng:NextInteger(0, 359), rng:NextNumber(spec.low, spec.high), -0.6, spec.tint }
+			Dressing.backdrop({ parent = ctx.forest, lift = ctx.lift }, { item })
 		end
 	end
 end

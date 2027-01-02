@@ -163,14 +163,18 @@ local function kerbs(parent, map, list, style, rng)
 	end
 end
 
-function PathBuilder.build(parent, map, style)
+-- onLand = the map lies in terrain
+function PathBuilder.build(parent, map, style, onLand: boolean?)
 	local rng = Random.new(31 + map.index)
 	local list = runs(map)
-	verge(parent, list, style.shoulder, style.shoulderMaterial, rng)
-	layer(parent, list, WIDTH + 3, 0.075, style.shoulder, style.shoulderMaterial)
-	layer(parent, list, WIDTH, 0.081, style.pathEdge, style.pathEdgeMaterial)
-	layer(parent, list, WIDTH - 1.8, 0.087, style.path, style.pathMaterial)
-	kerbs(parent, map, list, style, rng)
+	-- the terrain already shows the road, with its own worn edge
+	if not onLand then
+		verge(parent, list, style.shoulder, style.shoulderMaterial, rng)
+		layer(parent, list, WIDTH + 3, 0.075, style.shoulder, style.shoulderMaterial)
+		layer(parent, list, WIDTH, 0.081, style.pathEdge, style.pathEdgeMaterial)
+		layer(parent, list, WIDTH - 1.8, 0.087, style.path, style.pathMaterial)
+		kerbs(parent, map, list, style, rng)
+	end
 end
 
 -- Soil and fallen stones over the part of a road only this path uses, so players see where the next attack
