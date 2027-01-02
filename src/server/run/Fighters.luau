@@ -8,6 +8,7 @@ local Terrain = require(Shared.Terrain)
 local Waves = require(script.Parent.Waves)
 local Combat = require(script.Parent.Combat)
 local Bonds = require(script.Parent.Bonds)
+local RuleEngine = require(script.Parent.RuleEngine)
 
 local Fighters = {}
 
@@ -293,6 +294,7 @@ function Fighters.attack(sim, userId)
 	fighter.blowAt = now
 	fighter.autoAt = now + Classes.AUTO_AFTER
 	blow(sim, fighter, fighter.blow)
+	RuleEngine.blow(sim, fighter)
 	return true
 end
 

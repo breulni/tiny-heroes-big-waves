@@ -34,6 +34,11 @@ local preference = {
 	end,
 }
 
+-- How far this defender sees right now: relics, and the storm of a map rule.
+function Combat.sight(sim, tower)
+	return Relics.range(sim, tower.stats.range) * (tower.sight or 1)
+end
+
 -- Living monsters in range: marked ones first, whatever this defender prefers, then in the order it wants them.
 -- Without a choice: closest to the crystal first.
 function Combat.inRange(sim, tower, range)
@@ -265,7 +270,7 @@ end
 -- Normal attack. Returns the ids that were hit, or nil when nothing is in range.
 function Combat.attack(sim, tower)
 	local stats = tower.stats
-	local candidates = Combat.inRange(sim, tower, Relics.range(sim, stats.range))
+	local candidates = Combat.inRange(sim, tower, Combat.sight(sim, tower))
 	if #candidates == 0 then
 		return nil
 	end
@@ -377,7 +382,7 @@ end
 
 -- power = share of the damage. alone = nobody pressed the button: then it waits for a crowd or a boss.
 function Combat.special(sim, tower, power, alone)
-	local candidates = Combat.inRange(sim, tower, Relics.range(sim, tower.stats.range) * 1.2)
+	local candidates = Combat.inRange(sim, tower, Combat.sight(sim, tower) * 1.2)
 	if #candidates == 0 then
 		return nil
 	end

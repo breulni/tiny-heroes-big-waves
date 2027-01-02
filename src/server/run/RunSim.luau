@@ -15,6 +15,7 @@ local Relics = require(script.Parent.Relics)
 local Abilities = require(script.Parent.Abilities)
 local Fighters = require(script.Parent.Fighters)
 local Bosses = require(script.Parent.Bosses)
+local RuleEngine = require(script.Parent.RuleEngine)
 local RelicConfig = require(Shared.config.Relics)
 
 local RunSim = {}
@@ -87,6 +88,7 @@ function RunSim.new(mapId: string, difficultyId: string, mode: string, rng: (() 
 	for i, points in map.paths do
 		self.paths[i] = PathMath.compile(points)
 	end
+	RuleEngine.prepare(self)
 	return self
 end
 
@@ -361,6 +363,9 @@ function RunSim:special(userId, towerId)
 	if self.time < tower.stunnedUntil then
 		return false, "This defender is stunned."
 	end
+	if tower.rootedUntil then
+		return false, "Free this defender first."
+	end
 	if self.time < tower.specialAt then
 		return false, "Not ready yet."
 	end
@@ -524,6 +529,7 @@ function RunSim:startWave()
 	self.queueIndex = 1
 	self.waveTime = 0
 	self.dirty = true
+	RuleEngine.waveStarted(self)
 	self:_event({
 		t = "wave",
 		wave = self.wave,
@@ -677,6 +683,7 @@ function RunSim:_leak(monster)
 end
 
 function RunSim:_finish(phase)
+	RuleEngine.waveOver(self)
 	self.phase = phase
 	self.monsters = {}
 	self.queue = {}
@@ -704,6 +711,7 @@ function RunSim:_waveCleared()
 		end
 	end
 	self:_event({ t = "cleared", wave = self.wave })
+	RuleEngine.waveOver(self)
 	if self.totalWaves and self.wave >= self.totalWaves then
 		self:_finish("won")
 		return
@@ -808,6 +816,7 @@ function RunSim:step(dt)
 	end
 
 	self.waveTime += dt
+	RuleEngine.step(self, dt)
 	while self.queueIndex <= #self.queue and self.queue[self.queueIndex].at <= self.waveTime do
 		self:_spawn(self.queue[self.queueIndex])
 		self.queueIndex += 1
@@ -823,7 +832,7 @@ function RunSim:step(dt)
 	-- Fixed order (id) keeps the simulation deterministic.
 	for id = 1, self.nextTowerId - 1 do
 		local tower = self.towers[id]
-		if tower and self.time >= tower.stunnedUntil then
+		if tower and self.time >= tower.stunnedUntil and not tower.rootedUntil then
 			self:_autoSpecial(tower)
 			tower.timer -= towerDt
 			if tower.timer <= 0 then
